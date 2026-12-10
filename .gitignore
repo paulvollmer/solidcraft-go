@@ -1,1 +1,4 @@
 *.gen.go
+examples/**/*.sc
+examples/**/*.step
+examples/simple/simple
