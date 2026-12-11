@@ -1,4 +1,3 @@
-*.gen.go
 commands.json
 examples/**/*.sc
 examples/**/*.sc.lock
