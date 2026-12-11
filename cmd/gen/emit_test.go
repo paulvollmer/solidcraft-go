@@ -32,7 +32,7 @@ func TestGenerateGroupsStructsByIDPrefix(t *testing.T) {
 	if !strings.Contains(params, "package parameters\n") {
 		t.Fatalf("parameters package header missing:\n%s", params)
 	}
-	if !strings.Contains(params, "type AddParams struct {") || !strings.Contains(params, "type ChangeParams struct {") {
+	if !strings.Contains(params, "type Add struct {") || !strings.Contains(params, "type Change struct {") {
 		t.Fatalf("parameters structs:\n%s", params)
 	}
 	if strings.Contains(params, "ParametersAdd") || strings.Contains(params, "solidcraft") {
@@ -48,7 +48,7 @@ func TestGenerateGroupsStructsByIDPrefix(t *testing.T) {
 	if _, ok := files.Types["sketch"]; !ok {
 		t.Fatal("sketch types missing")
 	}
-	if !strings.Contains(files.Types["sketch"], "type LineParams struct {") {
+	if !strings.Contains(files.Types["sketch"], "type Line struct {") {
 		t.Fatalf("sketch structs:\n%s", files.Types["sketch"])
 	}
 	if strings.Contains(files.Types["sketch"], "Finish") {
@@ -69,7 +69,7 @@ func TestGenerateGroupsStructsByIDPrefix(t *testing.T) {
 	}
 
 	methods := files.Methods["parameters"]
-	if !strings.Contains(methods, "func (d *Design) ParametersAdd(p parameters.AddParams) *Design") {
+	if !strings.Contains(methods, "func (d *Design) ParametersAdd(p parameters.Add) *Design") {
 		t.Fatalf("parameters methods:\n%s", methods)
 	}
 	if !strings.Contains(methods, `"github.com/paulvollmer/solidcraft-go/commands/parameters"`) {
@@ -131,10 +131,10 @@ func TestGenerateKeywordPackage(t *testing.T) {
 		t.Fatal(err)
 	}
 	src := files.Types["select_"]
-	if !strings.Contains(src, "package select_\n") || !strings.Contains(src, "type ModeParams struct {") {
+	if !strings.Contains(src, "package select_\n") || !strings.Contains(src, "type Mode struct {") {
 		t.Fatalf("select package:\n%s", src)
 	}
-	if !strings.Contains(files.Methods["select_"], "func (d *Design) SelectMode(p select_.ModeParams) *Design") {
+	if !strings.Contains(files.Methods["select_"], "func (d *Design) SelectMode(p select_.Mode) *Design") {
 		t.Fatalf("select methods:\n%s", files.Methods["select_"])
 	}
 }

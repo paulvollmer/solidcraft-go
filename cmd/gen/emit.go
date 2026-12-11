@@ -70,8 +70,8 @@ func generate(cmds []genCommand, prefix, importBase string) (generated, error) {
 
 		structName := ""
 		if !c.MapParams && !c.NoParams && len(c.Params) > 0 {
-			structName = toPascalCase(rest) + "Params"
-			if structName == "Params" {
+			structName = toPascalCase(rest)
+			if structName == "" {
 				return generated{}, fmt.Errorf("command id %q has an empty Go struct name", c.ID)
 			}
 		}

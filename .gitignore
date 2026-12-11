@@ -1,4 +1,5 @@
 *.gen.go
+commands.json
 examples/**/*.sc
 examples/**/*.sc.lock
 examples/**/*.step
