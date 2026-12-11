@@ -1,0 +1,223 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"strings"
+)
+
+// schemaDoc is the subset of JSON Schema draft 2020-12 that the generator reads
+// from a command's input or output document.
+type schemaDoc struct {
+	Schema      string                     `json:"$schema"`
+	Title       string                     `json:"title"`
+	Description string                     `json:"description"`
+	Properties  map[string]json.RawMessage `json:"properties"`
+	Required    []string                   `json:"required"`
+	Defs        map[string]json.RawMessage `json:"$defs"`
+}
+
+type propSchema struct {
+	Type        any               `json:"type"`
+	Description string            `json:"description"`
+	Enum        []any             `json:"enum"`
+	Ref         string            `json:"$ref"`
+	AnyOf       []json.RawMessage `json:"anyOf"`
+	OneOf       []json.RawMessage `json:"oneOf"`
+}
+
+func propDescription(raw json.RawMessage) string {
+	var p propSchema
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return ""
+	}
+
+	return p.Description
+}
+
+func goTypeFromSchema(raw json.RawMessage, defs map[string]json.RawMessage, depth int) string {
+	if depth > 8 {
+		return "any"
+	}
+
+	raw = bytes.TrimSpace(raw)
+	if len(raw) == 0 || bytes.Equal(raw, []byte("true")) || bytes.Equal(raw, []byte("false")) {
+		return "any"
+	}
+
+	var p propSchema
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return "any"
+	}
+
+	types := withoutNull(schemaTypes(p.Type))
+	if len(types) == 1 {
+		return scalarGoType(types[0])
+	}
+
+	if len(types) > 1 {
+		return "any"
+	}
+
+	if p.Ref != "" {
+		def, ok := defs[refName(p.Ref)]
+		if !ok {
+			return "any"
+		}
+		return goTypeFromSchema(def, defs, depth+1)
+	}
+
+	alts := p.AnyOf
+	if len(alts) == 0 {
+		alts = p.OneOf
+	}
+
+	if len(alts) > 0 {
+		kept := make([]json.RawMessage, 0, len(alts))
+		for _, alt := range alts {
+			if isNullSchema(alt) {
+				continue
+			}
+			kept = append(kept, alt)
+		}
+
+		if len(kept) == 1 {
+			return goTypeFromSchema(kept[0], defs, depth+1)
+		}
+
+		return "any"
+	}
+
+	if len(p.Enum) > 0 && allStrings(p.Enum) {
+		return "string"
+	}
+
+	return "any"
+}
+
+func schemaTypes(v any) []string {
+	switch t := v.(type) {
+	case string:
+		if t == "" {
+			return nil
+		}
+		return []string{t}
+
+	case []any:
+		out := make([]string, 0, len(t))
+		for _, item := range t {
+			s, ok := item.(string)
+			if ok && s != "" {
+				out = append(out, s)
+			}
+		}
+		return out
+
+	default:
+		return nil
+	}
+}
+
+func withoutNull(types []string) []string {
+	out := make([]string, 0, len(types))
+	for _, t := range types {
+		if !strings.EqualFold(t, "null") {
+			out = append(out, t)
+		}
+	}
+
+	return out
+}
+
+func isNullSchema(raw json.RawMessage) bool {
+	var p propSchema
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return false
+	}
+
+	types := schemaTypes(p.Type)
+	if len(types) == 1 && strings.EqualFold(types[0], "null") {
+		return true
+	}
+	return len(p.Enum) == 1 && p.Enum[0] == nil
+}
+
+func scalarGoType(t string) string {
+	switch strings.ToLower(t) {
+	case "string":
+		return "string"
+
+	case "boolean", "bool":
+		return "bool"
+
+	case "integer", "int":
+		return "*int"
+
+	case "number", "float", "length", "angle", "expression":
+		// Callers pass either a number (mm) or an expression string ("width / 2").
+		return "any"
+
+	case "array":
+		return "[]any"
+
+	case "object":
+		return "map[string]any"
+
+	default:
+		return "any"
+	}
+}
+
+func refName(ref string) string {
+	if i := strings.LastIndex(ref, "/"); i >= 0 {
+		return ref[i+1:]
+	}
+
+	return ref
+}
+
+func allStrings(values []any) bool {
+	if len(values) == 0 {
+		return false
+	}
+
+	for _, v := range values {
+		if _, ok := v.(string); !ok {
+			return false
+		}
+	}
+
+	return true
+}
+
+func mapGoType(p ParamDef) string {
+	switch t := p.Type.(type) {
+	case []any:
+		// Unions (including number|string expressions) stay any so the
+		// generated package does not import solidcraft.
+		return "any"
+
+	case string:
+		switch strings.ToLower(t) {
+		case "string":
+			return "string"
+		case "boolean", "bool":
+			return "bool"
+		case "integer", "int":
+			return "*int"
+		case "number", "float", "length", "angle", "expression":
+			// any, so a command package does not import solidcraft.Expr.
+			return "any"
+		case "point2d":
+			return "[2]float64"
+		case "point3d", "vector3d":
+			return "[3]float64"
+		case "array":
+			return "[]any"
+		case "object":
+			return "map[string]any"
+		}
+	}
+
+	return "any"
+}

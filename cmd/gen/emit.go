@@ -1,25 +1,40 @@
 package main
 
 import (
-	"bytes"
 	"fmt"
-	"go/format"
-	"os"
 	"path"
-	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
-	"unicode"
 )
 
 // goKeywords are identifiers that cannot be a package name.
 var goKeywords = map[string]bool{
-	"break": true, "default": true, "func": true, "interface": true, "select": true,
-	"case": true, "defer": true, "go": true, "map": true, "struct": true,
-	"chan": true, "else": true, "goto": true, "package": true, "switch": true,
-	"const": true, "fallthrough": true, "if": true, "range": true, "type": true,
-	"continue": true, "for": true, "import": true, "return": true, "var": true,
+	"break":       true,
+	"default":     true,
+	"func":        true,
+	"interface":   true,
+	"select":      true,
+	"case":        true,
+	"defer":       true,
+	"go":          true,
+	"map":         true,
+	"struct":      true,
+	"chan":        true,
+	"else":        true,
+	"goto":        true,
+	"package":     true,
+	"switch":      true,
+	"const":       true,
+	"fallthrough": true,
+	"if":          true,
+	"range":       true,
+	"type":        true,
+	"continue":    true,
+	"for":         true,
+	"import":      true,
+	"return":      true,
+	"var":         true,
 }
 
 type genItem struct {
@@ -32,6 +47,7 @@ type genItem struct {
 type generated struct {
 	// Types is the param-struct file for packages that have at least one struct.
 	Types map[string]string
+
 	// Methods is the *Design method file. Every emitted group has one.
 	Methods map[string]string
 }
@@ -103,6 +119,7 @@ func generate(cmds []genCommand, prefix, importBase string) (generated, error) {
 		if err := bindEnums(pkg, items, seenStruct); err != nil {
 			return generated{}, err
 		}
+
 		out.Methods[pkg] = renderMethods(pkg, importBase, items)
 		if len(seenStruct) > 0 {
 			out.Types[pkg] = renderTypes(pkg, items)
@@ -117,34 +134,19 @@ func splitID(id string) (pkg, rest string, err error) {
 	if !ok || group == "" || rest == "" {
 		return "", "", fmt.Errorf("command id %q has no group prefix", id)
 	}
+
 	if !validIdent(group) {
 		return "", "", fmt.Errorf("command id %q: group %q is not a Go identifier", id, group)
 	}
+
 	pkg = group
 	// package select is a syntax error. The live CLI has a select.* group,
 	// so a keyword segment gains a trailing underscore (select -> select_).
 	if goKeywords[group] {
 		pkg = group + "_"
 	}
-	return pkg, rest, nil
-}
 
-func validIdent(s string) bool {
-	if s == "" || s == "_" {
-		return false
-	}
-	for i, r := range s {
-		if i == 0 {
-			if r != '_' && !unicode.IsLetter(r) {
-				return false
-			}
-			continue
-		}
-		if r != '_' && !unicode.IsLetter(r) && !unicode.IsDigit(r) {
-			return false
-		}
-	}
-	return true
+	return pkg, rest, nil
 }
 
 func renderTypes(pkg string, items []genItem) string {
@@ -160,6 +162,7 @@ func renderTypes(pkg string, items []genItem) string {
 		}
 		writeStruct(&b, it.structName, it.cmd)
 	}
+
 	return b.String()
 }
 
@@ -175,6 +178,7 @@ func renderMethods(pkg, importBase string, items []genItem) string {
 			break
 		}
 	}
+
 	if needsImport {
 		b.WriteString("import ")
 		b.WriteString(strconv.Quote(path.Join(importBase, pkg)))
@@ -184,6 +188,7 @@ func renderMethods(pkg, importBase string, items []genItem) string {
 	for _, it := range items {
 		writeMethod(&b, pkg, it)
 	}
+
 	return b.String()
 }
 
@@ -232,6 +237,7 @@ func bindEnums(pkg string, items []genItem, structNames map[string]string) error
 			if p.Enum == nil {
 				continue
 			}
+
 			typeName := it.structName + p.Name
 			if prev, ok := used[typeName]; ok {
 				return fmt.Errorf("type %s.%s clashes for %s and enum %q field %q", pkg, typeName, prev, it.cmd.ID, p.JSONName)
@@ -242,6 +248,7 @@ func bindEnums(pkg string, items []genItem, structNames map[string]string) error
 			if err != nil {
 				return fmt.Errorf("enum %q field %q: %w", it.cmd.ID, p.JSONName, err)
 			}
+
 			p.Enum.Consts = consts
 			p.GoType = typeName
 			if !p.Required && (p.Enum.Underlying == "int" || p.Enum.HasEmpty) {
@@ -249,6 +256,7 @@ func bindEnums(pkg string, items []genItem, structNames map[string]string) error
 			}
 		}
 	}
+
 	return nil
 }
 
@@ -298,111 +306,6 @@ func writeStruct(b *strings.Builder, structName string, c genCommand) {
 		}
 		fmt.Fprintf(b, "\t%s %s `json:\"%s%s\"`\n", p.Name, p.GoType, p.JSONName, omit)
 	}
+
 	b.WriteString("}\n\n")
-}
-
-func writeGenerated(commandsDir, methodsDir string, g generated) error {
-	for pkg, src := range g.Types {
-		dest := filepath.Join(commandsDir, pkg, "types.gen.go")
-		if err := writeFormatted(dest, src); err != nil {
-			return err
-		}
-	}
-	for pkg, src := range g.Methods {
-		dest := filepath.Join(methodsDir, "design_"+pkg+".gen.go")
-		if err := writeFormatted(dest, src); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func writeFormatted(dest, src string) error {
-	formatted, err := format.Source([]byte(src))
-	if err != nil {
-		_ = os.MkdirAll(filepath.Dir(dest), 0o755)
-		_ = os.WriteFile(dest+".invalid", []byte(src), 0o644)
-		return fmt.Errorf("gofmt %s: %w", dest, err)
-	}
-	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
-		return err
-	}
-	return os.WriteFile(dest, formatted, 0o644)
-}
-
-// removeStale deletes generated files from a previous full run that this run
-// did not write. Directories that still hold a non-generated file stay.
-func removeStale(commandsDir, methodsDir string, g generated) error {
-	_ = os.Remove(filepath.Join(methodsDir, "commands.gen.go"))
-
-	matches, err := filepath.Glob(filepath.Join(methodsDir, "design_*.gen.go"))
-	if err != nil {
-		return err
-	}
-	for _, match := range matches {
-		base := filepath.Base(match)
-		pkg := strings.TrimSuffix(strings.TrimPrefix(base, "design_"), ".gen.go")
-		if _, ok := g.Methods[pkg]; ok {
-			continue
-		}
-		if err := os.Remove(match); err != nil && !os.IsNotExist(err) {
-			return err
-		}
-	}
-
-	entries, err := os.ReadDir(commandsDir)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil
-		}
-		return err
-	}
-	for _, entry := range entries {
-		if !entry.IsDir() {
-			continue
-		}
-		dir := filepath.Join(commandsDir, entry.Name())
-		typesPath := filepath.Join(dir, "types.gen.go")
-		if _, ok := g.Types[entry.Name()]; !ok {
-			if err := os.Remove(typesPath); err != nil && !os.IsNotExist(err) {
-				return err
-			}
-		}
-		left, err := os.ReadDir(dir)
-		if err != nil {
-			return err
-		}
-		if len(left) == 0 {
-			if err := os.Remove(dir); err != nil && !os.IsNotExist(err) {
-				return err
-			}
-		}
-	}
-	return nil
-}
-
-func importBaseFor(modulePath, commandsDir string) (string, error) {
-	cleaned := path.Clean(filepath.ToSlash(commandsDir))
-	if cleaned == "." || cleaned == "" || path.IsAbs(cleaned) || cleaned == ".." || strings.HasPrefix(cleaned, "../") {
-		return "", fmt.Errorf("commands-dir %q must be a relative path inside the module", commandsDir)
-	}
-	return path.Join(modulePath, cleaned), nil
-}
-
-func readModulePath() (string, error) {
-	raw, err := os.ReadFile("go.mod")
-	if err != nil {
-		return "", fmt.Errorf("read go.mod: %w", err)
-	}
-	for _, line := range bytes.Split(raw, []byte("\n")) {
-		text := strings.TrimSpace(string(line))
-		if strings.HasPrefix(text, "module ") {
-			mod := strings.TrimSpace(strings.TrimPrefix(text, "module "))
-			if mod == "" {
-				break
-			}
-			return mod, nil
-		}
-	}
-	return "", fmt.Errorf("module path not found in go.mod")
 }
