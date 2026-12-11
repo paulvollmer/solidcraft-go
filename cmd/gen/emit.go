@@ -100,6 +100,9 @@ func generate(cmds []genCommand, prefix, importBase string) (generated, error) {
 			seenStruct[it.structName] = it.cmd.ID
 		}
 
+		if err := bindEnums(pkg, items, seenStruct); err != nil {
+			return generated{}, err
+		}
 		out.Methods[pkg] = renderMethods(pkg, importBase, items)
 		if len(seenStruct) > 0 {
 			out.Types[pkg] = renderTypes(pkg, items)
@@ -213,7 +216,70 @@ func writeMethod(b *strings.Builder, pkg string, it genItem) {
 	}
 }
 
+func bindEnums(pkg string, items []genItem, structNames map[string]string) error {
+	used := map[string]string{}
+	for name, id := range structNames {
+		used[name] = fmt.Sprintf("struct %q", id)
+	}
+
+	for i := range items {
+		it := &items[i]
+		if it.structName == "" {
+			continue
+		}
+		for j := range it.cmd.Params {
+			p := &it.cmd.Params[j]
+			if p.Enum == nil {
+				continue
+			}
+			typeName := it.structName + p.Name
+			if prev, ok := used[typeName]; ok {
+				return fmt.Errorf("type %s.%s clashes for %s and enum %q field %q", pkg, typeName, prev, it.cmd.ID, p.JSONName)
+			}
+			used[typeName] = fmt.Sprintf("enum %q field %q", it.cmd.ID, p.JSONName)
+
+			consts, err := enumConsts(p.Enum.Wires)
+			if err != nil {
+				return fmt.Errorf("enum %q field %q: %w", it.cmd.ID, p.JSONName, err)
+			}
+			p.Enum.Consts = consts
+			p.GoType = typeName
+			if !p.Required && (p.Enum.Underlying == "int" || p.Enum.HasEmpty) {
+				p.GoType = "*" + typeName
+			}
+		}
+	}
+	return nil
+}
+
+func writeEnum(b *strings.Builder, typeName, id string, p genParam) {
+	b.WriteString("// ")
+	b.WriteString(typeName)
+	b.WriteString(" is the value of ")
+	b.WriteString(strconv.Quote(p.JSONName))
+	b.WriteString(" for ")
+	b.WriteString(strconv.Quote(id))
+	b.WriteString(".\n")
+	fmt.Fprintf(b, "type %s %s\n\n", typeName, p.Enum.Underlying)
+	b.WriteString("const (\n")
+	for _, c := range p.Enum.Consts {
+		literal := strconv.Quote(c.Wire)
+		if p.Enum.Underlying == "int" {
+			literal = c.Wire
+		}
+		fmt.Fprintf(b, "\t%s%s %s = %s\n", typeName, c.Suffix, typeName, literal)
+	}
+	b.WriteString(")\n\n")
+}
+
 func writeStruct(b *strings.Builder, structName string, c genCommand) {
+	for _, p := range c.Params {
+		if p.Enum == nil {
+			continue
+		}
+		writeEnum(b, strings.TrimPrefix(p.GoType, "*"), c.ID, p)
+	}
+
 	b.WriteString("// ")
 	b.WriteString(structName)
 	b.WriteString(" is the input for ")

@@ -37,6 +37,21 @@ type genParam struct {
 	GoType   string
 	Desc     string
 	Required bool
+	// Enum is set when the field is a string or integer enum.
+	Enum *genEnum
+}
+
+// genEnum is a named string or int type with one const per wire value.
+type genEnum struct {
+	Underlying string // "string" or "int"
+	Wires      []string
+	HasEmpty   bool
+	Consts     []genEnumConst
+}
+
+type genEnumConst struct {
+	Suffix string
+	Wire   string
 }
 
 type genCommand struct {
@@ -143,13 +158,17 @@ func convertCommand(doc commandDoc) genCommand {
 				continue
 			}
 			rawProp := schema.Properties[name]
-			g.Params = append(g.Params, genParam{
+			param := genParam{
 				Name:     field,
 				JSONName: name,
 				GoType:   goTypeFromSchema(rawProp, schema.Defs, 0),
 				Desc:     propDescription(rawProp),
 				Required: required[name],
-			})
+			}
+			if spec, ok := enumFromSchema(rawProp, schema.Defs); ok {
+				param.Enum = &spec
+			}
+			g.Params = append(g.Params, param)
 		}
 
 		if len(g.Params) == 0 {
@@ -173,13 +192,17 @@ func convertCommand(doc commandDoc) genCommand {
 			if field == "" {
 				continue
 			}
-			g.Params = append(g.Params, genParam{
+			param := genParam{
 				Name:     field,
 				JSONName: name,
 				GoType:   mapGoType(p),
 				Desc:     p.Description,
 				Required: p.Required,
-			})
+			}
+			if spec, ok := enumFromLegacy(p); ok {
+				param.Enum = &spec
+			}
+			g.Params = append(g.Params, param)
 		}
 
 		if len(g.Params) == 0 {
@@ -352,8 +375,10 @@ func isNullSchema(raw json.RawMessage) bool {
 	}
 
 	types := schemaTypes(p.Type)
-
-	return len(types) == 1 && strings.EqualFold(types[0], "null")
+	if len(types) == 1 && strings.EqualFold(types[0], "null") {
+		return true
+	}
+	return len(p.Enum) == 1 && p.Enum[0] == nil
 }
 
 func scalarGoType(t string) string {

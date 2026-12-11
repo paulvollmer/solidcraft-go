@@ -208,6 +208,103 @@ func TestRemoveStale(t *testing.T) {
 	}
 }
 
+func TestGenerateEnums(t *testing.T) {
+	raw := []byte(`[
+		{"id":"solid.extrude","label":"Extrude","input":{"type":"object","properties":{
+			"operation":{"type":"string","description":"How to combine","enum":["new","join"]},
+			"distance":{"type":"string"},
+			"side":{"type":"string","enum":["side1","side_1"]}
+		},"required":["operation"]}},
+		{"id":"frame.member","label":"Member","input":{"type":"object","properties":{
+			"up":{"type":"string","enum":["X","-X"]}
+		}}},
+		{"id":"inspect.machinability","label":"Machine","input":{"type":"object","properties":{
+			"machine":{"type":"string","enum":["3axis"]}
+		}}},
+		{"id":"solid.shell","label":"Shell","input":{"type":"object","properties":{
+			"direction":{"type":["string","null"],"enum":["inside",null]}
+		}}},
+		{"id":"drawing.view.flat","label":"Flat","input":{"type":"object","properties":{
+			"turn":{"type":"integer","enum":[0,90]}
+		}}}
+	]`)
+	cmds, err := parseCommands(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := generate(cmds, "", "example.com/mod/commands")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	solid := files.Types["solid"]
+	if !strings.Contains(solid, "type ExtrudeOperation string") {
+		t.Fatalf("extrude enum type:\n%s", solid)
+	}
+	if !strings.Contains(solid, `ExtrudeOperationNew ExtrudeOperation = "new"`) || !strings.Contains(solid, `ExtrudeOperationJoin ExtrudeOperation = "join"`) {
+		t.Fatalf("extrude consts:\n%s", solid)
+	}
+	if !strings.Contains(solid, "Operation ExtrudeOperation `json:\"operation\"`") {
+		t.Fatalf("required enum field:\n%s", solid)
+	}
+	if !strings.Contains(solid, "Distance string `json:\"distance,omitempty\"`") {
+		t.Fatalf("non-enum field:\n%s", solid)
+	}
+	if !strings.Contains(solid, `ExtrudeSideSide1 ExtrudeSide = "side1"`) || !strings.Contains(solid, `ExtrudeSideSide_1 ExtrudeSide = "side_1"`) {
+		t.Fatalf("separator kept when suffixes collide:\n%s", solid)
+	}
+
+	frame := files.Types["frame"]
+	if !strings.Contains(frame, `MemberUpX MemberUp = "X"`) || !strings.Contains(frame, `MemberUpNegX MemberUp = "-X"`) {
+		t.Fatalf("signed axis consts:\n%s", frame)
+	}
+
+	inspect := files.Types["inspect"]
+	if !strings.Contains(inspect, `MachinabilityMachineCmd3axis MachinabilityMachine = "3axis"`) {
+		t.Fatalf("digit enum const:\n%s", inspect)
+	}
+
+	shell := files.Types["solid"]
+	if !strings.Contains(shell, "type ShellDirection string") || !strings.Contains(shell, `ShellDirectionInside ShellDirection = "inside"`) {
+		t.Fatalf("nullable enum:\n%s", shell)
+	}
+	if strings.Contains(shell, "ShellDirectionNull") {
+		t.Fatalf("null became a const:\n%s", shell)
+	}
+	if !strings.Contains(shell, "Direction ShellDirection `json:\"direction,omitempty\"`") {
+		t.Fatalf("optional enum field:\n%s", shell)
+	}
+
+	drawing := files.Types["drawing"]
+	if !strings.Contains(drawing, "type ViewFlatTurn int") {
+		t.Fatalf("int enum:\n%s", drawing)
+	}
+	if !strings.Contains(drawing, "ViewFlatTurnCmd0 ViewFlatTurn = 0") || !strings.Contains(drawing, "ViewFlatTurnCmd90 ViewFlatTurn = 90") {
+		t.Fatalf("int consts:\n%s", drawing)
+	}
+	if !strings.Contains(drawing, "Turn *ViewFlatTurn `json:\"turn,omitempty\"`") {
+		t.Fatalf("optional int enum field:\n%s", drawing)
+	}
+}
+
+func TestGenerateEnumSuffixCollision(t *testing.T) {
+	raw := []byte(`[{"id":"sketch.line","label":"Line","input":{"type":"object","properties":{
+		"continuity":{"type":"string","enum":["g1","G1"]}
+	}}}]`)
+	cmds, err := parseCommands(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = generate(cmds, "", "example.com/mod/commands")
+	if err == nil {
+		t.Fatal("expected suffix collision")
+	}
+	msg := err.Error()
+	if !strings.Contains(msg, "g1") || !strings.Contains(msg, "G1") {
+		t.Fatal(msg)
+	}
+}
+
 func mustParse(t *testing.T, raw string) []genCommand {
 	t.Helper()
 	cmds, err := parseCommands([]byte(raw))
