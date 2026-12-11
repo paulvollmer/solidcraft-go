@@ -145,6 +145,7 @@ func main() {
 
 func parseCommands(raw []byte) ([]genCommand, error) {
 	var docs []commandDoc
+
 	if err := json.Unmarshal(raw, &docs); err != nil {
 		var wrapped struct {
 			Commands []commandDoc `json:"commands"`
@@ -159,6 +160,7 @@ func parseCommands(raw []byte) ([]genCommand, error) {
 	for _, doc := range docs {
 		out = append(out, convertCommand(doc))
 	}
+
 	return out, nil
 }
 
@@ -169,18 +171,22 @@ func convertCommand(doc commandDoc) genCommand {
 		if schema.Description != "" {
 			g.Desc = schema.Description
 		}
+
 		if len(schema.Properties) == 0 {
 			g.NoParams = true
 			return g
 		}
+
 		required := map[string]bool{}
 		for _, name := range schema.Required {
 			required[name] = true
 		}
+
 		names := make([]string, 0, len(schema.Properties))
 		for name := range schema.Properties {
 			names = append(names, name)
 		}
+
 		sort.Strings(names)
 		for _, name := range names {
 			field := toPascalCase(name)
@@ -196,9 +202,11 @@ func convertCommand(doc commandDoc) genCommand {
 				Required: required[name],
 			})
 		}
+
 		if len(g.Params) == 0 {
 			g.NoParams = true
 		}
+
 		return g
 	}
 
@@ -207,7 +215,9 @@ func convertCommand(doc commandDoc) genCommand {
 		for name := range params {
 			names = append(names, name)
 		}
+
 		sort.Strings(names)
+
 		for _, name := range names {
 			p := params[name]
 			field := toPascalCase(name)
@@ -222,9 +232,11 @@ func convertCommand(doc commandDoc) genCommand {
 				Required: p.Required,
 			})
 		}
+
 		if len(g.Params) == 0 {
 			g.NoParams = true
 		}
+
 		return g
 	}
 
@@ -241,16 +253,20 @@ type inputSchema struct {
 
 func parseInputSchema(raw json.RawMessage) (inputSchema, bool) {
 	raw = bytes.TrimSpace(raw)
+
 	if len(raw) == 0 || bytes.Equal(raw, []byte("null")) {
 		return inputSchema{}, false
 	}
+
 	var s inputSchema
 	if err := json.Unmarshal(raw, &s); err != nil {
 		return inputSchema{}, false
 	}
+
 	if s.Properties == nil {
 		s.Properties = map[string]json.RawMessage{}
 	}
+
 	return s, true
 }
 
@@ -259,10 +275,12 @@ func parseLegacyParams(raw json.RawMessage) (map[string]ParamDef, bool) {
 	if len(raw) == 0 || raw[0] != '{' {
 		return nil, false
 	}
+
 	var params map[string]ParamDef
 	if err := json.Unmarshal(raw, &params); err != nil {
 		return nil, false
 	}
+
 	return params, true
 }
 
@@ -280,6 +298,7 @@ func propDescription(raw json.RawMessage) string {
 	if err := json.Unmarshal(raw, &p); err != nil {
 		return ""
 	}
+
 	return p.Description
 }
 
@@ -287,10 +306,12 @@ func goTypeFromSchema(raw json.RawMessage, defs map[string]json.RawMessage, dept
 	if depth > 8 {
 		return "any"
 	}
+
 	raw = bytes.TrimSpace(raw)
 	if len(raw) == 0 || bytes.Equal(raw, []byte("true")) || bytes.Equal(raw, []byte("false")) {
 		return "any"
 	}
+
 	var p propSchema
 	if err := json.Unmarshal(raw, &p); err != nil {
 		return "any"
@@ -300,6 +321,7 @@ func goTypeFromSchema(raw json.RawMessage, defs map[string]json.RawMessage, dept
 	if len(types) == 1 {
 		return scalarGoType(types[0])
 	}
+
 	if len(types) > 1 {
 		return "any"
 	}
@@ -316,6 +338,7 @@ func goTypeFromSchema(raw json.RawMessage, defs map[string]json.RawMessage, dept
 	if len(alts) == 0 {
 		alts = p.OneOf
 	}
+
 	if len(alts) > 0 {
 		kept := make([]json.RawMessage, 0, len(alts))
 		for _, alt := range alts {
@@ -324,15 +347,18 @@ func goTypeFromSchema(raw json.RawMessage, defs map[string]json.RawMessage, dept
 			}
 			kept = append(kept, alt)
 		}
+
 		if len(kept) == 1 {
 			return goTypeFromSchema(kept[0], defs, depth+1)
 		}
+
 		return "any"
 	}
 
 	if len(p.Enum) > 0 && allStrings(p.Enum) {
 		return "string"
 	}
+
 	return "any"
 }
 
@@ -343,6 +369,7 @@ func schemaTypes(v any) []string {
 			return nil
 		}
 		return []string{t}
+
 	case []any:
 		out := make([]string, 0, len(t))
 		for _, item := range t {
@@ -352,6 +379,7 @@ func schemaTypes(v any) []string {
 			}
 		}
 		return out
+
 	default:
 		return nil
 	}
@@ -364,6 +392,7 @@ func withoutNull(types []string) []string {
 			out = append(out, t)
 		}
 	}
+
 	return out
 }
 
@@ -372,7 +401,9 @@ func isNullSchema(raw json.RawMessage) bool {
 	if err := json.Unmarshal(raw, &p); err != nil {
 		return false
 	}
+
 	types := schemaTypes(p.Type)
+
 	return len(types) == 1 && strings.EqualFold(types[0], "null")
 }
 
@@ -380,17 +411,23 @@ func scalarGoType(t string) string {
 	switch strings.ToLower(t) {
 	case "string":
 		return "string"
+
 	case "boolean", "bool":
 		return "bool"
+
 	case "integer", "int":
 		return "*int"
+
 	case "number", "float", "length", "angle", "expression":
 		// Callers pass either a number (mm) or an expression string ("width / 2").
 		return "any"
+
 	case "array":
 		return "[]any"
+
 	case "object":
 		return "map[string]any"
+
 	default:
 		return "any"
 	}
@@ -400,6 +437,7 @@ func refName(ref string) string {
 	if i := strings.LastIndex(ref, "/"); i >= 0 {
 		return ref[i+1:]
 	}
+
 	return ref
 }
 
@@ -407,11 +445,13 @@ func allStrings(values []any) bool {
 	if len(values) == 0 {
 		return false
 	}
+
 	for _, v := range values {
 		if _, ok := v.(string); !ok {
 			return false
 		}
 	}
+
 	return true
 }
 
@@ -434,6 +474,7 @@ func mapGoType(p ParamDef) string {
 			return "Expr"
 		}
 		return "any"
+
 	case string:
 		switch strings.ToLower(t) {
 		case "string":
@@ -454,6 +495,7 @@ func mapGoType(p ParamDef) string {
 			return "map[string]any"
 		}
 	}
+
 	return "any"
 }
 
@@ -461,6 +503,7 @@ func toPascalCase(s string) string {
 	parts := strings.FieldsFunc(s, func(r rune) bool {
 		return r == '.' || r == '_' || r == '-' || unicode.IsSpace(r)
 	})
+
 	var b strings.Builder
 	for _, part := range parts {
 		if part == "" {
@@ -475,10 +518,12 @@ func toPascalCase(s string) string {
 		runes[0] = unicode.ToUpper(runes[0])
 		b.WriteString(string(runes))
 	}
+
 	res := b.String()
 	if res != "" && unicode.IsDigit(rune(res[0])) {
 		return "Cmd" + res
 	}
+
 	return res
 }
 
