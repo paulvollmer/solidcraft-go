@@ -12,6 +12,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/paulvollmer/solidcraft-go/design"
 )
 
 const DefaultControlPort = 27878
@@ -206,15 +208,16 @@ func (s *LiveSession) ExecStruct(cmd string, paramsStruct any) (json.RawMessage,
 
 // PushDesign streams an entire queued Design batch into the live viewport.
 // If resetFirst is true, it resets the active document before running the commands.
-func (s *LiveSession) PushDesign(d *Design, resetFirst bool) (json.RawMessage, error) {
-	cmds := make([]Command, 0, len(d.commands)+1)
+func (s *LiveSession) PushDesign(d *design.Design, resetFirst bool) (json.RawMessage, error) {
+	queued := d.Commands()
+	cmds := make([]design.Command, 0, len(queued)+1)
 	if resetFirst {
-		cmds = append(cmds, Command{
+		cmds = append(cmds, design.Command{
 			Command: "document.new",
 			Params:  map[string]any{},
 		})
 	}
-	cmds = append(cmds, d.commands...)
+	cmds = append(cmds, queued...)
 
 	return s.Call("engine.batch", map[string]any{
 		"commands":    cmds,

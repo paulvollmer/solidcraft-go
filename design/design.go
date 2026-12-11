@@ -1,4 +1,4 @@
-package solidcraft
+package design
 
 import (
 	"bytes"
@@ -8,6 +8,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+
+	"github.com/paulvollmer/solidcraft-go/commands/parameters"
 )
 
 // Command represents a single engine step.
@@ -32,6 +34,11 @@ func NewDesign() *Design {
 	return &Design{
 		CLIBin: "solidcraft-cli",
 	}
+}
+
+// Commands returns a copy of the queued engine steps.
+func (d *Design) Commands() []Command {
+	return append([]Command(nil), d.commands...)
 }
 
 // Add appends a raw command and its parameters.
@@ -67,14 +74,7 @@ func (d *Design) AddStruct(cmd string, params any) *Design {
 }
 
 // AddParam defines a parametric variable (e.g., "width", "50 mm").
-// func (d *Design) AddParam(name, expr string) *Design {
-// 	return d.Add("parameters.add", map[string]any{
-// 		"name":       name,
-// 		"expression": expr,
-// 	})
-// }
-
-func (d *Design) AddParam(p ParametersAddParams) *Design {
+func (d *Design) AddParam(p parameters.Add) *Design {
 	return d.ParametersAdd(p)
 }
 

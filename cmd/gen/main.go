@@ -66,7 +66,7 @@ type genCommand struct {
 
 func main() {
 	commandsDir := flag.String("commands-dir", "commands", "directory of per-group param packages, relative to the module root")
-	methodsDir := flag.String("methods-dir", ".", "directory for design_<group>.gen.go method files")
+	methodsDir := flag.String("methods-dir", "design", "directory for design_<group>.gen.go method files")
 	cliBin := flag.String("cli", "solidcraft-cli", "path to solidcraft-cli")
 	prefix := flag.String("prefix", "", "optional command filter prefix (e.g. 'solid.' or 'sketch.')")
 	flag.Parse()

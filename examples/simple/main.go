@@ -4,6 +4,7 @@ import (
 	"log"
 
 	sc "github.com/paulvollmer/solidcraft-go"
+	"github.com/paulvollmer/solidcraft-go/design"
 )
 
 func main() {
@@ -11,7 +12,7 @@ func main() {
 	plateHeight := sc.NewParameter("plate_h", "50 mm", "test", false)
 	thickness := sc.NewParameter("thickness", "6 mm", "test", false)
 
-	part := sc.NewDesign().
+	part := design.NewDesign().
 		AddParam(*plateWidth).
 		AddParam(*plateHeight).
 		AddParam(*thickness).
