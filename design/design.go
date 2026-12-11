@@ -59,17 +59,21 @@ func (d *Design) AddStruct(cmd string, params any) *Design {
 	if params == nil {
 		return d.Add(cmd, nil)
 	}
+
 	raw, err := json.Marshal(params)
 	if err != nil {
 		panic(fmt.Errorf("solidcraft: marshal %s params: %w", cmd, err))
 	}
+
 	if bytes.Equal(raw, []byte("null")) {
 		return d.Add(cmd, nil)
 	}
+
 	var m map[string]any
 	if err := json.Unmarshal(raw, &m); err != nil {
 		panic(fmt.Errorf("solidcraft: %s params must encode as a JSON object: %w", cmd, err))
 	}
+
 	return d.Add(cmd, m)
 }
 
@@ -111,6 +115,7 @@ func (d *Design) Extrude(distance any, operation string) *Design {
 	if operation != "" {
 		params["operation"] = operation
 	}
+
 	return d.Add("solid.extrude", params)
 }
 
