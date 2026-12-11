@@ -1,4 +1,5 @@
 *.gen.go
 examples/**/*.sc
+examples/**/*.sc.lock
 examples/**/*.step
 examples/simple/simple
