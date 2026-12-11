@@ -67,11 +67,15 @@ func (d *Design) AddStruct(cmd string, params any) *Design {
 }
 
 // AddParam defines a parametric variable (e.g., "width", "50 mm").
-func (d *Design) AddParam(name, expr string) *Design {
-	return d.Add("parameters.add", map[string]any{
-		"name":       name,
-		"expression": expr,
-	})
+// func (d *Design) AddParam(name, expr string) *Design {
+// 	return d.Add("parameters.add", map[string]any{
+// 		"name":       name,
+// 		"expression": expr,
+// 	})
+// }
+
+func (d *Design) AddParam(p ParametersAddParams) *Design {
+	return d.ParametersAdd(p)
 }
 
 // CreateSketch opens a new sketch on XY, XZ, or YZ (or a custom plane map).
