@@ -6,7 +6,7 @@ import "github.com/paulvollmer/solidcraft-go/commands/timeline"
 
 // TimelineAdd queues "timeline.add". Append one recorded feature to the timeline, as the design file holds it, so every feature kind replays exactly: the same ids, names, parameter names and stored edge and face names (the steps `timeline.export_script` writes). It goes at the timeline marker. One undo step.
 func (d *Design) TimelineAdd(p timeline.Add) *Design {
-	return d.AddStruct("timeline.add", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineComputeAll queues "timeline.compute_all". `timeline.compute_all` takes no parameters: it throws away every cached result and computes the whole timeline again.
@@ -16,87 +16,87 @@ func (d *Design) TimelineComputeAll() *Design {
 
 // TimelineCopy queues "timeline.copy". Copy features to the session's clipboard, and a snapshot of them for pasting into another design. The features stay where they are; the clipboard replaces what was copied before. Not an undo step.
 func (d *Design) TimelineCopy(p timeline.Copy) *Design {
-	return d.AddStruct("timeline.copy", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineDelete queues "timeline.delete". Delete features, and the timeline folders given with their features, joints and nested folders, as one undo step. A sketch takes the features built on it with it. An inserted file's Import, or a linked design's, that is still in the component it made takes that component with it: its features, placements and joints. Moved into another component, it goes alone. Later features that fail without a deleted one stay and are named in `failing`. Give at least one of `feature`, `features` and `groups`.
 func (d *Design) TimelineDelete(p timeline.Delete) *Design {
-	return d.AddStruct("timeline.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineDependents queues "timeline.dependents". What would go with a feature if it were deleted, and which later features would fail without it. Nothing is changed.
 func (d *Design) TimelineDependents(p timeline.Dependents) *Design {
-	return d.AddStruct("timeline.dependents", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineEdit queues "timeline.edit". Change a feature's fields: `set` is merged into the feature's definition as `timeline.inspect` returns it, and the design is rebuilt. The feature's type can't change. When the edited feature fails to build, the call returns that build error.
 func (d *Design) TimelineEdit(p timeline.Edit) *Design {
-	return d.AddStruct("timeline.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineExportScript queues "timeline.export_script". Write the design's history as a command script that rebuilds it (`solidcraft-cli eval` and `run` replay it): one step per setting and feature, and a list of what the script leaves out. A design with components or joints is refused for now. The design is not changed.
 func (d *Design) TimelineExportScript(p timeline.ExportScript) *Design {
-	return d.AddStruct("timeline.export_script", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineGroup queues "timeline.group". Make a new timeline folder holding features, joints and other folders, inside another folder or at the top level. The features and joints leave any other folder they were in. Each folder must hold one unbroken run of features, so the features given must be next to each other in the history. One undo step.
 func (d *Design) TimelineGroup(p timeline.Group) *Design {
-	return d.AddStruct("timeline.group", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineInspect queues "timeline.inspect". Describe a timeline folder (`group`), or a feature (`feature`): its definition, the fields `timeline.edit` changes with their values, and its named inputs. Nothing is changed.
 func (d *Design) TimelineInspect(p timeline.Inspect) *Design {
-	return d.AddStruct("timeline.inspect", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineMoveMany queues "timeline.move_many". Move features and folders (with everything in them) to a place in the timeline and into a folder, together, as one block and one undo step. The block keeps the order its features had. Give at least one of `features` and `groups`. Refused when a feature that worked would fail, unless `allow_errors` is true.
 func (d *Design) TimelineMoveMany(p timeline.MoveMany) *Design {
-	return d.AddStruct("timeline.move_many", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineMoveToGroup queues "timeline.move_to_group". Move features, joints and folders into a timeline folder, or to the top level. They leave the folders they were in, and each folder must still hold one unbroken run of features. Give at least one of `features`, `joints` and `groups`. One undo step.
 func (d *Design) TimelineMoveToGroup(p timeline.MoveToGroup) *Design {
-	return d.AddStruct("timeline.move_to_group", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelinePaste queues "timeline.paste". Paste the copied features as independent copies at the timeline marker: sketches get their own dimension parameters, features their own names, and references inside the copied set point at the copies. Body transfers are left out. One undo step. With `from_design`, only sketch features are pasted, from the snapshot another design's copy left. Every key reads the same either way.
 func (d *Design) TimelinePaste(p timeline.Paste) *Design {
-	return d.AddStruct("timeline.paste", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelinePlay queues "timeline.play". Play History
 func (d *Design) TimelinePlay(p timeline.Play) *Design {
-	return d.AddStruct("timeline.play", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineRedefine queues "timeline.redefine". Rebuild a feature in place from its command and parameters, keeping its place in the timeline, its name and its folder. The feature's type can't change. Only the commands that make features are taken. When the edited feature fails to build, the call returns that error and the design is left as it was.
 func (d *Design) TimelineRedefine(p timeline.Redefine) *Design {
-	return d.AddStruct("timeline.redefine", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineRename queues "timeline.rename". Rename a feature; references to it (a sketch used by an extrude, a body name in a later feature) follow. A construction plane's name may not be an origin plane's.
 func (d *Design) TimelineRename(p timeline.Rename) *Design {
-	return d.AddStruct("timeline.rename", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineRenameGroup queues "timeline.rename_group". Rename a timeline folder (the one that holds features and joints).
 func (d *Design) TimelineRenameGroup(p timeline.RenameGroup) *Design {
-	return d.AddStruct("timeline.rename_group", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineReorder queues "timeline.reorder". Move one feature to another place in the timeline. Refused when a feature that worked would fail, unless `allow_errors` is true. A feature in a timeline folder must stay next to the others of its folder.
 func (d *Design) TimelineReorder(p timeline.Reorder) *Design {
-	return d.AddStruct("timeline.reorder", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineReorderMany queues "timeline.reorder_many". Move several features together to one place in the timeline, as one block that keeps the order the features have there. Refused when a feature that worked would fail, unless `allow_errors` is true.
 func (d *Design) TimelineReorderMany(p timeline.ReorderMany) *Design {
-	return d.AddStruct("timeline.reorder_many", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineRollTo queues "timeline.roll_to". Move the history marker right after a feature, or to a number of features from the start, or to the end: the features after it are not built, and the selection is cleared. `timeline.rollback` does the same.
 func (d *Design) TimelineRollTo(p timeline.RollTo) *Design {
-	return d.AddStruct("timeline.roll_to", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineRollToEnd queues "timeline.roll_to_end". `timeline.step_back` and `timeline.step_forward` take no parameters: the marker steps one feature from where it is now.
@@ -111,7 +111,7 @@ func (d *Design) TimelineRollToStart() *Design {
 
 // TimelineRollback queues "timeline.rollback". Move the history marker: the features after it are not built, as if rolled back, and the selection is cleared. Give `position`, the number of features to keep active (or "end"), or `feature` to put the marker right after one. `timeline.roll_to` does the same.
 func (d *Design) TimelineRollback(p timeline.Rollback) *Design {
-	return d.AddStruct("timeline.rollback", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineStepBack queues "timeline.step_back". `timeline.step_back` and `timeline.step_forward` take no parameters: the marker steps one feature from where it is now.
@@ -126,10 +126,10 @@ func (d *Design) TimelineStepForward() *Design {
 
 // TimelineSuppress queues "timeline.suppress". Suppress features (and the joints of the folders given), or bring them back, as one undo step. A suppressed feature is skipped when the design is built. Give at least one of `feature`, `features` and `groups`.
 func (d *Design) TimelineSuppress(p timeline.Suppress) *Design {
-	return d.AddStruct("timeline.suppress", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TimelineUngroup queues "timeline.ungroup". Remove timeline folders. The features, joints and folders in them stay in the timeline, and go up to the folder that held the removed one, or to the top level. Give `groups`, or `group` for one. One undo step.
 func (d *Design) TimelineUngroup(p timeline.Ungroup) *Design {
-	return d.AddStruct("timeline.ungroup", p)
+	return d.AddStruct(p.GetID(), p)
 }

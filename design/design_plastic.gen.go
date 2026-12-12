@@ -6,27 +6,27 @@ import "github.com/paulvollmer/solidcraft-go/commands/plastic"
 
 // PlasticAssignRule queues "plastic.assign_rule". Assign a plastic rule to bodies, or take theirs away. Plastic features on those bodies take the rule's draft and clearance as defaults.
 func (d *Design) PlasticAssignRule(p plastic.AssignRule) *Design {
-	return d.AddStruct("plastic.assign_rule", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PlasticBoss queues "plastic.boss". Add a boss: a round post standing on a face, for a screw, with an optional hole, draft, root fillet and ribs. It joins the body it stands on. One undo step.
 func (d *Design) PlasticBoss(p plastic.Boss) *Design {
-	return d.AddStruct("plastic.boss", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PlasticLip queues "plastic.lip". Add a lip or a groove: a band along one edge of a shelled body's rim face, raised for a lip and cut for a groove, so two halves of a case fit together. A lip joins the body and a groove cuts it. One undo step.
 func (d *Design) PlasticLip(p plastic.Lip) *Design {
-	return d.AddStruct("plastic.lip", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PlasticManageRules queues "plastic.manage_rules". Make or edit a plastic rule, make it the active rule (the one for bodies without a rule of their own), or delete it. A new rule starts from `from`; an existing one keeps the values not given. Each value is a number or an expression, and may use the design's parameters; in a rule's other values, `Thickness` is that rule's thickness.
 func (d *Design) PlasticManageRules(p plastic.ManageRules) *Design {
-	return d.AddStruct("plastic.manage_rules", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PlasticRest queues "plastic.rest". Add a rest: a pad standing on a face for another part to rest on, round or rectangular, solid or hollow. It joins the body it stands on. One undo step.
 func (d *Design) PlasticRest(p plastic.Rest) *Design {
-	return d.AddStruct("plastic.rest", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PlasticRules queues "plastic.rules". List the plastic rules (the library's and the design's), the active rule and the rules assigned to bodies. No parameters.
@@ -36,5 +36,5 @@ func (d *Design) PlasticRules() *Design {
 
 // PlasticSnapFit queues "plastic.snap_fit". Add a snap fit: a cantilever arm standing on a face with a catch at its tip, which clips into another part. It joins the body it stands on, or makes a body of its own. One undo step.
 func (d *Design) PlasticSnapFit(p plastic.SnapFit) *Design {
-	return d.AddStruct("plastic.snap_fit", p)
+	return d.AddStruct(p.GetID(), p)
 }

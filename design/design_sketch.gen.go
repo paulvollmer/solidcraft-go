@@ -6,845 +6,845 @@ import "github.com/paulvollmer/solidcraft-go/commands/sketch"
 
 // SketchArcCenterPoint queues "sketch.arc.center_point". Draw an arc round a centre, from a start point to an end point or through a sweep.
 func (d *Design) SketchArcCenterPoint(p sketch.ArcCenterPoint) *Design {
-	return d.AddStruct("sketch.arc.center_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchArcTangent queues "sketch.arc.tangent". Draw an arc that leaves the end of a line, arc or spline tangent to it, and ends at `end`, held by a tangent constraint.
 func (d *Design) SketchArcTangent(p sketch.ArcTangent) *Design {
-	return d.AddStruct("sketch.arc.tangent", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchArcThreePoint queues "sketch.arc.three_point". Draw an arc from its two ends and a point on it.
 func (d *Design) SketchArcThreePoint(p sketch.ArcThreePoint) *Design {
-	return d.AddStruct("sketch.arc.three_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchArc3d queues "sketch.arc3d". Draw an exact circular arc through three world points: it starts at `start`, bends through `through` and ends at `end`. Needs 3D Sketch on for the sketch (`sketch.options` with `sketch_3d: true`). One undo step. Three points on one line, or two that are the same point, stay the handler's to refuse.
 func (d *Design) SketchArc3d(p sketch.Arc3d) *Design {
-	return d.AddStruct("sketch.arc3d", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchAutoConstrain queues "sketch.auto_constrain". Infer the constraints the sketch's geometry nearly has (coincident points, horizontal and vertical lines, tangent joints), then dimension what is left until it is fully constrained. A constraint that removes no freedom or that the sketch could not solve with is dropped.
 func (d *Design) SketchAutoConstrain(p sketch.AutoConstrain) *Design {
-	return d.AddStruct("sketch.auto_constrain", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchAutoConstrainFromDatum queues "sketch.auto_constrain_from_datum". Auto Constrain with the position dimensions measured from a datum point instead of the origin.
 func (d *Design) SketchAutoConstrainFromDatum(p sketch.AutoConstrainFromDatum) *Design {
-	return d.AddStruct("sketch.auto_constrain_from_datum", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchAutoProject queues "sketch.auto_project". Choose whether a sketch created on a face projects that face's edges into it at once, or toggle the choice. A setting the session keeps: not an undo step.
 func (d *Design) SketchAutoProject(p sketch.AutoProject) *Design {
-	return d.AddStruct("sketch.auto_project", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchBlendCurve queues "sketch.blend_curve". Join the end points of two curves with a blend curve: a tangent spline (g1), or one Bézier that also matches the curves' curvature and more (g2 to g4).
 func (d *Design) SketchBlendCurve(p sketch.BlendCurve) *Design {
-	return d.AddStruct("sketch.blend_curve", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchBlendCurve3d queues "sketch.blend_curve3d". Join an end of one 3D curve to an end of another with one curve that is tangent to both where it meets them. The ends are those of curves drawn in the 3D sketch (3D Line, 3D Arc, 3D Spline, 3D Control Point Spline) or of model edges included in it with `sketch.include_3d`. The new curve is a 3D control point spline of four control points. Needs 3D Sketch on for the sketch (`sketch.options` with `sketch_3d: true`). One undo step.
 func (d *Design) SketchBlendCurve3d(p sketch.BlendCurve3d) *Design {
-	return d.AddStruct("sketch.blend_curve3d", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchBreak queues "sketch.break". Split a curve in two or more, at the boundaries around the pick (`at`) or at given positions (`points`). At a point where the curve ends and another curve meets, the curve gets its own end there and the two are no longer joined. One undo step.
 func (d *Design) SketchBreak(p sketch.Break) *Design {
-	return d.AddStruct("sketch.break", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchBreakLink queues "sketch.break_link". Turn linked sketch geometry into normal sketch geometry, by its link or by any of its curves and points. Give `link` or `entities`. One undo step.
 func (d *Design) SketchBreakLink(p sketch.BreakLink) *Design {
-	return d.AddStruct("sketch.break_link", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchBrush3D queues "sketch.brush_3d". Add one freehand stroke as a 3D spline, enabling 3D Sketch on the target. One undo step.
 func (d *Design) SketchBrush3D(p sketch.Brush3D) *Design {
-	return d.AddStruct("sketch.brush_3d", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCancel queues "sketch.cancel". Cancel Sketch
 func (d *Design) SketchCancel(p sketch.Cancel) *Design {
-	return d.AddStruct("sketch.cancel", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCenterline queues "sketch.centerline". Make lines centerlines (an axis: not in profiles), or ordinary lines again.
 func (d *Design) SketchCenterline(p sketch.Centerline) *Design {
-	return d.AddStruct("sketch.centerline", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchChain queues "sketch.chain". The curves joined end to end to a curve, as a double-click selects them. The design is not changed.
 func (d *Design) SketchChain(p sketch.Chain) *Design {
-	return d.AddStruct("sketch.chain", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchChamferDistanceAngle queues "sketch.chamfer.distance_angle". Cut one or several corners of two lines with a straight line that is `distance` back along `a` and meets `b` at `angle` from `a`. A point's `a` is the first of its two lines in curve order. Two lines that share no end are first brought to where they meet, as in `sketch.fillet`. Every corner is cut alike, in one undo step, and a corner that cannot be cut refuses them all.
 func (d *Design) SketchChamferDistanceAngle(p sketch.ChamferDistanceAngle) *Design {
-	return d.AddStruct("sketch.chamfer.distance_angle", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchChamferEqualDistance queues "sketch.chamfer.equal_distance". Cut one or several corners of two lines with a straight line, the same distance back along both lines. Two lines that share no end are first brought to where they meet, as in `sketch.fillet`. Every corner is cut alike, in one undo step, and a corner that cannot be cut refuses them all. A corner that dimensions or constraints measure to stays as a virtual sharp corner.
 func (d *Design) SketchChamferEqualDistance(p sketch.ChamferEqualDistance) *Design {
-	return d.AddStruct("sketch.chamfer.equal_distance", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchChamferTwoDistance queues "sketch.chamfer.two_distance". Cut one or several corners of two lines with a straight line that is `distance` back along `a` and `distance2` back along `b`. A point's `a` is the first of its two lines in curve order. Two lines that share no end are first brought to where they meet, as in `sketch.fillet`. Every corner is cut alike, in one undo step, and a corner that cannot be cut refuses them all.
 func (d *Design) SketchChamferTwoDistance(p sketch.ChamferTwoDistance) *Design {
-	return d.AddStruct("sketch.chamfer.two_distance", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCircleCenter queues "sketch.circle.center". Draw a circle from its centre and its radius or diameter.
 func (d *Design) SketchCircleCenter(p sketch.CircleCenter) *Design {
-	return d.AddStruct("sketch.circle.center", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCircleThreePoint queues "sketch.circle.three_point". Draw a circle through three points.
 func (d *Design) SketchCircleThreePoint(p sketch.CircleThreePoint) *Design {
-	return d.AddStruct("sketch.circle.three_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCircleThreeTangent queues "sketch.circle.three_tangent". Draw a circle tangent to three curves, near a point, held by three tangent constraints.
 func (d *Design) SketchCircleThreeTangent(p sketch.CircleThreeTangent) *Design {
-	return d.AddStruct("sketch.circle.three_tangent", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCircleTwoPoint queues "sketch.circle.two_point". Draw a circle from the two ends of a diameter.
 func (d *Design) SketchCircleTwoPoint(p sketch.CircleTwoPoint) *Design {
-	return d.AddStruct("sketch.circle.two_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCircleTwoTangent queues "sketch.circle.two_tangent". Draw a circle tangent to two curves, with a radius or a diameter, near a point; the radius is held by a dimension.
 func (d *Design) SketchCircleTwoTangent(p sketch.CircleTwoTangent) *Design {
-	return d.AddStruct("sketch.circle.two_tangent", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConic queues "sketch.conic". Draw a conic curve from its two ends and the apex where the tangents there meet.
 func (d *Design) SketchConic(p sketch.Conic) *Design {
-	return d.AddStruct("sketch.conic", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstrainer queues "sketch.constrainer". Apply the constraint one or two sketch entities nearly have already: horizontal or vertical for one line; for two, coincident, point on curve, collinear, parallel, perpendicular, equal, concentric or tangent, whichever the geometry is closest to.
 func (d *Design) SketchConstrainer(p sketch.Constrainer) *Design {
-	return d.AddStruct("sketch.constrainer", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintAlongAxis queues "sketch.constraint.along_axis". Make drawn 3D lines parallel to an axis.
 func (d *Design) SketchConstraintAlongAxis(p sketch.ConstraintAlongAxis) *Design {
-	return d.AddStruct("sketch.constraint.along_axis", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintCoincident queues "sketch.constraint.coincident". Make two points coincident, put a point on a curve or a sketch axis, make two lines collinear, or put one circle or arc on another (concentric and equal).
 func (d *Design) SketchConstraintCoincident(p sketch.ConstraintCoincident) *Design {
-	return d.AddStruct("sketch.constraint.coincident", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintCollinear queues "sketch.constraint.collinear". Make two lines, or a line and a sketch axis, lie on one line. Two different lines are needed.
 func (d *Design) SketchConstraintCollinear(p sketch.ConstraintCollinear) *Design {
-	return d.AddStruct("sketch.constraint.collinear", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintConcentric queues "sketch.constraint.concentric". Give two circles or arcs one centre, or put a circle's or an arc's centre on a sketch point (the origin too), in either order.
 func (d *Design) SketchConstraintConcentric(p sketch.ConstraintConcentric) *Design {
-	return d.AddStruct("sketch.constraint.concentric", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintCurvature queues "sketch.constraint.curvature". Make two curves meet with curvature continuity (G2): they must share an end point.
 func (d *Design) SketchConstraintCurvature(p sketch.ConstraintCurvature) *Design {
-	return d.AddStruct("sketch.constraint.curvature", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintEqual queues "sketch.constraint.equal". Make two curves equal (two lines the same length, two circles or arcs the same radius, two ellipses the same size), or each of a list of curves equal to the first, in one undo step.
 func (d *Design) SketchConstraintEqual(p sketch.ConstraintEqual) *Design {
-	return d.AddStruct("sketch.constraint.equal", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintFix queues "sketch.constraint.fix". Fix points and curves where they are, or release them (a curve keeps its radius too; the origin and projected geometry are left as they are; a point placed by parameter expressions is released where they come to now, as plain numbers).
 func (d *Design) SketchConstraintFix(p sketch.ConstraintFix) *Design {
-	return d.AddStruct("sketch.constraint.fix", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintHorizontal queues "sketch.constraint.horizontal". Make a line horizontal (`sketch.constraint.horizontal`) or vertical (`sketch.constraint.vertical`), or two points level (same height) or plumb (one above the other), by `line` or by `points`: as `sketch.constraint.horizontal_vertical`, with the direction set by the command instead of by `mode`.
 func (d *Design) SketchConstraintHorizontal(p sketch.ConstraintHorizontal) *Design {
-	return d.AddStruct("sketch.constraint.horizontal", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintHorizontalVertical queues "sketch.constraint.horizontal_vertical". Make a line horizontal or vertical, or two points level (same height) or plumb (one above the other), by `line` or by `points`.
 func (d *Design) SketchConstraintHorizontalVertical(p sketch.ConstraintHorizontalVertical) *Design {
-	return d.AddStruct("sketch.constraint.horizontal_vertical", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintMidpoint queues "sketch.constraint.midpoint". Tie a point to the middle of a line or of an arc (halfway along the arc, not the middle of its chord), or make two lines' middles meet (the first stays, the second moves), by `point` and `line` or by `a` and `b`.
 func (d *Design) SketchConstraintMidpoint(p sketch.ConstraintMidpoint) *Design {
-	return d.AddStruct("sketch.constraint.midpoint", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintOnPlane queues "sketch.constraint.on_plane". Hold 3D points on a plane.
 func (d *Design) SketchConstraintOnPlane(p sketch.ConstraintOnPlane) *Design {
-	return d.AddStruct("sketch.constraint.on_plane", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintParallel queues "sketch.constraint.parallel". Make two lines, or a line and a sketch axis, parallel. Two different lines are needed. In a 3D sketch, also a drawn 3D line and a plane.
 func (d *Design) SketchConstraintParallel(p sketch.ConstraintParallel) *Design {
-	return d.AddStruct("sketch.constraint.parallel", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintPerpendicular queues "sketch.constraint.perpendicular". Make two lines, or a line and a sketch axis, perpendicular. Two different lines are needed.
 func (d *Design) SketchConstraintPerpendicular(p sketch.ConstraintPerpendicular) *Design {
-	return d.AddStruct("sketch.constraint.perpendicular", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintPierce queues "sketch.constraint.pierce". Hold a point of the sketch being edited where a curve of an earlier sketch crosses this sketch's plane (a Pierce constraint). The point follows the curve when that sketch changes.
 func (d *Design) SketchConstraintPierce(p sketch.ConstraintPierce) *Design {
-	return d.AddStruct("sketch.constraint.pierce", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintPolygon queues "sketch.constraint.polygon". Make a closed chain of lines a regular polygon: the sides equal and every corner on one (construction) circle, which is added.
 func (d *Design) SketchConstraintPolygon(p sketch.ConstraintPolygon) *Design {
-	return d.AddStruct("sketch.constraint.polygon", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintSymmetry queues "sketch.constraint.symmetry". Make two points, two lines or two circles or arcs mirror images about a line or a sketch axis (`line`), or about a point (`point`): each pair then joined by a construction line that the point is the middle of.
 func (d *Design) SketchConstraintSymmetry(p sketch.ConstraintSymmetry) *Design {
-	return d.AddStruct("sketch.constraint.symmetry", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintTangent queues "sketch.constraint.tangent". Make two curves, a curve and a sketch axis, or a curve's end point and another curve, tangent. Two different curves are needed.
 func (d *Design) SketchConstraintTangent(p sketch.ConstraintTangent) *Design {
-	return d.AddStruct("sketch.constraint.tangent", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstraintVertical queues "sketch.constraint.vertical". Make a line horizontal (`sketch.constraint.horizontal`) or vertical (`sketch.constraint.vertical`), or two points level (same height) or plumb (one above the other), by `line` or by `points`: as `sketch.constraint.horizontal_vertical`, with the direction set by the command instead of by `mode`.
 func (d *Design) SketchConstraintVertical(p sketch.ConstraintVertical) *Design {
-	return d.AddStruct("sketch.constraint.vertical", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstruction queues "sketch.construction". Switch curves and points between normal and construction. The selection switches together (a slot or polygon as a whole): to construction unless all of it already is. Projected curves may switch too. A centerline that becomes construction stops being a centerline, and a normal line is a finite one. A construction point is reference geometry that features reading a sketch's points (a Hole from the whole sketch) leave out. One undo step.
 func (d *Design) SketchConstruction(p sketch.Construction) *Design {
-	return d.AddStruct("sketch.construction", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstructionLine queues "sketch.construction_line". Create a reference line in the active sketch: infinite, or a segment of a given length.
 func (d *Design) SketchConstructionLine(p sketch.ConstructionLine) *Design {
-	return d.AddStruct("sketch.construction_line", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstructionLineAngle queues "sketch.construction_line.angle". Create a reference line in the active sketch: infinite, or a segment of a given length.
 func (d *Design) SketchConstructionLineAngle(p sketch.ConstructionLineAngle) *Design {
-	return d.AddStruct("sketch.construction_line.angle", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstructionLineBisector queues "sketch.construction_line.bisector". Create a reference line in the active sketch: infinite, or a segment of a given length.
 func (d *Design) SketchConstructionLineBisector(p sketch.ConstructionLineBisector) *Design {
-	return d.AddStruct("sketch.construction_line.bisector", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstructionLineHorizontal queues "sketch.construction_line.horizontal". Create a reference line in the active sketch: infinite, or a segment of a given length.
 func (d *Design) SketchConstructionLineHorizontal(p sketch.ConstructionLineHorizontal) *Design {
-	return d.AddStruct("sketch.construction_line.horizontal", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstructionLineParallel queues "sketch.construction_line.parallel". Create a reference line in the active sketch: infinite, or a segment of a given length.
 func (d *Design) SketchConstructionLineParallel(p sketch.ConstructionLineParallel) *Design {
-	return d.AddStruct("sketch.construction_line.parallel", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstructionLinePerpendicular queues "sketch.construction_line.perpendicular". Create a reference line in the active sketch: infinite, or a segment of a given length.
 func (d *Design) SketchConstructionLinePerpendicular(p sketch.ConstructionLinePerpendicular) *Design {
-	return d.AddStruct("sketch.construction_line.perpendicular", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstructionLineTangentAt queues "sketch.construction_line.tangent_at". Create a reference line in the active sketch: infinite, or a segment of a given length.
 func (d *Design) SketchConstructionLineTangentAt(p sketch.ConstructionLineTangentAt) *Design {
-	return d.AddStruct("sketch.construction_line.tangent_at", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstructionLineTangentExternal queues "sketch.construction_line.tangent_external". Create a reference line in the active sketch: infinite, or a segment of a given length.
 func (d *Design) SketchConstructionLineTangentExternal(p sketch.ConstructionLineTangentExternal) *Design {
-	return d.AddStruct("sketch.construction_line.tangent_external", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstructionLineTangentTwo queues "sketch.construction_line.tangent_two". Create a reference line in the active sketch: infinite, or a segment of a given length.
 func (d *Design) SketchConstructionLineTangentTwo(p sketch.ConstructionLineTangentTwo) *Design {
-	return d.AddStruct("sketch.construction_line.tangent_two", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchConstructionLineVertical queues "sketch.construction_line.vertical". Create a reference line in the active sketch: infinite, or a segment of a given length.
 func (d *Design) SketchConstructionLineVertical(p sketch.ConstructionLineVertical) *Design {
-	return d.AddStruct("sketch.construction_line.vertical", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCopy queues "sketch.copy". Copy sketch curves and points, with the constraints and dimensions among them, to the sketch clipboard. The design is unchanged.
 func (d *Design) SketchCopy(p sketch.Copy) *Design {
-	return d.AddStruct("sketch.copy", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCreate queues "sketch.create". The keys of a `sketch.create` call.
 func (d *Design) SketchCreate(p sketch.Create) *Design {
-	return d.AddStruct("sketch.create", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCreate3d queues "sketch.create3d". Start a 3D sketch with no plane to choose: a new sketch with 3D Sketch on, opened for editing, so `sketch.line3d`, `sketch.spline3d`, `sketch.arc3d` and `sketch.point3d` draw in it at once. The sketch rests on the XY origin plane of the active component, and its curves may leave that plane. One undo step.
 func (d *Design) SketchCreate3d(p sketch.Create3d) *Design {
-	return d.AddStruct("sketch.create3d", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCrosshairs queues "sketch.crosshairs". `sketch.crosshairs`: a fixed horizontal and vertical construction line through the sketch's origin (#22234).
 func (d *Design) SketchCrosshairs(p sketch.Crosshairs) *Design {
-	return d.AddStruct("sketch.crosshairs", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchCut queues "sketch.cut". Copy sketch curves and points as `sketch.copy` does, then delete them, in one undo step.
 func (d *Design) SketchCut(p sketch.Cut) *Design {
-	return d.AddStruct("sketch.cut", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchDelete queues "sketch.delete". Delete curves, points and constraints (dimensions too) from a sketch, by id; a sketch's wires and linked geometry too. The sketch origin cannot be deleted. One undo step.
 func (d *Design) SketchDelete(p sketch.Delete) *Design {
-	return d.AddStruct("sketch.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchDetachPoint queues "sketch.detach_point". Detach a sketch curve from a shared or coincident point, placing its detached endpoint at an optional 2D offset so the curve can be dragged independently.
 func (d *Design) SketchDetachPoint(p sketch.DetachPoint) *Design {
-	return d.AddStruct("sketch.detach_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchDimension queues "sketch.dimension". Dimension one or two sketch entities: a length, distance, radius, diameter, angle or ellipse half-axis, driving the sketch (it adds a parameter) or only measuring (`driven: true`). The kind follows from the entities, `type` and where `text_at` is. One undo step.
 func (d *Design) SketchDimension(p sketch.Dimension) *Design {
-	return d.AddStruct("sketch.dimension", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchDimensionText queues "sketch.dimension_text". Move the text of a dimension to a position in the sketch, or back to its default place. The text is kept relative to the dimension, so it follows the dimension when the sketch changes. One undo step.
 func (d *Design) SketchDimensionText(p sketch.DimensionText) *Design {
-	return d.AddStruct("sketch.dimension_text", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchDimensionTolerance queues "sketch.dimension_tolerance". Set, change or clear a sketch dimension's tolerance, its role and its count (RFC 0025), without typing its value again. One undo step.
 func (d *Design) SketchDimensionTolerance(p sketch.DimensionTolerance) *Design {
-	return d.AddStruct("sketch.dimension_tolerance", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchDrag queues "sketch.drag". Drag a sketch point or curve from where it was grabbed to a position: points and the material point grabbed on a line move toward it within the design constraints, and when exact placement is impossible, bounded feasible steps minimize the cursor distance. Splines slide by `to` minus `from`; a circle or arc grabbed on its edge takes the radius to `to`. Long moves keep the solution branch, and arcs cannot sweep through their starts. With `live: true` (one frame of a drag; such calls are not checked against this schema yet), later features stay stale until `sketch.drag_end`, and `dof` stays from before the drag.
 func (d *Design) SketchDrag(p sketch.Drag) *Design {
-	return d.AddStruct("sketch.drag", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchDragEnd queues "sketch.drag_end". End a drag made of `sketch.drag` frames with `live: true`: add the constraint it let go on (not kept if it over-constrains the sketch), then evaluate the whole model once. Returns the constraint's result and the sketch's solved state and degrees of freedom. It reads only the design, not the evaluated model.
 func (d *Design) SketchDragEnd(p sketch.DragEnd) *Design {
-	return d.AddStruct("sketch.drag_end", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchDrawDimensioned queues "sketch.draw.dimensioned". Draw a shape and dimension it in one undo step. `command` names the sketch creator and `params` its parameters; `dimensions` gives the sizes to place, by role, as driving dimensions. With `as_drawn` every other size of the shape is placed at its size as drawn (a size the sketch already determines is left out); with `locate` the shape is then placed from the sketch origin with horizontal and vertical distances, only where each takes freedom away. Either one makes `dimensions` optional. A size the sketch already has is placed as a driven (reference) dimension rather than refused.
 func (d *Design) SketchDrawDimensioned(p sketch.DrawDimensioned) *Design {
-	return d.AddStruct("sketch.draw.dimensioned", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchDrawingBounds queues "sketch.drawing_bounds". How big a drawing is in its own file, to size it before inserting it: the drawing is read as `sketch.insert_dxf` and `sketch.insert_svg` read it, and its bounds are the answer. Nothing is added to a sketch, so it needs no sketch and changes nothing.
 func (d *Design) SketchDrawingBounds(p sketch.DrawingBounds) *Design {
-	return d.AddStruct("sketch.drawing_bounds", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchEdit queues "sketch.edit". Edit Sketch
 func (d *Design) SketchEdit(p sketch.Edit) *Design {
-	return d.AddStruct("sketch.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchEditInk queues "sketch.edit_ink". Set the width, sRGB color, or both on the selected strokes.
 func (d *Design) SketchEditInk(p sketch.EditInk) *Design {
-	return d.AddStruct("sketch.edit_ink", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchEditText queues "sketch.edit_text". Change texts: one by `link` (or `entity`, one of its curves) with the keys to change, or several at once by `edits`, the design rebuilt once, all or nothing. What is left out stays; a number replaces an expression, and so does moving the text. With `edits`, the other keys of the call (but `live`) are not read.
 func (d *Design) SketchEditText(p sketch.EditText) *Design {
-	return d.AddStruct("sketch.edit_text", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchEllipse queues "sketch.ellipse". Draw an ellipse from its centre, the end of its major axis and its minor radius or a point on its minor side. By default it also gets its major and minor axes as construction lines, held by midpoint, perpendicular and point-on-curve constraints.
 func (d *Design) SketchEllipse(p sketch.Ellipse) *Design {
-	return d.AddStruct("sketch.ellipse", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchEquationCurve queues "sketch.equation_curve". Draw a curve from formulas: x(t) and y(t) over a range of t, or y = f(x) over a range of x; with a `z` formula, a 3D curve of x(t), y(t) and z(t).
 func (d *Design) SketchEquationCurve(p sketch.EquationCurve) *Design {
-	return d.AddStruct("sketch.equation_curve", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchEquationCurveEdit queues "sketch.equation_curve.edit". Change an equation curve's formulas, range or tolerance.
 func (d *Design) SketchEquationCurveEdit(p sketch.EquationCurveEdit) *Design {
-	return d.AddStruct("sketch.equation_curve.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchEraseInk queues "sketch.erase_ink". Strokes to erase in one undo step.
 func (d *Design) SketchEraseInk(p sketch.EraseInk) *Design {
-	return d.AddStruct("sketch.erase_ink", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchExportDxf queues "sketch.export_dxf". Save a sketch's curves as an ASCII DXF: to the file `path`, or, without it, as text in the reply. Construction curves are left out; without `curves`, splines and other curves are written as line segments.
 func (d *Design) SketchExportDxf(p sketch.ExportDxf) *Design {
-	return d.AddStruct("sketch.export_dxf", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchExportSvg queues "sketch.export_svg". Save a sketch as an SVG drawing at its real size: to the file `path`, or, without it, as text in the reply. The file's `width` and `height` carry the unit and its `viewBox` is the same size without one, so it opens 1:1. Each closed profile is one closed path with its holes as further sub-paths; circles, arcs and lines stay what they are and other curves are written as line segments. Construction curves are left out.
 func (d *Design) SketchExportSvg(p sketch.ExportSvg) *Design {
-	return d.AddStruct("sketch.export_svg", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchExtend queues "sketch.extend". Extend a line or arc to the nearest curve in its way (`curve` and `at`), or grow two lines or arcs until they meet and join them there (`curves`). A line with nothing in its way runs on to the reach the preview shows; an arc grows along its circle and closes into a whole circle when nothing stops it. One undo step.
 func (d *Design) SketchExtend(p sketch.Extend) *Design {
-	return d.AddStruct("sketch.extend", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchFillet queues "sketch.fillet". Round one or several corners of a sketch with an arc of one radius, tangent to both curves. The corner is two lines, or a line and an arc, or two arcs, that meet at a point. Two lines that share no end are first brought to where they meet (the nearer end of a line that stops short moves there, and a line that runs past is cut there, losing its shorter piece). Two circles given as `a` and `b` that cross are cut there alike, each losing its shorter piece, and both crossings are rounded. With several corners the first arc carries the radius dimension and the rest are equal to it. A corner that dimensions or constraints measure to stays as a virtual sharp corner on both curves' extensions. An ellipse's axis line is never a side of a corner. One undo step.
 func (d *Design) SketchFillet(p sketch.Fillet) *Design {
-	return d.AddStruct("sketch.fillet", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchFinish queues "sketch.finish". Finish Sketch
 func (d *Design) SketchFinish(p sketch.Finish) *Design {
-	return d.AddStruct("sketch.finish", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchFinishAutoConstrain queues "sketch.finish_auto_constrain". Auto Constrain, then Finish Sketch: the sketch is closed when it is done.
 func (d *Design) SketchFinishAutoConstrain(p sketch.FinishAutoConstrain) *Design {
-	return d.AddStruct("sketch.finish_auto_constrain", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchFitCurvesToSection queues "sketch.fit_curves_to_section". Fit lines and arcs to the section of a mesh or solid body with the sketch plane, and add them to the active sketch as normal (unlinked) geometry. One undo step.
 func (d *Design) SketchFitCurvesToSection(p sketch.FitCurvesToSection) *Design {
-	return d.AddStruct("sketch.fit_curves_to_section", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchFreezeLink queues "sketch.freeze_link". The links a link command works on, in the sketch being edited or the one named. Give `link`, `links` or `entities` (any of them together).
 func (d *Design) SketchFreezeLink(p sketch.FreezeLink) *Design {
-	return d.AddStruct("sketch.freeze_link", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchGlyphs queues "sketch.glyphs". List every constraint of a sketch with where its glyph is drawn (sketch coordinates), what it is and whether it fails or is redundant, with the sketch's freedom. Changes nothing.
 func (d *Design) SketchGlyphs(p sketch.Glyphs) *Design {
-	return d.AddStruct("sketch.glyphs", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchGroupClose queues "sketch.group.close". Close the group open for editing its contents: its new shape is captured into the same group, relative to its axis, which did not move. The curves drawn while it was open join it, and the constraints wholly inside it are held again.
 func (d *Design) SketchGroupClose(p sketch.GroupClose) *Design {
-	return d.AddStruct("sketch.group.close", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchGroupMake queues "sketch.group.make". Make a group of sketch curves: they keep their shape relative to each other while the group moves and turns as one (and scales, with scale free). A construction line, the group's axis, is added: its start is the group origin. Coincident on the origin places the group; parallel, perpendicular or an angle on the axis turns it. Nothing moves. The constraints wholly inside the curves are held: kept, not solved, until the group is ungrouped.
 func (d *Design) SketchGroupMake(p sketch.GroupMake) *Design {
-	return d.AddStruct("sketch.group.make", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchGroupOpen queues "sketch.group.open". Open a group to edit its contents in place, without ungrouping it: it stays where it is (its axis, and everything outside it, is held where it is while it is open), the constraints it holds drive again, and its curves can be changed with every sketch tool. Curves drawn while it is open join it when it closes. Another open group is closed first.
 func (d *Design) SketchGroupOpen(p sketch.GroupOpen) *Design {
-	return d.AddStruct("sketch.group.open", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchGroupProperties queues "sketch.group.properties". Change a group and capture its shape again from where its curves are now: its scale, its name and its members. The constraints wholly inside the new members are held, except those that drove while the group existed. Whether the constraints it holds are drawn can be changed on its own, without capturing its shape again.
 func (d *Design) SketchGroupProperties(p sketch.GroupProperties) *Design {
-	return d.AddStruct("sketch.group.properties", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchGroupUngroup queues "sketch.group.ungroup". Turn a group back into plain geometry, its axis staying as a plain construction line. Its held constraints that hold where the geometry is now drive again, a free group's dimensions that are plain numbers first scaled to its size; the others are removed.
 func (d *Design) SketchGroupUngroup(p sketch.GroupUngroup) *Design {
-	return d.AddStruct("sketch.group.ungroup", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchInclude3D queues "sketch.include_3d". Include model edges, faces, vertices, and other sketches' curves and points in the active sketch as linked geometry; references off the sketch plane stay in 3D space. Takes the references of `sketch.project`, and always keeps the link. One undo step.
 func (d *Design) SketchInclude3D(p sketch.Include3D) *Design {
-	return d.AddStruct("sketch.include_3d", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchInfinite queues "sketch.infinite". Make lines infinite lines (construction geometry drawn across the whole view through the line's two points), or ordinary lines again.
 func (d *Design) SketchInfinite(p sketch.Infinite) *Design {
-	return d.AddStruct("sketch.infinite", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchInsertAirfoil queues "sketch.insert_airfoil". Insert an airfoil coordinate file (.dat, Selig or Lednicer) into a sketch as one fit point spline through every point of the file, at the chord given, with a line across an open trailing edge: the active sketch, or a new one when none is being edited. Give the file as `path` or as `text`. One undo step.
 func (d *Design) SketchInsertAirfoil(p sketch.InsertAirfoil) *Design {
-	return d.AddStruct("sketch.insert_airfoil", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchInsertDxf queues "sketch.insert_dxf". Insert a DXF drawing into a sketch as curves: the active sketch, or a new one when none is being edited. Give the drawing as `path` (an ASCII or a binary DXF file) or as `text` (ASCII DXF). Blocks are expanded. It can be sized, turned and placed. Text in the drawing becomes sketch text. One undo step.
 func (d *Design) SketchInsertDxf(p sketch.InsertDxf) *Design {
-	return d.AddStruct("sketch.insert_dxf", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchInsertSvg queues "sketch.insert_svg". Insert an SVG drawing into a sketch as curves: the active sketch, or a new one when none is being edited. Give the drawing as `path` or as `text`. It can be sized, turned and placed. Text in the drawing becomes sketch text. One undo step.
 func (d *Design) SketchInsertSvg(p sketch.InsertSvg) *Design {
-	return d.AddStruct("sketch.insert_svg", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchInspect queues "sketch.inspect". Read a sketch: its curves, points, constraints, profiles, links and 3D curves, with what is determined and what is not. Read-only.
 func (d *Design) SketchInspect(p sketch.Inspect) *Design {
-	return d.AddStruct("sketch.inspect", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchIntersect queues "sketch.intersect". Intersect the sketch plane with model bodies, faces, edges and other sketches' curves, and bring the section curves (or points) into the active sketch as linked reference geometry. One undo step.
 func (d *Design) SketchIntersect(p sketch.Intersect) *Design {
-	return d.AddStruct("sketch.intersect", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchIntersectionCurve queues "sketch.intersection_curve". Add where two pieces of model geometry meet to the active sketch, as a linked 3D curve. One undo step.
 func (d *Design) SketchIntersectionCurve(p sketch.IntersectionCurve) *Design {
-	return d.AddStruct("sketch.intersection_curve", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchIsoparametricCurve queues "sketch.isoparametric_curve". Add the curve of constant u or v through a point of a face to the active sketch, as a linked 3D curve. One undo step.
 func (d *Design) SketchIsoparametricCurve(p sketch.IsoparametricCurve) *Design {
-	return d.AddStruct("sketch.isoparametric_curve", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchLine queues "sketch.line". Draw a line through two or more points, or a closed polyline.
 func (d *Design) SketchLine(p sketch.Line) *Design {
-	return d.AddStruct("sketch.line", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchLineMidpoint queues "sketch.line.midpoint". Make a line through a midpoint: the line's middle is `mid` and one end is `end`, the other is the mirror image, held by a midpoint constraint.
 func (d *Design) SketchLineMidpoint(p sketch.LineMidpoint) *Design {
-	return d.AddStruct("sketch.line.midpoint", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchLine3d queues "sketch.line3d". Draw 3D lines through world points, one line per segment, joined end to end. Needs 3D Sketch on for the sketch (`sketch.options` with `sketch_3d: true`). One undo step.
 func (d *Design) SketchLine3d(p sketch.Line3d) *Design {
-	return d.AddStruct("sketch.line3d", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchLinkVisibility queues "sketch.link_visibility". Show or hide links. Hidden links aren't drawn or picked; they still bound profiles, keep their constraints and follow their sources. Give `link`, `links` or `entities`.
 func (d *Design) SketchLinkVisibility(p sketch.LinkVisibility) *Design {
-	return d.AddStruct("sketch.link_visibility", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchLooseEnds queues "sketch.loose_ends". The ends of a sketch's profile curves (not construction, projected or text curves) that can make a profile fail.
 func (d *Design) SketchLooseEnds(p sketch.LooseEnds) *Design {
-	return d.AddStruct("sketch.loose_ends", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchLooseEndsTie queues "sketch.loose_ends.tie". Tie each untied end to what it touches: coincident with another curve's end, or on another curve. One undo step.
 func (d *Design) SketchLooseEndsTie(p sketch.LooseEndsTie) *Design {
-	return d.AddStruct("sketch.loose_ends.tie", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchMergeLines queues "sketch.merge_lines". Merge lines joined end to end on one straight line into one line.
 func (d *Design) SketchMergeLines(p sketch.MergeLines) *Design {
-	return d.AddStruct("sketch.merge_lines", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchMirror queues "sketch.mirror". Mirror sketch curves and points across a line, as new copies, and add symmetry constraints between each point and its copy (a point on the line stays one point, held on it). Circles copied are made equal to their originals. One undo step.
 func (d *Design) SketchMirror(p sketch.Mirror) *Design {
-	return d.AddStruct("sketch.mirror", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchMove queues "sketch.move". Move, turn or copy sketch curves and points: turned by `angle` about `center`, then moved by `translate`. A rotation turns the constraints tied to the sketch axes when all their geometry moves (horizontal and vertical relations and dimensions swap at odd quarter turns and stay at half turns, line angles turn with the line) and removes the horizontal and vertical ones that cannot hold at other angles. Picking a text outline or linked point moves its whole text source once, and copies of text stay editable. One undo step.
 func (d *Design) SketchMove(p sketch.Move) *Design {
-	return d.AddStruct("sketch.move", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchMove3d queues "sketch.move3d". Move one fit point of a drawn 3D curve or point, or a point on the sketch plane, to a world point or by a world offset. The points joined to it move too. One undo step.
 func (d *Design) SketchMove3d(p sketch.Move3d) *Design {
-	return d.AddStruct("sketch.move3d", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchMoveInk queues "sketch.move_ink". Move or rotate one or more finished 3D Brush strokes in world coordinates.
 func (d *Design) SketchMoveInk(p sketch.MoveInk) *Design {
-	return d.AddStruct("sketch.move_ink", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchMovePoint queues "sketch.move_point". Move a sketch point to a position and solve the sketch within its constraints: the point goes as far toward it as they allow. One undo step.
 func (d *Design) SketchMovePoint(p sketch.MovePoint) *Design {
-	return d.AddStruct("sketch.move_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchMovePoints queues "sketch.move_points". Move several sketch points, each to its own target, in one edit (one undo step), and solve the sketch within its constraints: every point goes as far toward its target as they allow. A point that parameters place is refused, naming them.
 func (d *Design) SketchMovePoints(p sketch.MovePoints) *Design {
-	return d.AddStruct("sketch.move_points", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchOffset queues "sketch.offset". Offset a chain of sketch curves by a distance, as new curves driven by one dimension (a parameter, `param`). The chain is the connected curves through the ones picked (`chain`). A corner is trimmed back to the crossing when the offset runs past it, and extended until the offset curves intersect when the corner falls short. Each side is its own offset association, listed in the reply's `sides`. One undo step.
 func (d *Design) SketchOffset(p sketch.Offset) *Design {
-	return d.AddStruct("sketch.offset", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchOffsetBreak queues "sketch.offset.break". Break the association of an offset: its curves stay as ordinary geometry, with their points free to edit, and the dimension that drove them goes. Downstream features that used the offset's boundary keep that exact boundary. One undo step.
 func (d *Design) SketchOffsetBreak(p sketch.OffsetBreak) *Design {
-	return d.AddStruct("sketch.offset.break", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchOptions queues "sketch.options". Show or hide what a sketch's palette shows, and read the options. Without any option, only reads them. Changing an option is one undo step.
 func (d *Design) SketchOptions(p sketch.Options) *Design {
-	return d.AddStruct("sketch.options", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchPaste queues "sketch.paste". Paste what was copied into a sketch, with its constraints and dimensions, in one undo step. The pasted geometry is selected. Without `at` or `translate`, it goes a step away from the original in its own sketch (further each time), and at the same coordinates in another.
 func (d *Design) SketchPaste(p sketch.Paste) *Design {
-	return d.AddStruct("sketch.paste", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchPasteInk queues "sketch.paste_ink". Paste Strokes
 func (d *Design) SketchPasteInk(p sketch.PasteInk) *Design {
-	return d.AddStruct("sketch.paste_ink", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchPatternCircular queues "sketch.pattern.circular". Make copies of sketch curves and points evenly round a centre, as an associative pattern: the copies follow the originals, and the pattern keeps its own constraints. The quantity includes the original. With `pattern`, edit the pattern that id names instead of making a new one: keys left out keep their values, surviving instance ids are kept, and the pattern's type cannot change. A changed `entities` list rebuilds every copy with fresh ids. One undo step.
 func (d *Design) SketchPatternCircular(p sketch.PatternCircular) *Design {
-	return d.AddStruct("sketch.pattern.circular", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchPatternRectangular queues "sketch.pattern.rectangular". Make copies of sketch curves and points in a grid, as an associative pattern: one row along `direction` (or `dir`) and, with `count2`, more rows along `direction2` (or `dir2`). The copies follow the originals, and the pattern keeps its own constraints. Quantities include the original, at most 500 copies in all; a negative spacing reverses its direction. With `pattern`, edit the pattern that id names instead of making a new one: keys left out keep their values, surviving instance ids are kept, and the pattern's type cannot change. A changed `entities` list rebuilds every copy with fresh ids. One undo step.
 func (d *Design) SketchPatternRectangular(p sketch.PatternRectangular) *Design {
-	return d.AddStruct("sketch.pattern.rectangular", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchPoint queues "sketch.point". Add a point to the sketch, or a point made by a snap that holds it.
 func (d *Design) SketchPoint(p sketch.Point) *Design {
-	return d.AddStruct("sketch.point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchPointDivide queues "sketch.point.divide". Place points that divide curves into pieces of equal length.
 func (d *Design) SketchPointDivide(p sketch.PointDivide) *Design {
-	return d.AddStruct("sketch.point.divide", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchPoint3d queues "sketch.point3d". Draw a 3D point at a world point. Needs 3D Sketch on for the sketch (`sketch.options` with `sketch_3d: true`). One undo step.
 func (d *Design) SketchPoint3d(p sketch.Point3d) *Design {
-	return d.AddStruct("sketch.point3d", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchPolygonCircumscribed queues "sketch.polygon.circumscribed". Draw a regular polygon whose sides touch a circle round its centre.
 func (d *Design) SketchPolygonCircumscribed(p sketch.PolygonCircumscribed) *Design {
-	return d.AddStruct("sketch.polygon.circumscribed", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchPolygonEdge queues "sketch.polygon.edge". Draw a regular polygon from one of its sides: the polygon lies to the left of the side from `p0` to `p1`.
 func (d *Design) SketchPolygonEdge(p sketch.PolygonEdge) *Design {
-	return d.AddStruct("sketch.polygon.edge", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchPolygonInscribed queues "sketch.polygon.inscribed". Draw a regular polygon whose corners lie on a circle round its centre.
 func (d *Design) SketchPolygonInscribed(p sketch.PolygonInscribed) *Design {
-	return d.AddStruct("sketch.polygon.inscribed", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchProject queues "sketch.project". Bring model edges, faces, bodies, other sketches' curves and points, the origin, an axis or a plane into the active sketch as linked reference geometry: fixed, drawn purple and updated when the upstream geometry changes. What the sketch already shows (the border of its face, an edge projected before) is skipped and listed in `already_projected`; a call that adds nothing is refused. One undo step.
 func (d *Design) SketchProject(p sketch.Project) *Design {
-	return d.AddStruct("sketch.project", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchProjectToSurface queues "sketch.project_to_surface". Project curves of other sketches along the active sketch's normal onto a face of the model, as linked 3D curves. One undo step.
 func (d *Design) SketchProjectToSurface(p sketch.ProjectToSurface) *Design {
-	return d.AddStruct("sketch.project_to_surface", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchRectangleCenter queues "sketch.rectangle.center". Draw an axis-aligned rectangle from its centre and one corner, with construction diagonals that hold the centre.
 func (d *Design) SketchRectangleCenter(p sketch.RectangleCenter) *Design {
-	return d.AddStruct("sketch.rectangle.center", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchRectangleEdgeCenter queues "sketch.rectangle.edge_center". Draw a rectangle from the middle of one edge and a corner of the opposite edge (#4798). The edge can run in any direction; the middle stays at the middle of its edge.
 func (d *Design) SketchRectangleEdgeCenter(p sketch.RectangleEdgeCenter) *Design {
-	return d.AddStruct("sketch.rectangle.edge_center", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchRectangleRounded queues "sketch.rectangle.rounded". Draw an axis-aligned rectangle from two opposite corners, its four corners rounded alike, as one undo step.
 func (d *Design) SketchRectangleRounded(p sketch.RectangleRounded) *Design {
-	return d.AddStruct("sketch.rectangle.rounded", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchRectangleThreePoint queues "sketch.rectangle.three_point". Draw a rectangle from one edge and a point on the opposite edge, at any angle.
 func (d *Design) SketchRectangleThreePoint(p sketch.RectangleThreePoint) *Design {
-	return d.AddStruct("sketch.rectangle.three_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchRectangleTwoPoint queues "sketch.rectangle.two_point". Draw an axis-aligned rectangle from two opposite corners.
 func (d *Design) SketchRectangleTwoPoint(p sketch.RectangleTwoPoint) *Design {
-	return d.AddStruct("sketch.rectangle.two_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchRedefine queues "sketch.redefine". Move a sketch to another plane, keeping its geometry and its dimension names: an origin or construction plane, an explicit plane, or a planar face of the model. A face it follows is refused where the sketch's own geometry would depend on later features. One undo step.
 func (d *Design) SketchRedefine(p sketch.Redefine) *Design {
-	return d.AddStruct("sketch.redefine", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchReferences queues "sketch.references". List a sketch's references (projected, intersected and included geometry) with their source, the placement they read and their status. Read-only.
 func (d *Design) SketchReferences(p sketch.References) *Design {
-	return d.AddStruct("sketch.references", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchRemoveLink queues "sketch.remove_link". The links a link command works on, in the sketch being edited or the one named. Give `link`, `links` or `entities` (any of them together).
 func (d *Design) SketchRemoveLink(p sketch.RemoveLink) *Design {
-	return d.AddStruct("sketch.remove_link", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchRepairLink queues "sketch.repair_link". Point a link of the sketch being edited at a new source. Its curves and points keep their ids, and the constraints on them, where the new geometry has the same shape.
 func (d *Design) SketchRepairLink(p sketch.RepairLink) *Design {
-	return d.AddStruct("sketch.repair_link", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchReplace queues "sketch.replace". Replace the contents of a sketch with a copy of another sketch's, in one undo step. The sketch keeps its plane, its place in the timeline and the features built on it. Its new curves and points get new ids, so a feature that names an old curve or point (such as an extrude side face `<Extrude>:side:l6`) must be reselected, unless `keep_ids` is true.
 func (d *Design) SketchReplace(p sketch.Replace) *Design {
-	return d.AddStruct("sketch.replace", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchResumeLink queues "sketch.resume_link". The links a link command works on, in the sketch being edited or the one named. Give `link`, `links` or `entities` (any of them together).
 func (d *Design) SketchResumeLink(p sketch.ResumeLink) *Design {
-	return d.AddStruct("sketch.resume_link", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchScale queues "sketch.scale". Scale sketch curves and points about a base point. Circles and arcs scale their radii; a fixed or projected point cannot move. One undo step.
 func (d *Design) SketchScale(p sketch.Scale) *Design {
-	return d.AddStruct("sketch.scale", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchScaleInk queues "sketch.scale_ink". Uniform scale about the center of the selected strokes.
 func (d *Design) SketchScaleInk(p sketch.ScaleInk) *Design {
-	return d.AddStruct("sketch.scale_ink", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSetColor queues "sketch.set_color". Give a sketch a colour of its own, or take it away (#18115). While the sketch is not being edited, its finished curves take the colour in the view and its icon in the Timeline and Browser is drawn in it; projected, lost, construction, centreline and locked curves, and every curve while the sketch is edited, keep the theme's colours. The colour is saved with the design and nothing is evaluated again. One undo step.
 func (d *Design) SketchSetColor(p sketch.SetColor) *Design {
-	return d.AddStruct("sketch.set_color", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSlotArcCenter queues "sketch.slot.arc_center". Draw a slot along an arc from its centre, the start of its centre arc and its end or sweep. Returns `centre_arc`: the construction arc along the slot's middle.
 func (d *Design) SketchSlotArcCenter(p sketch.SlotArcCenter) *Design {
-	return d.AddStruct("sketch.slot.arc_center", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSlotArcThreePoint queues "sketch.slot.arc_three_point". Draw a slot along an arc through three points on its centre arc. Returns `centre_arc`: the construction arc along the slot's middle.
 func (d *Design) SketchSlotArcThreePoint(p sketch.SlotArcThreePoint) *Design {
-	return d.AddStruct("sketch.slot.arc_three_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSlotCenterPoint queues "sketch.slot.center_point". Draw a slot from its centre and the centre of one end arc; the other end is the mirror image. Four tangent constraints and an equal one hold it.
 func (d *Design) SketchSlotCenterPoint(p sketch.SlotCenterPoint) *Design {
-	return d.AddStruct("sketch.slot.center_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSlotCenterToCenter queues "sketch.slot.center_to_center". Draw a slot from the centres of its two round ends and its width.
 func (d *Design) SketchSlotCenterToCenter(p sketch.SlotCenterToCenter) *Design {
-	return d.AddStruct("sketch.slot.center_to_center", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSlotOverall queues "sketch.slot.overall". Draw a slot from the two ends of its whole length and its width.
 func (d *Design) SketchSlotOverall(p sketch.SlotOverall) *Design {
-	return d.AddStruct("sketch.slot.overall", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSnap queues "sketch.snap". What a click at a point in the sketch being edited would snap to or infer, best first: a point, a line's midpoint, a point on a curve, and horizontal or vertical alignment with the previous click. Changes nothing.
 func (d *Design) SketchSnap(p sketch.Snap) *Design {
-	return d.AddStruct("sketch.snap", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSolve queues "sketch.solve". Report a sketch's solver status and degrees of freedom, as last evaluated. The design is not changed.
 func (d *Design) SketchSolve(p sketch.Solve) *Design {
-	return d.AddStruct("sketch.solve", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSplineControlKnots queues "sketch.spline.control_knots". Draw a control point spline with its own knots and weights (`sketch.spline.control_knots`): the clamped B-spline of `degree` over its points, with exactly the knots it is given (#19524).
 func (d *Design) SketchSplineControlKnots(p sketch.SplineControlKnots) *Design {
-	return d.AddStruct("sketch.spline.control_knots", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSplineControlPoint queues "sketch.spline.control_point". Draw a control point spline (`sketch.spline.control_point`) of a degree from 1 to 9, a cubic by default, shaped by its control points (#12323).
 func (d *Design) SketchSplineControlPoint(p sketch.SplineControlPoint) *Design {
-	return d.AddStruct("sketch.spline.control_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSplineControlPoint5 queues "sketch.spline.control_point_5". Draw a control point spline of degree 5 (`sketch.spline.control_point_5`), shaped by its control points.
 func (d *Design) SketchSplineControlPoint5(p sketch.SplineControlPoint5) *Design {
-	return d.AddStruct("sketch.spline.control_point_5", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSplineControlPolygon queues "sketch.spline.control_polygon". Expose an editable control point spline’s polygon as construction segments.
 func (d *Design) SketchSplineControlPolygon(p sketch.SplineControlPolygon) *Design {
-	return d.AddStruct("sketch.spline.control_polygon", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSplineFitPoint queues "sketch.spline.fit_point". Draw a fit point spline: a cubic spline through points, optionally closed (periodic).
 func (d *Design) SketchSplineFitPoint(p sketch.SplineFitPoint) *Design {
-	return d.AddStruct("sketch.spline.fit_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSplineFitTolerance queues "sketch.spline.fit_tolerance". Fit one spline to a contour of many points within a tolerance (#20048), passing through as few of the points as the tolerance needs.
 func (d *Design) SketchSplineFitTolerance(p sketch.SplineFitTolerance) *Design {
-	return d.AddStruct("sketch.spline.fit_tolerance", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSplineHandles queues "sketch.spline.handles". Give a fit point spline a tangent handle at each fit point, where the curve already runs.
 func (d *Design) SketchSplineHandles(p sketch.SplineHandles) *Design {
-	return d.AddStruct("sketch.spline.handles", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSplineInsertPoint queues "sketch.spline.insert_point". Add a point to a fit point spline, where the curve passes nearest to it, between its neighbours; or make it the spline's new first or last point with `end`. The curve still runs through the new point and all its old ones, and the constraints on those stay. Refused for a control point spline, and for an `end` joined to other geometry.
 func (d *Design) SketchSplineInsertPoint(p sketch.SplineInsertPoint) *Design {
-	return d.AddStruct("sketch.spline.insert_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSplineRemovePoint queues "sketch.spline.remove_point". Take one point out of a spline: it runs through (or over) its other points only, and the point goes with the constraints on it unless another curve uses it. Takes fit point, control point and closed splines; refused for a closed spline's closing point, for an end joined to other geometry or held by a constraint, when fewer than 2 points would be left (3 on a closed spline), and for a projected, offset or patterned spline.
 func (d *Design) SketchSplineRemovePoint(p sketch.SplineRemovePoint) *Design {
-	return d.AddStruct("sketch.spline.remove_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSplineResetHandles queues "sketch.spline.reset_handles". Remove a fit point spline's tangent handles: the curve runs through its fit points as if the handles had never been moved.
 func (d *Design) SketchSplineResetHandles(p sketch.SplineResetHandles) *Design {
-	return d.AddStruct("sketch.spline.reset_handles", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSplineReverse queues "sketch.spline.reverse". Reverse a spline's direction: its last point becomes its first, and the curve runs the other way along the same path. Its points, and the constraints on them and on the curve, stay. Takes fit point, control point and closed splines; refused for a projected spline and for one an offset uses or makes.
 func (d *Design) SketchSplineReverse(p sketch.SplineReverse) *Design {
-	return d.AddStruct("sketch.spline.reverse", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSpline3d queues "sketch.spline3d". Draw a smooth 3D curve through world fit points. Needs 3D Sketch on for the sketch (`sketch.options` with `sketch_3d: true`). One undo step.
 func (d *Design) SketchSpline3d(p sketch.Spline3d) *Design {
-	return d.AddStruct("sketch.spline3d", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSpline3dControlPoint queues "sketch.spline3d.control_point". Draw a smooth cubic 3D curve shaped by world control points: it starts on the first, ends on the last and is pulled towards the ones between without passing through them. Needs 3D Sketch on for the sketch (`sketch.options` with `sketch_3d: true`). One undo step.
 func (d *Design) SketchSpline3dControlPoint(p sketch.Spline3dControlPoint) *Design {
-	return d.AddStruct("sketch.spline3d.control_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchSpunProfile queues "sketch.spun_profile". Add the outline of a body, revolved about an axis, to the active sketch as a linked 3D curve in the sketch plane. One undo step.
 func (d *Design) SketchSpunProfile(p sketch.SpunProfile) *Design {
-	return d.AddStruct("sketch.spun_profile", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchText queues "sketch.text". Make text in the sketch being edited: outlines that stay linked to their words and style, so a later sketch.edit_text can change them. Give `text` or `text_expression`, and `at`.
 func (d *Design) SketchText(p sketch.Text) *Design {
-	return d.AddStruct("sketch.text", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchToggleDiameter queues "sketch.toggle_diameter". Switch a circle's or an arc's dimension between its radius and its diameter, or a distance from a construction line, centreline or axis between the distance and the diameter (twice it).
 func (d *Design) SketchToggleDiameter(p sketch.ToggleDiameter) *Design {
-	return d.AddStruct("sketch.toggle_diameter", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchToggleDriven queues "sketch.toggle_driven". Make a dimension driven (it measures; with `name`, exposes its value as a read-only parameter) or driving again (it gets a parameter holding its current value).
 func (d *Design) SketchToggleDriven(p sketch.ToggleDriven) *Design {
-	return d.AddStruct("sketch.toggle_driven", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchTransform queues "sketch.transform". Scale, turn and move sketch curves and points in one step: the selection is scaled about `center`, then turned about it, then moved by `translate`. Circles and arcs scale their radii, an ellipse takes its axis lines along, and a fixed or projected point cannot move. The constraints tied to the sketch axes turn with the geometry, and the driving lengths wholly inside the selection scale with it. One undo step.
 func (d *Design) SketchTransform(p sketch.Transform) *Design {
-	return d.AddStruct("sketch.transform", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchTrim queues "sketch.trim". Remove the piece between the nearest boundaries around the pick. Crossings with other curves and points constrained onto the curve are boundaries. With no boundaries the whole curve goes. Trimming a curve that has offsets, or a piece of an offset's copy, releases the offset into the dimensions that held it (#8074). One undo step.
 func (d *Design) SketchTrim(p sketch.Trim) *Design {
-	return d.AddStruct("sketch.trim", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchTrimPath queues "sketch.trim.path". Trim every piece a path drawn across the sketch crosses, as `sketch.trim` removes the piece at each crossing, in the order the path crosses them. A piece crossed again after it is gone is not trimmed twice. Projected geometry, infinite lines, offset outputs other than a single line's, and pieces `sketch.trim` refuses are passed over (the reply's `skipped` says why). One undo step; with `dry_run`, nothing changes.
 func (d *Design) SketchTrimPath(p sketch.TrimPath) *Design {
-	return d.AddStruct("sketch.trim.path", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchUnlinkCurveGroup queues "sketch.unlink_curve_group". Remove a curve from its connected `Equal` or `Parallel` constraint group while preserving constraints among any remaining curves in that group.
 func (d *Design) SketchUnlinkCurveGroup(p sketch.UnlinkCurveGroup) *Design {
-	return d.AddStruct("sketch.unlink_curve_group", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SketchUpdateReferences queues "sketch.update_references". Read each reference where its source is now, solve and store the sketch, and rebuild what follows it.
 func (d *Design) SketchUpdateReferences(p sketch.UpdateReferences) *Design {
-	return d.AddStruct("sketch.update_references", p)
+	return d.AddStruct(p.GetID(), p)
 }

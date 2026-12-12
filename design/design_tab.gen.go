@@ -6,7 +6,7 @@ import "github.com/paulvollmer/solidcraft-go/commands/tab"
 
 // TabLayoutApply queues "tab.layout.apply". Save, apply or remove a layout by name. The checked request is also the reply.
 func (d *Design) TabLayoutApply(p tab.LayoutApply) *Design {
-	return d.AddStruct("tab.layout.apply", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabLayoutList queues "tab.layout.list". `tab.view.reopen` and `tab.view.list` take no parameters.
@@ -16,67 +16,67 @@ func (d *Design) TabLayoutList() *Design {
 
 // TabLayoutRemove queues "tab.layout.remove". Save, apply or remove a layout by name. The checked request is also the reply.
 func (d *Design) TabLayoutRemove(p tab.LayoutRemove) *Design {
-	return d.AddStruct("tab.layout.remove", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabLayoutRename queues "tab.layout.rename". Rename a layout. The checked request is also the reply.
 func (d *Design) TabLayoutRename(p tab.LayoutRename) *Design {
-	return d.AddStruct("tab.layout.rename", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabLayoutSave queues "tab.layout.save". Save, apply or remove a layout by name. The checked request is also the reply.
 func (d *Design) TabLayoutSave(p tab.LayoutSave) *Design {
-	return d.AddStruct("tab.layout.save", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewActivate queues "tab.view.activate". `tab.view.activate`: show one view, by id or by place.
 func (d *Design) TabViewActivate(p tab.ViewActivate) *Design {
-	return d.AddStruct("tab.view.activate", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewBeside queues "tab.view.beside". `tab.view.beside`: show another view beside the active one.
 func (d *Design) TabViewBeside(p tab.ViewBeside) *Design {
-	return d.AddStruct("tab.view.beside", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewClose queues "tab.view.close". `tab.view.close`, `tab.view.duplicate`: act on one view.
 func (d *Design) TabViewClose(p tab.ViewClose) *Design {
-	return d.AddStruct("tab.view.close", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewCloseOthers queues "tab.view.close_others". `tab.view.close_others` or `tab.view.close_right`: close views in one window's strip.
 func (d *Design) TabViewCloseOthers(p tab.ViewCloseOthers) *Design {
-	return d.AddStruct("tab.view.close_others", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewCloseRight queues "tab.view.close_right". `tab.view.close_others` or `tab.view.close_right`: close views in one window's strip.
 func (d *Design) TabViewCloseRight(p tab.ViewCloseRight) *Design {
-	return d.AddStruct("tab.view.close_right", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewCollapse queues "tab.view.collapse". `tab.view.collapse`: fold the sub-tabs of the shown design into its tab, or show them again.
 func (d *Design) TabViewCollapse(p tab.ViewCollapse) *Design {
-	return d.AddStruct("tab.view.collapse", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewDuplicate queues "tab.view.duplicate". `tab.view.close`, `tab.view.duplicate`: act on one view.
 func (d *Design) TabViewDuplicate(p tab.ViewDuplicate) *Design {
-	return d.AddStruct("tab.view.duplicate", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewEqualSizes queues "tab.view.equal_sizes". `tab.view.equal_sizes` and `tab.view.reset_cameras` act on the tiles in one window.
 func (d *Design) TabViewEqualSizes(p tab.ViewEqualSizes) *Design {
-	return d.AddStruct("tab.view.equal_sizes", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewLayout queues "tab.view.layout". `tab.view.layout`: show Model, Sheet and Render views of the design together.
 func (d *Design) TabViewLayout(p tab.ViewLayout) *Design {
-	return d.AddStruct("tab.view.layout", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewLink queues "tab.view.link". `tab.view.link`: choose which camera components the visible Model views share.
 func (d *Design) TabViewLink(p tab.ViewLink) *Design {
-	return d.AddStruct("tab.view.link", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewList queues "tab.view.list". `tab.view.reopen` and `tab.view.list` take no parameters.
@@ -86,27 +86,27 @@ func (d *Design) TabViewList() *Design {
 
 // TabViewMove queues "tab.view.move". `tab.view.move`: move a view to another place among the views of its design.
 func (d *Design) TabViewMove(p tab.ViewMove) *Design {
-	return d.AddStruct("tab.view.move", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewMoveToWindow queues "tab.view.move_to_window". Move a view to another window of its design.
 func (d *Design) TabViewMoveToWindow(p tab.ViewMoveToWindow) *Design {
-	return d.AddStruct("tab.view.move_to_window", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewOpen queues "tab.view.open". `tab.view.open`: open a view of the shown design and make it the active one.
 func (d *Design) TabViewOpen(p tab.ViewOpen) *Design {
-	return d.AddStruct("tab.view.open", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewPopOut queues "tab.view.pop_out". `tab.view.close`, `tab.view.duplicate`: act on one view.
 func (d *Design) TabViewPopOut(p tab.ViewPopOut) *Design {
-	return d.AddStruct("tab.view.pop_out", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewRename queues "tab.view.rename". `tab.view.rename`: give a view a new name.
 func (d *Design) TabViewRename(p tab.ViewRename) *Design {
-	return d.AddStruct("tab.view.rename", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabViewReopen queues "tab.view.reopen". `tab.view.reopen` and `tab.view.list` take no parameters.
@@ -116,22 +116,22 @@ func (d *Design) TabViewReopen() *Design {
 
 // TabViewResetCameras queues "tab.view.reset_cameras". `tab.view.equal_sizes` and `tab.view.reset_cameras` act on the tiles in one window.
 func (d *Design) TabViewResetCameras(p tab.ViewResetCameras) *Design {
-	return d.AddStruct("tab.view.reset_cameras", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabWindowClean queues "tab.window.clean". Show or hide a design window's chrome for presentation.
 func (d *Design) TabWindowClean(p tab.WindowClean) *Design {
-	return d.AddStruct("tab.window.clean", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabWindowClose queues "tab.window.close". A request naming a window of the active design. The main window has id 0.
 func (d *Design) TabWindowClose(p tab.WindowClose) *Design {
-	return d.AddStruct("tab.window.close", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabWindowFocus queues "tab.window.focus". A request naming a window of the active design. The main window has id 0.
 func (d *Design) TabWindowFocus(p tab.WindowFocus) *Design {
-	return d.AddStruct("tab.window.focus", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabWindowList queues "tab.window.list". List the windows of the active design.
@@ -141,20 +141,20 @@ func (d *Design) TabWindowList() *Design {
 
 // TabWindowMoveToDisplay queues "tab.window.move_to_display". Move a native view window to a numbered display.
 func (d *Design) TabWindowMoveToDisplay(p tab.WindowMoveToDisplay) *Design {
-	return d.AddStruct("tab.window.move_to_display", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabWindowOptions queues "tab.window.options". Select a pop-out. With no id, use the current or last focused pop-out.
 func (d *Design) TabWindowOptions(p tab.WindowOptions) *Design {
-	return d.AddStruct("tab.window.options", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabWindowRename queues "tab.window.rename". Set a native view window's display name.
 func (d *Design) TabWindowRename(p tab.WindowRename) *Design {
-	return d.AddStruct("tab.window.rename", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // TabWindowSetOptions queues "tab.window.set_options". Update one or more of a pop-out's options.
 func (d *Design) TabWindowSetOptions(p tab.WindowSetOptions) *Design {
-	return d.AddStruct("tab.window.set_options", p)
+	return d.AddStruct(p.GetID(), p)
 }

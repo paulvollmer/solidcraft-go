@@ -6,92 +6,92 @@ import "github.com/paulvollmer/solidcraft-go/commands/solid"
 
 // SolidAlign queues "solid.align". Move bodies so that a point, face, plane or frame on them meets another one, as a feature in the timeline (one undo step). Each side is one of: a point (`from`, `to`), a planar face picked by a point on it (`from_face`, `to_face`), a plane (`from_plane`, `to_plane`) or a frame (`from_frame`, `to_frame`); give one key for each side. A plane or a frame is worked out again whenever the design changes, so the bodies follow it. Faces, planes and frames also turn the bodies so that they meet (the first side's face against the second's, or with `flip` side by side); a point onto a plane moves along the plane's normal. `axes` keeps the move to some world axes and only goes with two points. Align makes no body, so `body_name` and `body_names` do nothing here (as for Remove), and `participants` changes nothing in the result.
 func (d *Design) SolidAlign(p solid.Align) *Design {
-	return d.AddStruct("solid.align", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidBoundaryFill queues "solid.boundary_fill". Add a solid made of the cells that tool bodies enclose, each picked by a point inside it, and combine it with the design's bodies. One undo step.
 func (d *Design) SolidBoundaryFill(p solid.BoundaryFill) *Design {
-	return d.AddStruct("solid.boundary_fill", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidBoundingSolid queues "solid.bounding_solid". Add a box around bodies, larger by a margin on every side.
 func (d *Design) SolidBoundingSolid(p solid.BoundingSolid) *Design {
-	return d.AddStruct("solid.bounding_solid", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidBox queues "solid.box". Add a box primitive. Its corner or centre and its sizes are in world coordinates, also while a moved component is active: the box goes into that component. In a component turned by other than quarter turns its sizes lie along the component's own axes; without `corner` or `center` it sits at the component's origin, along its axes.
 func (d *Design) SolidBox(p solid.Box) *Design {
-	return d.AddStruct("solid.box", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidCam queues "solid.cam". Parameters for `solid.cam`.
 func (d *Design) SolidCam(p solid.Cam) *Design {
-	return d.AddStruct("solid.cam", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidCellGrid queues "solid.cell_grid". Fill the closed profiles of a sketch with cells of one shape and cut them out of the bodies (vents, speaker grilles, weight-saving pockets), or with `mode: raised` stand them on the sketch plane as material (knurling, grip pads, standoffs). A profile's outer loop is the field to fill; a loop inside it is a keep-out that no cell crosses. The cells are cut in one operation, up to 1000 (the command help names the limit); a sheet metal body is refused (use `sheet.perforate`). The faces cut have no stable names yet.
 func (d *Design) SolidCellGrid(p solid.CellGrid) *Design {
-	return d.AddStruct("solid.cell_grid", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidChamfer queues "solid.chamfer". Bevel edges of a body with a flat face: `distance` back from each edge along both faces, or along the first face with `distance2` along the second, or with the bevel at `angle` from the first. Giving both `distance2` and `angle` is the handler's to refuse.
 func (d *Design) SolidChamfer(p solid.Chamfer) *Design {
-	return d.AddStruct("solid.chamfer", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidCoil queues "solid.coil". Add a coil: a section swept along a helix. Give two of `revolutions` (or `turns`), `height` and `pitch`. The section is either made from `diameter` and `section_size`, or taken from `sketch`. One undo step.
 func (d *Design) SolidCoil(p solid.Coil) *Design {
-	return d.AddStruct("solid.coil", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidCombine queues "solid.combine". Combine bodies: join the tool bodies to the target, cut them from it, or keep only the space the target shares with them. Whether each body exists stays the handler's to check.
 func (d *Design) SolidCombine(p solid.Combine) *Design {
-	return d.AddStruct("solid.combine", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidCone queues "solid.cone". Add a cone or truncated cone: the base circle and, `height` along `axis`, the top circle (a point when its radius is 1e-6 mm or less). Its radii, height and base are within 1e7 mm.
 func (d *Design) SolidCone(p solid.Cone) *Design {
-	return d.AddStruct("solid.cone", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidCylinder queues "solid.cylinder". Add a cylinder primitive. `base` and `axis` are in world coordinates, also while a moved component is active: the cylinder goes into that component.
 func (d *Design) SolidCylinder(p solid.Cylinder) *Design {
-	return d.AddStruct("solid.cylinder", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidDogbone queues "solid.dogbone". Cut dogbone reliefs into inside corners. Give `edges`, `faces`, or both.
 func (d *Design) SolidDogbone(p solid.Dogbone) *Design {
-	return d.AddStruct("solid.dogbone", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidDome queues "solid.dome". Raise a planar face of a body into a dome along its outward normal. One undo step.
 func (d *Design) SolidDome(p solid.Dome) *Design {
-	return d.AddStruct("solid.dome", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidDraft queues "solid.draft". Tilt faces by an angle about where they meet a neutral plane, so the part comes out of its mould along the pull direction. One undo step.
 func (d *Design) SolidDraft(p solid.Draft) *Design {
-	return d.AddStruct("solid.draft", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidEmboss queues "solid.emboss". Raise a sketch's profiles from a face of the part, or sink them into it. One undo step.
 func (d *Design) SolidEmboss(p solid.Emboss) *Design {
-	return d.AddStruct("solid.emboss", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidExtrude queues "solid.extrude". Extrude sketch profiles (or a planar body face) into a solid.
 func (d *Design) SolidExtrude(p solid.Extrude) *Design {
-	return d.AddStruct("solid.extrude", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidFillet queues "solid.fillet". Round edges of a body: a constant radius by default, or a chord, a curvature-continuous section, two face setbacks or a radius varying along each edge (`type`).
 func (d *Design) SolidFillet(p solid.Fillet) *Design {
-	return d.AddStruct("solid.fillet", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidFingerJoint queues "solid.finger_joint". Create complementary fingers on intersecting pairs of selected plates.
 func (d *Design) SolidFingerJoint(p solid.FingerJoint) *Design {
-	return d.AddStruct("solid.finger_joint", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidHole queues "solid.hole". Hole
@@ -106,130 +106,130 @@ func (d *Design) SolidLoft(p map[string]any) *Design {
 
 // SolidLoftHandles queues "solid.loft.handles". `solid.loft.handles` and `surface.loft.handles`: what the app draws to edit a loft's shape, for an existing loft of the query's kind or for the loft its command would make.
 func (d *Design) SolidLoftHandles(p solid.LoftHandles) *Design {
-	return d.AddStruct("solid.loft.handles", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidMirror queues "solid.mirror". Copy features or bodies across a plane: the features replayed mirrored, or the bodies copied mirrored, each copy a body of its own unless `combine` joins it to its original. Or place whole components again as their mirror image (`components`, as `component.mirror` does). Give `features`, `bodies` or `components`: a call with none is the handler's to refuse, with its message. Whether each name exists is the handler's to check.
 func (d *Design) SolidMirror(p solid.Mirror) *Design {
-	return d.AddStruct("solid.mirror", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidMove queues "solid.move". Move or copy bodies, rotating about an origin before translating, in world coordinates.
 func (d *Design) SolidMove(p solid.Move) *Design {
-	return d.AddStruct("solid.move", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidOffsetFace queues "solid.offset_face". Move faces of a body along their normals, the faces around them following. One undo step.
 func (d *Design) SolidOffsetFace(p solid.OffsetFace) *Design {
-	return d.AddStruct("solid.offset_face", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidPatternCircular queues "solid.pattern.circular". Copy features, bodies or components evenly round an axis. Give one of `features`, `bodies` or `components`. One undo step.
 func (d *Design) SolidPatternCircular(p solid.PatternCircular) *Design {
-	return d.AddStruct("solid.pattern.circular", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidPatternPath queues "solid.pattern.path". Copy features, bodies or components along a chain of sketch curves, or along a chain of a body's edges. Give one of `features`, `bodies` or `components`, the path (`path_sketch` and `path`, or `path_body` and `path_edges`), and `spacing` or `distance`. One undo step.
 func (d *Design) SolidPatternPath(p solid.PatternPath) *Design {
-	return d.AddStruct("solid.pattern.path", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidPatternRectangular queues "solid.pattern.rectangular". Copy features, bodies or components in a row, or a grid with a second direction. Give one of `features`, `bodies` or `components`. One undo step.
 func (d *Design) SolidPatternRectangular(p solid.PatternRectangular) *Design {
-	return d.AddStruct("solid.pattern.rectangular", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidPipe queues "solid.pipe". Add a solid tube along a path of sketch curves, or along a chain of a body's edges.
 func (d *Design) SolidPipe(p solid.Pipe) *Design {
-	return d.AddStruct("solid.pipe", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidPressPull queues "solid.press_pull". Press Pull a face or round edges. A flat face moves along its normal: a positive distance joins material outward, a negative one cuts inward. A curved face offsets. A fillet's or chamfer's face changes that feature's size by the distance. Edges are rounded with the distance as the radius. `edges` is read before `face`. One undo step.
 func (d *Design) SolidPressPull(p solid.PressPull) *Design {
-	return d.AddStruct("solid.press_pull", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidRemove queues "solid.remove". Remove bodies from the design, from this point in the timeline on. One undo step.
 func (d *Design) SolidRemove(p solid.Remove) *Design {
-	return d.AddStruct("solid.remove", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidReplaceFace queues "solid.replace_face". Move planar faces onto a plane, or onto the plane of a parallel planar face. `target_face` is read before `target`. One undo step.
 func (d *Design) SolidReplaceFace(p solid.ReplaceFace) *Design {
-	return d.AddStruct("solid.replace_face", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidRevolve queues "solid.revolve". Revolve sketch profiles (or a planar body face) about an axis into a solid.
 func (d *Design) SolidRevolve(p solid.Revolve) *Design {
-	return d.AddStruct("solid.revolve", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidRib queues "solid.rib". Add a rib or a web, thin walls from open sketch curves grown until they meet the part. A rib (`solid.rib`) is one wall along a chain of curves, in order; a web (`solid.web`) is one wall along each curve. It joins the part. One undo step.
 func (d *Design) SolidRib(p solid.Rib) *Design {
-	return d.AddStruct("solid.rib", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidScale queues "solid.scale". Scale bodies about a point.
 func (d *Design) SolidScale(p solid.Scale) *Design {
-	return d.AddStruct("solid.scale", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidShell queues "solid.shell". Hollow a solid into walls of a thickness, opening the faces picked (none: a closed hollow body). One undo step.
 func (d *Design) SolidShell(p solid.Shell) *Design {
-	return d.AddStruct("solid.shell", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidSphere queues "solid.sphere". Add a sphere primitive.
 func (d *Design) SolidSphere(p solid.Sphere) *Design {
-	return d.AddStruct("solid.sphere", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidSplitBody queues "solid.split_body". Cut a body into pieces along a plane, a face of another body (its surface extended), or sketch curves (along the sketch's normal). Each piece becomes a body. A surface body split with `tool_sheet` `body` is cut into its connected regions, each a surface body.
 func (d *Design) SolidSplitBody(p solid.SplitBody) *Design {
-	return d.AddStruct("solid.split_body", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidSplitFace queues "solid.split_face". Divide faces of a body along a plane, a face of another body (its surface extended), a sketch's curves (along the sketch's normal) or a sketch's 3D curves (along the faces' normal at them), without cutting the body: each face becomes several, and the body keeps its shape.
 func (d *Design) SolidSplitFace(p solid.SplitFace) *Design {
-	return d.AddStruct("solid.split_face", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidSweep queues "solid.sweep". Sweep sketch profiles along a path of sketch curves into a solid.
 func (d *Design) SolidSweep(p solid.Sweep) *Design {
-	return d.AddStruct("solid.sweep", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidTabSlot queues "solid.tab_slot". Tabs on the tab plates' edges where they meet the slot plates, and matching slots cut through the slot plates, for laser-cut or routed boxes and frames. Every tab plate is tried against every slot plate; a pair that cannot be cut is skipped and named in the reply. A sheet metal or mesh body is refused as a pick. A plate that is sheet metal when the feature is built (an earlier feature made it so) has its pairs skipped as waiting for the sheet metal route, not built yet (`sheet_route_not_built`); one that is a mesh body then has its pairs skipped as `not_solid`.
 func (d *Design) SolidTabSlot(p solid.TabSlot) *Design {
-	return d.AddStruct("solid.tab_slot", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidThread queues "solid.thread". Put a cosmetic or modelled thread on cylindrical faces: a shaft's (external) or a hole's (internal). Cosmetic: the model is unchanged and `model.threads` lists the thread. Modelled (`modeled: true`): the face is set to the thread's own size first (a shaft's to its major diameter, a hole's to its minor: the middle of the class's limits with a class, else the basic size; a taper thread's shaft thinner than its pipe is set to the pipe and its hole wider than its tap drill to the drill, so its crests follow its taper), so a 6.2 mm shaft threaded M6 is an M6 shaft, and the thread's profile is cut into the body there. A face that can't be set to the size is refused, saying why. Past a free end the groove runs out a pitch into the air (or through a chamfer). At a shoulder, a head or a blind hole's bottom it stops with its section clear of it. One undo step.
 func (d *Design) SolidThread(p solid.Thread) *Design {
-	return d.AddStruct("solid.thread", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidTorus queues "solid.torus". Add a torus primitive, around the Z axis.
 func (d *Design) SolidTorus(p solid.Torus) *Design {
-	return d.AddStruct("solid.torus", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidTransformFace queues "solid.transform_face". Rotate one face, then translate it. Its neighbours extend or trim to meet it. Supply a translation, an angle, or both; either may be zero. No other body takes part.
 func (d *Design) SolidTransformFace(p solid.TransformFace) *Design {
-	return d.AddStruct("solid.transform_face", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidVertexChamfer queues "solid.vertex_chamfer". Cut off corners of a body (#24590): at each picked vertex, where three straight edges meet, the plane through the points `distance` along the edges from the vertex takes the corner away, leaving one planar triangle. `distance2` and `distance3` make the distances differ.
 func (d *Design) SolidVertexChamfer(p solid.VertexChamfer) *Design {
-	return d.AddStruct("solid.vertex_chamfer", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidWeb queues "solid.web". Add a rib or a web, thin walls from open sketch curves grown until they meet the part. A rib (`solid.rib`) is one wall along a chain of curves, in order; a web (`solid.web`) is one wall along each curve. It joins the part. One undo step.
 func (d *Design) SolidWeb(p solid.Web) *Design {
-	return d.AddStruct("solid.web", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidWedge queues "solid.wedge". Add a wedge primitive (#23228): the box `length` × `width` × `height` from `corner`, its face at y = `width` spanning x from `top_x_min` to `top_x_max` and z from `top_z_min` to `top_z_max`, measured from the corner. A span past the box flares that face outward; a span of no length collapses the face to an edge; both spans of no length is refused. Its corner is in world coordinates, also while a moved component is active: the wedge goes into that component. Its sizes and spans lie along the active component's own axes (the world's when it is not turned).
 func (d *Design) SolidWedge(p solid.Wedge) *Design {
-	return d.AddStruct("solid.wedge", p)
+	return d.AddStruct(p.GetID(), p)
 }

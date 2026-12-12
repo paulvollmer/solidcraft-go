@@ -11,7 +11,7 @@ func (d *Design) ContactCheck() *Design {
 
 // ContactCreate queues "contact.create". Make a contact set: occurrences whose bodies may touch but not pass through each other while joints move. Contact sets are turned on. One undo step.
 func (d *Design) ContactCreate(p contact.Create) *Design {
-	return d.AddStruct("contact.create", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ContactDisableAll queues "contact.disable_all". No parameters: `contact.enable_all` (every occurrence takes part in contact, as one set), `contact.disable_all` (contact off), `contact.list` and `contact.check` (read only).
@@ -21,7 +21,7 @@ func (d *Design) ContactDisableAll() *Design {
 
 // ContactEdit queues "contact.edit". Change a contact set: its occurrences, its name, or whether it's suppressed; or delete it. One undo step.
 func (d *Design) ContactEdit(p contact.Edit) *Design {
-	return d.AddStruct("contact.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ContactEnableAll queues "contact.enable_all". No parameters: `contact.enable_all` (every occurrence takes part in contact, as one set), `contact.disable_all` (contact off), `contact.list` and `contact.check` (read only).
@@ -31,7 +31,7 @@ func (d *Design) ContactEnableAll() *Design {
 
 // ContactEnableSets queues "contact.enable_sets". Turn contact sets on or off: while on, driving a joint or playing a motion study stops where bodies in one contact set would pass through each other. One undo step.
 func (d *Design) ContactEnableSets(p contact.EnableSets) *Design {
-	return d.AddStruct("contact.enable_sets", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ContactList queues "contact.list". No parameters: `contact.enable_all` (every occurrence takes part in contact, as one set), `contact.disable_all` (contact off), `contact.list` and `contact.check` (read only).

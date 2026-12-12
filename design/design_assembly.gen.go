@@ -6,7 +6,7 @@ import "github.com/paulvollmer/solidcraft-go/commands/assembly"
 
 // AssemblyBom queues "assembly.bom". The bill of materials below a component: its parts, counted through subassemblies, by part number. Each placement counts as its occurrence's bom type, else its component's: a phantom has no row (what it holds counts where it is placed), a reference counts nowhere, and a purchased or inseparable component is one row.
 func (d *Design) AssemblyBom(p assembly.Bom) *Design {
-	return d.AddStruct("assembly.bom", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AssemblyBomItemSet queues "assembly.bom.item.set". Change Item Number
@@ -21,25 +21,25 @@ func (d *Design) AssemblyBomRenumber(p map[string]any) *Design {
 
 // AssemblyConstraintCreate queues "assembly.constraint.create". Constrain two parts by a geometric rule between a reference on each: the rule is kept as a joint of the kind it needs (a mate is planar), made where the parts are, so b moves no further than the rule needs and keeps every motion it leaves free. Several constraints between one pair add up. One undo step.
 func (d *Design) AssemblyConstraintCreate(p assembly.ConstraintCreate) *Design {
-	return d.AddStruct("assembly.constraint.create", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AssemblyConstraintEdit queues "assembly.constraint.edit". Change a constraint (a joint made with `assembly.constraint.create`) in place: its rule, gap, angle, facing, name or suppression. A new rule must fit the references the constraint has; the gap carries over. The change goes through joint.edit: the values start again where the parts are.
 func (d *Design) AssemblyConstraintEdit(p assembly.ConstraintEdit) *Design {
-	return d.AddStruct("assembly.constraint.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AssemblyMassProperties queues "assembly.mass_properties". Mass, centre of mass and inertia tensor of every occurrence of the design and of every rigid group (occurrences joined by rigid joints, which move as one body), from each body's material density. Read-only.
 func (d *Design) AssemblyMassProperties(p assembly.MassProperties) *Design {
-	return d.AddStruct("assembly.mass_properties", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AssemblyPropagate queues "assembly.propagate". Bring every design above a changed design up to date, children before parents: each design that links it, directly or not, is opened on its own (the open design is not touched), its links updated as `component.update_links` does, and saved. With `dry_run` (the default) each design is opened in memory and nothing is written to the designs: it reports what updating its links would do (what changes, joints that stop solving, features that would fail), each design read as it is on disk. A design above one that failed or was skipped is not updated.
 func (d *Design) AssemblyPropagate(p assembly.Propagate) *Design {
-	return d.AddStruct("assembly.propagate", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AssemblyStability queues "assembly.stability". What `assembly.stability` takes.
 func (d *Design) AssemblyStability(p assembly.Stability) *Design {
-	return d.AddStruct("assembly.stability", p)
+	return d.AddStruct(p.GetID(), p)
 }

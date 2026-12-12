@@ -6,40 +6,40 @@ import "github.com/paulvollmer/solidcraft-go/commands/weld"
 
 // WeldCreate queues "weld.create". Save one weld graphic, without adding timeline features or bodies.
 func (d *Design) WeldCreate(p weld.Create) *Design {
-	return d.AddStruct("weld.create", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // WeldDelete queues "weld.delete". Remove one saved weld graphic.
 func (d *Design) WeldDelete(p weld.Delete) *Design {
-	return d.AddStruct("weld.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // WeldExecutionClass queues "weld.execution_class". Set, clear or read the design's execution class to EN 1090-2 (#24180 W43).
 func (d *Design) WeldExecutionClass(p weld.ExecutionClass) *Design {
-	return d.AddStruct("weld.execution_class", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // WeldExport queues "weld.export". The design's saved welds as a list for quality assurance: what each weld's record holds, nothing measured, built or worked out beyond the sums the list names. Read only.
 func (d *Design) WeldExport(p weld.Export) *Design {
-	return d.AddStruct("weld.export", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // WeldImportPoints queues "weld.import_points". Import resistance spot-weld points from CSV text or a CSV file.
 func (d *Design) WeldImportPoints(p weld.ImportPoints) *Design {
-	return d.AddStruct("weld.import_points", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // WeldSizeUpTo queues "weld.size_up_to". Measure a fillet weld's size up to a picked edge, face or vertex, once: nothing is saved.
 func (d *Design) WeldSizeUpTo(p weld.SizeUpTo) *Design {
-	return d.AddStruct("weld.size_up_to", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // WeldStatus queues "weld.status". Where the design's welds stand with their parts as they are now: each found again by its picks' names and built there. Read only: nothing is saved.
 func (d *Design) WeldStatus(p weld.Status) *Design {
-	return d.AddStruct("weld.status", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // WeldSymbolPlace queues "weld.symbol.place". Move a weld's symbol in the 3D view: where its arrow lands along the weld's run and where the symbol sits from it. What is left out stays as it is.
 func (d *Design) WeldSymbolPlace(p weld.SymbolPlace) *Design {
-	return d.AddStruct("weld.symbol.place", p)
+	return d.AddStruct(p.GetID(), p)
 }

@@ -6,40 +6,40 @@ import "github.com/paulvollmer/solidcraft-go/commands/canvas"
 
 // CanvasCalibrate queues "canvas.calibrate". Scale a canvas so that two points on it are a known distance apart: the image is scaled about the first point. One undo step.
 func (d *Design) CanvasCalibrate(p canvas.Calibrate) *Design {
-	return d.AddStruct("canvas.calibrate", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // CanvasDecal queues "canvas.decal". Put an image on a planar face of the model, like a sticker, kept in the design and written to a URDF export as a textured visual of its component's link. Give the image file as `path`; PNG, JPEG and SVG are taken, up to 16 MiB, an SVG drawn into a PNG. The image goes into the active component. One undo step.
 func (d *Design) CanvasDecal(p canvas.Decal) *Design {
-	return d.AddStruct("canvas.decal", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // CanvasDelete queues "canvas.delete". Remove a canvas or decal from the design. One undo step.
 func (d *Design) CanvasDelete(p canvas.Delete) *Design {
-	return d.AddStruct("canvas.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // CanvasEdit queues "canvas.edit". Change a canvas or decal: its place, size, angle, opacity, mirroring, visibility or name. Keys left out stay as they are. One undo step.
 func (d *Design) CanvasEdit(p canvas.Edit) *Design {
-	return d.AddStruct("canvas.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // CanvasFrameSketch queues "canvas.frame_sketch". Draw a construction rectangle exactly around a canvas or decal image and anchor the image's corners to it, so the sketch's dimensions and constraints place, turn and size the image. The rectangle goes into the sketch being edited, which the image must lie on (it can then be tied to that sketch's own geometry), or, with no sketch being edited, into a new sketch on the image's plane. The canvas must belong to the active component and follow no sketch yet. One undo step.
 func (d *Design) CanvasFrameSketch(p canvas.FrameSketch) *Design {
-	return d.AddStruct("canvas.frame_sketch", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // CanvasInsert queues "canvas.insert". Place an image on a plane as a reference to trace, kept in the design. Give the image file as `path`; PNG, JPEG and SVG are taken, up to 16 MiB, an SVG drawn into a PNG. The image goes into the active component. One undo step.
 func (d *Design) CanvasInsert(p canvas.Insert) *Design {
-	return d.AddStruct("canvas.insert", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // CanvasStraighten queues "canvas.straighten". Turn a canvas so that a line drawn on its image, from `a` to `b`, gets the direction `angle`: 0 makes it horizontal, 90 vertical. The image turns about `a`, the shorter way (a line has no arrow, so the turn is at most 90 degrees either way and the image stays the right way up). Its size does not change. One undo step.
 func (d *Design) CanvasStraighten(p canvas.Straighten) *Design {
-	return d.AddStruct("canvas.straighten", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // CanvasToSketch queues "canvas.to_sketch". Trace a canvas or decal image into a new sketch lying exactly on its plane: the drawing is told from the background, its outlines become lines and cubic splines, and its holes stay holes. Give `at` to trace one region of one colour instead (a click-to-pick). The picture is read at up to 512 pixels on a side, at most 40 megapixels.
 func (d *Design) CanvasToSketch(p canvas.ToSketch) *Design {
-	return d.AddStruct("canvas.to_sketch", p)
+	return d.AddStruct(p.GetID(), p)
 }

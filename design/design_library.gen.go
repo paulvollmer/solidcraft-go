@@ -6,15 +6,15 @@ import "github.com/paulvollmer/solidcraft-go/commands/library"
 
 // LibraryApply queues "library.apply". Copy one library entry, at an exact revision, into this design in one undo step: an appearance onto bodies, faces or components, or a physical material (assigned to bodies).
 func (d *Design) LibraryApply(p library.Apply) *Design {
-	return d.AddStruct("library.apply", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // LibraryExport queues "library.export". Write the looks assigned in this design and its own physical materials to a library file. The design is never changed.
 func (d *Design) LibraryExport(p library.Export) *Design {
-	return d.AddStruct("library.export", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // LibraryInspect queues "library.inspect". Read a local library file and check it, without changing the design.
 func (d *Design) LibraryInspect(p library.Inspect) *Design {
-	return d.AddStruct("library.inspect", p)
+	return d.AddStruct(p.GetID(), p)
 }

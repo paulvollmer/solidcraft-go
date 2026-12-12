@@ -6,75 +6,75 @@ import "github.com/paulvollmer/solidcraft-go/commands/frame"
 
 // FrameCope queues "frame.cope". `frame.cope`: cut a round-tube member's end to fit the outside of its mating members.
 func (d *Design) FrameCope(p frame.Cope) *Design {
-	return d.AddStruct("frame.cope", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameEndCap queues "frame.end_cap". The keys `features::add_feature` reads for every feature command, whatever else it takes: the feature's name, the new bodies' names and the bodies taking part. A feature command's parameters include it with ```ignore #[serde(flatten, deserialize_with = "feature_common")] pub common: FeatureCommon, ``` Two keys `add_feature` also reads aren't here. `targets` it reads only for primitives; the other commands that read it are the ones that combine bodies. `operation` it reads for every feature (a cut where the active component has no bodies takes part in all of them), but only the commands that combine bodies take one; those declare it with their own type ([`OperationParam`] or [`ExtrudeOperation`]), and for the rest it is a caller's mistake.
 func (d *Design) FrameEndCap(p frame.EndCap) *Design {
-	return d.AddStruct("frame.end_cap", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameEndPlate queues "frame.end_plate". The keys `features::add_feature` reads for every feature command, whatever else it takes: the feature's name, the new bodies' names and the bodies taking part. A feature command's parameters include it with ```ignore #[serde(flatten, deserialize_with = "feature_common")] pub common: FeatureCommon, ``` Two keys `add_feature` also reads aren't here. `targets` it reads only for primitives; the other commands that read it are the ones that combine bodies. `operation` it reads for every feature (a cut where the active component has no bodies takes part in all of them), but only the commands that combine bodies take one; those declare it with their own type ([`OperationParam`] or [`ExtrudeOperation`]), and for the rest it is a caller's mistake.
 func (d *Design) FrameEndPlate(p frame.EndPlate) *Design {
-	return d.AddStruct("frame.end_plate", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameEndPlateInspect queues "frame.end_plate.inspect". Inspect Endplate Connector
 func (d *Design) FrameEndPlateInspect(p frame.EndPlateInspect) *Design {
-	return d.AddStruct("frame.end_plate.inspect", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameExportCopeDxf queues "frame.export_cope_dxf". `frame.export_cope_dxf`: a retained cope as a 1:1 DXF template of the tube's outside.
 func (d *Design) FrameExportCopeDxf(p frame.ExportCopeDxf) *Design {
-	return d.AddStruct("frame.export_cope_dxf", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameGusset queues "frame.gusset". The keys `features::add_feature` reads for every feature command, whatever else it takes: the feature's name, the new bodies' names and the bodies taking part. A feature command's parameters include it with ```ignore #[serde(flatten, deserialize_with = "feature_common")] pub common: FeatureCommon, ``` Two keys `add_feature` also reads aren't here. `targets` it reads only for primitives; the other commands that read it are the ones that combine bodies. `operation` it reads for every feature (a cut where the active component has no bodies takes part in all of them), but only the commands that combine bodies take one; those declare it with their own type ([`OperationParam`] or [`ExtrudeOperation`]), and for the rest it is a caller's mistake.
 func (d *Design) FrameGusset(p frame.Gusset) *Design {
-	return d.AddStruct("frame.gusset", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameMember queues "frame.member". Lay structural members along the lines of a frame sketch and between pairs of points: one body per line or pair, from its start to its end, its cross-section square to it. The section is a built-in `profile` or the profiles of a `profile_sketch`, one of them. Each member keeps its name when other lines or pairs are added or deleted. Returns the feature and the bodies it made.
 func (d *Design) FrameMember(p frame.Member) *Design {
-	return d.AddStruct("frame.member", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameMultiTrim queues "frame.multi_trim". Set, change or remove one corner override of a Frame Member, as one undo step: the corner, crossing or overlap `members` meet at finished its own way. Replaces the override of the same members, or adds one. Returns the edited feature as `frame.member` does.
 func (d *Design) FrameMultiTrim(p frame.MultiTrim) *Design {
-	return d.AddStruct("frame.multi_trim", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FramePlate queues "frame.plate". Create a separate mounting plate centred on a persistently identified planar face. The member is not modified. `participants` has no effect on the result.
 func (d *Design) FramePlate(p frame.Plate) *Design {
-	return d.AddStruct("frame.plate", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameProfileInsert queues "frame.profile.insert". Draw a built-in profile into a sketch as lines and arcs, placed by its anchor and turned about it. A tube's inside is drawn too, so the wall is one profile. One undo step.
 func (d *Design) FrameProfileInsert(p frame.ProfileInsert) *Design {
-	return d.AddStruct("frame.profile.insert", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameProfileList queues "frame.profile.list". List the built-in profiles and the standard steel sizes.
 func (d *Design) FrameProfileList(p frame.ProfileList) *Design {
-	return d.AddStruct("frame.profile.list", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameProfileProperties queues "frame.profile.properties". Work out a built-in profile's section: its area, centroid and second moments, about axes through the centroid, parallel to the profile's x and y.
 func (d *Design) FrameProfileProperties(p frame.ProfileProperties) *Design {
-	return d.AddStruct("frame.profile.properties", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameRemoveMember queues "frame.remove_member". Take tubes out of a Frame Member, as one undo step: a pair goes from its `pairs`, a sketch line from its `lines` (the line stays in its sketch). Taking out its last tube deletes the Frame Member. Returns the edited feature, or `{deleted}` with the deleted feature's name.
 func (d *Design) FrameRemoveMember(p frame.RemoveMember) *Design {
-	return d.AddStruct("frame.remove_member", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameRotateMember queues "frame.rotate_member". The keys `features::add_feature` reads for every feature command, whatever else it takes: the feature's name, the new bodies' names and the bodies taking part. A feature command's parameters include it with ```ignore #[serde(flatten, deserialize_with = "feature_common")] pub common: FeatureCommon, ``` Two keys `add_feature` also reads aren't here. `targets` it reads only for primitives; the other commands that read it are the ones that combine bodies. `operation` it reads for every feature (a cut where the active component has no bodies takes part in all of them), but only the commands that combine bodies take one; those declare it with their own type ([`OperationParam`] or [`ExtrudeOperation`]), and for the rest it is a caller's mistake.
 func (d *Design) FrameRotateMember(p frame.RotateMember) *Design {
-	return d.AddStruct("frame.rotate_member", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FrameTrim queues "frame.trim". Trim or extend frame members to member sides, planes, planar faces, points, straight lines, faces or bodies.
 func (d *Design) FrameTrim(p frame.Trim) *Design {
-	return d.AddStruct("frame.trim", p)
+	return d.AddStruct(p.GetID(), p)
 }

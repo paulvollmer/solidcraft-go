@@ -6,7 +6,7 @@ import "github.com/paulvollmer/solidcraft-go/commands/annotation"
 
 // AnnotationBegin queues "annotation.begin". What `annotation.begin` takes.
 func (d *Design) AnnotationBegin(p annotation.Begin) *Design {
-	return d.AddStruct("annotation.begin", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationCancel queues "annotation.cancel". No parameters: an empty object, as the handlers take it.
@@ -16,32 +16,32 @@ func (d *Design) AnnotationCancel() *Design {
 
 // AnnotationCheck queues "annotation.check". What `annotation.check` takes.
 func (d *Design) AnnotationCheck(p annotation.Check) *Design {
-	return d.AddStruct("annotation.check", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationChoices queues "annotation.choices". What `annotation.choices` takes.
 func (d *Design) AnnotationChoices(p annotation.Choices) *Design {
-	return d.AddStruct("annotation.choices", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationDatumAdd queues "annotation.datum.add". What `annotation.datum.add` takes.
 func (d *Design) AnnotationDatumAdd(p annotation.DatumAdd) *Design {
-	return d.AddStruct("annotation.datum.add", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationDatumDelete queues "annotation.datum.delete". One datum by id.
 func (d *Design) AnnotationDatumDelete(p annotation.DatumDelete) *Design {
-	return d.AddStruct("annotation.datum.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationDatumEdit queues "annotation.datum.edit". What `annotation.datum.edit` takes.
 func (d *Design) AnnotationDatumEdit(p annotation.DatumEdit) *Design {
-	return d.AddStruct("annotation.datum.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationDatumInspect queues "annotation.datum.inspect". One datum by id.
 func (d *Design) AnnotationDatumInspect(p annotation.DatumInspect) *Design {
-	return d.AddStruct("annotation.datum.inspect", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationFinish queues "annotation.finish". No parameters: an empty object, as the handlers take it.
@@ -51,50 +51,50 @@ func (d *Design) AnnotationFinish() *Design {
 
 // AnnotationFrameAdd queues "annotation.frame.add". What `annotation.frame.add` takes: `drawing.gdt.frame.add`'s parameters on a plane.
 func (d *Design) AnnotationFrameAdd(p annotation.FrameAdd) *Design {
-	return d.AddStruct("annotation.frame.add", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationFrameDelete queues "annotation.frame.delete". One frame by id.
 func (d *Design) AnnotationFrameDelete(p annotation.FrameDelete) *Design {
-	return d.AddStruct("annotation.frame.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationFrameEdit queues "annotation.frame.edit". What `annotation.frame.edit` takes.
 func (d *Design) AnnotationFrameEdit(p annotation.FrameEdit) *Design {
-	return d.AddStruct("annotation.frame.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationFrameInspect queues "annotation.frame.inspect". One frame by id.
 func (d *Design) AnnotationFrameInspect(p annotation.FrameInspect) *Design {
-	return d.AddStruct("annotation.frame.inspect", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationList queues "annotation.list". What `annotation.list` takes.
 func (d *Design) AnnotationList(p annotation.List) *Design {
-	return d.AddStruct("annotation.list", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationPlaneAdd queues "annotation.plane.add". What `annotation.plane.add` takes.
 func (d *Design) AnnotationPlaneAdd(p annotation.PlaneAdd) *Design {
-	return d.AddStruct("annotation.plane.add", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationPlaneDelete queues "annotation.plane.delete". One annotation plane by id.
 func (d *Design) AnnotationPlaneDelete(p annotation.PlaneDelete) *Design {
-	return d.AddStruct("annotation.plane.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationPlaneEdit queues "annotation.plane.edit". What `annotation.plane.edit` takes.
 func (d *Design) AnnotationPlaneEdit(p annotation.PlaneEdit) *Design {
-	return d.AddStruct("annotation.plane.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationPlaneList queues "annotation.plane.list". What `annotation.plane.list` takes.
 func (d *Design) AnnotationPlaneList(p annotation.PlaneList) *Design {
-	return d.AddStruct("annotation.plane.list", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // AnnotationStandard queues "annotation.standard". What `annotation.standard` takes.
 func (d *Design) AnnotationStandard(p annotation.Standard) *Design {
-	return d.AddStruct("annotation.standard", p)
+	return d.AddStruct(p.GetID(), p)
 }

@@ -6,17 +6,17 @@ import "github.com/paulvollmer/solidcraft-go/commands/generator"
 
 // GeneratorCheck queues "generator.check". Run the checks a package declares (its `[[example]]` codes): each must read, print back, insert in a scratch design and measure as declared; refusals must refuse. The open design is not changed.
 func (d *Design) GeneratorCheck(p generator.Check) *Design {
-	return d.AddStruct("generator.check", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // GeneratorCode queues "generator.code". Print parameters as an ordering code.
 func (d *Design) GeneratorCode(p generator.Code) *Design {
-	return d.AddStruct("generator.code", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // GeneratorInsert queues "generator.insert". Insert a generator's part: a component linked to the package's parametric design, built for an ordering code (or for field values) with its configuration row and parameters, as one undo step. The part stays parametric: `component.set_link_parameters` changes its values later.
 func (d *Design) GeneratorInsert(p generator.Insert) *Design {
-	return d.AddStruct("generator.insert", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // GeneratorList queues "generator.list". List the generator packages installed for this user.
@@ -26,10 +26,10 @@ func (d *Design) GeneratorList() *Design {
 
 // GeneratorParse queues "generator.parse". Read an ordering code with a generator and say what it means, without changing the design. A code the generator refuses is an answer (`ok` false), not an error.
 func (d *Design) GeneratorParse(p generator.Parse) *Design {
-	return d.AddStruct("generator.parse", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // GeneratorTemplate queues "generator.template". Try a field template alone: read a code into fields, or print fields as a code. Every field needs its own spec, as `{length: int 40..2000}`.
 func (d *Design) GeneratorTemplate(p generator.Template) *Design {
-	return d.AddStruct("generator.template", p)
+	return d.AddStruct(p.GetID(), p)
 }

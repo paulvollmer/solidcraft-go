@@ -6,22 +6,22 @@ import "github.com/paulvollmer/solidcraft-go/commands/form"
 
 // FormBlendExport queues "form.blend.export". Export Blender Forms
 func (d *Design) FormBlendExport(p form.BlendExport) *Design {
-	return d.AddStruct("form.blend.export", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormBlendImport queues "form.blend.import". Import Blender Forms
 func (d *Design) FormBlendImport(p form.BlendImport) *Design {
-	return d.AddStruct("form.blend.import", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormEdit queues "form.edit". Edit Form
 func (d *Design) FormEdit(p form.Edit) *Design {
-	return d.AddStruct("form.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPipe queues "form.pipe". Form Pipe
 func (d *Design) FormPipe(p form.Pipe) *Design {
-	return d.AddStruct("form.pipe", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeClose queues "form.prototype.close". Cancel Form
@@ -31,27 +31,27 @@ func (d *Design) FormPrototypeClose() *Design {
 
 // FormPrototypeCommit queues "form.prototype.commit". Finish Form
 func (d *Design) FormPrototypeCommit(p form.PrototypeCommit) *Design {
-	return d.AddStruct("form.prototype.commit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeCreate queues "form.prototype.create". Create Form
 func (d *Design) FormPrototypeCreate(p form.PrototypeCreate) *Design {
-	return d.AddStruct("form.prototype.create", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeExtrudeDrag queues "form.prototype.extrude_drag". Extrude Form by Dragging
 func (d *Design) FormPrototypeExtrudeDrag(p form.PrototypeExtrudeDrag) *Design {
-	return d.AddStruct("form.prototype.extrude_drag", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeFinishOptions queues "form.prototype.finish_options". Form Finish Options
 func (d *Design) FormPrototypeFinishOptions(p form.PrototypeFinishOptions) *Design {
-	return d.AddStruct("form.prototype.finish_options", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeInsertEdge queues "form.prototype.insert_edge". Insert Form Edge
 func (d *Design) FormPrototypeInsertEdge(p form.PrototypeInsertEdge) *Design {
-	return d.AddStruct("form.prototype.insert_edge", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeInsertLoop queues "form.prototype.insert_loop". Insert Form Edge Loop
@@ -61,7 +61,7 @@ func (d *Design) FormPrototypeInsertLoop() *Design {
 
 // FormPrototypeInsertPoints queues "form.prototype.insert_points". Insert Form Points
 func (d *Design) FormPrototypeInsertPoints(p form.PrototypeInsertPoints) *Design {
-	return d.AddStruct("form.prototype.insert_points", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeInspect queues "form.prototype.inspect". Inspect Form
@@ -71,22 +71,22 @@ func (d *Design) FormPrototypeInspect() *Design {
 
 // FormPrototypeMatch queues "form.prototype.match". Match Form Boundary
 func (d *Design) FormPrototypeMatch(p form.PrototypeMatch) *Design {
-	return d.AddStruct("form.prototype.match", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeParameters queues "form.prototype.parameters". Form Parameters
 func (d *Design) FormPrototypeParameters(p form.PrototypeParameters) *Design {
-	return d.AddStruct("form.prototype.parameters", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeProject queues "form.prototype.project". Straighten or Flatten Form
 func (d *Design) FormPrototypeProject(p form.PrototypeProject) *Design {
-	return d.AddStruct("form.prototype.project", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeQuality queues "form.prototype.quality". Form Preview Quality
 func (d *Design) FormPrototypeQuality(p form.PrototypeQuality) *Design {
-	return d.AddStruct("form.prototype.quality", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeRedo queues "form.prototype.redo". Redo Form Edit
@@ -96,22 +96,22 @@ func (d *Design) FormPrototypeRedo() *Design {
 
 // FormPrototypeRefine queues "form.prototype.refine". Refine Form Faces
 func (d *Design) FormPrototypeRefine(p form.PrototypeRefine) *Design {
-	return d.AddStruct("form.prototype.refine", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeSetSurfaceVertices queues "form.prototype.set_surface_vertices". Pull Form Surface
 func (d *Design) FormPrototypeSetSurfaceVertices(p form.PrototypeSetSurfaceVertices) *Design {
-	return d.AddStruct("form.prototype.set_surface_vertices", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeSetVertices queues "form.prototype.set_vertices". Pull Form Vertices
 func (d *Design) FormPrototypeSetVertices(p form.PrototypeSetVertices) *Design {
-	return d.AddStruct("form.prototype.set_vertices", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeSymmetry queues "form.prototype.symmetry". Form Symmetry
 func (d *Design) FormPrototypeSymmetry(p form.PrototypeSymmetry) *Design {
-	return d.AddStruct("form.prototype.symmetry", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeToolApply queues "form.prototype.tool.apply". Apply Form Tool
@@ -131,17 +131,17 @@ func (d *Design) FormPrototypeToolCancel() *Design {
 
 // FormPrototypeToolPreview queues "form.prototype.tool.preview". Update Form Tool Preview
 func (d *Design) FormPrototypeToolPreview(p form.PrototypeToolPreview) *Design {
-	return d.AddStruct("form.prototype.tool.preview", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeTopology queues "form.prototype.topology". Edit Form Topology
 func (d *Design) FormPrototypeTopology(p form.PrototypeTopology) *Design {
-	return d.AddStruct("form.prototype.topology", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeTransform queues "form.prototype.transform". Place Form
 func (d *Design) FormPrototypeTransform(p form.PrototypeTransform) *Design {
-	return d.AddStruct("form.prototype.transform", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeUndo queues "form.prototype.undo". Undo Form Edit
@@ -151,35 +151,35 @@ func (d *Design) FormPrototypeUndo() *Design {
 
 // FormPrototypeUnweld queues "form.prototype.unweld". Unweld Form
 func (d *Design) FormPrototypeUnweld(p form.PrototypeUnweld) *Design {
-	return d.AddStruct("form.prototype.unweld", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeValidate queues "form.prototype.validate". Check Form CAD
 func (d *Design) FormPrototypeValidate(p form.PrototypeValidate) *Design {
-	return d.AddStruct("form.prototype.validate", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormPrototypeWeld queues "form.prototype.weld". Weld Forms
 func (d *Design) FormPrototypeWeld(p form.PrototypeWeld) *Design {
-	return d.AddStruct("form.prototype.weld", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormRefinedWeld queues "form.refined_weld". Weld Refined Forms
 func (d *Design) FormRefinedWeld(p form.RefinedWeld) *Design {
-	return d.AddStruct("form.refined_weld", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormRefinedWeldRemove queues "form.refined_weld.remove". Remove Refined Form Weld
 func (d *Design) FormRefinedWeldRemove(p form.RefinedWeldRemove) *Design {
-	return d.AddStruct("form.refined_weld.remove", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormRepair queues "form.repair". Repair Form Support
 func (d *Design) FormRepair(p form.Repair) *Design {
-	return d.AddStruct("form.repair", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FormSurface queues "form.surface". Form Surface
 func (d *Design) FormSurface(p form.Surface) *Design {
-	return d.AddStruct("form.surface", p)
+	return d.AddStruct(p.GetID(), p)
 }

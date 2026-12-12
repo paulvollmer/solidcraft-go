@@ -11,5 +11,5 @@ func (d *Design) EngineCommands() *Design {
 
 // EngineDescribe queues "engine.describe". Which command to describe.
 func (d *Design) EngineDescribe(p engine.Describe) *Design {
-	return d.AddStruct("engine.describe", p)
+	return d.AddStruct(p.GetID(), p)
 }

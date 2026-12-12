@@ -6,37 +6,37 @@ import "github.com/paulvollmer/solidcraft-go/commands/parameters"
 
 // ParametersAdd queues "parameters.add". Add a user parameter: a named number with a unit, or a named text. Features, sketches and other parameters can use it by name. One undo step.
 func (d *Design) ParametersAdd(p parameters.Add) *Design {
-	return d.AddStruct("parameters.add", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersChange queues "parameters.change". What `parameters.change` takes, in the form it's read in: see [`ParamChangeParams`].
 func (d *Design) ParametersChange(p parameters.Change) *Design {
-	return d.AddStruct("parameters.change", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersComment queues "parameters.comment". Set a parameter's comment, a note shown with it. One undo step.
 func (d *Design) ParametersComment(p parameters.Comment) *Design {
-	return d.AddStruct("parameters.comment", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersComplete queues "parameters.complete". Suggest completions for the word at the end of some expression text: parameters (by name, anywhere in it), functions, constants and units. Changes nothing.
 func (d *Design) ParametersComplete(p parameters.Complete) *Design {
-	return d.AddStruct("parameters.complete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersDelete queues "parameters.delete". Delete a user parameter. It's refused while an expression, a feature input or a dimension uses it; the message lists them. One undo step.
 func (d *Design) ParametersDelete(p parameters.Delete) *Design {
-	return d.AddStruct("parameters.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersExport queues "parameters.export". Export the user parameters as CSV or JSON text, and write it to a file when a path is given. Changes nothing in the design.
 func (d *Design) ParametersExport(p parameters.Export) *Design {
-	return d.AddStruct("parameters.export", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersFavorite queues "parameters.favorite". Mark a parameter as a favourite, listed first, or unmark it. One undo step.
 func (d *Design) ParametersFavorite(p parameters.Favorite) *Design {
-	return d.AddStruct("parameters.favorite", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersGraph queues "parameters.graph". `parameters.graph` takes no parameters.
@@ -46,30 +46,30 @@ func (d *Design) ParametersGraph() *Design {
 
 // ParametersImport queues "parameters.import". What `parameters.import` takes, as the handler reads it: see [`ParamImportParams`].
 func (d *Design) ParametersImport(p parameters.Import) *Design {
-	return d.AddStruct("parameters.import", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersList queues "parameters.list". List the parameters: the user's, the sketch dimensions' and the feature inputs', favourites first, with each one's expression, value, uses and users, and any cycles. Changes nothing.
 func (d *Design) ParametersList(p parameters.List) *Design {
-	return d.AddStruct("parameters.list", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersMove queues "parameters.move". Move a user parameter just before or after another, in the order the user parameters are listed. Give exactly one of `before` and `after`. One undo step.
 func (d *Design) ParametersMove(p parameters.Move) *Design {
-	return d.AddStruct("parameters.move", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersNameDriven queues "parameters.name_driven". Give a driven dimension that has no name one, so it is listed as a parameter (#25214). Works outside sketch editing. One undo step.
 func (d *Design) ParametersNameDriven(p parameters.NameDriven) *Design {
-	return d.AddStruct("parameters.name_driven", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersRename queues "parameters.rename". Rename a parameter, a user parameter or a feature's named input. The expressions, feature inputs and dimensions that use it follow. One undo step.
 func (d *Design) ParametersRename(p parameters.Rename) *Design {
-	return d.AddStruct("parameters.rename", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ParametersUsers queues "parameters.users". List what uses a parameter: other parameters, feature inputs, sketch dimensions, configurations, joints, rules and canvases, and the features it drives. Changes nothing.
 func (d *Design) ParametersUsers(p parameters.Users) *Design {
-	return d.AddStruct("parameters.users", p)
+	return d.AddStruct(p.GetID(), p)
 }

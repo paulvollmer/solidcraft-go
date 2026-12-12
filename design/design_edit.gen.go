@@ -21,7 +21,7 @@ func (d *Design) EditRepeat() *Design {
 
 // EditRestoreCheckpoint queues "edit.restore_checkpoint". Go back to a checkpoint, undo history included; or, with `forget`, drop it without going back. Going back uses it up and every later checkpoint with it: take a new one to go back again, or give `keep`. Forgetting drops only this one.
 func (d *Design) EditRestoreCheckpoint(p edit.RestoreCheckpoint) *Design {
-	return d.AddStruct("edit.restore_checkpoint", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // EditUndo queues "edit.undo". `edit.undo` takes no parameters: it takes back the last step of the undo history.

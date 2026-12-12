@@ -6,97 +6,97 @@ import "github.com/paulvollmer/solidcraft-go/commands/sheet"
 
 // SheetBead queues "sheet.bead". Press formed beads (stiffening ribs) into a sheet along straight sketch lines on a face of one of its planar panels: each keeps the sheet's thickness, is in the folded solid, and is listed in the flat pattern and drawn in its DXF (the flat blank stays flat).
 func (d *Design) SheetBead(p sheet.Bead) *Design {
-	return d.AddStruct("sheet.bead", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetBendNotesAdd queues "sheet.bend_notes.add". Add a note on every bend of a sheet-metal body, as one undo step.
 func (d *Design) SheetBendNotesAdd(p sheet.BendNotesAdd) *Design {
-	return d.AddStruct("sheet.bend_notes.add", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetConvert queues "sheet.convert". Convert to Sheet Metal (#6748): surfaces become the rule's sheet. The surfaces are the faces of a solid or a surface body: every face but the `skip`ped ones, or with `face` (and `faces`) those and every face a bend joins to them, each a panel however thin the body (Recognize reads a body that is sheet metal already). The sharp edges at `bends` become bends, and every other sharp edge between two faces of the sheet is cut open with the rule's gap; a cylinder modelled between two planes is a bend, and other cylinders and cones are rolls. The faces of a recess picked to `engrave` are a pocket of the panel round it. The thickness, radius and reliefs are the rule's, whatever the body's; the material lies on the faces' `direction` side, and panels whose material would overlap are refused. `participants` changes nothing.
 func (d *Design) SheetConvert(p sheet.Convert) *Design {
-	return d.AddStruct("sheet.convert", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetCornerJoin queues "sheet.corner_join". Join two edge flanges by their centrally named cap/bend boundaries.
 func (d *Design) SheetCornerJoin(p sheet.CornerJoin) *Design {
-	return d.AddStruct("sheet.corner_join", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetExportBendTable queues "sheet.export_bend_table". Export a sheet's bend table: a row per bend, in mm and degrees, with the rule and the bend's centre line in flat coordinates. A bend that cut-outs split has a row for each piece.
 func (d *Design) SheetExportBendTable(p sheet.ExportBendTable) *Design {
-	return d.AddStruct("sheet.export_bend_table", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetExportDxf queues "sheet.export_dxf". Export a sheet's flat pattern as a DXF drawing (AutoCAD 2000, mm): the outline, the cut-outs, the letters, the bend lines and their notes, each on the layer for its role.
 func (d *Design) SheetExportDxf(p sheet.ExportDxf) *Design {
-	return d.AddStruct("sheet.export_dxf", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetFlange queues "sheet.flange". Add a sheet metal flange: a base flange from sketch profiles, a contour flange along an open chain of sketch lines and tangent arcs, or edge flanges on a sheet's edges. Thickness, K-factor, bend radius and reliefs come from the sheet metal rule (`sheet.manage_rules`), so those keys are refused; an edge flange may set its own `radius` and corner relief. `participants` changes nothing.
 func (d *Design) SheetFlange(p sheet.Flange) *Design {
-	return d.AddStruct("sheet.flange", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetFlatPattern queues "sheet.flat_pattern". Read a sheet's flat pattern: its size, outline, cut-outs, pockets, bends and perforations, in flat coordinates (mm, in the sheet's flat: the plane its surface is laid out in, where the feature that made the sheet put it, its sketch's plane or the converted face's). Refused while a feature that is not sheet metal (a fillet, a join) has changed the body.
 func (d *Design) SheetFlatPattern(p sheet.FlatPattern) *Design {
-	return d.AddStruct("sheet.flat_pattern", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetFold queues "sheet.fold". Fold a sheet along a line on its top or bottom face: a sketch line (followed when the sketch changes) or two points. The bend zone comes out of the sheet, so the flat pattern keeps its size. `participants` changes nothing.
 func (d *Design) SheetFold(p sheet.Fold) *Design {
-	return d.AddStruct("sheet.fold", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetHardware queues "sheet.hardware". Cut the mounting hole of press-in hardware (a self-clinching nut, flush nut, stud or standoff) in a sheet metal part, at the points of a sketch on a face of the sheet or at a point on it, and record the hardware on the hole. The hole is a plain through hole of the hardware's size (`docs/hardware-catalogue.md`), in the folded part, the flat pattern and the DXF. A sheet thinner than the hardware's minimum is refused; a hole centre closer to an edge, a cut-out or a bend than the hardware's minimum is a warning.
 func (d *Design) SheetHardware(p sheet.Hardware) *Design {
-	return d.AddStruct("sheet.hardware", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetHem queues "sheet.hem". Add hems: the sheet folded back on itself along edges. `participants` changes nothing.
 func (d *Design) SheetHem(p sheet.Hem) *Design {
-	return d.AddStruct("sheet.hem", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetJog queues "sheet.jog". Jog a sheet: an offset step across a flat panel, two bends and a straight wall in one feature, along a sketch line (followed when the sketch changes) or two points. The bend zones come out of the sheet, so the flat pattern keeps its size. An offset too small for the two bends is refused with the smallest that fits. `participants` changes nothing.
 func (d *Design) SheetJog(p sheet.Jog) *Design {
-	return d.AddStruct("sheet.jog", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetManageRules queues "sheet.manage_rules". Create or edit a sheet metal rule, activate it, or delete it. Expressions may use design parameters; `Thickness` inside a rule's other expressions is that rule's thickness. The handler evaluates dimensions and ranges against the design after checking the contract.
 func (d *Design) SheetManageRules(p sheet.ManageRules) *Design {
-	return d.AddStruct("sheet.manage_rules", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetMeasureBody queues "sheet.measure_body". Measure a body as sheet metal (#6748), as Recognize reads it. Reads only.
 func (d *Design) SheetMeasureBody(p sheet.MeasureBody) *Design {
-	return d.AddStruct("sheet.measure_body", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetPathFlange queues "sheet.path_flange". Add a path flange: flanges along an open chain of sketch lines drawn on a plane across a sheet edge, from the edge out. Each line is one flange as long as the line (to the outer face from the virtual sharp) and each corner one bend, turning the way the lines turn. One feature, one body. `participants` changes nothing.
 func (d *Design) SheetPathFlange(p sheet.PathFlange) *Design {
-	return d.AddStruct("sheet.path_flange", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetPerforate queues "sheet.perforate". Add a field of round perforations over a whole flat sheet, or inside a sketch's outline: holes in the flat pattern, the DXF (layer PERFORATION) and the measured volume, and with `cut: model` in the solid too. `participants` changes nothing.
 func (d *Design) SheetPerforate(p sheet.Perforate) *Design {
-	return d.AddStruct("sheet.perforate", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetRecognize queues "sheet.recognize". Recognize Sheet Metal (#6748): a body that is sheet metal already (a shell, a plate, an imported part) becomes the rule's sheet with no picks: its surface is the side of `face`, or of its largest face; its bends modelled with their radius are bends, its other cylinders and cones rolls, and its sharp edges are cut open but the `bends`. A body of walls of more than one thickness is refused. `new_rule` first makes a rule from the body (its thickness and the radius most of its modelled bends have; the rest the active rule's), and the sheet takes it. `participants` changes nothing.
 func (d *Design) SheetRecognize(p sheet.Recognize) *Design {
-	return d.AddStruct("sheet.recognize", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetRefold queues "sheet.refold". Unfold every bend of a sheet (`sheet.unfold`), or fold an unfolded sheet back (`sheet.refold`). `participants` changes nothing.
 func (d *Design) SheetRefold(p sheet.Refold) *Design {
-	return d.AddStruct("sheet.refold", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetRuleLibrary queues "sheet.rule_library". The standard library of sheet metal materials and gauges, each value with its sources.
 func (d *Design) SheetRuleLibrary(p sheet.RuleLibrary) *Design {
-	return d.AddStruct("sheet.rule_library", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetRules queues "sheet.rules". List the design's sheet metal rules (the built-in steel rule if none are saved).
@@ -106,10 +106,10 @@ func (d *Design) SheetRules() *Design {
 
 // SheetTab queues "sheet.tab". Add a tab to a sheet metal body: the closed profiles of a sketch drawn on a flat face of the sheet (either side, or in a plane level with one) join that panel through the sheet's thickness, part of its outline. The body stays one sheet: the tab unfolds with its panel (the flat pattern and DXF carry it), and later flanges, hems and folds can use its edges. Refused when the profile doesn't touch or overlap the face's outline, adds nothing to it, reaches into a bend zone, or would overlap another panel once folded or in the flat pattern, and while the sheet is unfolded. Makes no body.
 func (d *Design) SheetTab(p sheet.Tab) *Design {
-	return d.AddStruct("sheet.tab", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SheetUnfold queues "sheet.unfold". Unfold every bend of a sheet (`sheet.unfold`), or fold an unfolded sheet back (`sheet.refold`). `participants` changes nothing.
 func (d *Design) SheetUnfold(p sheet.Unfold) *Design {
-	return d.AddStruct("sheet.unfold", p)
+	return d.AddStruct(p.GetID(), p)
 }

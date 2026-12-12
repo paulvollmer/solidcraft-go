@@ -6,5 +6,5 @@ import "github.com/paulvollmer/solidcraft-go/commands/expr"
 
 // ExprEvaluate queues "expr.evaluate". What `expr.evaluate` takes, as the handler reads it: see [`ExprEvaluateParams`].
 func (d *Design) ExprEvaluate(p expr.Evaluate) *Design {
-	return d.AddStruct("expr.evaluate", p)
+	return d.AddStruct(p.GetID(), p)
 }

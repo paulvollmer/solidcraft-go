@@ -6,12 +6,12 @@ import "github.com/paulvollmer/solidcraft-go/commands/storage"
 
 // StorageDeleteBlob queues "storage.delete_blob". Delete one of the calling plugin's files: one undoable edit.
 func (d *Design) StorageDeleteBlob(p storage.DeleteBlob) *Design {
-	return d.AddStruct("storage.delete_blob", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // StorageGet queues "storage.get". Read a plugin's data in the open design. A plugin reads its own and leaves `plugin` out.
 func (d *Design) StorageGet(p storage.Get) *Design {
-	return d.AddStruct("storage.get", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // StorageList queues "storage.list". List the plugins that keep data in the open design (takes nothing).
@@ -21,10 +21,10 @@ func (d *Design) StorageList() *Design {
 
 // StoragePatch queues "storage.patch". Change the calling plugin's main document with an RFC 7396 merge patch: one undoable edit.
 func (d *Design) StoragePatch(p storage.Patch) *Design {
-	return d.AddStruct("storage.patch", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // StorageSet queues "storage.set". Replace the calling plugin's main document: one undoable edit.
 func (d *Design) StorageSet(p storage.Set) *Design {
-	return d.AddStruct("storage.set", p)
+	return d.AddStruct(p.GetID(), p)
 }

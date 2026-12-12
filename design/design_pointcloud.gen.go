@@ -6,22 +6,22 @@ import "github.com/paulvollmer/solidcraft-go/commands/pointcloud"
 
 // PointcloudDelete queues "pointcloud.delete". Delete a point cloud. Its file is left where it is; only the design forgets the cloud.
 func (d *Design) PointcloudDelete(p pointcloud.Delete) *Design {
-	return d.AddStruct("pointcloud.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PointcloudDeviation queues "pointcloud.deviation". Measure how far each point of a point cloud lies from a body, on the body's exact faces as they are trimmed (their edges and vertices included), never on a mesh. The cloud and the body are measured where they are placed now; nothing in the design changes. Distances are sampled at the points only: they say nothing about parts of the body that no point lies near.
 func (d *Design) PointcloudDeviation(p pointcloud.Deviation) *Design {
-	return d.AddStruct("pointcloud.deviation", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PointcloudEdit queues "pointcloud.edit". Edit a point cloud: its name, whether it is drawn, the size of its points, how they are coloured and which of them are shown. A key left out keeps what the cloud has; the points themselves change only with `units`, which scales them, `up`, which turns them, and `matrix`, which moves them.
 func (d *Design) PointcloudEdit(p pointcloud.Edit) *Design {
-	return d.AddStruct("pointcloud.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PointcloudInsert queues "pointcloud.insert". Insert a point cloud: the points of a `.ply`, `.pcd`, `.e57`, `.xyz`, `.pts` or `.asc` file join the design as a reference to model from. They are drawn as points and never become a body; a PLY's red, green and blue, a PCD's packed `rgb` or an E57 file's colours become the cloud's colours, the other properties of a PLY or PCD and an E57 file's intensity can colour and filter the points, every scan of an E57 file is read and moved by its pose, and a PLY's edge and face elements become segments and triangles.
 func (d *Design) PointcloudInsert(p pointcloud.Insert) *Design {
-	return d.AddStruct("pointcloud.insert", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PointcloudList queues "pointcloud.list". `pointcloud.list` takes no parameters.
@@ -31,5 +31,5 @@ func (d *Design) PointcloudList() *Design {
 
 // PointcloudReload queues "pointcloud.reload". Read a point cloud's file again from where it was inserted. The points, colours, segments, triangles and properties are replaced; the name, placement, units, point size and colouring are kept, and so are the filters on properties the file still has. The file is read under the limit the cloud was inserted with, so a file that grew is thinned only past that limit.
 func (d *Design) PointcloudReload(p pointcloud.Reload) *Design {
-	return d.AddStruct("pointcloud.reload", p)
+	return d.AddStruct(p.GetID(), p)
 }

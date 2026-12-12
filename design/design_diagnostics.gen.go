@@ -6,40 +6,40 @@ import "github.com/paulvollmer/solidcraft-go/commands/diagnostics"
 
 // DiagnosticsCrashReport queues "diagnostics.crash_report". Read one crash report: the whole report as it was saved, with the paths of its files.
 func (d *Design) DiagnosticsCrashReport(p diagnostics.CrashReport) *Design {
-	return d.AddStruct("diagnostics.crash_report", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // DiagnosticsCrashReports queues "diagnostics.crash_reports". List this computer's crash reports, newest first. They stay on this computer and are never sent anywhere. Read one with `diagnostics.crash_report`; reproduce one with `solidcraft-cli crashes replay <id>`.
 func (d *Design) DiagnosticsCrashReports(p diagnostics.CrashReports) *Design {
-	return d.AddStruct("diagnostics.crash_reports", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // DiagnosticsCrashReportsClear queues "diagnostics.crash_reports.clear". Delete one crash report, or all of them.
 func (d *Design) DiagnosticsCrashReportsClear(p diagnostics.CrashReportsClear) *Design {
-	return d.AddStruct("diagnostics.crash_reports.clear", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // DiagnosticsCrashTest queues "diagnostics.crash_test". Check that crash reports work, by crashing on purpose. Only when the SOLIDCRAFT_CRASH_TEST environment variable is set.
 func (d *Design) DiagnosticsCrashTest(p diagnostics.CrashTest) *Design {
-	return d.AddStruct("diagnostics.crash_test", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // DiagnosticsProfile queues "diagnostics.profile". What `diagnostics.profile` should do besides reporting.
 func (d *Design) DiagnosticsProfile(p diagnostics.Profile) *Design {
-	return d.AddStruct("diagnostics.profile", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // DiagnosticsReportIssue queues "diagnostics.report_issue". File a problem report on tickets.solidcraft.io for the person using SolidCraft, as the report dialog would: the app gathers system info, the failed operation, the log and a screenshot, sends them as a draft and opens it in the person's browser to review and file. Ask the person first. Their design and crash dumps are never sent on an agent's word: asking for them shows the report dialog for the person to tick them.
 func (d *Design) DiagnosticsReportIssue(p diagnostics.ReportIssue) *Design {
-	return d.AddStruct("diagnostics.report_issue", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // DiagnosticsReportIssueStatus queues "diagnostics.report_issue_status". Where a report from `diagnostics.report_issue` is now.
 func (d *Design) DiagnosticsReportIssueStatus(p diagnostics.ReportIssueStatus) *Design {
-	return d.AddStruct("diagnostics.report_issue_status", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // DiagnosticsValidation queues "diagnostics.validation". Read, or set, when SMLib's full check runs on the features computed from now on.
 func (d *Design) DiagnosticsValidation(p diagnostics.Validation) *Design {
-	return d.AddStruct("diagnostics.validation", p)
+	return d.AddStruct(p.GetID(), p)
 }

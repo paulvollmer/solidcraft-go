@@ -6,22 +6,22 @@ import "github.com/paulvollmer/solidcraft-go/commands/motion"
 
 // MotionDelete queues "motion.delete". Delete a motion study. One undo step.
 func (d *Design) MotionDelete(p motion.Delete) *Design {
-	return d.AddStruct("motion.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // MotionExport queues "motion.export". Export the occurrences' positions at evenly spaced steps of a motion study, as the reply or written to a file. It plays the study on a copy: the design is not changed.
 func (d *Design) MotionExport(p motion.Export) *Design {
-	return d.AddStruct("motion.export", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // MotionExportAnimation queues "motion.export_animation". Draw a motion as an animation, frame by frame with the headless renderer: a motion study played (`study`), one joint driven from `from` to `to` (`joint`), an exploded view coming apart (`view`, and back together with `back`), or a camera path (`camera_keys`). Written as an animated GIF, an APNG, or a folder of PNG frames. The design is not changed, nor its placements.
 func (d *Design) MotionExportAnimation(p motion.ExportAnimation) *Design {
-	return d.AddStruct("motion.export_animation", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // MotionInterference queues "motion.interference". Play a motion study on a copy of the design and find the pairs of parts that pass into each other along it, with the steps where they overlap. Contact sets don't stop it. Parts are tested at the samples only: one that passes wholly through another between two samples is missed. The design is not changed.
 func (d *Design) MotionInterference(p motion.Interference) *Design {
-	return d.AddStruct("motion.interference", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // MotionList queues "motion.list". List the design's motion studies, each with its keys in the units `motion.study` takes, and its associative traces. Nothing is changed.
@@ -31,40 +31,40 @@ func (d *Design) MotionList() *Design {
 
 // MotionLoadCase queues "motion.load_case". The loads one part carries during a simulated motion: every interface wrench (moving joints, forces cut across rigid joints, springs and loads applied to the part), the weight and the inertial loads, the worst instants and the envelope of each, and optionally how the wrench of an interface splits over a group of bolts. Read-only: the design does not move.
 func (d *Design) MotionLoadCase(p motion.LoadCase) *Design {
-	return d.AddStruct("motion.load_case", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // MotionPlay queues "motion.play". Play a motion study: set its joints to the study's values at one step (contact sets stop them where parts would pass through each other), and report where the parts went. One undo step, or with `preview` none: the step is only shown.
 func (d *Design) MotionPlay(p motion.Play) *Design {
-	return d.AddStruct("motion.play", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // MotionPlot queues "motion.plot". Play a motion study on a copy of the design and plot each joint value, with its velocity and acceleration (finite differences between samples), and optionally the path of a point of a part. The study plays as `motion.play` plays it, contact sets included. The design is not changed.
 func (d *Design) MotionPlot(p motion.Plot) *Design {
-	return d.AddStruct("motion.plot", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // MotionSimulate queues "motion.simulate". Simulate the assembly's moving rigid groups as rigid bodies under gravity, through its joints and motion links, from where they are now and at rest. Read-only: the design does not move.
 func (d *Design) MotionSimulate(p motion.Simulate) *Design {
-	return d.AddStruct("motion.simulate", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // MotionStudy queues "motion.study". Make a motion study, which drives joints along a timeline of steps: each key gives one value of one joint at some steps, linear in between and held before the first and after the last, with optional step-keyed configuration switches (`configs`) and parameter overrides (`params`). With `study`, change that study instead. One undo step.
 func (d *Design) MotionStudy(p motion.Study) *Design {
-	return d.AddStruct("motion.study", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // MotionTrace queues "motion.trace". Trace a point on a part as a motion study plays or a joint is driven, on a copy: the design is not changed.
 func (d *Design) MotionTrace(p motion.Trace) *Design {
-	return d.AddStruct("motion.trace", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // MotionTraceEdit queues "motion.trace.edit". Change a kept associative trace's motion or sample count, or detach it, in one undo step. `study` or `joint` replaces the motion; `from`, `to` and `index` alone change a joint motion's.
 func (d *Design) MotionTraceEdit(p motion.TraceEdit) *Design {
-	return d.AddStruct("motion.trace.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // MotionTraceKeep queues "motion.trace.keep". Keep a trace as a spline in a new 3D sketch of the root component. One undo step.
 func (d *Design) MotionTraceKeep(p motion.TraceKeep) *Design {
-	return d.AddStruct("motion.trace.keep", p)
+	return d.AddStruct(p.GetID(), p)
 }

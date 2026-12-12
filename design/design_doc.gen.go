@@ -11,20 +11,20 @@ func (d *Design) DocInfo() *Design {
 
 // DocOpen queues "doc.open". Open a file as the design: a SolidCraft design (`.sc`, or a `.solidcraft` design from an earlier release), a `.dxf` or `.svg` drawing (a new, unsaved design with an XY sketch, with the units and defaults of `sketch.insert_dxf` and `sketch.insert_svg`), a STEP, IGES, FreeCAD, Rhino, 3MF, STL, OBJ or glTF file (a new design holding the file as a component named after it, as `file.insert_step` and `file.insert_mesh` make), or a `.ply`, `.pcd`, `.e57`, `.xyz`, `.pts` or `.asc` point cloud (a new design holding it, as `pointcloud.insert` makes). The open design is replaced, unless it is not empty: the window opens the file in a tab of its own then, and with `new_tab` it always does.
 func (d *Design) DocOpen(p doc.Open) *Design {
-	return d.AddStruct("doc.open", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // DocRecover queues "doc.recover". Open an autosaved design, replacing the open design, with its file path and as unsaved.
 func (d *Design) DocRecover(p doc.Recover) *Design {
-	return d.AddStruct("doc.recover", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // DocRecoveryDiscard queues "doc.recovery_discard". Delete one autosaved design, or all of them.
 func (d *Design) DocRecoveryDiscard(p doc.RecoveryDiscard) *Design {
-	return d.AddStruct("doc.recovery_discard", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // DocRecoveryList queues "doc.recovery_list". List the designs that apps which crashed, or closed with unsaved changes, autosaved. Nothing is changed.
 func (d *Design) DocRecoveryList(p doc.RecoveryList) *Design {
-	return d.AddStruct("doc.recovery_list", p)
+	return d.AddStruct(p.GetID(), p)
 }

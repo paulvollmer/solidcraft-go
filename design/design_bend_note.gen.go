@@ -6,7 +6,7 @@ import "github.com/paulvollmer/solidcraft-go/commands/bend_note"
 
 // BendNoteDelete queues "bend_note.delete". Delete a bend note: its placement only, never the bend.
 func (d *Design) BendNoteDelete(p bend_note.Delete) *Design {
-	return d.AddStruct("bend_note.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // BendNoteList queues "bend_note.list". List the design's bend notes (takes nothing).
@@ -16,5 +16,5 @@ func (d *Design) BendNoteList() *Design {
 
 // BendNotePlace queues "bend_note.place". Move a bend note's label. What is left out stays as it is.
 func (d *Design) BendNotePlace(p bend_note.Place) *Design {
-	return d.AddStruct("bend_note.place", p)
+	return d.AddStruct(p.GetID(), p)
 }

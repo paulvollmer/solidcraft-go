@@ -6,12 +6,12 @@ import "github.com/paulvollmer/solidcraft-go/commands/layout"
 
 // LayoutApply queues "layout.apply". Apply Layout
 func (d *Design) LayoutApply(p layout.Apply) *Design {
-	return d.AddStruct("layout.apply", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // LayoutDelete queues "layout.delete". Delete a layout the user saved. Built-in layouts can't be deleted.
 func (d *Design) LayoutDelete(p layout.Delete) *Design {
-	return d.AddStruct("layout.delete", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // LayoutGet queues "layout.get". Inspect Layout
@@ -21,15 +21,15 @@ func (d *Design) LayoutGet() *Design {
 
 // LayoutReset queues "layout.reset". Reset Layout
 func (d *Design) LayoutReset(p layout.Reset) *Design {
-	return d.AddStruct("layout.reset", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // LayoutSave queues "layout.save". Save Layout
 func (d *Design) LayoutSave(p layout.Save) *Design {
-	return d.AddStruct("layout.save", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // LayoutWorkspaceSelect queues "layout.workspace.select". Select Layout Workspace
 func (d *Design) LayoutWorkspaceSelect(p layout.WorkspaceSelect) *Design {
-	return d.AddStruct("layout.workspace.select", p)
+	return d.AddStruct(p.GetID(), p)
 }

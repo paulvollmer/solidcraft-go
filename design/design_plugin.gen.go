@@ -6,12 +6,12 @@ import "github.com/paulvollmer/solidcraft-go/commands/plugin"
 
 // PluginCheck queues "plugin.check". Check a plugin package without running it: what Install and a call would check.
 func (d *Design) PluginCheck(p plugin.Check) *Design {
-	return d.AddStruct("plugin.check", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PluginEdit queues "plugin.edit". Edit Plugin Operation
 func (d *Design) PluginEdit(p plugin.Edit) *Design {
-	return d.AddStruct("plugin.edit", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PluginGrants queues "plugin.grants". Plugin Approvals
@@ -21,12 +21,12 @@ func (d *Design) PluginGrants() *Design {
 
 // PluginInspect queues "plugin.inspect". Inspect Plugin
 func (d *Design) PluginInspect(p plugin.Inspect) *Design {
-	return d.AddStruct("plugin.inspect", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PluginInstall queues "plugin.install". Install a plugin from a local `.zip` or a release package of a GitHub repository.
 func (d *Design) PluginInstall(p plugin.Install) *Design {
-	return d.AddStruct("plugin.install", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PluginList queues "plugin.list". List Plugins
@@ -36,7 +36,7 @@ func (d *Design) PluginList() *Design {
 
 // PluginPrecompile queues "plugin.precompile". Precompile Plugin
 func (d *Design) PluginPrecompile(p plugin.Precompile) *Design {
-	return d.AddStruct("plugin.precompile", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PluginPreview queues "plugin.preview". Ask whether the plugin run under way is a live preview (`plugin.preview`).
@@ -46,27 +46,27 @@ func (d *Design) PluginPreview() *Design {
 
 // PluginRemove queues "plugin.remove". Remove Plugin
 func (d *Design) PluginRemove(p plugin.Remove) *Design {
-	return d.AddStruct("plugin.remove", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PluginRevoke queues "plugin.revoke". Revoke Plugin Approvals
 func (d *Design) PluginRevoke(p plugin.Revoke) *Design {
-	return d.AddStruct("plugin.revoke", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PluginRun queues "plugin.run". Run Plugin
 func (d *Design) PluginRun(p plugin.Run) *Design {
-	return d.AddStruct("plugin.run", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PluginScreen queues "plugin.screen". Mark the face a live-screen plugin (`screen@0.1`) draws on, or clear it. The face is kept with the design by its persistent name, so it is found again after edits; the app shows the plugin's frames on it while the screen runs.
 func (d *Design) PluginScreen(p plugin.Screen) *Design {
-	return d.AddStruct("plugin.screen", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PluginScreenRun queues "plugin.screen_run". Start, pause or stop a live-screen plugin's screen in the app.
 func (d *Design) PluginScreenRun(p plugin.ScreenRun) *Design {
-	return d.AddStruct("plugin.screen_run", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PluginScreens queues "plugin.screens". List the faces live-screen plugins draw on (`plugin.screen`). Read-only.
@@ -76,5 +76,5 @@ func (d *Design) PluginScreens() *Design {
 
 // PluginTools queues "plugin.tools". List the installed, enabled plugins' entries as tools for agents (`plugin.tools`).
 func (d *Design) PluginTools(p plugin.Tools) *Design {
-	return d.AddStruct("plugin.tools", p)
+	return d.AddStruct(p.GetID(), p)
 }

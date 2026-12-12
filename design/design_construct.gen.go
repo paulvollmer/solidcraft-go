@@ -6,125 +6,125 @@ import "github.com/paulvollmer/solidcraft-go/commands/construct"
 
 // ConstructAxis queues "construct.axis". Add a construction plane, axis or point (`construct.plane`, `construct.axis`, `construct.point`) with the first of the family's methods (`construct.plane.*`…, in the order the commands are listed) that takes the references in its reference parameters, with `with`.
 func (d *Design) ConstructAxis(p construct.Axis) *Design {
-	return d.AddStruct("construct.axis", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructAxisEdge queues "construct.axis.edge". Add a construction axis along a straight edge or line.
 func (d *Design) ConstructAxisEdge(p construct.AxisEdge) *Design {
-	return d.AddStruct("construct.axis.edge", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructAxisNormalToFace queues "construct.axis.normal_to_face". Add a construction axis square to a face, through a point.
 func (d *Design) ConstructAxisNormalToFace(p construct.AxisNormalToFace) *Design {
-	return d.AddStruct("construct.axis.normal_to_face", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructAxisThroughCylinder queues "construct.axis.through_cylinder". Add a construction axis along the axis of a cylinder, cone or torus face, or of a circular edge.
 func (d *Design) ConstructAxisThroughCylinder(p construct.AxisThroughCylinder) *Design {
-	return d.AddStruct("construct.axis.through_cylinder", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructAxisTwoPlanes queues "construct.axis.two_planes". Add a construction axis where two planes meet.
 func (d *Design) ConstructAxisTwoPlanes(p construct.AxisTwoPlanes) *Design {
-	return d.AddStruct("construct.axis.two_planes", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructAxisTwoPoints queues "construct.axis.two_points". Add a construction axis through two points, from `a` towards `b`.
 func (d *Design) ConstructAxisTwoPoints(p construct.AxisTwoPoints) *Design {
-	return d.AddStruct("construct.axis.two_points", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPlane queues "construct.plane". Add a construction plane, axis or point (`construct.plane`, `construct.axis`, `construct.point`) with the first of the family's methods (`construct.plane.*`…, in the order the commands are listed) that takes the references in its reference parameters, with `with`.
 func (d *Design) ConstructPlane(p construct.Plane) *Design {
-	return d.AddStruct("construct.plane", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPlaneAlongPath queues "construct.plane.along_path". Add a construction plane square to a path, part way along it.
 func (d *Design) ConstructPlaneAlongPath(p construct.PlaneAlongPath) *Design {
-	return d.AddStruct("construct.plane.along_path", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPlaneAtAngle queues "construct.plane.at_angle". Add a construction plane: `base` turned by `angle` about an axis, or a plane through one line turned about it.
 func (d *Design) ConstructPlaneAtAngle(p construct.PlaneAtAngle) *Design {
-	return d.AddStruct("construct.plane.at_angle", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPlaneAxisPoint queues "construct.plane.axis_point". Add a construction plane containing an axis and a point off that axis.
 func (d *Design) ConstructPlaneAxisPoint(p construct.PlaneAxisPoint) *Design {
-	return d.AddStruct("construct.plane.axis_point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPlaneMidplane queues "construct.plane.midplane". Add a construction plane halfway between two planes: midway between parallel ones, else through the line where they meet, halving the angle between them.
 func (d *Design) ConstructPlaneMidplane(p construct.PlaneMidplane) *Design {
-	return d.AddStruct("construct.plane.midplane", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPlaneOffset queues "construct.plane.offset". Add a construction plane parallel to `base`: `offset` away along its normal, or through a point.
 func (d *Design) ConstructPlaneOffset(p construct.PlaneOffset) *Design {
-	return d.AddStruct("construct.plane.offset", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPlanePerpendicular queues "construct.plane.perpendicular". Add a construction plane that holds a line and is square to a plane.
 func (d *Design) ConstructPlanePerpendicular(p construct.PlanePerpendicular) *Design {
-	return d.AddStruct("construct.plane.perpendicular", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPlaneSquareToLine queues "construct.plane.square_to_line". Add a construction plane that passes through a point and is square to a line.
 func (d *Design) ConstructPlaneSquareToLine(p construct.PlaneSquareToLine) *Design {
-	return d.AddStruct("construct.plane.square_to_line", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPlaneTangent queues "construct.plane.tangent". Add a construction plane that touches a face at a point.
 func (d *Design) ConstructPlaneTangent(p construct.PlaneTangent) *Design {
-	return d.AddStruct("construct.plane.tangent", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPlaneThreePoints queues "construct.plane.three_points". Add a construction plane through three points.
 func (d *Design) ConstructPlaneThreePoints(p construct.PlaneThreePoints) *Design {
-	return d.AddStruct("construct.plane.three_points", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPlaneTwoEdges queues "construct.plane.two_edges". Add a construction plane through two lines in one plane.
 func (d *Design) ConstructPlaneTwoEdges(p construct.PlaneTwoEdges) *Design {
-	return d.AddStruct("construct.plane.two_edges", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPoint queues "construct.point". Add a construction plane, axis or point (`construct.plane`, `construct.axis`, `construct.point`) with the first of the family's methods (`construct.plane.*`…, in the order the commands are listed) that takes the references in its reference parameters, with `with`.
 func (d *Design) ConstructPoint(p construct.Point) *Design {
-	return d.AddStruct("construct.point", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPointAlongPath queues "construct.point.along_path". Add a construction point part way along a path.
 func (d *Design) ConstructPointAlongPath(p construct.PointAlongPath) *Design {
-	return d.AddStruct("construct.point.along_path", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPointAverage queues "construct.point.average". Add a construction point at the average (the centroid) of two or more points.
 func (d *Design) ConstructPointAverage(p construct.PointAverage) *Design {
-	return d.AddStruct("construct.point.average", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPointCenter queues "construct.point.center". Add a construction point at the centre of a circle, sphere or torus.
 func (d *Design) ConstructPointCenter(p construct.PointCenter) *Design {
-	return d.AddStruct("construct.point.center", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPointEdgePlane queues "construct.point.edge_plane". Add a construction point where a line meets a plane.
 func (d *Design) ConstructPointEdgePlane(p construct.PointEdgePlane) *Design {
-	return d.AddStruct("construct.point.edge_plane", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPointThreePlanes queues "construct.point.three_planes". Add a construction point where three planes meet.
 func (d *Design) ConstructPointThreePlanes(p construct.PointThreePlanes) *Design {
-	return d.AddStruct("construct.point.three_planes", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPointTwoEdges queues "construct.point.two_edges". Add a construction point where two lines meet, or midway between their closest points.
 func (d *Design) ConstructPointTwoEdges(p construct.PointTwoEdges) *Design {
-	return d.AddStruct("construct.point.two_edges", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // ConstructPointVertex queues "construct.point.vertex". Add a construction point at a vertex or point.
 func (d *Design) ConstructPointVertex(p construct.PointVertex) *Design {
-	return d.AddStruct("construct.point.vertex", p)
+	return d.AddStruct(p.GetID(), p)
 }

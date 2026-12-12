@@ -6,25 +6,25 @@ import "github.com/paulvollmer/solidcraft-go/commands/parts"
 
 // PartsFastener queues "parts.fastener". Insert a standard part as a new component: seated in holes with a rigid joint each (`at`), placed at a point (`point`), or at the origin. One undo step.
 func (d *Design) PartsFastener(p parts.Fastener) *Design {
-	return d.AddStruct("parts.fastener", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PartsInsert queues "parts.insert". Insert a standard part as a new component: seated in holes with a rigid joint each (`at`), placed at a point (`point`), or at the origin. One undo step.
 func (d *Design) PartsInsert(p parts.Insert) *Design {
-	return d.AddStruct("parts.insert", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PartsLibrary queues "parts.library". List the standard part families, or one family's sizes with their dimensions (mm).
 func (d *Design) PartsLibrary(p parts.Library) *Design {
-	return d.AddStruct("parts.library", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PartsResize queues "parts.resize". Change an inserted standard part's size or length, rebuilding it in place; its joints keep it seated. One undo step.
 func (d *Design) PartsResize(p parts.Resize) *Design {
-	return d.AddStruct("parts.resize", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // PartsSeats queues "parts.seats". Resolve bore picks before placing custom hardware. Each pick names its world body.
 func (d *Design) PartsSeats(p parts.Seats) *Design {
-	return d.AddStruct("parts.seats", p)
+	return d.AddStruct(p.GetID(), p)
 }

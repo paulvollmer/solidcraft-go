@@ -11,62 +11,62 @@ func (d *Design) FileApps() *Design {
 
 // FileCopy queues "file.copy". Copy or move a saved design file, as `file.copy` and `file.move` read their parameters. The design that is open is not changed, and neither command makes an undo step.
 func (d *Design) FileCopy(p file.Copy) *Design {
-	return d.AddStruct("file.copy", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileExport queues "file.export". Export bodies, or the whole design, to a file. `format` names the format; without it the path's extension does. STL, OBJ and 3MF take `quality` or `chord` (and 3MF `objects`); URDF takes `mesh_prefix`, `effort`, `velocity`, `mimic`, `place_meshes`, `images`, `quality` and `chord` and, as MJCF does, exports the whole assembly; SDF takes `name`, `static`, `model_uris`, `quality` and `chord` and writes a model folder; URDF, MJCF and SDF also take `expand_linked` (the linked designs' own links and joints) and `pose` (`current` or `reference`), and SDF `kinematics` (every link and joint instead of one link); with any of them the reply carries `report`; design JSON the complete document.
 func (d *Design) FileExport(p file.Export) *Design {
-	return d.AddStruct("file.export", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileExport3mf queues "file.export_3mf". Export bodies as a 3MF file, whatever the path's extension.
 func (d *Design) FileExport3mf(p file.Export3mf) *Design {
-	return d.AddStruct("file.export_3mf", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileExportMjcf queues "file.export_mjcf". Export the whole assembly as a MuJoCo model (MJCF, docs/mjcf.md), with an STL mesh for each body written next to it.
 func (d *Design) FileExportMjcf(p file.ExportMjcf) *Design {
-	return d.AddStruct("file.export_mjcf", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileExportObj queues "file.export_obj". Export bodies as an OBJ mesh file (`file.export_obj`), the colours of the bodies in a material library, `.mtl`, written next to it. The file is OBJ whatever the path's extension.
 func (d *Design) FileExportObj(p file.ExportObj) *Design {
-	return d.AddStruct("file.export_obj", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileExportSdf queues "file.export_sdf". Export the design as a Gazebo model folder (docs/sdf.md): `model.config`, `model.sdf`, a `meshes/` folder with an STL mesh for each body and, for each shown decal, an OBJ quad with texture coordinates, and a `textures/` folder with each decal's image, which `model.sdf` names as the visual's mesh and its albedo map.
 func (d *Design) FileExportSdf(p file.ExportSdf) *Design {
-	return d.AddStruct("file.export_sdf", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileExportStep queues "file.export_step". Export bodies as a STEP file. With no `bodies`, a design with components exports as a STEP assembly, otherwise its bodies as placed. The file is STEP whatever the path's extension.
 func (d *Design) FileExportStep(p file.ExportStep) *Design {
-	return d.AddStruct("file.export_step", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileExportStl queues "file.export_stl". Export bodies as a binary STL file (`file.export_stl`), whatever the path's extension.
 func (d *Design) FileExportStl(p file.ExportStl) *Design {
-	return d.AddStruct("file.export_stl", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileExportUrdf queues "file.export_urdf". Export the whole assembly as a robot description (URDF), with an STL mesh for each link written next to it (docs/urdf.md).
 func (d *Design) FileExportUrdf(p file.ExportUrdf) *Design {
-	return d.AddStruct("file.export_urdf", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileExportUrdfOptions queues "file.export_urdf_options". Export the whole assembly as a robot description (URDF), with an STL mesh for each link written next to it (docs/urdf.md).
 func (d *Design) FileExportUrdfOptions(p file.ExportUrdfOptions) *Design {
-	return d.AddStruct("file.export_urdf_options", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileExportViewDxf queues "file.export_view_dxf". Draw the visible placed bodies and the shown sketches' profile curves from a camera as a 2D DXF drawing in mm: LINE and LWPOLYLINE entities on the VISIBLE and HIDDEN layers, sketch curves on SKETCH. No construction geometry, points, dimensions or constraints; finished sketches are hidden behind bodies and the active sketch is drawn on top; a perspective camera is projected onto the target plane; there is no viewport crop and no overlay. Writes the file when `path` is given, else returns the text.
 func (d *Design) FileExportViewDxf(p file.ExportViewDxf) *Design {
-	return d.AddStruct("file.export_view_dxf", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileGerberFiles queues "file.gerber_files". Look at a board's files before inserting them: which file is which layer, and what the job file says. Nothing changes.
 func (d *Design) FileGerberFiles(p file.GerberFiles) *Design {
-	return d.AddStruct("file.gerber_files", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileGpgKeys queues "file.gpg_keys". `file.gpg_keys` takes no parameters.
@@ -76,7 +76,7 @@ func (d *Design) FileGpgKeys() *Design {
 
 // FileImport queues "file.import". Open a file with an installed importer plugin, as a new, unsaved design. Never opens a dialog.
 func (d *Design) FileImport(p file.Import) *Design {
-	return d.AddStruct("file.import", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileImportCacheClear queues "file.import_cache_clear". Clear Reused Imports
@@ -86,32 +86,32 @@ func (d *Design) FileImportCacheClear() *Design {
 
 // FileInsertGerber queues "file.insert_gerber". Insert a printed circuit board into a new component named after the board, in the active component: either from its fabrication files, or a KiCad board, which is read as `doc.open` reads it and linked to the board file (a `.kicad_pcb`, or a `.kicad_pro` standing for its board). From a board's fabrication files: the board outline layer (Gerber, RS-274X) and any drill files (Excellon) become a sketch `Outline` on XY with the outline and every drilled hole and routed slot, and one extrude of the board by its thickness as the body `Board`. Closed loops inside the outline are cut-outs. A hole or slot that is not wholly inside the board is skipped with a warning; holes may overlap. The component's properties say which file was which layer (`pcb.outline`, `pcb.drills`, `pcb.<layer>`) and the thickness (`pcb.thickness`). Copper, solder-mask and silkscreen layers (Gerber files) are optional. Each is read exactly into hidden sketches in the component (`Top copper`, `Bottom mask`...: the area the layer covers, top layers on the top face, bottom ones on the bottom face, as seen from above), kept for later work such as machining. The board is also given each side's printed look, as an image on the face (`Top print`, `Bottom print`): solder mask, copper under it, bare copper in the chosen finish and the print. One undo step.
 func (d *Design) FileInsertGerber(p file.InsertGerber) *Design {
-	return d.AddStruct("file.insert_gerber", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileInsertMesh queues "file.insert_mesh". Insert a 3MF, STL, OBJ, PLY or glTF mesh file into the design as mesh bodies, in a new component named after the file and placed in the active component. A glTF file's node tree becomes nested components held as one rigid group until `component.unlock`, a mesh placed again becomes another occurrence, its materials become the bodies' appearances, and its metres become millimetres.
 func (d *Design) FileInsertMesh(p file.InsertMesh) *Design {
-	return d.AddStruct("file.insert_mesh", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileInsertStep queues "file.insert_step". Insert a STEP, IGES, FreeCAD or Rhino file into the design as an Import base feature, in a new component named after the file and placed in the active component. An assembly's products become nested components held as one rigid group until `component.unlock`, and a part the file places more than once becomes one component with an occurrence per placement. With `flatten`, every solid is a body of the import's own component instead, with no subcomponents or joints.
 func (d *Design) FileInsertStep(p file.InsertStep) *Design {
-	return d.AddStruct("file.insert_step", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileLocks queues "file.locks". List the design lock files in a folder, with who holds each and whether it still does. A lock is stale when the app that wrote it is gone: its process ended, its process id now belongs to another program, or it was not refreshed for three minutes. With `prune_stale: true`, the stale ones are deleted; a live lock, and one that can't be judged (another computer's or user's), are never touched.
 func (d *Design) FileLocks(p file.Locks) *Design {
-	return d.AddStruct("file.locks", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileMove queues "file.move". Copy or move a saved design file, as `file.copy` and `file.move` read their parameters. The design that is open is not changed, and neither command makes an undo step.
 func (d *Design) FileMove(p file.Move) *Design {
-	return d.AddStruct("file.move", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileNew queues "file.new". Start a new, empty design and make it the current one. Without `new_tab` it replaces the design that is open (save it first: this does not ask). A name you give is kept by Save As. Not an undo step.
 func (d *Design) FileNew(p file.New) *Design {
-	return d.AddStruct("file.new", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileOpenInEasyprint queues "file.open_in_easyprint". Open with EasyPrint
@@ -121,7 +121,7 @@ func (d *Design) FileOpenInEasyprint(p map[string]any) *Design {
 
 // FilePackage queues "file.package". File → Package: save a copy of the design and everything it links as one plain design file for sending. Every linked design, and every design those link, all the way down, comes in as a component with its own history, as Break Link brings it; the links are cut and the rebuild cache is left out (opening the file rebuilds it). Imported bodies stay, since they are the source. The open design, its file and its linked files are not changed, and the design stays on its own file. A link whose history can't come in (its file is missing, say) keeps the bodies it last read and is named in `not_included`. Not an undo step.
 func (d *Design) FilePackage(p file.Package) *Design {
-	return d.AddStruct("file.package", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileRevertSaved queues "file.revert_saved". Read the active design again from the file it was opened or saved as, as File > Revert to Saved does. It takes nothing and never asks: unsaved changes are lost.
@@ -131,7 +131,7 @@ func (d *Design) FileRevertSaved() *Design {
 
 // FileSave queues "file.save". Write the design to a file and make that file the design's own: the next `file.save` writes it again. With no `path`, the design's current file is written; a design that has none yet needs a `path`. A name that opens as another kind of file (`.step`, `.stl`, `.dxf` and the like) is refused: `file.export` writes those. Not an undo step.
 func (d *Design) FileSave(p file.Save) *Design {
-	return d.AddStruct("file.save", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileSaveAll queues "file.save_all". Save every open design that has unsaved changes and a writable file.
@@ -141,17 +141,17 @@ func (d *Design) FileSaveAll() *Design {
 
 // FileSaveAs queues "file.save_as". Write the design to a new file (a design file name, `.sc` as a rule) and make that file the design's own. A name that opens as another kind of file (`.step`, `.stl`, `.dxf` and the like) is refused: `file.export` writes those. A design with no name of its own, or one borrowed from the file it was saved as before, takes the new file's name. Not an undo step.
 func (d *Design) FileSaveAs(p file.SaveAs) *Design {
-	return d.AddStruct("file.save_as", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileSaveMesh queues "file.save_mesh". Save bodies as a mesh file: binary or ASCII STL, 3MF, or 3MF with a face tag on each triangle. The format is `format`, else the extension of `path`, else STL. With `slicer`, the saved file is then sent to that program. Nothing is added to undo.
 func (d *Design) FileSaveMesh(p file.SaveMesh) *Design {
-	return d.AddStruct("file.save_mesh", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileSendToApp queues "file.send_to_app". Send the open design, or some of its bodies, to an app the user added under Send to App.
 func (d *Design) FileSendToApp(p file.SendToApp) *Design {
-	return d.AddStruct("file.send_to_app", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileSendToSlicer queues "file.send_to_slicer". Send to Slicer
@@ -171,15 +171,15 @@ func (d *Design) FileStlToStep(p map[string]any) *Design {
 
 // FileTrash queues "file.trash". Move a saved design file to the system Trash, as `file.trash` reads its parameters. What is open, and what its components link, is never trashed.
 func (d *Design) FileTrash(p file.Trash) *Design {
-	return d.AddStruct("file.trash", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileVerify queues "file.verify". `file.verify`'s parameters.
 func (d *Design) FileVerify(p file.Verify) *Design {
-	return d.AddStruct("file.verify", p)
+	return d.AddStruct(p.GetID(), p)
 }
 
 // FileVerifyExport queues "file.verify_export". Check an exported drawing PDF or SVG, or a STEP file, against the design it was made from.
 func (d *Design) FileVerifyExport(p file.VerifyExport) *Design {
-	return d.AddStruct("file.verify_export", p)
+	return d.AddStruct(p.GetID(), p)
 }
