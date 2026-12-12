@@ -1,5 +1,8 @@
 # solidcraft-go
 
+> [!WARNING]
+> This library is in an early stage and under active development. The API is not stable, and breaking changes may happen in the near future.
+
 Go bindings for SolidCraft, a parametric 3D CAD application. This module queues engine commands, writes them as a script, and runs them with `solidcraft-cli`, or sends them to a running SolidCraft window.
 
 Units in expressions are millimetres and degrees. Z is up.
