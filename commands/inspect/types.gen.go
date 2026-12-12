@@ -2,6 +2,8 @@
 
 package inspect
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // AxisDir. An axis: X, Y or Z (any case), or a direction [x, y, z] that isn't zero.
 type AxisDir any
 
@@ -704,9 +706,6 @@ func (ParameterVariants) GetLabel() string {
 	return "Compare Parameter Variants"
 }
 
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
-
 // PlaneIds. One plane's id or a list of them.
 type PlaneIds any
 
@@ -718,16 +717,16 @@ type Section struct {
 	// Add the plane to the section instead of replacing it (at most 6 planes).
 	Add bool `json:"add,omitempty"`
 	// World coordinate on a named plane's normal axis; mutually exclusive with offset.
-	At    LengthExpr `json:"at,omitempty"`
-	Clear bool       `json:"clear,omitempty"`
-	Flip  bool       `json:"flip,omitempty"`
+	At    expr.Expr `json:"at,omitempty"`
+	Clear bool      `json:"clear,omitempty"`
+	Flip  bool      `json:"flip,omitempty"`
 	// The Analysis folder's eye: false hides the planes on show until true brings them back.
 	Folder bool `json:"folder,omitempty"`
 	Hatch  bool `json:"hatch,omitempty"`
 	// Hide planes (by id): they stay in the section and cut nothing.
 	Hide PlaneIds `json:"hide,omitempty"`
 	// Signed distance against the original plane normal (positive cuts more away), in design units or an expression.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// Required unless clearing. XY/XZ/YZ, construction name/id, or {origin?,normal}.
 	Plane Plane `json:"plane,omitempty"`
 	// Take this plane (by id) out of the section.
@@ -739,7 +738,7 @@ type Section struct {
 	// Show hidden planes (by id) again.
 	Show PlaneIds `json:"show,omitempty"`
 	// Keep only a slab this thick about the plane, hiding both sides (0: just the cut), in design units or an expression; without it the normal side alone is hidden.
-	Slice LengthExpr `json:"slice,omitempty"`
+	Slice expr.Expr `json:"slice,omitempty"`
 }
 
 // GetID returns the command id "inspect.section".
@@ -945,9 +944,9 @@ func (SweepClearance) GetLabel() string {
 type Thickness struct {
 	Clear bool `json:"clear,omitempty"`
 	// The thickest wall wanted: a number in the design's length unit, or an expression. More than `min` and less than 1e6 mm. Default none.
-	Max LengthExpr `json:"max,omitempty"`
+	Max expr.Expr `json:"max,omitempty"`
 	// The thinnest wall wanted: a number in the design's length unit, or an expression. More than 0 and less than 1e6 mm. Default 1 mm.
-	Min LengthExpr `json:"min,omitempty"`
+	Min expr.Expr `json:"min,omitempty"`
 }
 
 // GetID returns the command id "inspect.thickness".

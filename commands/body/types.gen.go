@@ -2,6 +2,8 @@
 
 package body
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // IdOrName. A feature's id (a number) or its name.
 type IdOrName any
 
@@ -123,9 +125,6 @@ func (Rename) GetLabel() string {
 	return "Rename Body"
 }
 
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
-
 // Repair is the input for "body.repair".
 type Repair struct {
 	// The part (body name).
@@ -135,7 +134,7 @@ type Repair struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// The widest gap between two free edges that is sewn, more than 0 and at most 1 mm. Default: 0.2 mm.
-	Gap LengthExpr `json:"gap,omitempty"`
+	Gap expr.Expr `json:"gap,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.

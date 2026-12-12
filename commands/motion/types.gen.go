@@ -2,6 +2,8 @@
 
 package motion
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // Delete is the input for "motion.delete".
 type Delete struct {
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
@@ -504,16 +506,13 @@ func (Study) GetLabel() string {
 	return "Motion Study"
 }
 
-// JointValue. A number (degrees for an angle, mm for a distance; below 1e9 in size), or an expression (text) over the design's parameters, such as "width / 2" or "30 deg".
-type JointValue any
-
 // JointRef. A joint's id (a number) or its name.
 type JointRef any
 
 // Trace is the input for "motion.trace".
 type Trace struct {
 	// With `joint`: the value the motion starts at.
-	From JointValue `json:"from,omitempty"`
+	From expr.Expr `json:"from,omitempty"`
 	// With `joint`: which of its values is driven (0 for a revolute's angle), below the joint's value count. Default: 0.
 	Index *int `json:"index,omitempty"`
 	// The joint to drive, with `from` and `to`.
@@ -527,7 +526,7 @@ type Trace struct {
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study,omitempty"`
 	// With `joint`: the value the motion ends at.
-	To JointValue `json:"to,omitempty"`
+	To expr.Expr `json:"to,omitempty"`
 }
 
 // GetID returns the command id "motion.trace".
@@ -545,7 +544,7 @@ type TraceEdit struct {
 	// False: the trace stops following, and its spline stays a fixed curve. Default: true.
 	AutoUpdate *bool `json:"auto_update,omitempty"`
 	// With `joint`: the value the motion starts at.
-	From JointValue `json:"from,omitempty"`
+	From expr.Expr `json:"from,omitempty"`
 	// With `joint`: which of its values is driven (0 for a revolute's angle), below the joint's value count. Default: 0.
 	Index *int `json:"index,omitempty"`
 	// The joint to drive, with `from` and `to`.
@@ -557,7 +556,7 @@ type TraceEdit struct {
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study,omitempty"`
 	// With `joint`: the value the motion ends at.
-	To JointValue `json:"to,omitempty"`
+	To expr.Expr `json:"to,omitempty"`
 }
 
 // GetID returns the command id "motion.trace.edit".
@@ -578,7 +577,7 @@ type TraceKeep struct {
 	// True: the spline follows later edits of the mechanism and of the motion. False: a fixed curve. Default: true.
 	AutoUpdate *bool `json:"auto_update,omitempty"`
 	// With `joint`: the value the motion starts at.
-	From JointValue `json:"from,omitempty"`
+	From expr.Expr `json:"from,omitempty"`
 	// With `joint`: which of its values is driven (0 for a revolute's angle), below the joint's value count. Default: 0.
 	Index *int `json:"index,omitempty"`
 	// The joint to drive, with `from` and `to`.
@@ -596,7 +595,7 @@ type TraceKeep struct {
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study,omitempty"`
 	// With `joint`: the value the motion ends at.
-	To JointValue `json:"to,omitempty"`
+	To expr.Expr `json:"to,omitempty"`
 }
 
 // GetID returns the command id "motion.trace.keep".

@@ -2,6 +2,8 @@
 
 package file
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // Copy is the input for "file.copy".
 type Copy struct {
 	// Where to put it, which also renames the file when the folder stays the same. Nothing is replaced: a call whose destination already exists is refused. Both ends must keep a supported design extension, and a design whose components or drawings link other files keeps those links pointing at the same originals in the new place.
@@ -612,9 +614,6 @@ func (InsertMesh) GetLabel() string {
 	return "Insert Mesh"
 }
 
-// MoveAngle. An angle in radians (a number) or an angle expression such as "30 deg".
-type MoveAngle any
-
 // Direction3. A direction: [x, y, z] or {"x", "y", "z"}. Only which way it points counts, so it has no unit.
 type Direction3 any
 
@@ -667,7 +666,7 @@ const (
 // InsertStep is the input for "file.insert_step".
 type InsertStep struct {
 	// Importer placement, as component.insert_design accepts it.
-	Angle MoveAngle `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Importer placement, as component.insert_design accepts it.
 	Axis Direction3 `json:"axis,omitempty"`
 	// For a STEP file (`.step`, `.stp`) read by SolidCraft's own reader: import only the body occurrence with this zero-based index, in the reader's order. A body that cannot be read keeps its index, and each placement of a repeated part has an index of its own. An index past the last, or a file or reader that cannot select, is refused. Default: every body.

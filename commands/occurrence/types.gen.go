@@ -2,6 +2,8 @@
 
 package occurrence
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // AlignPick. A world point [x, y, z], "origin", or a snap point {"snap": "vertex"|"edge_mid"|"face_center"|"circle_center", "at": [x, y, z]}.
 type AlignPick any
 
@@ -215,9 +217,6 @@ func (Ground) GetLabel() string {
 	return "Ground"
 }
 
-// MoveAngle. An angle in radians (a number) or an angle expression such as "30 deg".
-type MoveAngle any
-
 // BaseTransform. A 4x4 matrix as 4 columns of 4 numbers, as a placement's `transform` is given (the translation is the last column): finite, affine (the fourth number of the first three columns is 0, of the last column 1) and invertible.
 type BaseTransform []any
 
@@ -236,7 +235,7 @@ type MatrixTolerance any
 // MoveTo is a command input object. `occurrence.move`'s `to`: a placement as a position and a turn about an axis through it.
 type MoveTo struct {
 	// The turn about `axis`: radians, or an angle expression. Default: 0.
-	Angle MoveAngle `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The axis of its turn from the frame's axes. Default: Z.
 	Axis Direction3 `json:"axis,omitempty"`
 	// Where the occurrence's origin goes, in mm.
@@ -254,7 +253,7 @@ const (
 // Move is the input for "occurrence.move".
 type Move struct {
 	// The turn about `axis`: radians, or an angle expression. Default: 0. Not with `matrix`.
-	Angle MoveAngle `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The axis to turn about, not zero when `angle` is. Default: Z. Not with `matrix`.
 	Axis Direction3 `json:"axis,omitempty"`
 	// The transform the move starts from, in place of the occurrence's current one (what a drag in the Browser passes).

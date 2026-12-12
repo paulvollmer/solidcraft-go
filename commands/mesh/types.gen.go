@@ -2,11 +2,10 @@
 
 package mesh
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // StringList. A name, or a list of names.
 type StringList any
-
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
 
 // MeshConvertMethodParam is the value of "method" for "mesh.convert".
 type MeshConvertMethodParam string
@@ -29,7 +28,7 @@ type Convert struct {
 	// Repair the mesh first, without moving it: corners a hair apart made one, doubled facets and fins taken out, faces that meet part way along an edge split there, edges of more than two triangles left with two, every sheet turned outward, holes filled over their own corners, loose debris taken out. A mesh the repair cannot close is refused, with the edges left. Default: false, the mesh as it is.
 	Repair *bool `json:"repair,omitempty"`
 	// How far the rebuilt faces may stray from the mesh's triangles: a run of facets within it of an arc becomes a cylinder. From 0.000001 mm to 1 mm. Default: 0.05 mm.
-	Tolerance LengthExpr `json:"tolerance,omitempty"`
+	Tolerance expr.Expr `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "mesh.convert".
@@ -76,7 +75,7 @@ type SectionStack struct {
 	// Extrude each section's material (its outlines, not the holes in them) to the next plane, whether or not that plane met the mesh, the last one a spacing on but never past the body, each slab a new body named after the mesh body (`<body> slab 1`, …). They are not joined: neighbouring slabs meet on outlines fitted section by section, which a boolean would have to merge. A slab that cannot be built is listed in `skipped`, with why, and the rest stand. Default: false.
 	Extrude *bool `json:"extrude,omitempty"`
 	// The first section's distance from `plane` along its normal. Default: where the body starts along the normal.
-	From LengthExpr `json:"from,omitempty"`
+	From expr.Expr `json:"from,omitempty"`
 	// The most sections the stack may make, from 1 to 1000. Default: 100. A stack that needs more is refused, naming the spacing that fits.
 	MaxSections *int `json:"max_sections,omitempty"`
 	// The start of the sketches' names, at most 100 characters. Default: `Section`. When a sketch of the stack would take a name already in the design, the stack starts its names with the first of `<name> 2`, `<name> 3`… that is free.
@@ -84,9 +83,9 @@ type SectionStack struct {
 	// The first plane, as `sketch.create` takes it: XY, XZ or YZ (also Top, Front, Right), a construction plane's name or id, a picked planar face `{face: [x, y, z], body?, index?, path?, fixed?}`, or an explicit plane `{origin?, x_dir, y_dir}` in mm. The stack runs along its normal.
 	Plane SketchPlane `json:"plane"`
 	// The distance between sections, more than 0.
-	Spacing LengthExpr `json:"spacing"`
+	Spacing expr.Expr `json:"spacing"`
 	// The last section's distance from `plane` along its normal. Default: where the body ends along the normal. `from` and `to` may be given either way round; a range wholly outside the body is refused.
-	To LengthExpr `json:"to,omitempty"`
+	To expr.Expr `json:"to,omitempty"`
 }
 
 // GetID returns the command id "mesh.section_stack".

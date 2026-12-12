@@ -2,6 +2,8 @@
 
 package canvas
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // Point2. A sketch point in mm: [x, y] or {"x", "y"}.
 type Point2 any
 
@@ -42,9 +44,6 @@ type DecalFace any
 // FrameParam. `frame`: true or false, or `"auto"`.
 type FrameParam any
 
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
-
 // CanvasWidth. A width in mm: more than 0.000001 and below 10 000 000.
 type CanvasWidth any
 
@@ -65,7 +64,7 @@ type Decal struct {
 	// Its name. Default: "Decal" and the first number no canvas's name has.
 	Name *string `json:"name,omitempty"`
 	// Move the face's plane this far along its normal (mm or a length expression).
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// Its opacity, 0 (clear) to 1 (opaque); a value outside is clamped (a number of 1e9 or more is ignored, as if left out). Default: 1.
 	Opacity *any `json:"opacity,omitempty"`
 	// The PNG, JPEG or SVG file to read (not blank, under 4096 characters).
@@ -184,7 +183,7 @@ type Insert struct {
 	// Its name. Default: "Canvas" and the first number no canvas's name has.
 	Name *string `json:"name,omitempty"`
 	// Move the plane this far along its normal (mm or a length expression).
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// Its opacity, 0 (clear) to 1 (opaque); a value outside is clamped (a number of 1e9 or more is ignored, as if left out). Default: 0.5.
 	Opacity *any `json:"opacity,omitempty"`
 	// The PNG, JPEG or SVG file to read (not blank, under 4096 characters).

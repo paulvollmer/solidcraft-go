@@ -2,6 +2,8 @@
 
 package route
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // Accept is the input for "route.accept".
 type Accept struct {
 	// A saved route, by id (a number) or name.
@@ -48,9 +50,6 @@ func (Body) GetLabel() string {
 // PartRef. An occurrence's id (a number) or its name.
 type PartRef any
 
-// JointValue. A number (degrees for an angle, mm for a distance; below 1e9 in size), or an expression (text) over the design's parameters, such as "width / 2" or "30 deg".
-type JointValue any
-
 // JointRef. A joint's id (a number) or its name.
 type JointRef any
 
@@ -81,7 +80,7 @@ type Check struct {
 	// The length the cable is cut to, in mm (above 0). With it, the spare length at every pose is reported, and the deepest slack loop a span forms with it.
 	CutLength *any `json:"cut_length,omitempty"`
 	// With `joint`: the value the motion starts at.
-	From JointValue `json:"from,omitempty"`
+	From expr.Expr `json:"from,omitempty"`
 	// With `joint`: which of its values is driven (0 for a revolute's angle), below the joint's value count. Default: 0.
 	Index *int `json:"index,omitempty"`
 	// The joint to drive, with `from` and `to`.
@@ -101,7 +100,7 @@ type Check struct {
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study,omitempty"`
 	// With `joint`: the value the motion ends at.
-	To JointValue `json:"to,omitempty"`
+	To expr.Expr `json:"to,omitempty"`
 }
 
 // GetID returns the command id "route.check".

@@ -2,6 +2,8 @@
 
 package frame
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // StringList. A name, or a list of names.
 type StringList any
 
@@ -40,14 +42,8 @@ func (Cope) GetLabel() string {
 	return "Cope Round Tube"
 }
 
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
-
 // Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
 type Point3 any
-
-// NumberExpr. A number with no unit, or an expression such as "k / 2".
-type NumberExpr any
 
 // FacePick is a command input object. A face picked in the view: a world point on it, and the body and face it was picked on.
 type FacePick struct {
@@ -72,19 +68,19 @@ type EndCap struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// The corner chamfer, along each edge from the corner (default 0: sharp corners).
-	Chamfer   LengthExpr `json:"chamfer,omitempty"`
-	Direction Direction  `json:"direction,omitempty"`
+	Chamfer   expr.Expr `json:"chamfer,omitempty"`
+	Direction Direction `json:"direction,omitempty"`
 	// The open end faces to close, each a planar end of a frame member.
 	Faces []FacePick `json:"faces"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The inset from the profile's outer edge as a length (give this or `ratio`).
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// The inset as a share of the thickness (give this or `offset`; neither: flush with the outside of the profile).
-	Ratio     NumberExpr `json:"ratio,omitempty"`
-	Thickness LengthExpr `json:"thickness"`
+	Ratio     expr.Expr `json:"ratio,omitempty"`
+	Thickness expr.Expr `json:"thickness"`
 }
 
 // GetID returns the command id "frame.end_cap".
@@ -100,15 +96,15 @@ func (EndCap) GetLabel() string {
 // ChamfersParams is a command input object. A plate's chamfers (default 0: none).
 type ChamfersParams struct {
 	// The Top Chamfer: the outline's edges on the member side, the face welded to the member.
-	Bottom LengthExpr `json:"bottom,omitempty"`
+	Bottom expr.Expr `json:"bottom,omitempty"`
 	// The four corners, 45°.
-	Corner LengthExpr `json:"corner,omitempty"`
+	Corner expr.Expr `json:"corner,omitempty"`
 	// The Hole Top Chamfer: the holes' edges on the member side.
-	HoleBottom LengthExpr `json:"hole_bottom,omitempty"`
+	HoleBottom expr.Expr `json:"hole_bottom,omitempty"`
 	// The Hole Bottom Chamfer: the holes' edges on the face away from the member.
-	HoleTop LengthExpr `json:"hole_top,omitempty"`
+	HoleTop expr.Expr `json:"hole_top,omitempty"`
 	// The Bottom Chamfer: the outline's edges on the face away from the member, towards the beam it bolts to (named `top` in older files).
-	Top LengthExpr `json:"top,omitempty"`
+	Top expr.Expr `json:"top,omitempty"`
 }
 
 // FacePlateParams is a command input object. The face plate: the end plate's fields, its own, and its own slot length.
@@ -116,16 +112,16 @@ type FacePlateParams struct {
 	// A plate's chamfers (default 0: none).
 	Chamfer ChamfersParams `json:"chamfer,omitempty"`
 	// The Hole Edge Limit: the least distance from a hole's edge to the plate's edge, for editing and the checks (default 0).
-	EdgeLimit LengthExpr `json:"edge_limit,omitempty"`
+	EdgeLimit expr.Expr `json:"edge_limit,omitempty"`
 	// The hole diameter; default: the end plate's.
-	Hole LengthExpr `json:"hole,omitempty"`
+	Hole expr.Expr `json:"hole,omitempty"`
 	// The slot length, centre to centre (default 0: round holes).
-	Slot      LengthExpr `json:"slot,omitempty"`
-	Thickness LengthExpr `json:"thickness"`
-	X0        LengthExpr `json:"x0"`
-	X1        LengthExpr `json:"x1"`
-	Y0        LengthExpr `json:"y0"`
-	Y1        LengthExpr `json:"y1"`
+	Slot      expr.Expr `json:"slot,omitempty"`
+	Thickness expr.Expr `json:"thickness"`
+	X0        expr.Expr `json:"x0"`
+	X1        expr.Expr `json:"x1"`
+	Y0        expr.Expr `json:"y0"`
+	Y1        expr.Expr `json:"y1"`
 }
 
 // EndPick is a command input object. A member end picked in the view (a face pick, as End Cap's), and its number in the plate names (`EP-1.3`).
@@ -140,9 +136,9 @@ type EndPick struct {
 
 // HoleParams is a command input object. A hole's centre on the plates, and whether its slot runs along y.
 type HoleParams struct {
-	Vertical bool       `json:"vertical,omitempty"`
-	X        LengthExpr `json:"x"`
-	Y        LengthExpr `json:"y"`
+	Vertical bool      `json:"vertical,omitempty"`
+	X        expr.Expr `json:"x"`
+	Y        expr.Expr `json:"y"`
 }
 
 // PlateParams is a command input object. The end plate: its outline from the profile's centre along its x and y, thickness, hole diameter and chamfers.
@@ -150,14 +146,14 @@ type PlateParams struct {
 	// A plate's chamfers (default 0: none).
 	Chamfer ChamfersParams `json:"chamfer,omitempty"`
 	// The Hole Edge Limit: the least distance from a hole's edge to the plate's edge, for editing and the checks (default 0).
-	EdgeLimit LengthExpr `json:"edge_limit,omitempty"`
+	EdgeLimit expr.Expr `json:"edge_limit,omitempty"`
 	// The hole diameter; default: the bolt's clearance (ISO 273 medium below M12, the bolt + 2 mm from M12).
-	Hole      LengthExpr `json:"hole,omitempty"`
-	Thickness LengthExpr `json:"thickness"`
-	X0        LengthExpr `json:"x0"`
-	X1        LengthExpr `json:"x1"`
-	Y0        LengthExpr `json:"y0"`
-	Y1        LengthExpr `json:"y1"`
+	Hole      expr.Expr `json:"hole,omitempty"`
+	Thickness expr.Expr `json:"thickness"`
+	X0        expr.Expr `json:"x0"`
+	X1        expr.Expr `json:"x1"`
+	Y0        expr.Expr `json:"y0"`
+	Y1        expr.Expr `json:"y1"`
 }
 
 // EndPlate is the input for "frame.end_plate".
@@ -167,7 +163,7 @@ type EndPlate struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// The bolt diameter (default 16).
-	Bolt LengthExpr `json:"bolt,omitempty"`
+	Bolt expr.Expr `json:"bolt,omitempty"`
 	// Default inward: the member is cut back by the plates' thickness.
 	Direction Direction `json:"direction,omitempty"`
 	// Default: none.
@@ -184,7 +180,7 @@ type EndPlate struct {
 	// Default: the section's bounding box and 20 mm all round, 10 mm thick.
 	Plate PlateParams `json:"plate,omitempty"`
 	// The end plate's slot length, centre to centre (default 0: round holes).
-	Slot LengthExpr `json:"slot,omitempty"`
+	Slot expr.Expr `json:"slot,omitempty"`
 }
 
 // GetID returns the command id "frame.end_plate".
@@ -215,9 +211,6 @@ func (EndPlateInspect) GetLabel() string {
 	return "Inspect Endplate Connector"
 }
 
-// SeamAngle. The seam's angle from the end's section x, right-handed about the inward axis: a number of radians, or an angle expression such as "30 deg".
-type SeamAngle any
-
 // ExportCopeDxf is the input for "frame.export_cope_dxf".
 type ExportCopeDxf struct {
 	// start or end of the original ordered path.
@@ -226,7 +219,7 @@ type ExportCopeDxf struct {
 	// Optional DXF destination; without it the reply contains the drawing text.
 	Path *string `json:"path,omitempty"`
 	// Default 0: the end's section x.
-	Seam SeamAngle `json:"seam,omitempty"`
+	Seam expr.Expr `json:"seam,omitempty"`
 	// Millimetres, independent of the design's display units: 0.001..1, default 0.01.
 	Tolerance *any `json:"tolerance,omitempty"`
 }
@@ -256,19 +249,19 @@ type Gusset struct {
 	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
-	Clip      LengthExpr `json:"clip,omitempty"`
-	Leg1      LengthExpr `json:"leg1"`
-	Leg2      LengthExpr `json:"leg2"`
+	Clip      expr.Expr  `json:"clip,omitempty"`
+	Leg1      expr.Expr  `json:"leg1"`
+	Leg2      expr.Expr  `json:"leg2"`
 	// The feature's name in the timeline.
-	Name   *string    `json:"name,omitempty"`
-	Offset LengthExpr `json:"offset,omitempty"`
+	Name   *string   `json:"name,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	Placement    Placement  `json:"placement,omitempty"`
-	Relief       LengthExpr `json:"relief,omitempty"`
+	Relief       expr.Expr  `json:"relief,omitempty"`
 	// Exactly two ordered, planar support faces in world coordinates.
 	Supports  []FacePick `json:"supports"`
-	Thickness LengthExpr `json:"thickness"`
+	Thickness expr.Expr  `json:"thickness"`
 }
 
 // GetID returns the command id "frame.gusset".
@@ -280,9 +273,6 @@ func (Gusset) GetID() string {
 func (Gusset) GetLabel() string {
 	return "Gusset"
 }
-
-// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
-type AngleExpr any
 
 // CornersParam. Corners, crossings and overlaps finished their own way: the 2 to 1000 members that meet there (lines' or pairs' ids), in order (the first runs through, or stays whole), and the corner type. An older script's `corner` reads as `kind`, and its `flip` is saved as today's order with the first two swapped.
 type CornersParam []any
@@ -355,7 +345,7 @@ type Member struct {
 	// The profile point that sits on each line. Default: origin.
 	Anchor AnchorParam `json:"anchor,omitempty"`
 	// How far the profile turns about the line, a number of degrees or an expression. Default: 0, which puts its y as near world up as the line allows (a vertical member's x along world X).
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// What the members are named after, then numbered: `Rail`, `Rail (2)`… Default: the standard size's name (`RSC 203x89`), the profile's description (`Rect Tube 40x40x3`), or the profile sketch's name.
 	BodyName string `json:"body_name,omitempty"`
 	// One member along explicit, ordered tangent lines and circular arcs. Default: false. Requires corner None without overrides, fitting, coping, Flip, gap or point pairs.
@@ -373,7 +363,7 @@ type Member struct {
 	// With a butt: the other member runs through. Default: false.
 	Flip *bool `json:"flip,omitempty"`
 	// The weld gap left at every welded end (0 to 1000 mm, a length or an expression): each mitre plane moves half of it back along its member, a butting end stops this far off the member it meets, and every fitted or coped end, a crossing's pieces' included, stands this far off; through members keep their length, and tubes notched where they overlap take none. A corner's own `gap` takes precedence. Default: 0.
-	Gap LengthExpr `json:"gap,omitempty"`
+	Gap expr.Expr `json:"gap,omitempty"`
 	// Independently placed groups sharing the profile. Multi-group frames currently need sketch lines with corner none and no corner overrides, point pairs or finishing options.
 	Groups MemberGroups `json:"groups,omitempty"`
 	// The lines or arcs to lay members along, by curve id. One member each, unless continuous. Default: every straight line drawn in the sketch that isn't construction, projected or otherwise linked, or of no length.
@@ -436,7 +426,7 @@ type MultiTrim struct {
 	// The first two members as today's rules order them, swapped: the other one runs through. Without it the members are saved in the order given.
 	Flip *bool `json:"flip,omitempty"`
 	// The corner's own weld gap (0 to 1000 mm, a length or an expression). Default: the frame's. An overlap takes none.
-	Gap LengthExpr `json:"gap,omitempty"`
+	Gap expr.Expr `json:"gap,omitempty"`
 	// The corner's type. Default: auto.
 	Kind TrimKind `json:"kind,omitempty"`
 	// The members that meet there, in order.
@@ -469,7 +459,7 @@ const (
 // Plate is the input for "frame.plate".
 type Plate struct {
 	// Plate rotation about the outward face normal. Default: 0 degrees.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Exact world body name. Required with `index`; otherwise the face point must be unambiguous.
 	Body string `json:"body,omitempty"`
 	// The new body's name.
@@ -477,11 +467,11 @@ type Plate struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// Round plate diameter. Required for round, omitted for rectangle.
-	Diameter LengthExpr `json:"diameter,omitempty"`
+	Diameter expr.Expr `json:"diameter,omitempty"`
 	// A world-space point on the planar support face, in millimetres.
 	Face Point3 `json:"face"`
 	// Rectangle height along face Y. Required for rectangle, omitted for round.
-	Height LengthExpr `json:"height,omitempty"`
+	Height expr.Expr `json:"height,omitempty"`
 	// Four-hole rectangular pattern, bolt circle, or none. Default: none.
 	Holes BoltPattern `json:"holes,omitempty"`
 	// Exact support face index at creation. Required with `body`; saved as a persistent identity.
@@ -489,7 +479,7 @@ type Plate struct {
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// Signed normal offset from the support face. Default: 0 mm.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// Occurrence ids of the selected support, at most 64 nonzero ids.
@@ -497,13 +487,13 @@ type Plate struct {
 	// Rectangle or round. Default: rectangle.
 	Shape PlateOutline `json:"shape,omitempty"`
 	// Positive thickness extending outwards from the selected face.
-	Thickness LengthExpr `json:"thickness"`
+	Thickness expr.Expr `json:"thickness"`
 	// Rectangle width along face X. Required for rectangle, omitted for round.
-	Width LengthExpr `json:"width,omitempty"`
+	Width expr.Expr `json:"width,omitempty"`
 	// Offset along the support face X axis, before plate rotation. Default: 0 mm.
-	XOffset LengthExpr `json:"x_offset,omitempty"`
+	XOffset expr.Expr `json:"x_offset,omitempty"`
 	// Offset along the support face Y axis, before plate rotation. Default: 0 mm.
-	YOffset LengthExpr `json:"y_offset,omitempty"`
+	YOffset expr.Expr `json:"y_offset,omitempty"`
 }
 
 // GetID returns the command id "frame.plate".
@@ -622,7 +612,7 @@ func (RemoveMember) GetLabel() string {
 // RotateMember is the input for "frame.rotate_member".
 type RotateMember struct {
 	// The angle the member is turned to about its own line, counter-clockwise looking back from the line's end. Needed unless `parallel_to` is given.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The new body's name.
 	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
@@ -671,7 +661,7 @@ type Trim struct {
 	// Which end moves. Default: auto, the end nearer each target.
 	End End `json:"end,omitempty"`
 	// Weld gap in design length units or a length expression. Default: 0; at most 1 m.
-	Gap LengthExpr `json:"gap,omitempty"`
+	Gap expr.Expr `json:"gap,omitempty"`
 	// Members to rebuild, by body name or {feature, line}. Between 1 and 1000 members.
 	Members Members `json:"members"`
 	// The feature's name in the timeline.

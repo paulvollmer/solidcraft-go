@@ -2,6 +2,8 @@
 
 package assembly
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // BomLevels is the value of "levels" for "assembly.bom".
 type BomLevels string
 
@@ -45,15 +47,12 @@ func (Bom) GetLabel() string {
 // JointOriginArg. A joint origin: the name of a joint origin made with joint.origin, or an object that says where it is, in world coordinates. Give one of face, circle, edge, point, sketch (with point or curve), plane or axis (a point [x, y, z]; for face and circle also a face's name; a plane or axis by name or definition object), faces (two points, one on each of two faces of one part: the plane midway between them, with optional `snap` projected onto that midplane), or a frame {origin, z, x?}.
 type JointOriginArg any
 
-// JointValue. A number (degrees for an angle, mm for a distance; below 1e9 in size), or an expression (text) over the design's parameters, such as "width / 2" or "30 deg".
-type JointValue any
-
 // ConstraintCreate is the input for "assembly.constraint.create".
 type ConstraintCreate struct {
 	// Side a's reference: a joint origin as joint.create takes it. Center needs a planar reference on each side and a pair of parallel faces (`faces`) on at least one side.
 	A JointOriginArg `json:"a"`
 	// An angle constraint's angle, in degrees or an expression (needed for angle).
-	Angle JointValue `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Side b's reference, as `a`; b is the part that moves.
 	B JointOriginArg `json:"b"`
 	// Turn b over: its reference along a's instead of the way the rule puts it. Default: a mate is against, a flush along, the others as the parts face now.
@@ -61,7 +60,7 @@ type ConstraintCreate struct {
 	// The constraint's name. Default: the rule and the first free number (Mate1).
 	Name *string `json:"name,omitempty"`
 	// The gap from a's reference to b's, in mm or an expression (a mate's or flush's gap, a distance; needed for distance). Default: 0.
-	Offset JointValue `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
 	Quiet *bool `json:"quiet,omitempty"`
 	// The rule.
@@ -78,19 +77,13 @@ func (ConstraintCreate) GetLabel() string {
 	return "Constrain"
 }
 
-// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
-type AngleExpr any
-
 // IdOrName. A feature's id (a number) or its name.
 type IdOrName any
-
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
 
 // ConstraintEdit is the input for "assembly.constraint.edit".
 type ConstraintEdit struct {
 	// An angle rule's angle: an angle, or an expression. Needed to change to angle.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The constraint, by id or name.
 	Constraint IdOrName `json:"constraint"`
 	// True turns b over: from the new rule's way after a type change, else from how it faces now.
@@ -98,7 +91,7 @@ type ConstraintEdit struct {
 	// The constraint's new name, at most 128 characters once surrounding spaces are cut (the constraint's own name is taken whatever its length). Blank text changes nothing.
 	Name *string `json:"name,omitempty"`
 	// The gap: a length, or an expression the constraint follows. Default: the gap it has.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// Leave out the degrees of freedom and the fixed occurrences in the reply.
 	Quiet *bool `json:"quiet,omitempty"`
 	// Suppress the constraint (true) or bring it back (false).

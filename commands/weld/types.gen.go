@@ -2,11 +2,7 @@
 
 package weld
 
-// NumberExpr. A number with no unit, or an expression such as "k / 2".
-type NumberExpr any
-
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
+import "github.com/paulvollmer/solidcraft-go/expr"
 
 // SymbolSize is a command input value.
 type SymbolSize any
@@ -21,9 +17,9 @@ type WeldNdtParams struct {
 
 // WeldSpansParams is a command input object. Intermittent elements; dimensions accept length expressions in mm.
 type WeldSpansParams struct {
-	Count    *int       `json:"count"`
-	LengthMm LengthExpr `json:"length_mm"`
-	PitchMm  LengthExpr `json:"pitch_mm"`
+	Count    *int      `json:"count"`
+	LengthMm expr.Expr `json:"length_mm"`
+	PitchMm  expr.Expr `json:"pitch_mm"`
 }
 
 // Intermittent is a command input object.
@@ -89,7 +85,7 @@ type Create struct {
 	// both sides. Default: false.
 	BothSides *bool `json:"both_sides,omitempty"`
 	// Material density in kg/m³, as a number or unitless expression. Omitted: no mass.
-	Density NumberExpr `json:"density,omitempty"`
+	Density expr.Expr `json:"density,omitempty"`
 	// different halves. Default: false.
 	DifferentHalves *bool `json:"different_halves,omitempty"`
 	// End treatment: square (default), tapered or rounded.
@@ -109,7 +105,7 @@ type Create struct {
 	// A seam weld's nugget depth: the fraction, over 0 and under 1, of each sheet it reaches into. Omitted: half. Drawn when spot_look is ball (the nugget alone) or marks_ball.
 	NuggetDepth *any `json:"nugget_depth,omitempty"`
 	// Optional overlap (mm); omitted follows h.
-	Overlap LengthExpr `json:"overlap,omitempty"`
+	Overlap expr.Expr `json:"overlap,omitempty"`
 	// passes shown. Default: false.
 	PassesShown *bool `json:"passes_shown,omitempty"`
 	// Butt penetration: full (default, no s) or partial (requires s).
@@ -129,7 +125,7 @@ type Create struct {
 	// Butt root: as_welded (default), melt_through, backing_run, backing_permanent (backing strip left in place, ISO 2553 M) or backing_removable (taken off after welding, MR).
 	Root string `json:"root,omitempty"`
 	// Optional root gap in mm (zero is allowed).
-	RootGap LengthExpr `json:"root_gap,omitempty"`
+	RootGap expr.Expr `json:"root_gap,omitempty"`
 	// sharp mitre. Default: false.
 	SharpMitre *bool `json:"sharp_mitre,omitempty"`
 	// sheet picked. Default: false.
@@ -326,7 +322,7 @@ type WeldToMeasure struct {
 	// both sides. Default: false.
 	BothSides *bool `json:"both_sides,omitempty"`
 	// Material density in kg/m³, as a number or unitless expression. Omitted: no mass.
-	Density NumberExpr `json:"density,omitempty"`
+	Density expr.Expr `json:"density,omitempty"`
 	// different halves. Default: false.
 	DifferentHalves *bool `json:"different_halves,omitempty"`
 	// End treatment: square (default), tapered or rounded.
@@ -346,7 +342,7 @@ type WeldToMeasure struct {
 	// A seam weld's nugget depth: the fraction, over 0 and under 1, of each sheet it reaches into. Omitted: half. Drawn when spot_look is ball (the nugget alone) or marks_ball.
 	NuggetDepth *any `json:"nugget_depth,omitempty"`
 	// Optional overlap (mm); omitted follows h.
-	Overlap LengthExpr `json:"overlap,omitempty"`
+	Overlap expr.Expr `json:"overlap,omitempty"`
 	// passes shown. Default: false.
 	PassesShown *bool `json:"passes_shown,omitempty"`
 	// Butt penetration: full (default, no s) or partial (requires s).
@@ -366,7 +362,7 @@ type WeldToMeasure struct {
 	// Butt root: as_welded (default), melt_through, backing_run, backing_permanent (backing strip left in place, ISO 2553 M) or backing_removable (taken off after welding, MR).
 	Root string `json:"root,omitempty"`
 	// Optional root gap in mm (zero is allowed).
-	RootGap LengthExpr `json:"root_gap,omitempty"`
+	RootGap expr.Expr `json:"root_gap,omitempty"`
 	// sharp mitre. Default: false.
 	SharpMitre *bool `json:"sharp_mitre,omitempty"`
 	// sheet picked. Default: false.

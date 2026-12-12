@@ -2,6 +2,8 @@
 
 package component
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // ComponentRef. A component's id (a number) or its name.
 type ComponentRef any
 
@@ -47,12 +49,6 @@ func (BreakLink) GetLabel() string {
 	return "Break Link"
 }
 
-// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
-type AngleExpr any
-
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
-
 // Direction3. A direction: [x, y, z] or {"x", "y", "z"}. Only which way it points counts, so it has no unit.
 type Direction3 any
 
@@ -77,11 +73,11 @@ const (
 // CapturedMoveParam is a command input object. One occurrence move in explicit [`CapturePositionParams::moves`] (used by `timeline.redefine`).
 type CapturedMoveParam struct {
 	// Optional rotation angle (degrees if numeric, or angle expression like `"30 deg"`).
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The occurrence, by id.
 	Occurrence *int `json:"occurrence"`
 	// Optional rotation pivot [x, y, z] as length numbers or expressions.
-	Origin []LengthExpr `json:"origin,omitempty"`
+	Origin []expr.Expr `json:"origin,omitempty"`
 	// Optional placement path from root to `occurrence` for nested `world` moves.
 	Path OccurrencePath `json:"path,omitempty"`
 	// Optional rotation axis `[x, y, z]` (default `[0, 0, 1]`).
@@ -91,7 +87,7 @@ type CapturedMoveParam struct {
 	// Frame for `translate` and `rotate_axis`: `local` (default) or `world`.
 	Space MoveSpace `json:"space,omitempty"`
 	// Translation [x, y, z] as length numbers (design unit) or expressions.
-	Translate []LengthExpr `json:"translate,omitempty"`
+	Translate []expr.Expr `json:"translate,omitempty"`
 }
 
 // CapturePosition is the input for "component.capture_position".
@@ -267,9 +263,6 @@ func (HideHistory) GetLabel() string {
 	return "Hide Component History"
 }
 
-// MoveAngle. An angle in radians (a number) or an angle expression such as "30 deg".
-type MoveAngle any
-
 // RowRef. A configuration row: its name, or its id as `config.table` lists it.
 type RowRef any
 
@@ -288,7 +281,7 @@ type Translation any
 // InsertDesign is the input for "component.insert_design".
 type InsertDesign struct {
 	// The turn about `axis`: radians (a number) or an angle expression such as "90 deg". Default: 0. Not with `matrix` or `to_matrix`.
-	Angle MoveAngle `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The axis to turn about. Default: [0, 0, 1]. Not with `matrix` or `to_matrix`.
 	Axis Direction3 `json:"axis,omitempty"`
 	// Source configuration row, by name or stable id. Omitted or null follows the source's saved state. The link stores the resolved id, so renaming the row keeps the selection.

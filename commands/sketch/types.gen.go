@@ -2,6 +2,8 @@
 
 package sketch
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // SnapPoint. A sketch point: [x, y] in mm (a coordinate may be an expression), an existing point's id ("l1.end"), {ref} or {at}, a snap as text ("mid:<line>", "on:<curve>:x,y", "x:<a>+<b>:x,y", "vertex:x,y,z"), or a model {vertex} or {on_edge}.
 type SnapPoint any
 
@@ -445,9 +447,6 @@ func (ChamferTwoDistance) GetLabel() string {
 	return "Two Distance Chamfer"
 }
 
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
-
 // CircleCenter is the input for "sketch.circle.center".
 type CircleCenter struct {
 	// The centre. A point's id or `{ref}` makes that point the centre, so the circle follows it.
@@ -457,11 +456,11 @@ type CircleCenter struct {
 	// Draw construction geometry, which is not part of a profile. Default: false.
 	Construction *bool `json:"construction,omitempty"`
 	// The diameter, in mm, as `radius` is given. Used when `radius` is not.
-	Diameter LengthExpr `json:"diameter,omitempty"`
+	Diameter expr.Expr `json:"diameter,omitempty"`
 	// An id for the circle. Default: one of the sketch's own.
 	ID string `json:"id,omitempty"`
 	// The radius, in mm: a number, or an expression over the design's parameters, which makes the radius a dimension driven by them. Wins over `diameter`. Give one of the two.
-	Radius LengthExpr `json:"radius,omitempty"`
+	Radius expr.Expr `json:"radius,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch SketchTarget `json:"sketch,omitempty"`
 	// A point the circle passes through, kept on it. With a placed centre and an existing point, that point and `radius` both fix the radius.
@@ -566,7 +565,7 @@ type CircleTwoTangent struct {
 	// Which of the solutions: the circle whose centre is nearest this point, [x, y] in mm.
 	Near Point2 `json:"near"`
 	// The radius: a number in mm or a length expression. Wins over `diameter`.
-	Radius LengthExpr `json:"radius,omitempty"`
+	Radius expr.Expr `json:"radius,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchTarget `json:"sketch,omitempty"`
 }
@@ -1106,9 +1105,6 @@ func (Construction) GetLabel() string {
 	return "Normal/Construction"
 }
 
-// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
-type AngleExpr any
-
 // ConstructionMethod is the value of "mode" for "sketch.construction_line".
 type ConstructionMethod string
 
@@ -1130,7 +1126,7 @@ type ConstructionLine struct {
 	// Choose the other tangent when two solutions exist.
 	Alternate bool `json:"alternate,omitempty"`
 	// Direction measured counter-clockwise from sketch X, in degrees.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Point to pass through; for tangent_at it selects a contact on the curve.
 	At any `json:"at"`
 	// `false` makes a line with a `length` a normal sketch line, ready for a profile, instead of construction geometry (default `true`). An infinite line is always construction.
@@ -1140,13 +1136,13 @@ type ConstructionLine struct {
 	// Second reference curve for a common tangent or an angle bisector.
 	Curve2 string `json:"curve2,omitempty"`
 	// A segment of this length from `at` instead of an infinite line, held by a length dimension. For the horizontal, vertical, angle, parallel and perpendicular methods.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// The construction method.
 	Mode ConstructionMethod `json:"mode,omitempty"`
 	// Point used to select the closest solution when several exist; for a line with a `length`, the side of `at` it runs towards.
 	Near []any `json:"near,omitempty"`
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
@@ -1170,7 +1166,7 @@ type ConstructionLineAngle struct {
 	// Choose the other tangent when two solutions exist.
 	Alternate bool `json:"alternate,omitempty"`
 	// Direction measured counter-clockwise from sketch X, in degrees.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Point to pass through; for tangent_at it selects a contact on the curve.
 	At any `json:"at"`
 	// `false` makes a line with a `length` a normal sketch line, ready for a profile, instead of construction geometry (default `true`). An infinite line is always construction.
@@ -1180,13 +1176,13 @@ type ConstructionLineAngle struct {
 	// Second reference curve for a common tangent or an angle bisector.
 	Curve2 string `json:"curve2,omitempty"`
 	// A segment of this length from `at` instead of an infinite line, held by a length dimension. For the horizontal, vertical, angle, parallel and perpendicular methods.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// The construction method.
 	Mode ConstructionMethod `json:"mode,omitempty"`
 	// Point used to select the closest solution when several exist; for a line with a `length`, the side of `at` it runs towards.
 	Near []any `json:"near,omitempty"`
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
@@ -1210,7 +1206,7 @@ type ConstructionLineBisector struct {
 	// Choose the other tangent when two solutions exist.
 	Alternate bool `json:"alternate,omitempty"`
 	// Direction measured counter-clockwise from sketch X, in degrees.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Point to pass through; for tangent_at it selects a contact on the curve.
 	At any `json:"at"`
 	// `false` makes a line with a `length` a normal sketch line, ready for a profile, instead of construction geometry (default `true`). An infinite line is always construction.
@@ -1220,13 +1216,13 @@ type ConstructionLineBisector struct {
 	// Second reference curve for a common tangent or an angle bisector.
 	Curve2 string `json:"curve2,omitempty"`
 	// A segment of this length from `at` instead of an infinite line, held by a length dimension. For the horizontal, vertical, angle, parallel and perpendicular methods.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// The construction method.
 	Mode ConstructionMethod `json:"mode,omitempty"`
 	// Point used to select the closest solution when several exist; for a line with a `length`, the side of `at` it runs towards.
 	Near []any `json:"near,omitempty"`
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
@@ -1250,7 +1246,7 @@ type ConstructionLineHorizontal struct {
 	// Choose the other tangent when two solutions exist.
 	Alternate bool `json:"alternate,omitempty"`
 	// Direction measured counter-clockwise from sketch X, in degrees.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Point to pass through; for tangent_at it selects a contact on the curve.
 	At any `json:"at"`
 	// `false` makes a line with a `length` a normal sketch line, ready for a profile, instead of construction geometry (default `true`). An infinite line is always construction.
@@ -1260,13 +1256,13 @@ type ConstructionLineHorizontal struct {
 	// Second reference curve for a common tangent or an angle bisector.
 	Curve2 string `json:"curve2,omitempty"`
 	// A segment of this length from `at` instead of an infinite line, held by a length dimension. For the horizontal, vertical, angle, parallel and perpendicular methods.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// The construction method.
 	Mode ConstructionMethod `json:"mode,omitempty"`
 	// Point used to select the closest solution when several exist; for a line with a `length`, the side of `at` it runs towards.
 	Near []any `json:"near,omitempty"`
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
@@ -1290,7 +1286,7 @@ type ConstructionLineParallel struct {
 	// Choose the other tangent when two solutions exist.
 	Alternate bool `json:"alternate,omitempty"`
 	// Direction measured counter-clockwise from sketch X, in degrees.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Point to pass through; for tangent_at it selects a contact on the curve.
 	At any `json:"at"`
 	// `false` makes a line with a `length` a normal sketch line, ready for a profile, instead of construction geometry (default `true`). An infinite line is always construction.
@@ -1300,13 +1296,13 @@ type ConstructionLineParallel struct {
 	// Second reference curve for a common tangent or an angle bisector.
 	Curve2 string `json:"curve2,omitempty"`
 	// A segment of this length from `at` instead of an infinite line, held by a length dimension. For the horizontal, vertical, angle, parallel and perpendicular methods.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// The construction method.
 	Mode ConstructionMethod `json:"mode,omitempty"`
 	// Point used to select the closest solution when several exist; for a line with a `length`, the side of `at` it runs towards.
 	Near []any `json:"near,omitempty"`
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
@@ -1330,7 +1326,7 @@ type ConstructionLinePerpendicular struct {
 	// Choose the other tangent when two solutions exist.
 	Alternate bool `json:"alternate,omitempty"`
 	// Direction measured counter-clockwise from sketch X, in degrees.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Point to pass through; for tangent_at it selects a contact on the curve.
 	At any `json:"at"`
 	// `false` makes a line with a `length` a normal sketch line, ready for a profile, instead of construction geometry (default `true`). An infinite line is always construction.
@@ -1340,13 +1336,13 @@ type ConstructionLinePerpendicular struct {
 	// Second reference curve for a common tangent or an angle bisector.
 	Curve2 string `json:"curve2,omitempty"`
 	// A segment of this length from `at` instead of an infinite line, held by a length dimension. For the horizontal, vertical, angle, parallel and perpendicular methods.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// The construction method.
 	Mode ConstructionMethod `json:"mode,omitempty"`
 	// Point used to select the closest solution when several exist; for a line with a `length`, the side of `at` it runs towards.
 	Near []any `json:"near,omitempty"`
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
@@ -1370,7 +1366,7 @@ type ConstructionLineTangentAt struct {
 	// Choose the other tangent when two solutions exist.
 	Alternate bool `json:"alternate,omitempty"`
 	// Direction measured counter-clockwise from sketch X, in degrees.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Point to pass through; for tangent_at it selects a contact on the curve.
 	At any `json:"at"`
 	// `false` makes a line with a `length` a normal sketch line, ready for a profile, instead of construction geometry (default `true`). An infinite line is always construction.
@@ -1380,13 +1376,13 @@ type ConstructionLineTangentAt struct {
 	// Second reference curve for a common tangent or an angle bisector.
 	Curve2 string `json:"curve2,omitempty"`
 	// A segment of this length from `at` instead of an infinite line, held by a length dimension. For the horizontal, vertical, angle, parallel and perpendicular methods.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// The construction method.
 	Mode ConstructionMethod `json:"mode,omitempty"`
 	// Point used to select the closest solution when several exist; for a line with a `length`, the side of `at` it runs towards.
 	Near []any `json:"near,omitempty"`
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
@@ -1410,7 +1406,7 @@ type ConstructionLineTangentExternal struct {
 	// Choose the other tangent when two solutions exist.
 	Alternate bool `json:"alternate,omitempty"`
 	// Direction measured counter-clockwise from sketch X, in degrees.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Point to pass through; for tangent_at it selects a contact on the curve.
 	At any `json:"at"`
 	// `false` makes a line with a `length` a normal sketch line, ready for a profile, instead of construction geometry (default `true`). An infinite line is always construction.
@@ -1420,13 +1416,13 @@ type ConstructionLineTangentExternal struct {
 	// Second reference curve for a common tangent or an angle bisector.
 	Curve2 string `json:"curve2,omitempty"`
 	// A segment of this length from `at` instead of an infinite line, held by a length dimension. For the horizontal, vertical, angle, parallel and perpendicular methods.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// The construction method.
 	Mode ConstructionMethod `json:"mode,omitempty"`
 	// Point used to select the closest solution when several exist; for a line with a `length`, the side of `at` it runs towards.
 	Near []any `json:"near,omitempty"`
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
@@ -1450,7 +1446,7 @@ type ConstructionLineTangentTwo struct {
 	// Choose the other tangent when two solutions exist.
 	Alternate bool `json:"alternate,omitempty"`
 	// Direction measured counter-clockwise from sketch X, in degrees.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Point to pass through; for tangent_at it selects a contact on the curve.
 	At any `json:"at"`
 	// `false` makes a line with a `length` a normal sketch line, ready for a profile, instead of construction geometry (default `true`). An infinite line is always construction.
@@ -1460,13 +1456,13 @@ type ConstructionLineTangentTwo struct {
 	// Second reference curve for a common tangent or an angle bisector.
 	Curve2 string `json:"curve2,omitempty"`
 	// A segment of this length from `at` instead of an infinite line, held by a length dimension. For the horizontal, vertical, angle, parallel and perpendicular methods.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// The construction method.
 	Mode ConstructionMethod `json:"mode,omitempty"`
 	// Point used to select the closest solution when several exist; for a line with a `length`, the side of `at` it runs towards.
 	Near []any `json:"near,omitempty"`
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
@@ -1490,7 +1486,7 @@ type ConstructionLineVertical struct {
 	// Choose the other tangent when two solutions exist.
 	Alternate bool `json:"alternate,omitempty"`
 	// Direction measured counter-clockwise from sketch X, in degrees.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Point to pass through; for tangent_at it selects a contact on the curve.
 	At any `json:"at"`
 	// `false` makes a line with a `length` a normal sketch line, ready for a profile, instead of construction geometry (default `true`). An infinite line is always construction.
@@ -1500,13 +1496,13 @@ type ConstructionLineVertical struct {
 	// Second reference curve for a common tangent or an angle bisector.
 	Curve2 string `json:"curve2,omitempty"`
 	// A segment of this length from `at` instead of an infinite line, held by a length dimension. For the horizontal, vertical, angle, parallel and perpendicular methods.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// The construction method.
 	Mode ConstructionMethod `json:"mode,omitempty"`
 	// Point used to select the closest solution when several exist; for a line with a `length`, the side of `at` it runs towards.
 	Near []any `json:"near,omitempty"`
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
@@ -1576,7 +1572,7 @@ type Create struct {
 	// The sketch's name. Default: numbered.
 	Name *string `json:"name,omitempty"`
 	// Move the plane this far along its normal (mm or a length expression), before `flip`.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// Refused: it belongs inside `plane`.
 	Origin InsidePlane `json:"origin,omitempty"`
 	// The plane to sketch on: XY, XZ or YZ (also Top, Front, Right), a construction plane's name or id, a picked planar face `{face: [x, y, z], body?, index?, path?, fixed?}`, or an explicit plane `{origin?, x_dir, y_dir}` in mm. Default: XY. On XY, the sketch's x and y run along world +X and +Y; on XZ, +X and -Z; on YZ, +Y and +Z. A face of a sheet metal body attaches to its panel instead, in the flat pattern's coordinates; `fixed: true` keeps the plane where the face is now. A named plane is the active component's own.
@@ -1737,7 +1733,7 @@ type Dimension struct {
 	// What to measure, in any case: auto (the default: from the entities and where `text_at` is), distance (or aligned), horizontal (or distance_x), vertical (or distance_y), length, radius, diameter, major or minor (an ellipse's half-axis), angle, sweep (an arc's angle), arc_length (arclength), overall_length (a slot's overall length), offset. Other text is no known type: the entities' default measure (a length or a radius), with no choice by `text_at`.
 	Type string `json:"type,omitempty"`
 	// The dimension's value: a number (in the design's units, or degrees for an angle) or an expression such as `"width / 2"` or `"50 mm"`; or `name = expression` (also `#name = expression`), which adds the user parameter `name` and dimensions with it (refused when the name is taken or reserved; the reply's `defined` names it). Default: what the geometry measures now. Not read for a driven dimension, which has no value (a definition is refused there).
-	Value LengthExpr `json:"value,omitempty"`
+	Value expr.Expr `json:"value,omitempty"`
 }
 
 // GetID returns the command id "sketch.dimension".
@@ -1865,15 +1861,15 @@ type CreatorParams map[string]any
 
 // DimensionValues is a command input object. The sizes to place, each by its role: a number (in the design's unit) or an expression, or `name = expression`, which also defines the user parameter `name`. The roles a creator takes are its own: a line or midpoint line takes `length` and `angle`; a rectangle `width` and `height`, an edge-centre rectangle `length` (its first edge) and `width`; a circle `diameter` or `radius` (not both); an arc by centre `radius` or `diameter` (not both) and `sweep`; an ellipse `major_radius` and `minor_radius`; a centre-to-centre, overall or centre-point slot `length` and `width`; a centre arc slot `radius`, `sweep` and `width`; a three-point arc slot `width`; an inscribed or circumscribed polygon `radius`; an edge polygon `radius` or `length` (not both). A role the creator does not take is refused.
 type DimensionValues struct {
-	Angle       AngleExpr  `json:"angle,omitempty"`
-	Diameter    LengthExpr `json:"diameter,omitempty"`
-	Height      LengthExpr `json:"height,omitempty"`
-	Length      LengthExpr `json:"length,omitempty"`
-	MajorRadius LengthExpr `json:"major_radius,omitempty"`
-	MinorRadius LengthExpr `json:"minor_radius,omitempty"`
-	Radius      LengthExpr `json:"radius,omitempty"`
-	Sweep       AngleExpr  `json:"sweep,omitempty"`
-	Width       LengthExpr `json:"width,omitempty"`
+	Angle       expr.Expr `json:"angle,omitempty"`
+	Diameter    expr.Expr `json:"diameter,omitempty"`
+	Height      expr.Expr `json:"height,omitempty"`
+	Length      expr.Expr `json:"length,omitempty"`
+	MajorRadius expr.Expr `json:"major_radius,omitempty"`
+	MinorRadius expr.Expr `json:"minor_radius,omitempty"`
+	Radius      expr.Expr `json:"radius,omitempty"`
+	Sweep       expr.Expr `json:"sweep,omitempty"`
+	Width       expr.Expr `json:"width,omitempty"`
 }
 
 // Creator is the value of "command" for "sketch.draw.dimensioned".
@@ -2003,7 +1999,7 @@ type TextEdit struct {
 	// The lines against `at`, or along the path: left, center (or centre) or right, either case. Default: left. When editing, kept when left out.
 	Align string `json:"align,omitempty"`
 	// The direction of the baseline, counter-clockwise from sketch X: a number of degrees or an expression. Default: 0. When editing, kept when left out. Does not turn a text on a `path`.
-	Angle any `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The baseline start, [x, y] in mm, or {x, y}; in `[x, y]` each is a number or an expression over the design's parameters as a string (`"plate_width / 2"`), which the text keeps and follows. Needed to make a text; when editing, kept when left out (and moving a text replaces its expressions with numbers). Does not place a text on a `path`.
 	At any `json:"at,omitempty"`
 	// An installed family's bold face. Default: false. When editing, kept when left out.
@@ -2013,13 +2009,13 @@ type TextEdit struct {
 	// An installed font's family or full name, or a .ttf or .otf file path (`~` and `%VAR%` expand); empty: the built-in Liberation Sans. Default: the built-in font. When editing, kept when left out.
 	Font string `json:"font,omitempty"`
 	// The capital height in mm (above 0, below 100 000), a number or an expression over the design's parameters. Default: 5. When editing, kept when left out.
-	Height any `json:"height,omitempty"`
+	Height expr.Expr `json:"height,omitempty"`
 	// An installed family's italic face (without one, the text is slanted). Default: false. When editing, kept when left out.
 	Italic bool `json:"italic,omitempty"`
 	// Extra space between letters: a number of mm or an expression. Default: 0. When editing, kept when left out.
-	LetterSpacing any `json:"letter_spacing,omitempty"`
+	LetterSpacing expr.Expr `json:"letter_spacing,omitempty"`
 	// The line distance as a multiple of the font's (above 0), or an expression. Default: 1. When editing, kept when left out.
-	LineSpacing any `json:"line_spacing,omitempty"`
+	LineSpacing expr.Expr `json:"line_spacing,omitempty"`
 	// The text's link id (the `link` the text's reply names).
 	Link string `json:"link,omitempty"`
 	// A curve id of the sketch the baseline follows; empty: none. `at` and `angle` then do not place the text, and the curve becomes construction, a guide the letters stand on. When editing, kept when left out.
@@ -2039,7 +2035,7 @@ type EditText struct {
 	// The lines against `at`, or along the path: left, center (or centre) or right, either case. Default: left. When editing, kept when left out.
 	Align string `json:"align,omitempty"`
 	// The direction of the baseline, counter-clockwise from sketch X: a number of degrees or an expression. Default: 0. When editing, kept when left out. Does not turn a text on a `path`.
-	Angle any `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The baseline start, [x, y] in mm, or {x, y}; in `[x, y]` each is a number or an expression over the design's parameters as a string (`"plate_width / 2"`), which the text keeps and follows. Needed to make a text; when editing, kept when left out (and moving a text replaces its expressions with numbers). Does not place a text on a `path`.
 	At any `json:"at,omitempty"`
 	// An installed family's bold face. Default: false. When editing, kept when left out.
@@ -2051,13 +2047,13 @@ type EditText struct {
 	// An installed font's family or full name, or a .ttf or .otf file path (`~` and `%VAR%` expand); empty: the built-in Liberation Sans. Default: the built-in font. When editing, kept when left out.
 	Font string `json:"font,omitempty"`
 	// The capital height in mm (above 0, below 100 000), a number or an expression over the design's parameters. Default: 5. When editing, kept when left out.
-	Height any `json:"height,omitempty"`
+	Height expr.Expr `json:"height,omitempty"`
 	// An installed family's italic face (without one, the text is slanted). Default: false. When editing, kept when left out.
 	Italic bool `json:"italic,omitempty"`
 	// Extra space between letters: a number of mm or an expression. Default: 0. When editing, kept when left out.
-	LetterSpacing any `json:"letter_spacing,omitempty"`
+	LetterSpacing expr.Expr `json:"letter_spacing,omitempty"`
 	// The line distance as a multiple of the font's (above 0), or an expression. Default: 1. When editing, kept when left out.
-	LineSpacing any `json:"line_spacing,omitempty"`
+	LineSpacing expr.Expr `json:"line_spacing,omitempty"`
 	// The text's link id (the `link` the text's reply names).
 	Link string `json:"link,omitempty"`
 	// One frame of an interactive change: the sketch is solved and shown, the features after it stay as they were until `sketch.drag_end`. A call with `live: true` is not checked against this schema yet.
@@ -2089,9 +2085,6 @@ func (EditText) GetLabel() string {
 // CornerPoint. A corner: [x, y] or {x, y} in mm, or [x, y] where a coordinate is an expression over the design's parameters and the sketch's other points ("p1.x"), such as ["w / 2", 5]: the corner is then fixed and follows the parameters; text naming no parameter, such as "5", is just that number, in the design's length unit (a JSON number is mm), and does not itself fix the corner. Not a point's id or a snap.
 type CornerPoint any
 
-// MinorRadius. The minor radius: a number of mm above 0.000000001 and below 100 000 000, or an expression over the design's parameters such as "w / 4" (a dimension driven by them; text naming no parameter is just that number, in the design's length unit).
-type MinorRadius any
-
 // Ellipse is the input for "sketch.ellipse".
 type Ellipse struct {
 	// Also add the major and minor axes as construction lines. Default: true.
@@ -2105,7 +2098,7 @@ type Ellipse struct {
 	// Without `minor_radius`: a point [x, y] in mm the ellipse passes through on its minor side; it must lie within the span of the major axis.
 	Minor Point2 `json:"minor,omitempty"`
 	// The minor radius in mm: a number, or an expression over the design's parameters, which makes it a dimension driven by them. Wins over `minor`, which is then not read.
-	MinorRadius MinorRadius `json:"minor_radius,omitempty"`
+	MinorRadius expr.Expr `json:"minor_radius,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchTarget `json:"sketch,omitempty"`
 }
@@ -2119,9 +2112,6 @@ func (Ellipse) GetID() string {
 func (Ellipse) GetLabel() string {
 	return "Ellipse"
 }
-
-// Formula. An expression in the design's expression language and parameters, such as "r * cos(t)" or "2 * pi", or a number.
-type Formula any
 
 // EquationTolerance. How far (mm) the curve may stray from its formulas: 0.0001 to 10. Default 0.01.
 type EquationTolerance any
@@ -2139,23 +2129,23 @@ type EquationCurve struct {
 	// Make it construction geometry. Default false.
 	Construction *bool `json:"construction,omitempty"`
 	// Where the variable ends, as `start`. Required.
-	End Formula `json:"end,omitempty"`
+	End expr.Expr `json:"end,omitempty"`
 	// The explicit form, y = f(x): `y` is a formula of x and `x` is left out. Default false.
 	Explicit *bool `json:"explicit,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Where the variable starts: a number, an angle (giving its number of radians), or a length (giving its number in the design's unit). Required.
-	Start Formula `json:"start,omitempty"`
+	Start expr.Expr `json:"start,omitempty"`
 	// How far (mm) the curve may stray from its formulas. Default 0.01.
 	Tolerance EquationTolerance `json:"tolerance,omitempty"`
 	// What the variable is in the formulas. Default "number".
 	VariableUnit EquationVariableUnit `json:"variable_unit,omitempty"`
 	// x(t), a formula of t. Leave it out with `explicit: true`.
-	X Formula `json:"x,omitempty"`
+	X expr.Expr `json:"x,omitempty"`
 	// y(t), a formula of t; or f(x), a formula of x, with `explicit: true`. Required.
-	Y Formula `json:"y,omitempty"`
+	Y expr.Expr `json:"y,omitempty"`
 	// z(t), a formula of t: the curve leaves the sketch plane and becomes a 3D curve, which needs the sketch's 3D Sketch option. The explicit form takes no `z`.
-	Z Formula `json:"z,omitempty"`
+	Z expr.Expr `json:"z,omitempty"`
 }
 
 // GetID returns the command id "sketch.equation_curve".
@@ -2173,23 +2163,23 @@ type EquationCurveEdit struct {
 	// The equation curve. Required.
 	Curve string `json:"curve,omitempty"`
 	// Where the variable ends. Kept when left out.
-	End Formula `json:"end,omitempty"`
+	End expr.Expr `json:"end,omitempty"`
 	// The explicit form, y = f(x). Kept when left out; false needs `x` (given or kept).
 	Explicit *bool `json:"explicit,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Where the variable starts. Kept when left out.
-	Start Formula `json:"start,omitempty"`
+	Start expr.Expr `json:"start,omitempty"`
 	// How far (mm) the curve may stray from its formulas. Kept when left out.
 	Tolerance EquationTolerance `json:"tolerance,omitempty"`
 	// What the variable is in the formulas. Kept when left out.
 	VariableUnit EquationVariableUnit `json:"variable_unit,omitempty"`
 	// x(t). Kept when left out; `explicit: true` drops it.
-	X Formula `json:"x,omitempty"`
+	X expr.Expr `json:"x,omitempty"`
 	// y(t), or f(x) for an explicit curve. Kept when left out.
-	Y Formula `json:"y,omitempty"`
+	Y expr.Expr `json:"y,omitempty"`
 	// z(t): the curve is a 3D curve (of x(t), y(t) and z(t)). Kept when left out; `explicit: true` drops it, the explicit form being a plane curve.
-	Z Formula `json:"z,omitempty"`
+	Z expr.Expr `json:"z,omitempty"`
 }
 
 // GetID returns the command id "sketch.equation_curve.edit".
@@ -2303,7 +2293,7 @@ type Fillet struct {
 	// Several corners in one go, 1 to 500, all cut alike: each a point reference or `{a, b}` (an object with `point`, `a` or `b`). When it is a list, `point`, `a` and `b` are not used.
 	Points []SketchCorner `json:"points,omitempty"`
 	// The radius: a number in mm or a length expression, above 0.
-	Radius LengthExpr `json:"radius"`
+	Radius expr.Expr `json:"radius"`
 	// The sketch (default: the one being edited).
 	Sketch SketchTarget `json:"sketch,omitempty"`
 }
@@ -3137,13 +3127,13 @@ type Offset struct {
 	// `one_side` (the default) or `symmetric` (the same distance each way; no `side`). Read without regard to case. Text that is not one of these, and `negative`, `reverse` and `flip`, which mean nothing here, are refused; a value that is not text is ignored.
 	Direction *string `json:"direction,omitempty"`
 	// The distance: a number in mm or a length expression (it creates an editable dimension). Positive is left of the chain, or toward `side`; negative is the other way.
-	Distance LengthExpr `json:"distance"`
+	Distance expr.Expr `json:"distance"`
 	// An independent distance the other way, as for `solid.extrude`: a number in mm or a positive length expression. Not with `symmetric`.
-	Distance2 LengthExpr `json:"distance2,omitempty"`
+	Distance2 expr.Expr `json:"distance2,omitempty"`
 	// Reverse the primary side. Default: false.
 	Flip *bool `json:"flip,omitempty"`
 	// How many offsets stand one behind the other, 1 to 100 (a whole number or a unitless expression). Each instance after the first offsets the one before it by the same distance again. Default: 1.
-	Instances *any `json:"instances,omitempty"`
+	Instances expr.Expr `json:"instances,omitempty"`
 	// A point on the side to offset toward, in mm. Not with `symmetric`.
 	Side Point2 `json:"side,omitempty"`
 	// The sketch (default: the one being edited).
@@ -3275,11 +3265,11 @@ type PatternCircular struct {
 	// Where the original stands among the copies: `left`, `center` or `right`. Center balances the copies round it. Default: right.
 	Alignment PatternCircularAlignment `json:"alignment,omitempty"`
 	// The total angle, in degrees: a number or an expression, nonzero and at most 360 in size. A full turn spaces the copies angle/count apart; a partial one angle/(count-1). Default: 360.
-	Angle any `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The centre: a point [x, y] in mm (it makes a point you can constrain) or an existing point's id. Left out only with `pattern`.
 	Center SketchPointOrId `json:"center,omitempty"`
 	// How many, the original included: a whole number from 2 to 500 or a unitless expression (kept as an expression). Left out only with `pattern`.
-	Count any `json:"count,omitempty"`
+	Count expr.Expr `json:"count,omitempty"`
 	// The curves and points to copy, by id (one id is taken as a list of one). Left out only with `pattern`.
 	Entities StringList `json:"entities,omitempty"`
 	// The id of an existing circular pattern to edit instead of making a new one.
@@ -3352,9 +3342,9 @@ type PatternRectangular struct {
 	// With `spacing_extent`: one more copy exactly at the extent's end when the spacing doesn't divide it, so only the last gap is shorter. Default: false.
 	CopyAtEnd2 bool `json:"copy_at_end2,omitempty"`
 	// How many along the first direction, the original included: a whole number from 1 to 500 or a unitless expression. Left out only with `pattern`, or when `distance1` works it out.
-	Count any `json:"count,omitempty"`
+	Count expr.Expr `json:"count,omitempty"`
 	// How many along the second direction, a whole number from 1 to 500 or a unitless expression. Default: 1.
-	Count2 any `json:"count2,omitempty"`
+	Count2 expr.Expr `json:"count2,omitempty"`
 	// The first direction as a vector [x, y] (finite, not zero; it is normalised). Default: sketch x.
 	Dir Direction2 `json:"dir,omitempty"`
 	// The second direction as a vector [x, y]. Default: perpendicular to the first.
@@ -3370,9 +3360,9 @@ type PatternRectangular struct {
 	// The curves and points to copy, by id (one id is taken as a list of one). Left out only with `pattern`.
 	Entities StringList `json:"entities,omitempty"`
 	// The distance from the original to the last copy along the first direction, in mm: a number or a length expression, greater than zero. Needed by `count_extent` and `spacing_extent`.
-	Extent1 any `json:"extent1,omitempty"`
+	Extent1 expr.Expr `json:"extent1,omitempty"`
 	// The distance from the original to the last copy along the second direction, in mm: a number or a length expression, greater than zero. Needed by `count_extent` and `spacing_extent`.
-	Extent2 any `json:"extent2,omitempty"`
+	Extent2 expr.Expr `json:"extent2,omitempty"`
 	// The id of an existing rectangular pattern to edit instead of making a new one.
 	Pattern *string `json:"pattern,omitempty"`
 	// Reverse the placement along the first direction, and the extra side of an even total with `center`. Default: false.
@@ -3382,7 +3372,7 @@ type PatternRectangular struct {
 	// The sketch (default: the one being edited).
 	Sketch SketchTarget `json:"sketch,omitempty"`
 	// The distance between copies along the first direction, in mm: a number or a length expression. Left out only with `pattern`, or when `distance1` works it out.
-	Spacing any `json:"spacing,omitempty"`
+	Spacing expr.Expr `json:"spacing,omitempty"`
 	// The distance between copies along the second direction, in mm. Default: `spacing`.
 	Spacing2 any `json:"spacing2,omitempty"`
 	// The gaps between neighbours along the first direction for `count_list`, each in mm (a number or a length expression, greater than zero), used in turn and from the start again.
@@ -3475,11 +3465,11 @@ type PolygonCircumscribed struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// Twice the distance from the centre to the middle of each side (the width across flats), in mm, as `radius` is given. Used when `radius` is not.
-	Diameter LengthExpr `json:"diameter,omitempty"`
+	Diameter expr.Expr `json:"diameter,omitempty"`
 	// The distance from the centre to the middle of each side, in mm: a number, or an expression over the design's parameters, which makes the size a dimension driven by them so the polygon follows them. Positive. Wins over `diameter`. Give one of the two.
-	Radius LengthExpr `json:"radius,omitempty"`
+	Radius expr.Expr `json:"radius,omitempty"`
 	// The number of sides: a whole number from 3 to 200, or an expression over the design's parameters that comes to one. It is read when the polygon is drawn and does not follow a later change of the parameter. Default: 6.
-	Sides LengthExpr `json:"sides,omitempty"`
+	Sides expr.Expr `json:"sides,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch SketchTarget `json:"sketch,omitempty"`
 }
@@ -3669,7 +3659,7 @@ type RectangleRounded struct {
 	// The opposite corner. It must differ from `p0` in both x and y, or in at least one coordinate when `equal` is true.
 	P1 CornerPoint `json:"p1"`
 	// The corner radius, in mm: a number or an expression over the design's parameters. Positive and less than half the shorter side. One radius dimension holds it; the other arcs are equal to it.
-	Radius LengthExpr `json:"radius"`
+	Radius expr.Expr `json:"radius"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch SketchTarget `json:"sketch,omitempty"`
 }
@@ -3766,7 +3756,7 @@ type Redefine struct {
 	// For an explicit plane `{origin, x_dir, y_dir}`: whether it is in the world's or the component's own coordinates. Default: world. A named plane or a face takes none.
 	Frame *PlaneFrame `json:"frame,omitempty"`
 	// Move the plane this far along its normal (mm or a length expression). Default: 0.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The new plane, as `sketch.create` takes it. A picked face is read as it reads one.
 	Plane CanvasPlane `json:"plane"`
 	// The sketch to move, by feature id or name.
@@ -3957,7 +3947,7 @@ type SlotArcCenter struct {
 	// How far the centre arc turns counter-clockwise, in degrees (0 to 360, not including either). Wins over `end`, which is then not read.
 	Sweep Sweep `json:"sweep,omitempty"`
 	// The slot's width, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
-	Width LengthExpr `json:"width"`
+	Width expr.Expr `json:"width"`
 }
 
 // GetID returns the command id "sketch.slot.arc_center".
@@ -3981,7 +3971,7 @@ type SlotArcThreePoint struct {
 	// A point the centre arc passes through, [x, y] in mm.
 	Through Point2 `json:"through"`
 	// The slot's width, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
-	Width LengthExpr `json:"width"`
+	Width expr.Expr `json:"width"`
 }
 
 // GetID returns the command id "sketch.slot.arc_three_point".
@@ -4005,7 +3995,7 @@ type SlotCenterPoint struct {
 	// The sketch (default: the one being edited).
 	Sketch SketchTarget `json:"sketch,omitempty"`
 	// The slot's width, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
-	Width LengthExpr `json:"width"`
+	Width expr.Expr `json:"width"`
 }
 
 // GetID returns the command id "sketch.slot.center_point".
@@ -4029,7 +4019,7 @@ type SlotCenterToCenter struct {
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch SketchTarget `json:"sketch,omitempty"`
 	// The width of the slot, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
-	Width LengthExpr `json:"width"`
+	Width expr.Expr `json:"width"`
 }
 
 // GetID returns the command id "sketch.slot.center_to_center".
@@ -4053,7 +4043,7 @@ type SlotOverall struct {
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch SketchTarget `json:"sketch,omitempty"`
 	// The width of the slot, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
-	Width LengthExpr `json:"width"`
+	Width expr.Expr `json:"width"`
 }
 
 // GetID returns the command id "sketch.slot.overall".
@@ -4414,7 +4404,7 @@ type Text struct {
 	// The lines against `at`, or along the path: left, center (or centre) or right, either case. Default: left. When editing, kept when left out.
 	Align string `json:"align,omitempty"`
 	// The direction of the baseline, counter-clockwise from sketch X: a number of degrees or an expression. Default: 0. When editing, kept when left out. Does not turn a text on a `path`.
-	Angle any `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The baseline start, [x, y] in mm, or {x, y}; in `[x, y]` each is a number or an expression over the design's parameters as a string (`"plate_width / 2"`), which the text keeps and follows. Needed to make a text; when editing, kept when left out (and moving a text replaces its expressions with numbers). Does not place a text on a `path`.
 	At any `json:"at"`
 	// An installed family's bold face. Default: false. When editing, kept when left out.
@@ -4422,13 +4412,13 @@ type Text struct {
 	// An installed font's family or full name, or a .ttf or .otf file path (`~` and `%VAR%` expand); empty: the built-in Liberation Sans. Default: the built-in font. When editing, kept when left out.
 	Font string `json:"font,omitempty"`
 	// The capital height in mm (above 0, below 100 000), a number or an expression over the design's parameters. Default: 5. When editing, kept when left out.
-	Height any `json:"height,omitempty"`
+	Height expr.Expr `json:"height,omitempty"`
 	// An installed family's italic face (without one, the text is slanted). Default: false. When editing, kept when left out.
 	Italic bool `json:"italic,omitempty"`
 	// Extra space between letters: a number of mm or an expression. Default: 0. When editing, kept when left out.
-	LetterSpacing any `json:"letter_spacing,omitempty"`
+	LetterSpacing expr.Expr `json:"letter_spacing,omitempty"`
 	// The line distance as a multiple of the font's (above 0), or an expression. Default: 1. When editing, kept when left out.
-	LineSpacing any `json:"line_spacing,omitempty"`
+	LineSpacing expr.Expr `json:"line_spacing,omitempty"`
 	// A curve id of the sketch the baseline follows; empty: none. `at` and `angle` then do not place the text, and the curve becomes construction, a guide the letters stand on. When editing, kept when left out.
 	Path string `json:"path,omitempty"`
 	// Run the text the other way along its `path`. Default: false. When editing, kept when left out.

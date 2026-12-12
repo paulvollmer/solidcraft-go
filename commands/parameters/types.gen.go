@@ -2,12 +2,14 @@
 
 package parameters
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // Add is the input for "parameters.add".
 type Add struct {
 	// A note to show with it.
 	Comment *string `json:"comment,omitempty"`
 	// The value: a number, or an expression as text (`25 mm`, `W / 2`). For a text parameter, its text; quotes round it are optional.
-	Expression *any `json:"expression,omitempty"`
+	Expression expr.Expr `json:"expression,omitempty"`
 	// List it with the favourites, first. Default: false.
 	Favorite *bool `json:"favorite,omitempty"`
 	// The new parameter's name: a letter or `_`, then letters, digits or `_`; not a unit's, function's or constant's name, nor another parameter's.
@@ -15,7 +17,7 @@ type Add struct {
 	// The unit: a unit expressions know (`mm`, `in`, `deg`, `kg`, `mm³`, `m²`…; each is listed in docs/book/src/guide/parameters.md), `""` (no unit) or `text` (a text parameter, whose expression is its text, or a words expression it is built from, such as `'STRIP-' + number(k, 0)`). Default: the expression's own unit, a length in the design's units.
 	Unit *string `json:"unit,omitempty"`
 	// Another name for `expression`, read when `expression` isn't a number or text.
-	Value *any `json:"value,omitempty"`
+	Value expr.Expr `json:"value,omitempty"`
 }
 
 // GetID returns the command id "parameters.add".
@@ -37,7 +39,7 @@ type Change struct {
 	// Delete this user parameter (refused while something uses it). When given as text, no other key but `changes` is read.
 	Delete *string `json:"delete,omitempty"`
 	// The new value: a number, or an expression as text (`25 mm`, `W / 2`). A text parameter's expression is its text, quotes round it optional, or a words expression it is built from (`'STRIP-' + number(k, 0)`). `name = value` renames the parameter to `name` and sets the value (or sets `name` when the value is just `name`). Needed unless `new_name`, `favorite` or `comment` is given.
-	Expression *any `json:"expression,omitempty"`
+	Expression expr.Expr `json:"expression,omitempty"`
 	// List it with the favourites, first, or not.
 	Favorite *bool `json:"favorite,omitempty"`
 	// The parameter to change, by name: a user parameter, a sketch dimension or a feature's named input. Spaces at either end are dropped.
@@ -47,7 +49,7 @@ type Change struct {
 	// The unit: a unit expressions know (`mm`, `in`, `deg`, `kg`, `mm³`, `m²`…; each is listed in docs/book/src/guide/parameters.md), `""` (no unit) or `text`. Default: the parameter's own, or for a new one its value's kind's unit, a length in the design's units.
 	Unit *string `json:"unit,omitempty"`
 	// Another name for `expression`, read when `expression` isn't a number or text.
-	Value *any `json:"value,omitempty"`
+	Value expr.Expr `json:"value,omitempty"`
 }
 
 // GetID returns the command id "parameters.change".

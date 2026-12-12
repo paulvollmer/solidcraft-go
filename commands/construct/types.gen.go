@@ -2,6 +2,8 @@
 
 package construct
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // GeoRef. Geometry to build from, the first of these forms that fits: a reference as saved ({"type": …}, as timeline.inspect gives one back); a point in mm on a face, edge or vertex of a body ({"face": [x, y, z]}, {"edge": …} or {"vertex": …}), kept by its persistent name; a sketch's point or curve ({"sketch": id or name, "point" or "curve": its id}); a fixed point {"point": [x, y, z]}; a plane {"plane": …}; an axis {"axis": X, Y, Z or a construction axis's name}; a construction point {"construct_point": name}; or a plane's name.
 type GeoRef any
 
@@ -150,9 +152,6 @@ func (Plane) GetLabel() string {
 	return "Plane"
 }
 
-// NumberExpr. A number with no unit, or an expression such as "k / 2".
-type NumberExpr any
-
 // PathPlaneOrientation is the value of "orientation" for "construct.plane.along_path".
 type PathPlaneOrientation string
 
@@ -173,7 +172,7 @@ type PlaneAlongPath struct {
 	// The path: an edge or a sketch curve, with some length.
 	Path GeoRef `json:"path"`
 	// How far along the path, as a fraction of its length: 0 at its start, 1 at its end (a value outside is taken as the nearer end). Default: 0.5.
-	T NumberExpr `json:"t,omitempty"`
+	T expr.Expr `json:"t,omitempty"`
 }
 
 // GetID returns the command id "construct.plane.along_path".
@@ -186,9 +185,6 @@ func (PlaneAlongPath) GetLabel() string {
 	return "Plane Along Path"
 }
 
-// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
-type AngleExpr any
-
 // PlaneAxis. An axis as AxisLine reads it, or a line of a sketch ({"sketch": id or name, "curve": its id}, or as saved: {"type": "sketch_curve", "sketch", "curve"}), which the plane goes through when no `base` is given.
 type PlaneAxis any
 
@@ -198,7 +194,7 @@ type PlaneOrFace any
 // PlaneAtAngle is the input for "construct.plane.at_angle".
 type PlaneAtAngle struct {
 	// How far to turn, counterclockwise looking back along `axis`'s direction.
-	Angle AngleExpr `json:"angle"`
+	Angle expr.Expr `json:"angle"`
 	// The axis it turns about. A picked edge's or face's axis points the way its largest component is positive. A sketch line `{sketch, curve}` only with no `base`.
 	Axis PlaneAxis `json:"axis"`
 	// The plane to turn. Omitted with a body edge as `axis`: a flat face that meets the edge, so the plane goes through the edge and `angle` is measured from that face (#20233). Omitted with a sketch line as `axis`: the plane goes through the line, square to its sketch at 0 (#17274).
@@ -269,9 +265,6 @@ func (PlaneMidplane) GetLabel() string {
 // OffsetBase. A plane or planar face, as PlaneOrFace (a face gives the plane its origin at the face's middle), or a sketch {"sketch": id or name}: the plane the sketch lies on, with its origin at the middle of the sketch's geometry, which it follows as the sketch changes.
 type OffsetBase any
 
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
-
 // PlaneOffset is the input for "construct.plane.offset".
 type PlaneOffset struct {
 	// The plane it is parallel to: a plane, a planar face (the plane's origin at its middle) or a sketch (its plane, the origin at the middle of its geometry).
@@ -280,7 +273,7 @@ type PlaneOffset struct {
 	Centred *bool  `json:"centred,omitempty"`
 	Name    string `json:"name,omitempty"`
 	// How far from `base`, along its normal (negative: the other way). Required unless `through` is given; not with `through` (`null` counts as not given).
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
 	Participants StringList `json:"participants,omitempty"`
 	// A point the plane goes through instead: a vertex, a construction point, a sketch point, a fixed point, or the centre of a circular edge, a sketch circle or arc, or a spherical or toroidal face. `null` counts as not given.
@@ -345,7 +338,7 @@ type Point3 any
 // PlaneTangent is the input for "construct.plane.tangent".
 type PlaneTangent struct {
 	// With `reference`, how far the plane is turned from it about the face's axis. Not on a sphere. Default: 0 deg.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Where the plane touches the face, in mm: the point of the face nearest it. Not on the axis of a round face. Default, for a face picked by a point: that point; required otherwise.
 	At Point3 `json:"at,omitempty"`
 	// The face: a plane or any face of a body. On a cylindrical, conical, spherical or toroidal face the plane touches the whole surface the face lies on; on any other curved face (a loft's, a sweep's, a patch's, an extruded spline's) it touches the face itself, with the face's exact normal there.
@@ -440,7 +433,7 @@ type PointAlongPath struct {
 	// The path: an edge or a sketch curve, with some length.
 	Path GeoRef `json:"path"`
 	// How far along the path, as a fraction of its length: 0 at its start, 1 at its end (a value outside is taken as the nearer end). Default: 0.5.
-	T NumberExpr `json:"t,omitempty"`
+	T expr.Expr `json:"t,omitempty"`
 }
 
 // GetID returns the command id "construct.point.along_path".

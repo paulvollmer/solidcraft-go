@@ -2,6 +2,8 @@
 
 package surface
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
 type Point3 any
 
@@ -107,12 +109,6 @@ func (Boundary) GetLabel() string {
 	return "Boundary Surface"
 }
 
-// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
-type AngleExpr any
-
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
-
 // FilletFace is a command input object. One of the two faces to round between: a surface body (of one face) or a solid body, and a point on the face. At most one of the two may be a solid.
 type FilletFace struct {
 	// The body, by name: a surface body of one face, or a solid body (the other of the two must then be a surface body). A solid is never changed: the blend rolls on its picked face and is sewn to the surface, not joined to the solid.
@@ -135,7 +131,7 @@ type Chamfer struct {
 	// One of the two faces (not necessarily the reference surface: see `flip`). Its body keeps the result with `trim` both or first.
 	A FilletFace `json:"a"`
 	// The angle the bevel makes with the reference surface; `distance` is along the reference surface and the reach along the other follows from the angle. Strictly between 0 and 180 degrees (checked when the bevel is built). Not with `distance2`.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The other of the two faces.
 	B FilletFace `json:"b"`
 	// The new body's name.
@@ -143,9 +139,9 @@ type Chamfer struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// A length (> 0). Alone: how far back along each of the two surfaces the bevel reaches. With `distance2` or `angle`: how far back along the reference surface (the one facing most upward, +Z; most downward with `flip`).
-	Distance LengthExpr `json:"distance"`
+	Distance expr.Expr `json:"distance"`
 	// A length (> 0): how far back along the other surface (not the reference surface) the bevel reaches. Not with `angle`.
-	Distance2 LengthExpr `json:"distance2,omitempty"`
+	Distance2 expr.Expr `json:"distance2,omitempty"`
 	// Default false. True extends a surface that stops short of the other so that they meet; with false such surfaces are refused.
 	Extend *bool `json:"extend,omitempty"`
 	// Default false: the reference surface (for `distance` with `distance2` or `angle`) is the face whose normal at the middle of the seam points most upward (+Z). True: the face pointing most downward (-Z). Where both lean alike, either way takes the same face. No effect on an equal bevel (`distance` alone). It does not change what `a`, `b` or `trim` first mean.
@@ -181,7 +177,7 @@ const (
 // Extend is the input for "surface.extend".
 type Extend struct {
 	// Law mode only: the strip's angle to the surface at the edge, strictly between -90 and 90 deg; 0 is tangent to the surface, positive turns toward the side the face's normal points to. Default: 0 deg.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The surface body, by name.
 	Body string `json:"body"`
 	// The new body's name.
@@ -189,7 +185,7 @@ type Extend struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// How far the edges move.
-	Distance LengthExpr `json:"distance,omitempty"`
+	Distance expr.Expr `json:"distance,omitempty"`
 	// Points on the boundary edges to push out: 1 to 10 000.
 	Edges []Point3 `json:"edges"`
 	// How the surface continues: natural, the surface itself continued; tangent, tangent to it across the edge (G1); curvature, keeping its curvature across the edge too (G2); law, a ruled strip built from the picked edges themselves (one chain; trimmed edges too) leaving them at `angle` to the surface. Default: natural.
@@ -266,9 +262,9 @@ type Extrude struct {
 	// Which way to extrude. Default: positive.
 	Direction Direction `json:"direction,omitempty"`
 	// How far: the length one way; with `direction: symmetric`, the total (per side with `convention: legacy_per_side`); with `distance2`, the first side's length. Required unless `to` or `to_next` is given.
-	Distance LengthExpr `json:"distance,omitempty"`
+	Distance expr.Expr `json:"distance,omitempty"`
 	// Two Sides: a second distance on the side `direction` leaves free. With `direction: negative` the first side goes against the normal and `distance2` along it.
-	Distance2 LengthExpr `json:"distance2,omitempty"`
+	Distance2 expr.Expr `json:"distance2,omitempty"`
 	// Each index or point pick is exactly the region it names. Without it, a pick on a drawn profile that reference geometry (a face's projected outline) cuts into regions takes the whole drawn profile.
 	ExactRegions *bool `json:"exact_regions,omitempty"`
 	// The feature's name in the timeline.
@@ -280,15 +276,15 @@ type Extrude struct {
 	// The sketch, by id or name. Default: the active sketch, else the last one.
 	Sketch IdOrName `json:"sketch,omitempty"`
 	// Start this far from the sketch plane, along its normal.
-	StartOffset LengthExpr `json:"start_offset,omitempty"`
+	StartOffset expr.Expr `json:"start_offset,omitempty"`
 	// Draft angle of the walls, the profile being the section at the start (positive: outward, so the far end is larger; negative: inward). Closed profiles and closed loops of curves only; a profile's holes lean the other way, as on `solid.extrude`'s solid, whose side walls these are. One side only, and not with `to` or `to_next`.
-	Taper AngleExpr `json:"taper,omitempty"`
+	Taper expr.Expr `json:"taper,omitempty"`
 	// End at this face, vertex or point (To Object). A curved or slanted face trims the walls where they meet its surface.
 	To Point3 `json:"to,omitempty"`
 	// To Next: each wall runs on, one way as `direction` says, until it first meets a solid or surface body (its faces as they are). Takes no `distance`, `distance2`, `to` or `to_offset`.
 	ToNext *bool `json:"to_next,omitempty"`
 	// How far past `to` to go: to a point or a flat face square to the extrusion only.
-	ToOffset LengthExpr `json:"to_offset,omitempty"`
+	ToOffset expr.Expr `json:"to_offset,omitempty"`
 	// Default true: each run of spans of one spline or ellipse is one wall, as solid.extrude's walls are. False: a wall per span, as surface extrudes saved before it keep.
 	WholeCurves *bool `json:"whole_curves,omitempty"`
 }
@@ -324,7 +320,7 @@ type Fair struct {
 	// How much of the full fairing step each iteration takes: above 0, at most 1. Default: 1.
 	Strength *any `json:"strength,omitempty"`
 	// How far a control point may move. Default: a thousandth of the body's size.
-	Tolerance LengthExpr `json:"tolerance,omitempty"`
+	Tolerance expr.Expr `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "surface.fair".
@@ -354,7 +350,7 @@ type Fillet struct {
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// The radius of the rolling ball, a length (> 0).
-	Radius LengthExpr `json:"radius"`
+	Radius expr.Expr `json:"radius"`
 	// What is left of the two surfaces. `both` (the default): each is cut back to the round and sewn to it, one body under `a`'s name (`b`'s body is gone). `first`: only `a` is cut back and sewn to the round; `b` is left as it was. `none`: neither changes, and the round alone is a new surface body. With a solid face, `both` and `first` alike cut back only the surface and sew it to the round, under the surface's name (the solid is never cut).
 	Trim FilletTrimParam `json:"trim,omitempty"`
 }
@@ -501,11 +497,11 @@ type Midsurface struct {
 	// Keep the solid. Default: true.
 	KeepOriginal *bool `json:"keep_original,omitempty"`
 	// The thickest wall to pair across. A wall is taken when its thickness (a drafted wall's thickest section, two faces tilted apart) is no more than this plus the analysis's tolerance (about a millionth of the body's size), so a wall reported a hair over it can still be taken. Default: the analysis's suggestion (the thickest confident wall thickness found, half as much again, below the next one).
-	MaxThickness LengthExpr `json:"max_thickness,omitempty"`
+	MaxThickness expr.Expr `json:"max_thickness,omitempty"`
 	// Walls whose span is less than this many times their thickness (a drafted wall's thickest) need a decision (chunky, not shell-like). Default: 5. With `pairs`, it only decides which of the pairs not chosen the `warning` says need a decision.
 	MinAspect *any `json:"min_aspect,omitempty"`
 	// The thinnest wall to pair across. A wall is taken when its thickness (a drafted wall's thinnest section) is no less than this less the analysis's tolerance. Default: 0.
-	MinThickness LengthExpr `json:"min_thickness,omitempty"`
+	MinThickness expr.Expr `json:"min_thickness,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The pairs to build, each two points `[[x,y,z], [x,y,z]]`, one on each face (as `surface.midsurface_analyze` lists them), 1 to 10,000 of them. Default: the confident pairs.
@@ -515,7 +511,7 @@ type Midsurface struct {
 	// Sew the sheets where they meet into one body (edges where three sheets meet stay open): a solid where the sewn sheets close up, as a sealed hollow box's six walls do, otherwise a surface body. False: a surface body per sheet, and one per piece of a sheet that a joint cut in pieces across a carried hole. Default: true.
 	Stitch *bool `json:"stitch,omitempty"`
 	// Fill holes no wider than this. Default: 0 (keep all). Any size above 0 with a built round pair that has holes refuses the build, even when every hole is wider: keep all holes, or leave that pair out (`exclude`).
-	SuppressHolesBelow LengthExpr `json:"suppress_holes_below,omitempty"`
+	SuppressHolesBelow expr.Expr `json:"suppress_holes_below,omitempty"`
 }
 
 // GetID returns the command id "surface.midsurface".
@@ -533,11 +529,11 @@ type MidsurfaceAnalyze struct {
 	// The solid, by name.
 	Body string `json:"body"`
 	// The thickest wall to pair across. A wall is taken when its thickness (a drafted wall's thickest section, two faces tilted apart) is no more than this plus the analysis's tolerance (about a millionth of the body's size), so a wall reported a hair over it can still be taken. Default: the suggestion from a first look at the body.
-	MaxThickness LengthExpr `json:"max_thickness,omitempty"`
+	MaxThickness expr.Expr `json:"max_thickness,omitempty"`
 	// Walls whose span is less than this many times their thickness (a drafted wall's thickest) need a decision. Default: 5.
 	MinAspect *any `json:"min_aspect,omitempty"`
 	// The thinnest wall to pair across. A wall is taken when its thickness (a drafted wall's thinnest section) is no less than this less the analysis's tolerance. Default: 0.
-	MinThickness LengthExpr `json:"min_thickness,omitempty"`
+	MinThickness expr.Expr `json:"min_thickness,omitempty"`
 }
 
 // GetID returns the command id "surface.midsurface_analyze".
@@ -552,9 +548,6 @@ func (MidsurfaceAnalyze) GetLabel() string {
 
 // Direction3. A direction: [x, y, z] or {"x", "y", "z"}. Only which way it points counts, so it has no unit.
 type Direction3 any
-
-// NumberExpr. A number with no unit, or an expression such as "k / 2".
-type NumberExpr any
 
 // Morph is the input for "surface.morph".
 type Morph struct {
@@ -589,11 +582,11 @@ type Morph struct {
 	// Projection onto the base surface: `"normal"` (default, closest point) or `"direction"`.
 	Projection *string `json:"projection,omitempty"`
 	// Deformation scale factor (default `1`; `0` is identity, `> 1` over-crowns).
-	Scale NumberExpr `json:"scale,omitempty"`
+	Scale expr.Expr `json:"scale,omitempty"`
 	// Swap normalized (U, V) between base and target surfaces.
 	SwapUv *bool `json:"swap_uv,omitempty"`
 	// Surface/curve refitting tolerance (length, default `0.01 mm`).
-	Tolerance LengthExpr `json:"tolerance,omitempty"`
+	Tolerance expr.Expr `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "surface.morph".
@@ -617,7 +610,7 @@ type Offset struct {
 	// True: each point picks its face's whole chain of smoothly joined faces. Default: false.
 	Chain *bool `json:"chain,omitempty"`
 	// How far, along the faces' normals; negative: against them; 0 copies the faces.
-	Distance LengthExpr `json:"distance"`
+	Distance expr.Expr `json:"distance"`
 	// Points on the faces to offset: 1 to 10 000.
 	Faces []Point3 `json:"faces"`
 	// The feature's name in the timeline.
@@ -627,7 +620,7 @@ type Offset struct {
 	// A result whose shells close stays a surface body, which Stitch makes a solid. Default: true. False makes a solid of it, as features saved before it keep.
 	StaysSurface *bool `json:"stays_surface,omitempty"`
 	// How far a fitted face may stray from the true offset. Default: 0.01 mm.
-	Tolerance LengthExpr `json:"tolerance,omitempty"`
+	Tolerance expr.Expr `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "surface.offset".
@@ -744,9 +737,9 @@ const (
 // Revolve is the input for "surface.revolve".
 type Revolve struct {
 	// How far to turn. Default: 360 deg.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Two Sides: how far to turn the other way.
-	Angle2 AngleExpr `json:"angle2,omitempty"`
+	Angle2 expr.Expr `json:"angle2,omitempty"`
 	// The axis to turn about.
 	Axis RevolveAxis `json:"axis"`
 	// The new body's name.
@@ -815,7 +808,7 @@ const (
 // Ruled is the input for "surface.ruled".
 type Ruled struct {
 	// Angle mode: the rulings' angle from `direction`, else from the face's normal, turned away from the face (90 deg from the normal is tangent). Required in angle mode; read in no other.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The body whose edges the strip starts from, by name.
 	Body string `json:"body"`
 	// The new body's name.
@@ -825,7 +818,7 @@ type Ruled struct {
 	Corners   RuledCornersParam `json:"corners,omitempty"`
 	Direction Direction3        `json:"direction,omitempty"`
 	// How far the strip reaches from the edges.
-	Distance LengthExpr `json:"distance"`
+	Distance expr.Expr  `json:"distance"`
 	Edges    RuledEdges `json:"edges"`
 	Face     Point3     `json:"face,omitempty"`
 	Far      RuledFar   `json:"far,omitempty"`
@@ -865,7 +858,7 @@ type Stitch struct {
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// How far apart two edges may be and still be sewn together. Default: 0, edges that meet.
-	Tolerance LengthExpr `json:"tolerance,omitempty"`
+	Tolerance expr.Expr `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "surface.stitch".
@@ -921,13 +914,13 @@ type Sweep struct {
 	// Guide rails, each meeting every plane square to the path once along it, followed from the end nearest the path's start. One rail turns the profile so that its point where the rail starts stays on the rail, and scales it with the rail's distance from the path; two rails carry it between them, its points where they start staying on both. The path must have no sharp corners.
 	Rails SweepRails `json:"rails,omitempty"`
 	// The profile's scale at the end of the path, changing linearly along it from 1 at the start: 0.01 to 100. Default: 1.
-	Scale NumberExpr `json:"scale,omitempty"`
+	Scale expr.Expr `json:"scale,omitempty"`
 	// The sketch holding the curves or profiles, by id or name. Default: the active sketch, else the last one.
 	Sketch IdOrName `json:"sketch,omitempty"`
 	// A result whose shells close stays a surface body, which Stitch makes a solid. Default: true. False makes a solid of it, as features saved before it keep.
 	StaysSurface *bool `json:"stays_surface,omitempty"`
 	// How far the profile turns about the path over its length, from none at the start: within four turns (1440 deg) either way. Default: none.
-	Twist AngleExpr `json:"twist,omitempty"`
+	Twist expr.Expr `json:"twist,omitempty"`
 	// Default true: each run of spans of one spline or ellipse is one wall, as surface.extrude's are (not with a twist, an end scale, rails or an orientation direction). False: a wall per span, as surface sweeps saved before it keep.
 	WholeCurves *bool `json:"whole_curves,omitempty"`
 }
@@ -977,7 +970,7 @@ type Thicken struct {
 	// The bodies a join, cut or intersect works on, by name. Default: every body in the active component.
 	Targets NameList `json:"targets,omitempty"`
 	// How thick, along each surface's normal; negative: against it.
-	Thickness LengthExpr `json:"thickness"`
+	Thickness expr.Expr `json:"thickness"`
 	// What a join makes of pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 }

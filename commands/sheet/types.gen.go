@@ -2,11 +2,7 @@
 
 package sheet
 
-// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
-type AngleExpr any
-
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
+import "github.com/paulvollmer/solidcraft-go/expr"
 
 // StringList. A name, or a list of names.
 type StringList any
@@ -17,9 +13,9 @@ type IdOrName any
 // Bead is the input for "sheet.bead".
 type Bead struct {
 	// The flanks' angle to the face, between 0 and 90 deg. Give it or `crown_width`, not both. Default: 45 deg.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The inner radius of the bends at the base. Default: the rule's bend radius.
-	BaseRadius LengthExpr `json:"base_radius,omitempty"`
+	BaseRadius expr.Expr `json:"base_radius,omitempty"`
 	// The sheet metal body. Default: the one sheet with a planar panel the first centreline lies on.
 	Body *string `json:"body,omitempty"`
 	// The new body's name.
@@ -27,19 +23,19 @@ type Bead struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// The inner radius of the bends at the crown. Default: the rule's bend radius.
-	CrownRadius LengthExpr `json:"crown_radius,omitempty"`
+	CrownRadius expr.Expr `json:"crown_radius,omitempty"`
 	// Across the crown, between the flanks' virtual sharps there: sets the angle instead.
-	CrownWidth LengthExpr `json:"crown_width,omitempty"`
+	CrownWidth expr.Expr `json:"crown_width,omitempty"`
 	// The centrelines: straight sketch lines (curve ids), 1 to 200; each makes one bead from end to end (its ends are where the end ramps meet the face).
 	Curves StringList `json:"curves"`
 	// From the face the bead stands out of to its crown on that side, more than 0.
-	Depth LengthExpr `json:"depth"`
+	Depth expr.Expr `json:"depth"`
 	// Along the centreline, how long each end's ramp is between its virtual sharps. Default: 3 × the depth.
-	EndLength LengthExpr `json:"end_length,omitempty"`
+	EndLength expr.Expr `json:"end_length,omitempty"`
 	// The bead stands out of the other face of the sheet. Default: false (out of the face the sketch is on).
 	Flip *bool `json:"flip,omitempty"`
 	// How near the bead may come to edges, cut-outs, bends and other beads before the feature warns. Default: 3 × the thickness.
-	Margin LengthExpr `json:"margin,omitempty"`
+	Margin expr.Expr `json:"margin,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -49,7 +45,7 @@ type Bead struct {
 	// The sketch holding the centrelines, by id or name: on a face of a planar panel of the sheet. Default: the active sketch, else the last one.
 	Sketch IdOrName `json:"sketch,omitempty"`
 	// Across, between the flanks' virtual sharps on the face it stands out of, more than 0.
-	Width LengthExpr `json:"width"`
+	Width expr.Expr `json:"width"`
 }
 
 // GetID returns the command id "sheet.bead".
@@ -146,13 +142,13 @@ type CornerJoin struct {
 	// The central edge name of the flange that covers the other.
 	Covering string `json:"covering"`
 	// Clearance between the flanges. Default: the sheet rule's gap.
-	Gap LengthExpr `json:"gap,omitempty"`
+	Gap expr.Expr `json:"gap,omitempty"`
 	// Butt by default, including an explicit null.
 	Kind CornerJoinType `json:"kind,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// Partial overlap's distance. Ignored by Butt and Full Overlap.
-	Overlap LengthExpr `json:"overlap,omitempty"`
+	Overlap expr.Expr `json:"overlap,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 }
@@ -249,11 +245,11 @@ type FlangeCornerParams struct {
 	// The source rim of the flange that covers the other.
 	Covering string `json:"covering"`
 	// Clearance between the flanges. Default: the sheet rule's gap.
-	Gap LengthExpr `json:"gap,omitempty"`
+	Gap expr.Expr `json:"gap,omitempty"`
 	// Butt by default, including an explicit null.
 	Kind CornerJoinType `json:"kind,omitempty"`
 	// Partial overlap's distance. Ignored by Butt and Full Overlap.
-	Overlap LengthExpr `json:"overlap,omitempty"`
+	Overlap expr.Expr `json:"overlap,omitempty"`
 }
 
 // ContourOrientation is the value of "orientation" for "sheet.flange".
@@ -268,7 +264,7 @@ const (
 // Flange is the input for "sheet.flange".
 type Flange struct {
 	// Edge: the bend angle, more than 0 and at most 180° (an edge's own `angle` replaces it). Default: 90 deg.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Edge: the shape of the bend relief beside these flanges' bend ends where the sheet runs on past them (rectangular, obround or tear), in place of the rule's. Refused on a base or contour flange.
 	BendReliefShape string `json:"bend_relief_shape,omitempty"`
 	// Edge: the sheet metal body. Default: the sheet with an edge nearest the first point.
@@ -278,7 +274,7 @@ type Flange struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// Edge: the size across of a round or rectangular corner relief, in place of the rule's. Refused on a base or contour flange.
-	CornerRelief LengthExpr `json:"corner_relief,omitempty"`
+	CornerRelief expr.Expr `json:"corner_relief,omitempty"`
 	// Edge: the shape of the relief cut where these flanges meet at a corner, in place of the rule's. Refused on a base or contour flange.
 	CornerReliefShape string `json:"corner_relief_shape,omitempty"`
 	// Edge: corner choices by source rim names, applied after these flanges are made. Each corner must include one of this feature's bends. Refused on base and contour flanges.
@@ -286,23 +282,23 @@ type Flange struct {
 	// Contour: the open chain's lines and arcs (curve ids), 1 to 1000. An arc is a bend of its own radius; it must meet the curves beside it tangentially.
 	Curves StringList `json:"curves,omitempty"`
 	// Contour: how far the flange runs from the sketch plane, positive.
-	Distance LengthExpr `json:"distance,omitempty"`
+	Distance expr.Expr `json:"distance,omitempty"`
 	// Edge: the edges that get a flange.
 	Edges FlangeEdges `json:"edges,omitempty"`
 	// Edge: how far each flange's flat runs on past its bend's end. Default: 0.
-	EndExtension LengthExpr `json:"end_extension,omitempty"`
+	EndExtension expr.Expr `json:"end_extension,omitempty"`
 	// Edge: how far each flange stops short of its edge's end. Default: 0.
-	EndSetback LengthExpr `json:"end_setback,omitempty"`
+	EndSetback expr.Expr `json:"end_setback,omitempty"`
 	// Base: the thickness goes to the other side of the sketch plane. Contour: the material goes to the other side of the chain. Edge: the flanges bend the other way. Default: false.
 	Flip *bool `json:"flip,omitempty"`
 	// Edge: each flange's height, along the flange to its far edge, from where `height_from` says (an edge's own `height` replaces it). Required for an edge flange.
-	Height LengthExpr `json:"height,omitempty"`
+	Height expr.Expr `json:"height,omitempty"`
 	// Edge: where the height is measured from: the outer virtual sharp (outer), the inner virtual sharp (inner), or past 90° the line square to the flange touching the bend's outside (tangent; up to 90° the outer sharp). Default: outer.
 	HeightFrom string `json:"height_from,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// Edge: how far each bend moves out past where `position` starts it, away from the panel it stands on, the panel growing by the strip between; negative moves it in. Default: 0.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// Contour: where the chain lies across the sheet thickness. Default: side1.
 	Orientation ContourOrientation `json:"orientation,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -316,7 +312,7 @@ type Flange struct {
 	// Base: which of the sketch's profiles become the sheet. When omitted, nested loops alternate material and holes, as for Extrude. Explicit "all" includes every profile.
 	Profiles Profiles `json:"profiles,omitempty"`
 	// Edge: the inner bend radius. Default: the sheet's rule's.
-	Radius LengthExpr `json:"radius,omitempty"`
+	Radius expr.Expr `json:"radius,omitempty"`
 	// Contour: the flange runs from the sketch plane the other way. Default: false.
 	Reverse *bool `json:"reverse,omitempty"`
 	// Base and contour: the sheet metal rule, by name. Default: the active rule. Ignored by an edge flange, which takes its sheet's.
@@ -326,9 +322,9 @@ type Flange struct {
 	// Base and contour: the sketch, by id or name. A base flange's default is the active sketch, else the last one; a contour flange needs it.
 	Sketch IdOrName `json:"sketch,omitempty"`
 	// Edge: how far each flange's flat runs on past its bend's start; the bend stays as long as the edge. Default: 0.
-	StartExtension LengthExpr `json:"start_extension,omitempty"`
+	StartExtension expr.Expr `json:"start_extension,omitempty"`
 	// Edge: how far each flange, its bend with it, stops short of its edge's start (met first walking along the edge with the sheet on the left). Default: 0.
-	StartSetback LengthExpr `json:"start_setback,omitempty"`
+	StartSetback expr.Expr `json:"start_setback,omitempty"`
 	// Contour: the flange runs `distance` each way across the sketch plane (twice as wide). Default: false.
 	Symmetric *bool `json:"symmetric,omitempty"`
 	// Edge: further bends, each a flange on the far edge of the one before (at most 16). Refused on a base or contour flange.
@@ -377,7 +373,7 @@ type SketchRef any
 // Fold is the input for "sheet.fold".
 type Fold struct {
 	// The bend angle. Default: 90 deg.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The sheet metal body. Default: the sheet with an edge nearest the line's middle.
 	Body *string `json:"body,omitempty"`
 	// The new body's name.
@@ -399,7 +395,7 @@ type Fold struct {
 	// Where the line sits in the bend zone: its centre (centerline), its start or end, from the side that stays, or the mould line (mould: where the outer faces meet). Default: centerline.
 	Position string `json:"position,omitempty"`
 	// The inner bend radius. Default: the sheet's rule's.
-	Radius LengthExpr `json:"radius,omitempty"`
+	Radius expr.Expr `json:"radius,omitempty"`
 	// The sketch holding the fold line, by id or name. Required unless `points` is given; ignored then.
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// The side of the fold line that stays put: left or right of the line as drawn (from its first point to its second, or along the sketch line), seen from the sheet's surface. Decided once, as the fold is made, and kept with it: every rebuild folds the other side, wherever the line moves. Default: the side `fixed` lies on, else the side with more of the sheet joined to it (on a panel bent from another, the side toward that bend; on a lone panel, the larger side).
@@ -439,7 +435,7 @@ type Hardware struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// The mounting hole's diameter, from the table's size to 0.08 mm over it. Default: the table's.
-	Diameter LengthExpr `json:"diameter,omitempty"`
+	Diameter expr.Expr `json:"diameter,omitempty"`
 	// The way into the sheet (single holes and positions). Default: against the face's normal.
 	Direction Direction3 `json:"direction,omitempty"`
 	// Sketch points: drill to the other side of the sketch.
@@ -447,7 +443,7 @@ type Hardware struct {
 	// The kind of hardware.
 	Kind HardwareKindParam `json:"kind"`
 	// A stud's or standoff's length, more than 0; refused for a nut. It does not change the hole.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -489,9 +485,9 @@ type Hem struct {
 	// Hem to the other side. Default: false.
 	Flip *bool `json:"flip,omitempty"`
 	// The gap between the hem's leg and the face it folds over, twice the bend's inner radius. Default: the sheet's rule's hem gap.
-	Gap LengthExpr `json:"gap,omitempty"`
+	Gap expr.Expr `json:"gap,omitempty"`
 	// The hem's length, to its outer face.
-	Length LengthExpr `json:"length"`
+	Length expr.Expr `json:"length"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -511,7 +507,7 @@ func (Hem) GetLabel() string {
 // Jog is the input for "sheet.jog".
 type Jog struct {
 	// The angle of both bends. Default: 90 deg.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The sheet metal body. Default: the sheet with an edge nearest the line's middle.
 	Body *string `json:"body,omitempty"`
 	// The new body's name.
@@ -529,7 +525,7 @@ type Jog struct {
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The height of the step, measured as `measure` says.
-	Offset LengthExpr `json:"offset"`
+	Offset expr.Expr `json:"offset"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// The jog line's two ends, instead of `sketch` and `curve`.
@@ -537,7 +533,7 @@ type Jog struct {
 	// Where the line sits in the jog, from the line toward the side that moves. Default: start.
 	Position string `json:"position,omitempty"`
 	// The inner radius of both bends. Default: the sheet's rule's.
-	Radius LengthExpr `json:"radius,omitempty"`
+	Radius expr.Expr `json:"radius,omitempty"`
 	// The sketch holding the jog line, by id or name. Required unless `points` is given; ignored then.
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// The side of the jog line that stays put: left or right of the line as drawn, seen from the sheet's surface. Decided once, as the jog is made, and kept with it. Default: the side `fixed` lies on, else the side with more of the sheet joined to it.
@@ -554,9 +550,6 @@ func (Jog) GetLabel() string {
 	return "Jog"
 }
 
-// NumberExpr. A number with no unit, or an expression such as "k / 2".
-type NumberExpr any
-
 // ManageRules is the input for "sheet.manage_rules".
 type ManageRules struct {
 	// Make this the active rule. Default: true if there is no saved active rule, otherwise false. False leaves the active choice unchanged; ignored when deleting.
@@ -566,37 +559,37 @@ type ManageRules struct {
 	// With `gauge`, the bend method the K-factor estimate is for: air (default), bottoming or coining. Ignored otherwise.
 	BendMethod string `json:"bend_method,omitempty"`
 	// Inner bend radius, nonnegative. Ignored when deleting.
-	BendRadius LengthExpr `json:"bend_radius,omitempty"`
+	BendRadius expr.Expr `json:"bend_radius,omitempty"`
 	// Bend relief shape: rectangular (default), obround or tear. Ignored when deleting.
 	BendReliefShape string `json:"bend_relief_shape,omitempty"`
 	// Corner relief size across. Ignored when deleting.
-	CornerRelief LengthExpr `json:"corner_relief,omitempty"`
+	CornerRelief expr.Expr `json:"corner_relief,omitempty"`
 	// Corner relief shape. Ignored when deleting.
 	CornerReliefShape string `json:"corner_relief_shape,omitempty"`
 	// Delete the named saved rule instead of editing it. Default: false. Deleting the active rule clears that choice; listing then uses the first remaining rule, else built-in steel.
 	Delete bool `json:"delete,omitempty"`
 	// Gap between meeting flanges. Ignored when deleting.
-	Gap LengthExpr `json:"gap,omitempty"`
+	Gap expr.Expr `json:"gap,omitempty"`
 	// A gauge or metric thickness of `material` in the standard library (`16`, `16 ga`, `1.5 mm`): the rule takes its thickness and keeps its own bend radius; its K-factor is the bend model's estimate, unless `k_factor` is given. Needs `material`. Ignored when deleting.
 	Gauge string `json:"gauge,omitempty"`
 	// Inner radius of flat hems. Ignored when deleting.
-	HemGap LengthExpr `json:"hem_gap,omitempty"`
+	HemGap expr.Expr `json:"hem_gap,omitempty"`
 	// Neutral-axis fraction, from 0 to 1. Ignored when deleting.
-	KFactor NumberExpr `json:"k_factor,omitempty"`
+	KFactor expr.Expr `json:"k_factor,omitempty"`
 	// The material the rule is for: a label of at most 128 characters on one line, saved with the rule; empty clears it. With `gauge`, a material of the standard library (`sheet.rule_library`). Ignored when deleting.
 	Material string `json:"material,omitempty"`
 	// The rule's name (trimmed, nonempty, at most 128 bytes). A new rule inherits the active rule's fields; an existing rule keeps fields not given here.
 	Name string `json:"name"`
 	// Bend relief depth. Ignored when deleting.
-	ReliefDepth LengthExpr `json:"relief_depth,omitempty"`
+	ReliefDepth expr.Expr `json:"relief_depth,omitempty"`
 	// Bend relief width. Ignored when deleting.
-	ReliefWidth LengthExpr `json:"relief_width,omitempty"`
+	ReliefWidth expr.Expr `json:"relief_width,omitempty"`
 	// Thickness, more than 0 and less than 10000 mm. Ignored when deleting.
-	Thickness LengthExpr `json:"thickness,omitempty"`
+	Thickness expr.Expr `json:"thickness,omitempty"`
 	// Where the bends' K-factor comes from: k_factor (the rule's `k_factor`), or deduction or allowance (worked out from `unfold_value`), ignoring case and surrounding blanks. Ignored when deleting.
 	UnfoldMethod string `json:"unfold_method,omitempty"`
 	// The 90° bend deduction or allowance a press brake chart gives for the rule's thickness and bend radius; read only when `unfold_method` is deduction or allowance. Ignored when deleting.
-	UnfoldValue LengthExpr `json:"unfold_value,omitempty"`
+	UnfoldValue expr.Expr `json:"unfold_value,omitempty"`
 }
 
 // GetID returns the command id "sheet.manage_rules".
@@ -647,7 +640,7 @@ type PathFlange struct {
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// The inner bend radius. Default: the sheet's rule's.
-	Radius LengthExpr `json:"radius,omitempty"`
+	Radius expr.Expr `json:"radius,omitempty"`
 	// The sketch holding the path, by id or name.
 	Sketch SketchRef `json:"sketch"`
 }
@@ -689,9 +682,9 @@ type Perforate struct {
 	// `model`: the holes are cut into the solid too, each that lies on a flat panel clear of every bend, so interference, STEP and the 3D view see them; it needs a margin of at least 0.01 mm. Default `annotate`: the flat pattern, its DXF and the measured mass only.
 	Cut PerforationCut `json:"cut,omitempty"`
 	// The holes' diameter, more than 0.
-	Diameter LengthExpr `json:"diameter"`
+	Diameter expr.Expr `json:"diameter"`
 	// How far the holes stay clear of the sheet's edges, cut-outs and bends, and of the outline, at least 0. Default: the diameter.
-	Margin LengthExpr `json:"margin,omitempty"`
+	Margin expr.Expr `json:"margin,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -699,7 +692,7 @@ type Perforate struct {
 	// How the holes are laid out. Default: staggered.
 	Pattern PerforationPattern `json:"pattern,omitempty"`
 	// The distance between hole centres, more than the diameter.
-	Pitch LengthExpr `json:"pitch"`
+	Pitch expr.Expr `json:"pitch"`
 	// Which of the outline sketch's profiles bound the field. Needs `sketch`. Default: all of them.
 	Profiles Profiles `json:"profiles,omitempty"`
 	// The field's outline: a sketch, by id or name, on a face of the sheet (or on the flat sheet while it is unfolded). Holes go only inside its closed profiles, out of their inner loops, on a grid from the outline's lower-left corner; on a folded sheet only in the panels the sketch lies on. Default: the whole sheet.

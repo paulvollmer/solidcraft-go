@@ -2,8 +2,7 @@
 
 package solid
 
-// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
-type AngleExpr any
+import "github.com/paulvollmer/solidcraft-go/expr"
 
 // AlignAxes. Which world axes the move follows: [x, y, z] booleans, at least one true.
 type AlignAxes []any
@@ -26,7 +25,7 @@ type Plane any
 // Align is the input for "solid.align".
 type Align struct {
 	// A turn about the target's direction (a face's normal, a plane's normal or a frame's z) after the move, in degrees or an expression. Needs a face, a plane or a frame as the target. Default: none.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Which world axes the offset moves along, with a point on each side: [x, y, z] booleans, at least one true. Default: all three. Refused with a face, plane or frame.
 	Axes AlignAxes `json:"axes,omitempty"`
 	// The bodies to move, by name: one, or a list of 1 to 10 000.
@@ -137,9 +136,6 @@ func (BoundaryFill) GetLabel() string {
 // ComponentRef. A component's id (a number) or its name.
 type ComponentRef any
 
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
-
 // BoundingSolid is the input for "solid.bounding_solid".
 type BoundingSolid struct {
 	// The bodies to enclose (`participants` doesn't change which). Default: all of them.
@@ -151,9 +147,9 @@ type BoundingSolid struct {
 	// Instead of `bodies`: an envelope of this component, a box around every body placed inside it (its subcomponents' at any depth, every placement), added to the component in its axes.
 	Component ComponentRef `json:"component,omitempty"`
 	// How much larger than the bodies on every side. Default: 0.
-	Margin LengthExpr `json:"margin,omitempty"`
+	Margin expr.Expr `json:"margin,omitempty"`
 	// A margin for each side instead of `margin`, in this order: -X, +X, -Y, +Y, -Z, +Z. A negative one sets that side into the bodies, but not past their opposite side.
-	Margins []LengthExpr `json:"margins,omitempty"`
+	Margins []expr.Expr `json:"margins,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -188,11 +184,11 @@ type Box struct {
 	// The box's minimum corner. Default: the origin. When both `corner` and `center` are given, `corner` is used.
 	Corner PointExpr3 `json:"corner,omitempty"`
 	// Size along the world Z axis.
-	Height LengthExpr `json:"height"`
+	Height expr.Expr `json:"height"`
 	// A cut only: each body the cut takes material from also gives a new body of that material, the first named `body_name` where the command takes one. Default: false.
 	KeepRemoved *bool `json:"keep_removed,omitempty"`
 	// Size along the world X axis.
-	Length LengthExpr `json:"length"`
+	Length expr.Expr `json:"length"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// True: as `operation: new_component`. False, in `timeline.redefine`: take the feature out of the component it started.
@@ -206,7 +202,7 @@ type Box struct {
 	// What a join makes of pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 	// Size along the world Y axis.
-	Width LengthExpr `json:"width"`
+	Width expr.Expr `json:"width"`
 }
 
 // GetID returns the command id "solid.box".
@@ -290,9 +286,6 @@ type PointExpr2 any
 // IdOrName. A feature's id (a number) or its name.
 type IdOrName any
 
-// NumberExpr. A number with no unit, or an expression such as "k / 2".
-type NumberExpr any
-
 // Profiles. Which sketch profiles to use: "all" (the default, any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile.
 type Profiles any
 
@@ -351,13 +344,13 @@ type CellGrid struct {
 	// A cell's centre sits at this point, projected onto the sketch's plane: two grids with the same anchor, angle, size and web line up across parts. Default: the sketch's origin.
 	Anchor PointExpr3 `json:"anchor,omitempty"`
 	// The grid's rotation about the anchor. Default: 0.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The new body's name.
 	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// With `shape: sketch`, the cell's turn about its own origin, apart from `angle`, which turns the whole grid. Default: 0.
-	CellAngle AngleExpr `json:"cell_angle,omitempty"`
+	CellAngle expr.Expr `json:"cell_angle,omitempty"`
 	// With `shape: sketch`, the cell's origin in the cell sketch's own coordinates: the point that sits at each lattice point. Default: the profile's centroid.
 	CellOrigin PointExpr2 `json:"cell_origin,omitempty"`
 	// With `shape: sketch`, the sketch holding the cell, by id or name: exactly one closed profile without holes, of lines and arcs, drawn and constrained like any sketch. Required with `shape: sketch`, refused otherwise.
@@ -365,9 +358,9 @@ type CellGrid struct {
 	// What happens to cells the field's edge crosses. Default: snap; `whole` with `shape: sketch`, which refuses `snap`.
 	Clip CellClipParam `json:"clip,omitempty"`
 	// Rounds each corner of a `voronoi` cell with this radius. Default 0: sharp corners.
-	CornerRadius LengthExpr `json:"corner_radius,omitempty"`
+	CornerRadius expr.Expr `json:"corner_radius,omitempty"`
 	// How deep the cells are cut, or how high they stand when raised, along the sketch normal. Required unless `through_all`.
-	Depth LengthExpr `json:"depth,omitempty"`
+	Depth expr.Expr `json:"depth,omitempty"`
 	// Which way to cut or raise. Default: positive (along the sketch normal).
 	Direction Direction `json:"direction,omitempty"`
 	// How the centres of `circle` and `polygon` cells are laid out. Default: hexagonal.
@@ -375,11 +368,11 @@ type CellGrid struct {
 	// With `shape: sketch`, mirror every other cell (those with row plus column odd) in the vertical axis through its origin, for cells that interlock. Default: false.
 	Flip *bool `json:"flip,omitempty"`
 	// How far a `voronoi` cell's centre moves, from 0 (the hexagonal grid's centres) to 1 (as far as they can be). Default: 0.7.
-	Irregularity NumberExpr `json:"irregularity,omitempty"`
+	Irregularity expr.Expr `json:"irregularity,omitempty"`
 	// What happens to cells a keep-out's edge crosses (a loop inside the field). Default: the same as `clip`, so one mode serves every loop. Not `snap` with `shape: sketch`.
 	KeepoutClip CellClipParam `json:"keepout_clip,omitempty"`
 	// The least clearance from a cell to every edge of the field and its keep-outs, with `clip: whole`. Default 0: a cell may touch an edge.
-	Margin LengthExpr `json:"margin,omitempty"`
+	Margin expr.Expr `json:"margin,omitempty"`
 	// What to do with the cells: cut them out, or raise them as material. Default: cut.
 	Mode CellGridModeParam `json:"mode,omitempty"`
 	// The feature's name in the timeline.
@@ -387,31 +380,31 @@ type CellGrid struct {
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// With `shape: sketch`, the distance between cell origins along a row, at least 0.001 mm. Required with `shape: sketch`.
-	PitchX LengthExpr `json:"pitch_x,omitempty"`
+	PitchX expr.Expr `json:"pitch_x,omitempty"`
 	// With `shape: sketch`, the distance between rows, at least 0.001 mm. Required with `shape: sketch`.
-	PitchY LengthExpr `json:"pitch_y,omitempty"`
+	PitchY expr.Expr `json:"pitch_y,omitempty"`
 	// Which of the sketch's profiles hold the field and its keep-outs. Default: every drawn profile, a loop inside another being its keep-out.
 	Profiles Profiles `json:"profiles,omitempty"`
 	// Which pseudo-random pattern a `voronoi` grid uses: a whole number, default 0.
-	Seed NumberExpr `json:"seed,omitempty"`
+	Seed expr.Expr `json:"seed,omitempty"`
 	// The cells' shape. Default: hexagon. `sketch` repeats the profile of `cell_sketch`.
 	Shape CellShapeParam `json:"shape,omitempty"`
 	// Sides of a `polygon` cell: a whole number from 3 to 64. Default: 8.
-	Sides NumberExpr `json:"sides,omitempty"`
+	Sides expr.Expr `json:"sides,omitempty"`
 	// A cell's inscribed diameter, at least 0.001 mm. Required except with `shape: sketch`, where it is not used.
-	Size LengthExpr `json:"size,omitempty"`
+	Size expr.Expr `json:"size,omitempty"`
 	// The sketch holding the field, by id or name. Default: the active sketch, else the last one.
 	Sketch IdOrName `json:"sketch,omitempty"`
 	// With `clip: snap`, how many lattice lines further in each straight field edge moves after it snaps: a whole number, default 0. The edge cells become whole cells and the rim a whole number of grid rows thicker. Keep-outs are not moved.
-	SnapInset NumberExpr `json:"snap_inset,omitempty"`
+	SnapInset expr.Expr `json:"snap_inset,omitempty"`
 	// With `shape: sketch`, how far each row shifts along the row against the one before, as a fraction of `pitch_x`, from 0 to 1 (0.5: hexagonal and brick layouts). Default: 0.
-	Stagger NumberExpr `json:"stagger,omitempty"`
+	Stagger expr.Expr `json:"stagger,omitempty"`
 	// The bodies to cut, or to join the raised cells to. Default: the bodies of the active component (or `participants`).
 	Targets StringList `json:"targets,omitempty"`
 	// Cut through every body in the way, instead of `depth`. Refused with `mode: raised`.
 	ThroughAll *bool `json:"through_all,omitempty"`
 	// The wall between neighbouring cells, at least 0.001 mm.
-	Web LengthExpr `json:"web"`
+	Web expr.Expr `json:"web"`
 }
 
 // GetID returns the command id "solid.cell_grid".
@@ -430,7 +423,7 @@ type EdgeRefs []any
 // Chamfer is the input for "solid.chamfer".
 type Chamfer struct {
 	// The bevel's angle from the first face. Not with `distance2`.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The body whose edges the points pick. Default: whichever body has an edge there.
 	Body *string `json:"body,omitempty"`
 	// The new body's name.
@@ -438,9 +431,9 @@ type Chamfer struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// How far the bevel cuts back from the edge: along both faces, or along the first face when `distance2` or `angle` is given. On the rim of a hole or a shaft that a modelled thread crosses (no `distance2` or `angle`), the bevel cuts the whole rim, and the distance runs from the circle of the thread's crests (the hole or the shaft as the thread left it).
-	Distance LengthExpr `json:"distance"`
+	Distance expr.Expr `json:"distance"`
 	// How far the bevel cuts back along the second face. Not with `angle`.
-	Distance2 LengthExpr `json:"distance2,omitempty"`
+	Distance2 expr.Expr `json:"distance2,omitempty"`
 	// The edges to bevel: a point on each, or `{body, index}`.
 	Edges EdgeRefs `json:"edges"`
 	// Which face is first: by default the one facing up most; true takes the other. Default: false.
@@ -525,11 +518,11 @@ type Coil struct {
 	// With `new_component`: the component's name. Default: `Component1`, `Component2`…
 	ComponentName *string `json:"component_name,omitempty"`
 	// The helix's diameter, greater than zero. Refused with `sketch`. Without `sketch` it is required unless `axis` is a circular edge, a cylinder face or a flat end face with a round outline, whose diameter the coil then takes and follows.
-	Diameter LengthExpr `json:"diameter,omitempty"`
+	Diameter expr.Expr `json:"diameter,omitempty"`
 	// Where the wire ends: in a plane through the axis (axial, the default) or square to the wire. Refused with `sketch`.
 	EndCut CoilEndCutParam `json:"end_cut,omitempty"`
 	// The height of the helix along `axis`. Not used when `revolutions` (or `turns`) and `pitch` are both given.
-	Height LengthExpr `json:"height,omitempty"`
+	Height expr.Expr `json:"height,omitempty"`
 	// What `height` measures: the helix's centre line (the default) or the coil overall, end to end, where the section reaches past the centre line at both ends. With `overall`, the command works out the centre-line height that gives it. Needs `height`, refused with `sketch`; with square ends it needs `pitch` too.
 	HeightMeasure CoilHeightMeasureParam `json:"height_measure,omitempty"`
 	// A cut only: each body the cut takes material from also gives a new body of that material, the first named `body_name` where the command takes one. Default: false.
@@ -543,27 +536,27 @@ type Coil struct {
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// The distance along `axis` between one turn and the next.
-	Pitch LengthExpr `json:"pitch,omitempty"`
+	Pitch expr.Expr `json:"pitch,omitempty"`
 	// Which profile of `sketch` to sweep: exactly one closed profile without holes must result. Default: all of them. Needs `sketch`.
 	Profiles Profiles `json:"profiles,omitempty"`
 	// Climb in the opposite direction along the axis, independently of `clockwise`. Default: false.
 	Reversed bool `json:"reversed,omitempty"`
 	// The number of turns, greater than zero; it may be fractional.
-	Revolutions NumberExpr `json:"revolutions,omitempty"`
+	Revolutions expr.Expr `json:"revolutions,omitempty"`
 	// Refused with `sketch`.
 	Section CoilSectionParam `json:"section,omitempty"`
 	// Refused with `sketch`.
 	SectionPosition CoilSectionPositionParam `json:"section_position,omitempty"`
 	// The section's diameter when circular, or its side when square or triangular, greater than zero. The section must stay clear of the coil's axis. Required without `sketch`; refused with it.
-	SectionSize LengthExpr `json:"section_size,omitempty"`
+	SectionSize expr.Expr `json:"section_size,omitempty"`
 	// A sketch whose profile is the section. Its plane is the section plane, so its placement sets the radius and the start phase.
 	Sketch SketchRef `json:"sketch,omitempty"`
 	// Where around the axis the section starts. Default: 0. Refused with `sketch`.
-	StartAngle AngleExpr `json:"start_angle,omitempty"`
+	StartAngle expr.Expr `json:"start_angle,omitempty"`
 	// The bodies a join, cut or intersect works on. Default: every body in the active component. Ignored when `participants` lists bodies.
 	Targets StringList `json:"targets,omitempty"`
 	// The number of turns, when `revolutions` is not given.
-	Turns NumberExpr `json:"turns,omitempty"`
+	Turns expr.Expr `json:"turns,omitempty"`
 }
 
 // GetID returns the command id "solid.coil".
@@ -579,20 +572,17 @@ func (Coil) GetLabel() string {
 // ToolFaces. The tool faces that move, one entry on each: a point on the face or its name.
 type ToolFaces []any
 
-// JointValue. A number (degrees for an angle, mm for a distance; below 1e9 in size), or an expression (text) over the design's parameters, such as "width / 2" or "30 deg".
-type JointValue any
-
 // CombineRefArg. A reference: a joint origin as joint.create takes a side, or one as the Combine feature saves it ({occurrence, inside?, snap}).
 type CombineRefArg any
 
 // CombineConstraintParam is a command input object. One constraint of a Combine's `placement` (#23542): a rule between a reference on the target and one on the tool, as `assembly.constraint.create` takes its `a` and `b`.
 type CombineConstraintParam struct {
 	// An angle rule's angle, in degrees or an expression (needed for angle).
-	Angle JointValue `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Turn the tool over: its reference along the target's instead of the way the rule puts it. Default: a mate is against, a flush along, the others as the bodies face now.
 	Flip *bool `json:"flip,omitempty"`
 	// The gap from the target's reference to the tool's, in mm or an expression (needed for distance; a tangent's is on top of the radius). Default: 0.
-	Offset JointValue `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The reference on the target, which stays: a joint origin as joint.create takes a side.
 	Target CombineRefArg `json:"target"`
 	// The reference on the tool, which moves.
@@ -638,13 +628,13 @@ type Combine struct {
 	// Move the result into a new component, made for it. Default: false.
 	NewComponent *bool `json:"new_component,omitempty"`
 	// A cut only: how far each tool is grown along its faces' outward normals before it cuts (negative: shrunk, for a press fit), so the cut leaves that clearance round it. The tool bodies themselves are not changed. Default: 0.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// With `offset`: what the grown tool's convex edges become. Default: sharp.
 	OffsetEdges OffsetEdges `json:"offset_edges,omitempty"`
 	// With `offset`: points on the tool faces that move; the other faces, and tools with none of them, cut as they are. Default: every face of every tool.
 	OffsetFaces ToolFaces `json:"offset_faces,omitempty"`
 	// With `offset_edges: round`: the radius of the rounds. Default: the offset's size.
-	OffsetRadius LengthExpr `json:"offset_radius,omitempty"`
+	OffsetRadius expr.Expr `json:"offset_radius,omitempty"`
 	// What the tools do to the target. Default: join.
 	Operation CombineOperation `json:"operation,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -687,9 +677,9 @@ type Cone struct {
 	// With `new_component`: the component's name. Default: `Component1`, `Component2`…
 	ComponentName *string `json:"component_name,omitempty"`
 	// The base circle's diameter, instead of `radius`.
-	Diameter LengthExpr `json:"diameter,omitempty"`
+	Diameter expr.Expr `json:"diameter,omitempty"`
 	// The top's distance from the base along `axis`, more than 1e-6 mm either way; a negative height goes the other way.
-	Height LengthExpr `json:"height"`
+	Height expr.Expr `json:"height"`
 	// A cut only: each body the cut takes material from also gives a new body of that material, the first named `body_name` where the command takes one. Default: false.
 	KeepRemoved *bool `json:"keep_removed,omitempty"`
 	// The feature's name in the timeline.
@@ -701,15 +691,15 @@ type Cone struct {
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// The base circle's radius, above 1e-6 mm. Give it or `diameter`; when both are given, `radius` is used.
-	Radius LengthExpr `json:"radius,omitempty"`
+	Radius expr.Expr `json:"radius,omitempty"`
 	// Placed as `solid.cylinder` is: up to two straight edges of the face it stands on, each `{edge: [x, y, z], distance: expr}`, or one `{circle: [x, y, z], offset?: [x, y]}` whose centre it takes. With a numeric `base` only.
 	References *[]any `json:"references,omitempty"`
 	// The bodies a join, cut or intersect works on. Default: every body in the active component (an intersect removes those the cone doesn't meet). Ignored when `participants` lists bodies.
 	Targets StringList `json:"targets,omitempty"`
 	// The top circle's diameter, instead of `top_radius`.
-	TopDiameter LengthExpr `json:"top_diameter,omitempty"`
+	TopDiameter expr.Expr `json:"top_diameter,omitempty"`
 	// The top circle's radius, 0 or more; up to 1e-6 mm makes a full cone ending in a point. When both are given, `top_radius` is used. Default: 0.
-	TopRadius LengthExpr `json:"top_radius,omitempty"`
+	TopRadius expr.Expr `json:"top_radius,omitempty"`
 }
 
 // GetID returns the command id "solid.cone".
@@ -737,9 +727,9 @@ type Cylinder struct {
 	// With `new_component`: the component's name. Default: `Component1`, `Component2`…
 	ComponentName *string `json:"component_name,omitempty"`
 	// The diameter, instead of `radius`.
-	Diameter LengthExpr `json:"diameter,omitempty"`
+	Diameter expr.Expr `json:"diameter,omitempty"`
 	// The height, along `axis`.
-	Height LengthExpr `json:"height"`
+	Height expr.Expr `json:"height"`
 	// A cut only: each body the cut takes material from also gives a new body of that material, the first named `body_name` where the command takes one. Default: false.
 	KeepRemoved *bool `json:"keep_removed,omitempty"`
 	// The feature's name in the timeline.
@@ -751,7 +741,7 @@ type Cylinder struct {
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// The radius. Give it or `diameter`; when both are given, `radius` is used.
-	Radius LengthExpr `json:"radius,omitempty"`
+	Radius expr.Expr `json:"radius,omitempty"`
 	// Up to two straight edges of the face it stands on, each `{edge: [x, y, z], distance: expr}` (as `solid.hole`'s): the base centre goes that far from each edge's line, in the face's plane, and follows the edges. Or one circle or arc edge square to the axis, `{circle: [x, y, z], offset?: [x, y]}`: the base centre goes on its centre, moved by the offset. With a numeric `base` only.
 	References *[]any `json:"references,omitempty"`
 	// The bodies a join, cut or intersect works on. Default: every body in the active component (an intersect removes those the cylinder doesn't meet). Ignored when `participants` lists bodies.
@@ -805,15 +795,15 @@ type Dogbone struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// The router bit's diameter: each relief is a round hole of this diameter. More than 0 and at most 100000 mm.
-	Diameter LengthExpr `json:"diameter"`
+	Diameter expr.Expr `json:"diameter"`
 	// The inside corner edges to relieve: a point on each, or `{body, index}`.
 	Edges EdgeRefs `json:"edges,omitempty"`
 	// Planar faces (a pocket's floor, a plate's face a slot runs through) whose inside corners, the straight edges along the face's normal at its corners, are relieved.
 	Faces FaceRefs `json:"faces,omitempty"`
 	// Minimal style only: how far short of the sharp corner the relief stops, at least 0 and at most 100000 mm. Default: 5% of the diameter.
-	Gap LengthExpr `json:"gap,omitempty"`
+	Gap expr.Expr `json:"gap,omitempty"`
 	// The largest corner angle relieved, more than 0 deg and at most 180 deg: corners more open are skipped. Default: 90 deg (square and sharper corners).
-	MaxAngle AngleExpr `json:"max_angle,omitempty"`
+	MaxAngle expr.Expr `json:"max_angle,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -856,7 +846,7 @@ type Dome struct {
 	// The face: a point [x, y, z] on it, or a face name from `model.faces`.
 	Face FaceRef `json:"face"`
 	// How far the dome rises from the face, along its outward normal.
-	Height LengthExpr `json:"height"`
+	Height expr.Expr `json:"height"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -883,7 +873,7 @@ type Direction3 any
 // Draft is the input for "solid.draft".
 type Draft struct {
 	// The draft angle.
-	Angle AngleExpr `json:"angle"`
+	Angle expr.Expr `json:"angle"`
 	// The body the faces are on, by name. Default: the body at each face.
 	Body *string `json:"body,omitempty"`
 	// The new body's name.
@@ -925,22 +915,22 @@ const (
 // Emboss is the input for "solid.emboss".
 type Emboss struct {
 	// A turn of the profiles, counter-clockwise in the sketch, about the middle of their bounds. The offsets are not turned with them. Default: none.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The new body's name.
 	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// How far the profiles are raised or sunk.
-	Depth LengthExpr `json:"depth"`
+	Depth expr.Expr `json:"depth"`
 	// A world point on the face to emboss: planar, a cylinder wall (either side) or another curved face. A point on a ring of faces tangent to each other (a side of flats and rounds) stands for the ring: when the profiles lie on another face of it, that face is taken. Default: inferred when exactly one supported tangent cylinder matches the selected profiles.
 	Face Point3          `json:"face,omitempty"`
 	Mode EmbossModeParam `json:"mode,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// A shift of the profiles along the sketch's x before they are laid on the face. The sketch is not changed. Default: none.
-	OffsetX LengthExpr `json:"offset_x,omitempty"`
+	OffsetX expr.Expr `json:"offset_x,omitempty"`
 	// A shift of the profiles along the sketch's y. Default: none.
-	OffsetY LengthExpr `json:"offset_y,omitempty"`
+	OffsetY expr.Expr `json:"offset_y,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// Which profiles of the sketch to use. Default: all of them.
@@ -1038,9 +1028,9 @@ type Extrude struct {
 	// Which way to extrude. Default: positive.
 	Direction Direction `json:"direction,omitempty"`
 	// How far: the length one way; with `direction: symmetric`, the total thickness (per side with `convention: legacy_per_side`); with `distance2`, the first side's length. Required unless `through_all`, `to` or `to_next` is given.
-	Distance LengthExpr `json:"distance,omitempty"`
+	Distance expr.Expr `json:"distance,omitempty"`
 	// Two Sides: a second distance on the side `direction` leaves free; the first side may be `through_all` or `to`. With `direction: negative` the first side goes against the normal and `distance2` along it. A negative distance only turns its own side over.
-	Distance2 LengthExpr `json:"distance2,omitempty"`
+	Distance2 expr.Expr `json:"distance2,omitempty"`
 	// Each index or point pick is exactly the region it names. Without it, a pick on a drawn profile that reference geometry (a face's projected outline) cuts into regions takes the whole drawn profile. The dialogs send `true`: they highlight the regions they pick.
 	ExactRegions *bool `json:"exact_regions,omitempty"`
 	// With `to` a face: carry the face's surface on past its edges (a plane without end; a cylinder, cone, sphere or torus along its surface), so a profile wider than the face, or over a bore in it, ends on it instead of being refused. Default: false.
@@ -1074,19 +1064,19 @@ type Extrude struct {
 	// The sketch to extrude, by id or name. Default: the active sketch, else the last one. Must be omitted when `face` is given.
 	Sketch IdOrName `json:"sketch,omitempty"`
 	// Start this far from the sketch plane, along its normal.
-	StartOffset LengthExpr `json:"start_offset,omitempty"`
+	StartOffset expr.Expr `json:"start_offset,omitempty"`
 	// When symmetric extrude is offset, offset both directions symmetrically away from the sketch plane, leaving a clearance gap between the two sides.
 	SymmetricOffset *bool `json:"symmetric_offset,omitempty"`
 	// Draft angle of the side walls (positive: outward, so the far end is larger along the extrusion direction; negative: inward, so the far end is smaller). With `direction: symmetric` it drafts both halves from the start plane; with `distance2`, the first side.
-	Taper AngleExpr `json:"taper,omitempty"`
+	Taper expr.Expr `json:"taper,omitempty"`
 	// With `distance2`: the second side's draft angle, from the start plane the same way (positive: that side's far end is larger). Default: `taper`.
-	Taper2 AngleExpr `json:"taper2,omitempty"`
+	Taper2 expr.Expr `json:"taper2,omitempty"`
 	// The bodies a join, cut or intersect works on. Default for a join from a body's face: that body, and the body a Join To Object runs to.
 	Targets StringList `json:"targets,omitempty"`
 	// With `thin`: the wall's thickness.
-	Thickness LengthExpr `json:"thickness,omitempty"`
+	Thickness expr.Expr `json:"thickness,omitempty"`
 	// With `thin` and `side: two_sides`: the thickness outside.
-	Thickness2 LengthExpr `json:"thickness2,omitempty"`
+	Thickness2 expr.Expr `json:"thickness2,omitempty"`
 	// A thin wall along sketch curves, or along the outline of `profiles`, instead of solid profiles.
 	Thin bool `json:"thin,omitempty"`
 	// Extrude through everything in the way.
@@ -1102,9 +1092,9 @@ type Extrude struct {
 	// To Next: each part of the profile runs on, one way as `direction` says, until it first meets a solid body's material, or, where it starts inside it, until it leaves it.
 	ToNext *bool `json:"to_next,omitempty"`
 	// How far past `to` to go.
-	ToOffset LengthExpr `json:"to_offset,omitempty"`
+	ToOffset expr.Expr `json:"to_offset,omitempty"`
 	// How far past `to2` to go.
-	ToOffset2 LengthExpr `json:"to_offset2,omitempty"`
+	ToOffset2 expr.Expr `json:"to_offset2,omitempty"`
 	// What a join makes of pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 	// With `thin`. Default true: the wall's offsets of one spline or ellipse on one side are one face. False: a face per fitted piece, as thin extrudes saved before it keep.
@@ -1124,7 +1114,7 @@ func (Extrude) GetLabel() string {
 // SetbackParam is a command input object. A fillet corner set back.
 type SetbackParam struct {
 	// How far along each edge there the corner's patch starts.
-	Distance LengthExpr `json:"distance"`
+	Distance expr.Expr `json:"distance"`
 	// A point at the corner's vertex.
 	Vertex Point3 `json:"vertex"`
 }
@@ -1181,11 +1171,11 @@ type Fillet struct {
 	BodyNames StringList        `json:"body_names,omitempty"`
 	Corner    FilletCornerParam `json:"corner,omitempty"`
 	// `type: two_distance`: the setback on the more upward-facing face.
-	Distance LengthExpr `json:"distance,omitempty"`
+	Distance expr.Expr `json:"distance,omitempty"`
 	// `type: two_distance`: the setback on the other face.
-	Distance2 LengthExpr `json:"distance2,omitempty"`
+	Distance2 expr.Expr `json:"distance2,omitempty"`
 	// Each picked edge's own radius, one per edge in the order of `edges`, all rounded in one fillet (`radius` is then the nominal one, usually the first). Takes a constant, exact, rolling-corner, mitred round with `tangent_chain: false`.
-	EdgeRadii []LengthExpr `json:"edge_radii,omitempty"`
+	EdgeRadii []expr.Expr `json:"edge_radii,omitempty"`
 	// The edges to round: a point on each, or `{body, index}`.
 	Edges EdgeRefs `json:"edges,omitempty"`
 	// Faces whose boundary edges are found again on replay.
@@ -1202,11 +1192,11 @@ type Fillet struct {
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// `type: spline`: the control radii after `radius`. At most 100 are read.
-	Radii []LengthExpr `json:"radii,omitempty"`
+	Radii []expr.Expr `json:"radii,omitempty"`
 	// The radius; the chord's width with `type: chord`, the equivalent circular setback with `type: curvature`, the start radius with `type: variable` or `spline`.
-	Radius LengthExpr `json:"radius,omitempty"`
+	Radius expr.Expr `json:"radius,omitempty"`
 	// `type: variable`: the radius at the end away from `start`; it or `radius` may be 0, where the round closes to the corner.
-	Radius2 LengthExpr `json:"radius2,omitempty"`
+	Radius2 expr.Expr `json:"radius2,omitempty"`
 	// Corner setbacks: the corner at the vertex nearest each `vertex`, where every edge meeting it is rounded, starts its patch `distance` along each of those edges from the vertex, past where the rounds would meet. Constant-radius exact fillets only.
 	Setbacks []SetbackParam `json:"setbacks,omitempty"`
 	// `type: variable`: smooth instead of straight between the radii. Default: false.
@@ -1234,11 +1224,11 @@ type FingerJoint struct {
 	// Two to 32 distinct body names in processing order. Default: the selected bodies.
 	Bodies StringList `json:"bodies,omitempty"`
 	// The gap between complementary fingers, as a length expression. Default: 0 mm.
-	Clearance LengthExpr `json:"clearance,omitempty"`
+	Clearance expr.Expr `json:"clearance,omitempty"`
 	// The number of alternating finger/slot pairs, producing 2 * count + 1 segments. Default: 3.
 	Count *int `json:"count,omitempty"`
 	// Additional length for each end segment, as a length expression. Default: 0 mm.
-	EdgeOffset LengthExpr `json:"edge_offset,omitempty"`
+	EdgeOffset expr.Expr `json:"edge_offset,omitempty"`
 	// Start and end with fingers instead of slots. Default: false.
 	Inverted *bool `json:"inverted,omitempty"`
 	// The feature's name in the timeline.
@@ -1352,7 +1342,7 @@ type Move struct {
 	// The edge or round face of the model the turn was picked on, `{edge|face: [x,y,z], body?}`: the move keeps turning about it where it is, when an earlier step moves the body (#17974). `axis` gives the turn's sense, and with `origin` the line used when the edge is not found.
 	About GeoRef `json:"about,omitempty"`
 	// Angle expression; default zero.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Non-zero rotation direction in world coordinates. Default: world Z when `origin` is given, else the moved body's component's Z, which is world Z for bodies at the root.
 	Axis Direction3 `json:"axis,omitempty"`
 	// Bodies to move or copy. May be omitted when copying only components.
@@ -1402,8 +1392,8 @@ type OffsetFace struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// How far, along each face's outward normal; negative: inwards; 0 leaves the faces where they are.
-	Distance LengthExpr `json:"distance"`
-	Faces    FaceRefs   `json:"faces"`
+	Distance expr.Expr `json:"distance"`
+	Faces    FaceRefs  `json:"faces"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -1437,7 +1427,7 @@ type PatternCircular struct {
 	// Where the original sits in the pattern. Default: right, the original stays fixed.
 	Alignment PatternCircularAlignment `json:"alignment,omitempty"`
 	// The angle the copies span. Default: 360 deg; a partial arc includes both ends.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The axis to turn about. The coordinates of `{origin, dir}`'s origin may also be length expressions, which the pattern follows.
 	Axis PatternAxis `json:"axis"`
 	// The bodies to copy, by name. Used when `components` is left out or empty.
@@ -1453,7 +1443,7 @@ type PatternCircular struct {
 	// The components to place more of, by id or name. The reply then lists the new occurrences.
 	Components NameList `json:"components,omitempty"`
 	// How many, the original included: a whole number or an expression that gives one.
-	Count NumberExpr `json:"count"`
+	Count expr.Expr `json:"count"`
 	// The features to copy, by name. Used when `bodies` and `components` are left out or empty.
 	Features NameList `json:"features,omitempty"`
 	// Join the bodies copied from and their copies where they touch or overlap, so a part patterned from one piece is one body at any count; copies that touch nothing stay bodies of their own (#21625). Default: false, every copy a body of its own.
@@ -1510,9 +1500,9 @@ type PatternPath struct {
 	// The components to place more of, by id or name. The reply then lists the new occurrences.
 	Components NameList `json:"components,omitempty"`
 	// How many, the original included: a whole number or an expression that gives one.
-	Count NumberExpr `json:"count"`
+	Count expr.Expr `json:"count"`
 	// The length along the path from the first copy to the last, instead of `spacing`.
-	Distance LengthExpr `json:"distance,omitempty"`
+	Distance expr.Expr `json:"distance,omitempty"`
 	// The features to copy, by name. Used when `bodies` and `components` are left out or empty.
 	Features NameList `json:"features,omitempty"`
 	// Run along the path from its other end. Default: false.
@@ -1540,11 +1530,11 @@ type PatternPath struct {
 	// Individually omitted copies as [instance, source feature name or ID, zero-based member]. The original is 1 and cannot be skipped; the first copy is 2. For bodies the source is 0. Saved placement steps and stable member identities can be sent back unchanged.
 	SkipMembers []any `json:"skip_members,omitempty"`
 	// The step along the path between neighbours. Used before `distance`.
-	Spacing LengthExpr `json:"spacing,omitempty"`
+	Spacing expr.Expr `json:"spacing,omitempty"`
 	// The start point: how far along the path the original sits, the copies measured on from there. Default 0, the path's start. Give this or `start_fraction`, not both.
-	Start LengthExpr `json:"start,omitempty"`
+	Start expr.Expr `json:"start,omitempty"`
 	// The start point as a fraction, 0 to 1, of the path's length, kept as the path changes.
-	StartFraction NumberExpr `json:"start_fraction,omitempty"`
+	StartFraction expr.Expr `json:"start_fraction,omitempty"`
 }
 
 // GetID returns the command id "solid.pattern.path".
@@ -1611,9 +1601,9 @@ type PatternRectangular struct {
 	// As `copy_at_end1`, along the second direction.
 	CopyAtEnd2 *bool `json:"copy_at_end2,omitempty"`
 	// How many along the first direction, the original included: a whole number or an expression that gives one. Not needed with `spacing_extent`.
-	Count1 NumberExpr `json:"count1,omitempty"`
+	Count1 expr.Expr `json:"count1,omitempty"`
 	// How many along the second direction, the original included.
-	Count2 NumberExpr `json:"count2,omitempty"`
+	Count2 expr.Expr `json:"count2,omitempty"`
 	// The first direction.
 	Dir1 PatternDir `json:"dir1"`
 	// A second direction, for a grid. Default: none, a single row.
@@ -1623,9 +1613,9 @@ type PatternRectangular struct {
 	// What sets the second direction's copies, as `distance1`.
 	Distance2 PatternDistanceParam `json:"distance2,omitempty"`
 	// The distance from the first copy to the last along the first direction, greater than zero, for `count_extent` and `spacing_extent`.
-	Extent1 LengthExpr `json:"extent1,omitempty"`
+	Extent1 expr.Expr `json:"extent1,omitempty"`
 	// The extent along the second direction.
-	Extent2 LengthExpr `json:"extent2,omitempty"`
+	Extent2 expr.Expr `json:"extent2,omitempty"`
 	// The features to copy, by name. Used when `bodies` and `components` are left out or empty.
 	Features NameList `json:"features,omitempty"`
 	// Join the bodies copied from and their copies where they touch or overlap, so a part patterned from one piece is one body at any count; copies that touch nothing stay bodies of their own (#21625). Default: false, every copy a body of its own.
@@ -1635,9 +1625,9 @@ type PatternRectangular struct {
 	// Exact component placement paths from the root to place again.
 	Occurrences *[]any `json:"occurrences,omitempty"`
 	// Nonnegative length to leave before `reference1`. Defaults to zero.
-	Offset1 LengthExpr `json:"offset1,omitempty"`
+	Offset1 expr.Expr `json:"offset1,omitempty"`
 	// Nonnegative length to leave before `reference2`. Defaults to zero.
-	Offset2 LengthExpr `json:"offset2,omitempty"`
+	Offset2 expr.Expr `json:"offset2,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// First direction's final position from a straight edge, planar face or plane. Also give `count1`.
@@ -1653,13 +1643,13 @@ type PatternRectangular struct {
 	// Individually omitted copies as [instance, source feature name or ID, zero-based member]. The original is 1 and cannot be skipped; the first copy is 2. For bodies the source is 0. Saved placement steps and stable member identities can be sent back unchanged.
 	SkipMembers []any `json:"skip_members,omitempty"`
 	// The step between neighbours along the first direction. Not needed with `count_extent`.
-	Spacing1 LengthExpr `json:"spacing1,omitempty"`
+	Spacing1 expr.Expr `json:"spacing1,omitempty"`
 	// The step between neighbours along the second direction.
-	Spacing2 LengthExpr `json:"spacing2,omitempty"`
+	Spacing2 expr.Expr `json:"spacing2,omitempty"`
 	// `count_list`: the gaps between neighbours along the first direction, each greater than zero, used in turn and from the start again: `[10, 20, 30]` with a count of 5 puts the copies at 10, 30, 60 and 70. Centred, the list runs out from the original on both sides.
-	SpacingList1 []LengthExpr `json:"spacing_list1,omitempty"`
+	SpacingList1 []expr.Expr `json:"spacing_list1,omitempty"`
 	// As `spacing_list1`, along the second direction.
-	SpacingList2 []LengthExpr `json:"spacing_list2,omitempty"`
+	SpacingList2 []expr.Expr `json:"spacing_list2,omitempty"`
 }
 
 // GetID returns the command id "solid.pattern.rectangular".
@@ -1683,7 +1673,7 @@ type Pipe struct {
 	// With `new_component`: the component's name. Default: `Component1`, `Component2`…
 	ComponentName *string `json:"component_name,omitempty"`
 	// The tube's outside diameter.
-	Diameter LengthExpr `json:"diameter"`
+	Diameter expr.Expr `json:"diameter"`
 	// A cut only: each body the cut takes material from also gives a new body of that material, the first named `body_name` where the command takes one. Default: false.
 	KeepRemoved *bool `json:"keep_removed,omitempty"`
 	// The feature's name in the timeline.
@@ -1705,7 +1695,7 @@ type Pipe struct {
 	// The bodies a join, cut or intersect works on; given, they win over `participants`. Default: `participants`, else every body in the active component (an intersect removes those the pipe doesn't meet), or for a cut or intersect where it has none, every body.
 	Targets StringList `json:"targets,omitempty"`
 	// The wall thickness, for a hollow tube: above 0 and less than half `diameter`. Default: solid.
-	Wall LengthExpr `json:"wall,omitempty"`
+	Wall expr.Expr `json:"wall,omitempty"`
 }
 
 // GetID returns the command id "solid.pipe".
@@ -1723,7 +1713,7 @@ type PressPull struct {
 	// The body the face or edges are on. Default: found from the points.
 	Body *string `json:"body,omitempty"`
 	// How far the face moves, positive outward; the radius for `edges`.
-	Distance LengthExpr `json:"distance"`
+	Distance expr.Expr `json:"distance"`
 	// The edges to round: a point on each, or `{body, index}`.
 	Edges EdgeRefs `json:"edges,omitempty"`
 	// A point on the face to move.
@@ -1821,9 +1811,9 @@ type Revolve struct {
 	// True with no `targets`: a Join, Cut or Intersect takes every body it touches each time the model rebuilds, hidden or not, without a default of its own: the window's All.
 	AllBodiesTouched bool `json:"all_bodies_touched,omitempty"`
 	// How far to turn: more than 0 and at most 360 degrees. With `angle2`, the angle on the first side, the two adding up to the turn; with `direction: symmetric`, the whole turn, split either side. Default: 360 deg. Not used when `to` is given, though it must still evaluate.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Two Sides: the angle on the other side, turned back from the profile. Not used when `to` is given; used instead of `direction: symmetric` when both are given.
-	Angle2 AngleExpr `json:"angle2,omitempty"`
+	Angle2 expr.Expr `json:"angle2,omitempty"`
 	// The axis to turn about.
 	Axis RevolveAxis `json:"axis"`
 	// With `face`, among placed instances: the body whose placement `face` is read in (read by the engine's frame mapping, before the command runs). Default: `face_body`, else the body nearest the point.
@@ -1902,7 +1892,7 @@ type Rib struct {
 	// The sketch's open curves, by id: 1 to 1000.
 	Curves any `json:"curves"`
 	// How far the wall grows. Default: until it meets the part.
-	Depth     LengthExpr        `json:"depth,omitempty"`
+	Depth     expr.Expr         `json:"depth,omitempty"`
 	Direction RibDirectionParam `json:"direction,omitempty"`
 	// True: the curves' open ends run on in their own direction until they meet the part, so the wall reaches the face beyond them. Default: false.
 	Extend *bool `json:"extend,omitempty"`
@@ -1917,7 +1907,7 @@ type Rib struct {
 	// True: the wall grows to both sides of the curves (with `direction: normal`, to both sides of the sketch plane), each to the next face or `depth`. Default: false, one side.
 	Symmetric *bool `json:"symmetric,omitempty"`
 	// The wall's thickness: across the sketch plane, or across the curves with `direction: normal`.
-	Thickness LengthExpr `json:"thickness"`
+	Thickness expr.Expr `json:"thickness"`
 	// What the join makes of pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 	// Default true: across the plane, the wall's side along its curves follows them exactly, one face per spline or ellipse (and the far side too with a depth the part does not cut short). False: both sides follow samples of the curves, as ribs saved before it keep.
@@ -1947,7 +1937,7 @@ type Scale struct {
 	// The bodies to scale.
 	Bodies StringList `json:"bodies"`
 	// The same factor in every direction, above 1e-9 and below 1e6. Give it or `factors`.
-	Factor NumberExpr `json:"factor,omitempty"`
+	Factor expr.Expr `json:"factor,omitempty"`
 	// Different factors along X, Y and Z, each above 1e-9 and below 1e6. When given, these set the scale; a `factor` given too has no effect but must still evaluate.
 	Factors ScaleFactors `json:"factors,omitempty"`
 	// The feature's name in the timeline.
@@ -1997,7 +1987,7 @@ type Shell struct {
 	// True: each face picked opens its whole chain of smoothly joined faces too. Default: false.
 	TangentChain *bool `json:"tangent_chain,omitempty"`
 	// The walls' thickness.
-	Thickness LengthExpr `json:"thickness"`
+	Thickness expr.Expr `json:"thickness"`
 }
 
 // GetID returns the command id "solid.shell".
@@ -2023,7 +2013,7 @@ type Sphere struct {
 	// With `new_component`: the component's name. Default: `Component1`, `Component2`…
 	ComponentName *string `json:"component_name,omitempty"`
 	// The diameter, instead of `radius`.
-	Diameter LengthExpr `json:"diameter,omitempty"`
+	Diameter expr.Expr `json:"diameter,omitempty"`
 	// A cut only: each body the cut takes material from also gives a new body of that material, the first named `body_name` where the command takes one. Default: false.
 	KeepRemoved *bool `json:"keep_removed,omitempty"`
 	// The feature's name in the timeline.
@@ -2035,7 +2025,7 @@ type Sphere struct {
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// The radius. Give it or `diameter`; when both are given, `radius` is used.
-	Radius LengthExpr `json:"radius,omitempty"`
+	Radius expr.Expr `json:"radius,omitempty"`
 	// The bodies a join, cut or intersect works on. Default: every body in the active component (an intersect removes those the sphere doesn't meet). Ignored when `participants` lists bodies.
 	Targets StringList `json:"targets,omitempty"`
 }
@@ -2213,7 +2203,7 @@ type Sweep struct {
 	// Guide rails, each meeting every plane square to the path once along it, followed from the end nearest the path's start. One rail turns the profile so that its point where the rail starts stays on the rail, and scales it with the rail's distance from the path; two rails carry it between them, its points where they start staying on both. The path must have no sharp corners.
 	Rails SweepRails `json:"rails,omitempty"`
 	// The profile's scale at the end of the path, changing linearly along it from 1 at the start: 0.01 to 100. Default: 1.
-	Scale NumberExpr `json:"scale,omitempty"`
+	Scale expr.Expr `json:"scale,omitempty"`
 	// The sketch holding the profiles, by id or name. Default: the active sketch, else the last one.
 	Sketch IdOrName `json:"sketch,omitempty"`
 	// The bodies a join, cut or intersect works on; given, they win over `participants`. Default: `participants`, else for a join from a sketch on a body's face that body, else every body in the active component (an intersect removes those the sweep doesn't meet), or for a cut or intersect where it has none, every body.
@@ -2221,7 +2211,7 @@ type Sweep struct {
 	// What a join makes of pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 	// How far the profile turns about the path over its length, from none at the start: within four turns (1440 deg) either way. Default: none.
-	Twist AngleExpr `json:"twist,omitempty"`
+	Twist expr.Expr `json:"twist,omitempty"`
 	// Default true: each run of spans of one spline or ellipse, and of lines in one straight line, is one wall, as solid.extrude's walls are. False: a wall per segment, as sweeps saved before it keep.
 	WholeCurves *bool `json:"whole_curves,omitempty"`
 }
@@ -2252,23 +2242,23 @@ const (
 // TabSlot is the input for "solid.tab_slot".
 type TabSlot struct {
 	// The router bit's diameter, more than 0: each relief is a round of this size. Needed with a `relief`, refused without one. A slot the bit is wider than is left out (`bit_too_wide`), as is one whose corner reliefs meet along a wall (`reliefs_meet`).
-	BitDiameter LengthExpr `json:"bit_diameter,omitempty"`
+	BitDiameter expr.Expr `json:"bit_diameter,omitempty"`
 	// The new body's name.
 	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// The room at each end of a tab in its slot, along the edge, 0 or more. Default: 0.1 mm.
-	Clearance LengthExpr `json:"clearance,omitempty"`
+	Clearance expr.Expr `json:"clearance,omitempty"`
 	// Tabs per stretch, a whole number 1 to 100. Not with `spacing`. Default: as many as fit.
-	Count NumberExpr `json:"count,omitempty"`
+	Count expr.Expr `json:"count,omitempty"`
 	// From a stretch's end to the nearest tab, 0 or more. Default: the tab width.
-	EndDistance LengthExpr `json:"end_distance,omitempty"`
+	EndDistance expr.Expr `json:"end_distance,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants StringList `json:"participants,omitempty"`
 	// How far a tab stands out past the slot plate's far face. Default: 0.
-	Protrusion LengthExpr `json:"protrusion,omitempty"`
+	Protrusion expr.Expr `json:"protrusion,omitempty"`
 	// The router relief at the joint's inside corners: the slots' four corners and, with `relief_tab_roots`, each tab's two roots on the tab plate. Default: none (a laser joint).
 	Relief TabSlotReliefParam `json:"relief,omitempty"`
 	// T-bone relief only: which wall at each corner a relief bites. Default: longer.
@@ -2276,21 +2266,21 @@ type TabSlot struct {
 	// Also relieve each tab's two roots on the tab plate. Only with a `relief`. Default: true.
 	ReliefTabRoots *bool `json:"relief_tab_roots,omitempty"`
 	// Seed of the tab width variation, a whole number from 0. The same seed gives the same widths. Default: 1000.
-	Seed NumberExpr `json:"seed,omitempty"`
+	Seed expr.Expr `json:"seed,omitempty"`
 	// The plates that get slots, 1 to 64, each once.
 	SlotPlates []PlateParam `json:"slot_plates"`
 	// Center to center between tabs, more than 0. Not with `count`.
-	Spacing LengthExpr `json:"spacing,omitempty"`
+	Spacing expr.Expr `json:"spacing,omitempty"`
 	// The plates that get tabs, 1 to 64, each once and not a slot plate.
 	TabPlates []PlateParam `json:"tab_plates"`
 	// A tab's width, more than 0. Default: three times the tab plate's thickness.
-	TabWidth LengthExpr `json:"tab_width,omitempty"`
+	TabWidth expr.Expr `json:"tab_width,omitempty"`
 	// The room each side of a tab's faces in its slot, across the tab plate's thickness, 0 or more. Default: the clearance.
-	ThicknessClearance LengthExpr `json:"thickness_clearance,omitempty"`
+	ThicknessClearance expr.Expr `json:"thickness_clearance,omitempty"`
 	// Chamfer the two outer corners of each tab's free end by this much, so the tabs enter the slots easily. Default: 0 (off). The slot is not chamfered. Refused at half the tab width or more, and at the tab's length or more.
-	TipChamfer LengthExpr `json:"tip_chamfer,omitempty"`
+	TipChamfer expr.Expr `json:"tip_chamfer,omitempty"`
 	// Vary each tab's width by up to this much either way, 0 or more. Default: 0 (off). A tab is never under a tenth of the tab width and the layout keeps its end distances and spaces; the slots follow the tabs, so both plates carry the same layout.
-	WidthJitter LengthExpr `json:"width_jitter,omitempty"`
+	WidthJitter expr.Expr `json:"width_jitter,omitempty"`
 }
 
 // GetID returns the command id "solid.tab_slot".
@@ -2353,9 +2343,9 @@ const (
 // Thread is the input for "solid.thread".
 type Thread struct {
 	// A chamfered end's angle to the axis, on any thread, cosmetic or modelled: a shaft's tip, a hole's countersunk entry. Default: 45 deg. Only with `tip: start` or `both`.
-	ChamferAngle AngleExpr `json:"chamfer_angle,omitempty"`
+	ChamferAngle expr.Expr `json:"chamfer_angle,omitempty"`
 	// A chamfered end's depth, radial: on a shaft from the major diameter, in a hole from the minor. Default for a metric shaft: down to the external minor diameter d3 = d - 1.226869 P (ISO 724), the largest ISO 4753 allows; for every other thread as far past its root in proportion to its depth (1.226869 / 1.082532 of it). Only with `tip: start` or `both`.
-	ChamferDepth LengthExpr `json:"chamfer_depth,omitempty"`
+	ChamferDepth expr.Expr `json:"chamfer_depth,omitempty"`
 	// The thread's tolerance class: one the thread service gives the thread on the face's side (a shaft's `6g` or `2A`, a hole's `6H` or `2B`). A modelled thread is made at the middle of its tolerances; a cosmetic one carries it for drawings. A class the designation writes after the size (`1/4-20 UNC-2A`) is its class too; given both, they must agree. Blank text is the same as left out. Needs `designation`.
 	Class *string `json:"class,omitempty"`
 	// False keeps the ring older designs cut their chamfered ends with, and so their faces; true cuts them as a Chamfer of the threaded rim does. Default: true.
@@ -2378,13 +2368,13 @@ type Thread struct {
 	// Which way the thread turns: right, left, or both (a right- and a left-handed groove crossing, as on a reversing screw). Default: right.
 	Hand *ThreadHand `json:"hand,omitempty"`
 	// How far the thread runs, from where it starts (the end it starts at, or `offset` in from it). Not with `up_to`.
-	Length LengthExpr `json:"length,omitempty"`
+	Length expr.Expr `json:"length,omitempty"`
 	// True: set the face to the thread's own size and cut the thread into the body there, the thread service's groove of its series, at the middle of the class with one (a knuckle thread is refused: its round form is no polygon). False: a cosmetic thread, which leaves the model as it is. Default: false.
 	Modeled *bool `json:"modeled,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// How far in from the end it starts at (`from`) the thread starts, leaving that much of the face plain; `length` and `up_to` are measured from there. 0 or more, shorter than the face; not with `tip: start` or a taper pipe thread. Default: 0, the thread starts at that end.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// True: an automatic size keeps the rule of designs saved before a hole was sized by its nominal diameter (a 12 mm hole is M14). Set on those threads, so they stay as they were when edited. Ignored with a `designation`. Default: false.
 	OldAutoSize *bool `json:"old_auto_size,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A thread finds its faces by their points (and the bodies `faces` names), whatever this lists.
@@ -2427,9 +2417,9 @@ type Torus struct {
 	// A cut only: each body the cut takes material from also gives a new body of that material, the first named `body_name` where the command takes one. Default: false.
 	KeepRemoved *bool `json:"keep_removed,omitempty"`
 	// The major radius: from the centre to the middle of the ring.
-	Major LengthExpr `json:"major"`
+	Major expr.Expr `json:"major"`
 	// The minor radius: of the ring's cross-section, above 0 and less than `major`.
-	Minor LengthExpr `json:"minor"`
+	Minor expr.Expr `json:"minor"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// True: as `operation: new_component`. False, in `timeline.redefine`: take the feature out of the component it started.
@@ -2455,7 +2445,7 @@ func (Torus) GetLabel() string {
 // TransformFace is the input for "solid.transform_face".
 type TransformFace struct {
 	// The rotation about the axis, in degrees or as an angle expression. Default: zero.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// The rotation axis, as X, Y, Z or a nonzero direction in world coordinates. Default: Z.
 	Axis AxisDir `json:"axis,omitempty"`
 	// The body that owns the face. Required if the pick could refer to more than one body.
@@ -2498,11 +2488,11 @@ type VertexChamfer struct {
 	// Names for the new bodies, in order.
 	BodyNames StringList `json:"body_names,omitempty"`
 	// How far along each edge from the vertex the cut passes: along the edge leaving the vertex most along X when `distance2` or `distance3` is given. More than 0 and shorter than the edge.
-	Distance LengthExpr `json:"distance"`
+	Distance expr.Expr `json:"distance"`
 	// The distance along the one of the other two edges most along Y. Default: `distance`.
-	Distance2 LengthExpr `json:"distance2,omitempty"`
+	Distance2 expr.Expr `json:"distance2,omitempty"`
 	// The distance along the last edge. Default: `distance`.
-	Distance3 LengthExpr `json:"distance3,omitempty"`
+	Distance3 expr.Expr `json:"distance3,omitempty"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -2530,7 +2520,7 @@ type Web struct {
 	// The sketch's open curves, by id: 1 to 1000.
 	Curves any `json:"curves"`
 	// How far the wall grows. Default: until it meets the part.
-	Depth     LengthExpr        `json:"depth,omitempty"`
+	Depth     expr.Expr         `json:"depth,omitempty"`
 	Direction RibDirectionParam `json:"direction,omitempty"`
 	// True: the curves' open ends run on in their own direction until they meet the part, so the wall reaches the face beyond them. Default: false.
 	Extend *bool `json:"extend,omitempty"`
@@ -2545,7 +2535,7 @@ type Web struct {
 	// True: the wall grows to both sides of the curves (with `direction: normal`, to both sides of the sketch plane), each to the next face or `depth`. Default: false, one side.
 	Symmetric *bool `json:"symmetric,omitempty"`
 	// The wall's thickness: across the sketch plane, or across the curves with `direction: normal`.
-	Thickness LengthExpr `json:"thickness"`
+	Thickness expr.Expr `json:"thickness"`
 	// What the join makes of pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 	// Default true: across the plane, the wall's side along its curves follows them exactly, one face per spline or ellipse (and the far side too with a depth the part does not cut short). False: both sides follow samples of the curves, as ribs saved before it keep.
@@ -2575,11 +2565,11 @@ type Wedge struct {
 	// The box's minimum corner. Default: the origin.
 	Corner PointExpr3 `json:"corner,omitempty"`
 	// Size along the component's Z axis.
-	Height LengthExpr `json:"height"`
+	Height expr.Expr `json:"height"`
 	// A cut only: each body the cut takes material from also gives a new body of that material, the first named `body_name` where the command takes one. Default: false.
 	KeepRemoved *bool `json:"keep_removed,omitempty"`
 	// Size along the component's X axis.
-	Length LengthExpr `json:"length"`
+	Length expr.Expr `json:"length"`
 	// The feature's name in the timeline.
 	Name *string `json:"name,omitempty"`
 	// True: as `operation: new_component`. False, in `timeline.redefine`: take the feature out of the component it started.
@@ -2591,17 +2581,17 @@ type Wedge struct {
 	// The bodies a join, cut or intersect works on. Default: every body in the active component (an intersect removes those the wedge doesn't meet). Ignored when `participants` lists bodies.
 	Targets StringList `json:"targets,omitempty"`
 	// Where the face over the spans ends along X, from the corner; not below `top_x_min`.
-	TopXMax LengthExpr `json:"top_x_max"`
+	TopXMax expr.Expr `json:"top_x_max"`
 	// Where the face over the spans starts along X, from the corner. May lie outside 0..`length`.
-	TopXMin LengthExpr `json:"top_x_min"`
+	TopXMin expr.Expr `json:"top_x_min"`
 	// Where the face over the spans ends along Z, from the corner; not below `top_z_min`.
-	TopZMax LengthExpr `json:"top_z_max"`
+	TopZMax expr.Expr `json:"top_z_max"`
 	// Where the face over the spans starts along Z, from the corner. May lie outside 0..`height`.
-	TopZMin LengthExpr `json:"top_z_min"`
+	TopZMin expr.Expr `json:"top_z_min"`
 	// What a join makes of pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 	// Size along the component's Y axis: the face over the spans is at this distance from the corner.
-	Width LengthExpr `json:"width"`
+	Width expr.Expr `json:"width"`
 }
 
 // GetID returns the command id "solid.wedge".

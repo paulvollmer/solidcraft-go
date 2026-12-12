@@ -2,6 +2,8 @@
 
 package joint
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // OccurrenceKey. An occurrence by id or name (0 or `root`: the root), or the name of a component: its first occurrence.
 type OccurrenceKey any
 
@@ -96,9 +98,6 @@ func (Cam) GetLabel() string {
 // SecondaryAlignment is a command input value.
 type SecondaryAlignment any
 
-// JointValue. A number (degrees for an angle, mm for a distance; below 1e9 in size), or an expression (text) over the design's parameters, such as "width / 2" or "30 deg".
-type JointValue any
-
 // JointValues. A list of values, one for each of the joint's coordinates in order (the angle first for a cylindrical joint). Angles in degrees, distances in mm, or expressions.
 type JointValues []any
 
@@ -109,7 +108,7 @@ type Create struct {
 	// Optional persistent secondary reference on side a.
 	AAlignment SecondaryAlignment `json:"a_alignment,omitempty"`
 	// The turn about that distance, in degrees or an expression; for an angle relation, its tilt from mated. Default: none, or a half turn where that turns b less, so faces that already meet stay as they are.
-	Angle JointValue `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Side b: a joint origin, as `a`.
 	B JointOriginArg `json:"b"`
 	// Optional persistent secondary reference on side b.
@@ -123,17 +122,17 @@ type Create struct {
 	// The joint's name. Default: its type, `Joint` and the first number no joint's name has. Blank text gives the default.
 	Name *string `json:"name,omitempty"`
 	// The distance from a's frame to b's along z, in mm or an expression. Default: 0.
-	Offset JointValue `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The lateral offset along a's frame x, in mm or an expression the joint follows. Default: 0.
-	OffsetX JointValue `json:"offset_x,omitempty"`
+	OffsetX expr.Expr `json:"offset_x,omitempty"`
 	// The lateral offset along a's frame y, in mm or an expression the joint follows. Default: 0.
-	OffsetY JointValue `json:"offset_y,omitempty"`
+	OffsetY expr.Expr `json:"offset_y,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
 	Quiet *bool `json:"quiet,omitempty"`
 	// The joint's type.
 	Type string `json:"type"`
 	// One value, for the joint's first coordinate, when `values` is not a list. Ignored (and not checked) when `values` is a list.
-	Value JointValue `json:"value,omitempty"`
+	Value expr.Expr `json:"value,omitempty"`
 	// The joint's values to start at: one per coordinate (angles in degrees, distances in mm, or expressions the joint then follows). Default: 0 for each, or for a relation or a joint that closes a loop, where the parts are. Wins over `value`.
 	Values JointValues `json:"values,omitempty"`
 }
@@ -183,7 +182,7 @@ type Drive struct {
 	// Where a contact check runs past its sample or work budget: false fails the drive; true stops it at the last placement checked clear (`stopped_by_budget`). Default: false.
 	StopAtBudget *bool `json:"stop_at_budget,omitempty"`
 	// One value: the joint's first coordinate, or with `index` the one that `index` names. Used when `values` is not a list; ignored (and not checked) when it is.
-	Value JointValue `json:"value,omitempty"`
+	Value expr.Expr `json:"value,omitempty"`
 	// The values to drive to: one per coordinate (angles in degrees, distances in mm, or expressions worked out once). A value not given keeps its own. Not with `index`.
 	Values JointValues `json:"values,omitempty"`
 }
@@ -230,12 +229,6 @@ func (Dynamics) GetLabel() string {
 // JointOrigin. A joint origin, as joint.create takes a side: a joint origin's name, or an object with occurrence and face, circle, edge or point (world coordinates, or a face's name), with path?, z?, x?, end?, on?, corner?, with `faces` (two world points on one occurrence, plus optional `snap` projected onto their midplane), or with a frame {origin, z, x?}.
 type JointOrigin any
 
-// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
-type AngleExpr any
-
-// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
-type LengthExpr any
-
 // Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
 type Point3 any
 
@@ -246,7 +239,7 @@ type Edit struct {
 	// Secondary reference on side a; null clears it, omission keeps it.
 	AAlignment *SecondaryAlignment `json:"a_alignment,omitempty"`
 	// The turn about that distance: an angle, or an expression the joint follows.
-	Angle AngleExpr `json:"angle,omitempty"`
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Side b: a joint origin, as joint.create takes it. Default: b keeps its place.
 	B JointOrigin `json:"b,omitempty"`
 	// Secondary reference on side b; null clears it, omission keeps it.
@@ -260,11 +253,11 @@ type Edit struct {
 	// The joint's new name, at most 128 characters once surrounding spaces are cut (the joint's own name is taken whatever its length). Blank text changes nothing.
 	Name *string `json:"name,omitempty"`
 	// The distance from a's frame to b's along z: a length, or an expression the joint follows.
-	Offset LengthExpr `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The lateral offset along a's frame x, in mm or an expression the joint follows.
-	OffsetX LengthExpr `json:"offset_x,omitempty"`
+	OffsetX expr.Expr `json:"offset_x,omitempty"`
 	// The lateral offset along a's frame y, in mm or an expression the joint follows.
-	OffsetY LengthExpr `json:"offset_y,omitempty"`
+	OffsetY expr.Expr `json:"offset_y,omitempty"`
 	// Leave out the degrees of freedom and the fixed occurrences in the reply.
 	Quiet *bool `json:"quiet,omitempty"`
 	// Suppress the joint (true) or bring it back (false).
@@ -386,9 +379,9 @@ type Limits struct {
 	// The joint, by id or name.
 	Joint JointKey `json:"joint"`
 	// The highest the value goes, as `min`.
-	Max JointValue `json:"max,omitempty"`
+	Max expr.Expr `json:"max,omitempty"`
 	// The lowest the value goes, in degrees or mm, or an expression. With `max`; leave both out to clear the limit.
-	Min JointValue `json:"min,omitempty"`
+	Min expr.Expr `json:"min,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
 	Quiet *bool `json:"quiet,omitempty"`
 }
@@ -449,7 +442,7 @@ type MotionLink struct {
 	// Replace that motion link (its index in `joint.list`'s `links`) instead of adding one.
 	Link *int `json:"link,omitempty"`
 	// The offset in b's units (degrees for an angle, mm for a distance), or an expression. Default: 0.
-	Offset JointValue `json:"offset,omitempty"`
+	Offset expr.Expr `json:"offset,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
 	Quiet *bool `json:"quiet,omitempty"`
 	// b's units per a's, per degree for an angle (mm per degree for an angle driving a distance, degrees per mm the other way round).
@@ -718,7 +711,7 @@ type Sweep struct {
 	// Pairs left out, such as a pin in its hole: `[a, b]`, each an occurrence's id or name; a pair of bodies is left out when one is under `a` and the other under `b`. Default: none.
 	ExcludePairs []any `json:"exclude_pairs,omitempty"`
 	// Where the sweep starts.
-	From JointValue `json:"from"`
+	From expr.Expr `json:"from"`
 	// Which value (0 for a revolute's angle). Default: 0.
 	Index *int     `json:"index,omitempty"`
 	Joint JointRef `json:"joint"`
@@ -731,7 +724,7 @@ type Sweep struct {
 	// Between samples, in the value's unit (degrees for angles, mm for distances; above 0, at most 1e9). Default: fine enough that no part passes through another between two.
 	Step *any `json:"step,omitempty"`
 	// Where the sweep heads.
-	To JointValue `json:"to"`
+	To expr.Expr `json:"to"`
 }
 
 // GetID returns the command id "joint.sweep".
