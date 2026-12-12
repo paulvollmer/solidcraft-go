@@ -11,3 +11,13 @@ type RestoreCheckpoint struct {
 	// True to keep the checkpoint and the later ones when going back, so each can be restored again (build one alternative, go back, build another, restore the better one). Not with `forget`. Default: false.
 	Keep bool `json:"keep,omitempty"`
 }
+
+// GetID returns the command id "edit.restore_checkpoint".
+func (RestoreCheckpoint) GetID() string {
+	return "edit.restore_checkpoint"
+}
+
+// GetLabel returns the command label "Restore Checkpoint".
+func (RestoreCheckpoint) GetLabel() string {
+	return "Restore Checkpoint"
+}

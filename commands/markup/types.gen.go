@@ -26,12 +26,32 @@ type Add struct {
 	View map[string]any `json:"view,omitempty"`
 }
 
+// GetID returns the command id "markup.add".
+func (Add) GetID() string {
+	return "markup.add"
+}
+
+// GetLabel returns the command label "Add Markup".
+func (Add) GetLabel() string {
+	return "Add Markup"
+}
+
 // Delete is the input for "markup.delete".
 type Delete struct {
 	// The markup.
 	Markup any `json:"markup"`
 	// The set's file. Default: the one beside the design's file.
 	Set string `json:"set,omitempty"`
+}
+
+// GetID returns the command id "markup.delete".
+func (Delete) GetID() string {
+	return "markup.delete"
+}
+
+// GetLabel returns the command label "Delete Markup".
+func (Delete) GetLabel() string {
+	return "Delete Markup"
 }
 
 // Edit is the input for "markup.edit".
@@ -60,6 +80,16 @@ type Edit struct {
 	View map[string]any `json:"view,omitempty"`
 }
 
+// GetID returns the command id "markup.edit".
+func (Edit) GetID() string {
+	return "markup.edit"
+}
+
+// GetLabel returns the command label "Edit Markup".
+func (Edit) GetLabel() string {
+	return "Edit Markup"
+}
+
 // Image is the input for "markup.image".
 type Image struct {
 	// Who attaches it. Default: `agent`.
@@ -76,12 +106,32 @@ type Image struct {
 	Set string `json:"set,omitempty"`
 }
 
+// GetID returns the command id "markup.image".
+func (Image) GetID() string {
+	return "markup.image"
+}
+
+// GetLabel returns the command label "Markup Picture".
+func (Image) GetLabel() string {
+	return "Markup Picture"
+}
+
 // List is the input for "markup.list".
 type List struct {
 	// The set's file (`…markups.json`). Default: the one beside the design's file.
 	Set string `json:"set,omitempty"`
 	// Only the markups with this status: `open`, `resolved` or `rejected`. Default: all.
 	Status string `json:"status,omitempty"`
+}
+
+// GetID returns the command id "markup.list".
+func (List) GetID() string {
+	return "markup.list"
+}
+
+// GetLabel returns the command label "List Markups".
+func (List) GetLabel() string {
+	return "List Markups"
 }
 
 // Reject is the input for "markup.reject".
@@ -96,6 +146,16 @@ type Reject struct {
 	Set string `json:"set,omitempty"`
 }
 
+// GetID returns the command id "markup.reject".
+func (Reject) GetID() string {
+	return "markup.reject"
+}
+
+// GetLabel returns the command label "Reject Markup".
+func (Reject) GetLabel() string {
+	return "Reject Markup"
+}
+
 // Reopen is the input for "markup.reopen".
 type Reopen struct {
 	// Who opens it. Default: `agent`.
@@ -106,6 +166,16 @@ type Reopen struct {
 	Reason string `json:"reason,omitempty"`
 	// The set's file. Default: the one beside the design's file.
 	Set string `json:"set,omitempty"`
+}
+
+// GetID returns the command id "markup.reopen".
+func (Reopen) GetID() string {
+	return "markup.reopen"
+}
+
+// GetLabel returns the command label "Reopen Markup".
+func (Reopen) GetLabel() string {
+	return "Reopen Markup"
 }
 
 // Reply is the input for "markup.reply".
@@ -120,6 +190,16 @@ type Reply struct {
 	Text string `json:"text"`
 }
 
+// GetID returns the command id "markup.reply".
+func (Reply) GetID() string {
+	return "markup.reply"
+}
+
+// GetLabel returns the command label "Reply to Markup".
+func (Reply) GetLabel() string {
+	return "Reply to Markup"
+}
+
 // Resolve is the input for "markup.resolve".
 type Resolve struct {
 	// Who closes it. Default: `agent`.
@@ -130,4 +210,14 @@ type Resolve struct {
 	Reason string `json:"reason"`
 	// The set's file. Default: the one beside the design's file.
 	Set string `json:"set,omitempty"`
+}
+
+// GetID returns the command id "markup.resolve".
+func (Resolve) GetID() string {
+	return "markup.resolve"
+}
+
+// GetLabel returns the command label "Resolve Markup".
+func (Resolve) GetLabel() string {
+	return "Resolve Markup"
 }

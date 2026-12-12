@@ -6,3 +6,13 @@ package window
 type OptionsUseAsDefault struct {
 	Window *int `json:"window,omitempty"`
 }
+
+// GetID returns the command id "window.options.use_as_default".
+func (OptionsUseAsDefault) GetID() string {
+	return "window.options.use_as_default"
+}
+
+// GetLabel returns the command label "Use Window Options as Default".
+func (OptionsUseAsDefault) GetLabel() string {
+	return "Use Window Options as Default"
+}

@@ -24,6 +24,16 @@ type AsBuilt struct {
 	Values any `json:"values,omitempty"`
 }
 
+// GetID returns the command id "joint.as_built".
+func (AsBuilt) GetID() string {
+	return "joint.as_built"
+}
+
+// GetLabel returns the command label "As-Built Joint".
+func (AsBuilt) GetLabel() string {
+	return "As-Built Joint"
+}
+
 // Cam is the input for "joint.cam".
 type Cam struct {
 	// The cam's joint, a revolute one, by id or name.
@@ -44,6 +54,16 @@ type Cam struct {
 	Radius any `json:"radius,omitempty"`
 	// A joint origin where the follower touches: its knife's point or its roller's centre, such as {circle: [x, y, z]} on the roller. An oscillating follower needs it (unless its roller's `radius` is a round face); a translating follower's line runs through it, by default along its slider's axis.
 	Tip any `json:"tip,omitempty"`
+}
+
+// GetID returns the command id "joint.cam".
+func (Cam) GetID() string {
+	return "joint.cam"
+}
+
+// GetLabel returns the command label "Cam".
+func (Cam) GetLabel() string {
+	return "Cam"
 }
 
 // Create is the input for "joint.create".
@@ -82,6 +102,16 @@ type Create struct {
 	Values []any `json:"values,omitempty"`
 }
 
+// GetID returns the command id "joint.create".
+func (Create) GetID() string {
+	return "joint.create"
+}
+
+// GetLabel returns the command label "Joint".
+func (Create) GetLabel() string {
+	return "Joint"
+}
+
 // Delete is the input for "joint.delete".
 type Delete struct {
 	// The joint to delete, by id or name. Read only without `origin` and `link`.
@@ -92,6 +122,16 @@ type Delete struct {
 	Origin string `json:"origin,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Read only when a joint is deleted. Default: false.
 	Quiet bool `json:"quiet,omitempty"`
+}
+
+// GetID returns the command id "joint.delete".
+func (Delete) GetID() string {
+	return "joint.delete"
+}
+
+// GetLabel returns the command label "Delete Joint".
+func (Delete) GetLabel() string {
+	return "Delete Joint"
 }
 
 // Drive is the input for "joint.drive".
@@ -112,6 +152,16 @@ type Drive struct {
 	Values []any `json:"values,omitempty"`
 }
 
+// GetID returns the command id "joint.drive".
+func (Drive) GetID() string {
+	return "joint.drive"
+}
+
+// GetLabel returns the command label "Drive Joints".
+func (Drive) GetLabel() string {
+	return "Drive Joints"
+}
+
 // Dynamics is the input for "joint.dynamics".
 type Dynamics struct {
 	// Damping, in N s/m or N m s/rad. 0 or more.
@@ -126,6 +176,16 @@ type Dynamics struct {
 	Joint any `json:"joint"`
 	// The highest speed, in m/s or rad/s. Above 0.
 	Velocity any `json:"velocity,omitempty"`
+}
+
+// GetID returns the command id "joint.dynamics".
+func (Dynamics) GetID() string {
+	return "joint.dynamics"
+}
+
+// GetLabel returns the command label "Joint Dynamics".
+func (Dynamics) GetLabel() string {
+	return "Joint Dynamics"
 }
 
 // Edit is the input for "joint.edit".
@@ -164,6 +224,16 @@ type Edit struct {
 	Type string `json:"type,omitempty"`
 }
 
+// GetID returns the command id "joint.edit".
+func (Edit) GetID() string {
+	return "joint.edit"
+}
+
+// GetLabel returns the command label "Edit Joint".
+func (Edit) GetLabel() string {
+	return "Edit Joint"
+}
+
 // FindLimits is the input for "joint.find_limits".
 type FindLimits struct {
 	// The parts that stay: each of `occurrences` is checked only against these.
@@ -181,6 +251,16 @@ type FindLimits struct {
 	Refine any `json:"refine,omitempty"`
 	// Between samples, in the value's unit (degrees for angles, mm for distances; above 0). Default: fine enough that no part passes through another between two.
 	Step any `json:"step,omitempty"`
+}
+
+// GetID returns the command id "joint.find_limits".
+func (FindLimits) GetID() string {
+	return "joint.find_limits"
+}
+
+// GetLabel returns the command label "Find Joint Limits".
+func (FindLimits) GetLabel() string {
+	return "Find Joint Limits"
 }
 
 // Gear is the input for "joint.gear".
@@ -203,6 +283,16 @@ type Gear struct {
 	Reverse bool `json:"reverse,omitempty"`
 }
 
+// GetID returns the command id "joint.gear".
+func (Gear) GetID() string {
+	return "joint.gear"
+}
+
+// GetLabel returns the command label "Gear".
+func (Gear) GetLabel() string {
+	return "Gear"
+}
+
 // Inspect is the input for "joint.inspect".
 type Inspect struct {
 	// As `joint.list`'s: leave out every rigid joint. Not used with `joint`.
@@ -219,6 +309,16 @@ type Inspect struct {
 	Occurrences []any `json:"occurrences,omitempty"`
 }
 
+// GetID returns the command id "joint.inspect".
+func (Inspect) GetID() string {
+	return "joint.inspect"
+}
+
+// GetLabel returns the command label "Inspect Joint".
+func (Inspect) GetLabel() string {
+	return "Inspect Joint"
+}
+
 // Limits is the input for "joint.limits".
 type Limits struct {
 	// Which value, counted from zero (0 for a revolute joint's angle); a negative number is 0. Default: 0.
@@ -231,6 +331,16 @@ type Limits struct {
 	Min any `json:"min,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
 	Quiet bool `json:"quiet,omitempty"`
+}
+
+// GetID returns the command id "joint.limits".
+func (Limits) GetID() string {
+	return "joint.limits"
+}
+
+// GetLabel returns the command label "Joint Limits".
+func (Limits) GetLabel() string {
+	return "Joint Limits"
 }
 
 // List is the input for "joint.list".
@@ -253,6 +363,16 @@ type List struct {
 	Summary bool `json:"summary,omitempty"`
 }
 
+// GetID returns the command id "joint.list".
+func (List) GetID() string {
+	return "joint.list"
+}
+
+// GetLabel returns the command label "List Joints".
+func (List) GetLabel() string {
+	return "List Joints"
+}
+
 // MotionLink is the input for "joint.motion_link".
 type MotionLink struct {
 	// The driving joint, by id or name.
@@ -271,6 +391,16 @@ type MotionLink struct {
 	Quiet bool `json:"quiet,omitempty"`
 	// b's units per a's, per degree for an angle (mm per degree for an angle driving a distance, degrees per mm the other way round).
 	Ratio any `json:"ratio"`
+}
+
+// GetID returns the command id "joint.motion_link".
+func (MotionLink) GetID() string {
+	return "joint.motion_link"
+}
+
+// GetLabel returns the command label "Motion Link".
+func (MotionLink) GetLabel() string {
+	return "Motion Link"
 }
 
 // Origin is the input for "joint.origin".
@@ -319,12 +449,32 @@ type Origin struct {
 	Z any `json:"z,omitempty"`
 }
 
+// GetID returns the command id "joint.origin".
+func (Origin) GetID() string {
+	return "joint.origin"
+}
+
+// GetLabel returns the command label "Joint Origin".
+func (Origin) GetLabel() string {
+	return "Joint Origin"
+}
+
 // OriginFrame is the input for "joint.origin_frame".
 type OriginFrame struct {
 	// Whether robot exports write it.
 	Frame bool `json:"frame"`
 	// The named joint origin.
 	Origin string `json:"origin"`
+}
+
+// GetID returns the command id "joint.origin_frame".
+func (OriginFrame) GetID() string {
+	return "joint.origin_frame"
+}
+
+// GetLabel returns the command label "Export Origin as Frame".
+func (OriginFrame) GetLabel() string {
+	return "Export Origin as Frame"
 }
 
 // RackPinion is the input for "joint.rack_pinion".
@@ -341,6 +491,16 @@ type RackPinion struct {
 	Radius any `json:"radius"`
 	// Move the rack the other way round. Default: false.
 	Reverse bool `json:"reverse,omitempty"`
+}
+
+// GetID returns the command id "joint.rack_pinion".
+func (RackPinion) GetID() string {
+	return "joint.rack_pinion"
+}
+
+// GetLabel returns the command label "Rack and Pinion".
+func (RackPinion) GetLabel() string {
+	return "Rack and Pinion"
 }
 
 // Reach is the input for "joint.reach".
@@ -367,10 +527,30 @@ type Reach struct {
 	Z any `json:"z,omitempty"`
 }
 
+// GetID returns the command id "joint.reach".
+func (Reach) GetID() string {
+	return "joint.reach"
+}
+
+// GetLabel returns the command label "Reach Point".
+func (Reach) GetLabel() string {
+	return "Reach Point"
+}
+
 // RigidGroup is the input for "joint.rigid_group".
 type RigidGroup struct {
 	// The occurrences, each by id or name: 2 to 1000. The first is the one the others are joined to.
 	Occurrences []any `json:"occurrences"`
+}
+
+// GetID returns the command id "joint.rigid_group".
+func (RigidGroup) GetID() string {
+	return "joint.rigid_group"
+}
+
+// GetLabel returns the command label "Rigid Group".
+func (RigidGroup) GetLabel() string {
+	return "Rigid Group"
 }
 
 // Screw is the input for "joint.screw".
@@ -391,12 +571,32 @@ type Screw struct {
 	Reverse bool `json:"reverse,omitempty"`
 }
 
+// GetID returns the command id "joint.screw".
+func (Screw) GetID() string {
+	return "joint.screw"
+}
+
+// GetLabel returns the command label "Screw".
+func (Screw) GetLabel() string {
+	return "Screw"
+}
+
 // Solve is the input for "joint.solve".
 type Solve struct {
 	// In `dof`, list only the occurrences that can still move (dof above 0); `omitted.dof` counts the others. Default: false.
 	DofFreeOnly bool `json:"dof_free_only,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
 	Quiet bool `json:"quiet,omitempty"`
+}
+
+// GetID returns the command id "joint.solve".
+func (Solve) GetID() string {
+	return "joint.solve"
+}
+
+// GetLabel returns the command label "Solve Joints".
+func (Solve) GetLabel() string {
+	return "Solve Joints"
 }
 
 // Sweep is the input for "joint.sweep".
@@ -426,4 +626,14 @@ type Sweep struct {
 	Step any `json:"step,omitempty"`
 	// Where the sweep heads.
 	To any `json:"to"`
+}
+
+// GetID returns the command id "joint.sweep".
+func (Sweep) GetID() string {
+	return "joint.sweep"
+}
+
+// GetLabel returns the command label "Sweep Joint".
+func (Sweep) GetLabel() string {
+	return "Sweep Joint"
 }

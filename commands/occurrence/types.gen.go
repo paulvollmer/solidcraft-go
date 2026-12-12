@@ -32,6 +32,16 @@ type Align struct {
 	ToPlane any `json:"to_plane,omitempty"`
 }
 
+// GetID returns the command id "occurrence.align".
+func (Align) GetID() string {
+	return "occurrence.align"
+}
+
+// GetLabel returns the command label "Align Occurrence".
+func (Align) GetLabel() string {
+	return "Align Occurrence"
+}
+
 // BomTypeBomType is the value of "bom_type" for "occurrence.bom_type".
 type BomTypeBomType string
 
@@ -54,6 +64,16 @@ type BomType struct {
 	Path []any `json:"path,omitempty"`
 }
 
+// GetID returns the command id "occurrence.bom_type".
+func (BomType) GetID() string {
+	return "occurrence.bom_type"
+}
+
+// GetLabel returns the command label "Bill of Materials Type".
+func (BomType) GetLabel() string {
+	return "Bill of Materials Type"
+}
+
 // Copy is the input for "occurrence.copy".
 type Copy struct {
 	// The component to place again, by id or name: its first placement is copied. Read only without `occurrence`.
@@ -72,6 +92,16 @@ type Copy struct {
 	Translate any `json:"translate,omitempty"`
 }
 
+// GetID returns the command id "occurrence.copy".
+func (Copy) GetID() string {
+	return "occurrence.copy"
+}
+
+// GetLabel returns the command label "Paste (Instance)".
+func (Copy) GetLabel() string {
+	return "Paste (Instance)"
+}
+
 // Drag is the input for "occurrence.drag".
 type Drag struct {
 	// The grabbed point on the placement, in world coordinates (mm).
@@ -88,12 +118,32 @@ type Drag struct {
 	Rotate map[string]any `json:"rotate,omitempty"`
 }
 
+// GetID returns the command id "occurrence.drag".
+func (Drag) GetID() string {
+	return "occurrence.drag"
+}
+
+// GetLabel returns the command label "Drag Occurrence".
+func (Drag) GetLabel() string {
+	return "Drag Occurrence"
+}
+
 // Enable is the input for "occurrence.enable".
 type Enable struct {
 	// `true` turns them on, `false` off.
 	Enabled bool `json:"enabled"`
 	// The placements, each by its occurrence ids from the design down.
 	Paths []any `json:"paths"`
+}
+
+// GetID returns the command id "occurrence.enable".
+func (Enable) GetID() string {
+	return "occurrence.enable"
+}
+
+// GetLabel returns the command label "Enable/Disable".
+func (Enable) GetLabel() string {
+	return "Enable/Disable"
 }
 
 // Ground is the input for "occurrence.ground".
@@ -104,6 +154,16 @@ type Ground struct {
 	Occurrence any `json:"occurrence"`
 	// The occurrence's exact placement, as occurrence ids from the top of the design (1 to 64), ending in `occurrence`. It is only checked.
 	Path []any `json:"path,omitempty"`
+}
+
+// GetID returns the command id "occurrence.ground".
+func (Ground) GetID() string {
+	return "occurrence.ground"
+}
+
+// GetLabel returns the command label "Ground".
+func (Ground) GetLabel() string {
+	return "Ground"
 }
 
 // MoveSpace is the value of "space" for "occurrence.move".
@@ -148,6 +208,16 @@ type Move struct {
 	Translate any `json:"translate,omitempty"`
 }
 
+// GetID returns the command id "occurrence.move".
+func (Move) GetID() string {
+	return "occurrence.move"
+}
+
+// GetLabel returns the command label "Move Occurrence".
+func (Move) GetLabel() string {
+	return "Move Occurrence"
+}
+
 // Properties is the input for "occurrence.properties".
 type Properties struct {
 	// A point in mm, also given the total inertia about it (`total.inertia_about`).
@@ -158,4 +228,14 @@ type Properties struct {
 	Occurrence any `json:"occurrence"`
 	// The occurrence's exact placement, as occurrence ids from the top of the design (1 to 64), ending in `occurrence`. Needed when it is nested under several instances.
 	Path []any `json:"path,omitempty"`
+}
+
+// GetID returns the command id "occurrence.properties".
+func (Properties) GetID() string {
+	return "occurrence.properties"
+}
+
+// GetLabel returns the command label "Occurrence Physical Properties".
+func (Properties) GetLabel() string {
+	return "Occurrence Physical Properties"
 }

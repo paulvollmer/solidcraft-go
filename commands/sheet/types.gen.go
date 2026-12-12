@@ -40,10 +40,30 @@ type Bead struct {
 	Width any `json:"width"`
 }
 
+// GetID returns the command id "sheet.bead".
+func (Bead) GetID() string {
+	return "sheet.bead"
+}
+
+// GetLabel returns the command label "Bead".
+func (Bead) GetLabel() string {
+	return "Bead"
+}
+
 // BendNotesAdd is the input for "sheet.bend_notes.add".
 type BendNotesAdd struct {
 	// The sheet-metal body (default: the last one).
 	Body string `json:"body,omitempty"`
+}
+
+// GetID returns the command id "sheet.bend_notes.add".
+func (BendNotesAdd) GetID() string {
+	return "sheet.bend_notes.add"
+}
+
+// GetLabel returns the command label "Bend Notes".
+func (BendNotesAdd) GetLabel() string {
+	return "Bend Notes"
 }
 
 // Convert is the input for "sheet.convert".
@@ -74,6 +94,16 @@ type Convert struct {
 	Rule string `json:"rule,omitempty"`
 	// The faces left out of the sheet, where no face is picked.
 	Skip []any `json:"skip,omitempty"`
+}
+
+// GetID returns the command id "sheet.convert".
+func (Convert) GetID() string {
+	return "sheet.convert"
+}
+
+// GetLabel returns the command label "Convert to Sheet Metal".
+func (Convert) GetLabel() string {
+	return "Convert to Sheet Metal"
 }
 
 // CornerJoinKind is the value of "kind" for "sheet.corner_join".
@@ -109,6 +139,16 @@ type CornerJoin struct {
 	Participants any `json:"participants,omitempty"`
 }
 
+// GetID returns the command id "sheet.corner_join".
+func (CornerJoin) GetID() string {
+	return "sheet.corner_join"
+}
+
+// GetLabel returns the command label "Corner Join".
+func (CornerJoin) GetLabel() string {
+	return "Corner Join"
+}
+
 // ExportBendTable is the input for "sheet.export_bend_table".
 type ExportBendTable struct {
 	// The sheet metal body. Default: the last sheet.
@@ -117,6 +157,16 @@ type ExportBendTable struct {
 	Format string `json:"format,omitempty"`
 	// The file to write. Default (or blank): no file; the reply holds the table's text.
 	Path string `json:"path,omitempty"`
+}
+
+// GetID returns the command id "sheet.export_bend_table".
+func (ExportBendTable) GetID() string {
+	return "sheet.export_bend_table"
+}
+
+// GetLabel returns the command label "Export Bend Table".
+func (ExportBendTable) GetLabel() string {
+	return "Export Bend Table"
 }
 
 // ExportDxf is the input for "sheet.export_dxf".
@@ -147,6 +197,16 @@ type ExportDxf struct {
 	Text string `json:"text,omitempty"`
 	// mm: the drawing in millimetres ($INSUNITS 4). inches: every coordinate, radius and text height in inches ($INSUNITS 1, $MEASUREMENT 0), the bend notes' radii and the pocket layers' depths in inches too. Default: mm.
 	Units string `json:"units,omitempty"`
+}
+
+// GetID returns the command id "sheet.export_dxf".
+func (ExportDxf) GetID() string {
+	return "sheet.export_dxf"
+}
+
+// GetLabel returns the command label "Export Flat Pattern as DXF".
+func (ExportDxf) GetLabel() string {
+	return "Export Flat Pattern as DXF"
 }
 
 // FlangeOrientation is the value of "orientation" for "sheet.flange".
@@ -230,12 +290,32 @@ type Flange struct {
 	Type string `json:"type,omitempty"`
 }
 
+// GetID returns the command id "sheet.flange".
+func (Flange) GetID() string {
+	return "sheet.flange"
+}
+
+// GetLabel returns the command label "Flange".
+func (Flange) GetLabel() string {
+	return "Flange"
+}
+
 // FlatPattern is the input for "sheet.flat_pattern".
 type FlatPattern struct {
 	// The sheet metal body. Default: the last sheet.
 	Body string `json:"body,omitempty"`
 	// Return compact outlines and cut-outs instead of duplicate point lists. Default: false.
 	Summary bool `json:"summary,omitempty"`
+}
+
+// GetID returns the command id "sheet.flat_pattern".
+func (FlatPattern) GetID() string {
+	return "sheet.flat_pattern"
+}
+
+// GetLabel returns the command label "Create Flat Pattern".
+func (FlatPattern) GetLabel() string {
+	return "Create Flat Pattern"
 }
 
 // Fold is the input for "sheet.fold".
@@ -268,6 +348,16 @@ type Fold struct {
 	Sketch any `json:"sketch,omitempty"`
 	// The side of the fold line that stays put: left or right of the line as drawn (from its first point to its second, or along the sketch line), seen from the sheet's surface. Decided once, as the fold is made, and kept with it: every rebuild folds the other side, wherever the line moves. Default: the side `fixed` lies on, else the side with more of the sheet joined to it (on a panel bent from another, the side toward that bend; on a lone panel, the larger side).
 	Stays string `json:"stays,omitempty"`
+}
+
+// GetID returns the command id "sheet.fold".
+func (Fold) GetID() string {
+	return "sheet.fold"
+}
+
+// GetLabel returns the command label "Fold".
+func (Fold) GetLabel() string {
+	return "Fold"
 }
 
 // Hardware is the input for "sheet.hardware".
@@ -304,6 +394,16 @@ type Hardware struct {
 	Thread string `json:"thread"`
 }
 
+// GetID returns the command id "sheet.hardware".
+func (Hardware) GetID() string {
+	return "sheet.hardware"
+}
+
+// GetLabel returns the command label "Press-in Hardware".
+func (Hardware) GetLabel() string {
+	return "Press-in Hardware"
+}
+
 // Hem is the input for "sheet.hem".
 type Hem struct {
 	// The sheet metal body. Default: the sheet with an edge nearest the first point.
@@ -324,6 +424,16 @@ type Hem struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "sheet.hem".
+func (Hem) GetID() string {
+	return "sheet.hem"
+}
+
+// GetLabel returns the command label "Hem".
+func (Hem) GetLabel() string {
+	return "Hem"
 }
 
 // Jog is the input for "sheet.jog".
@@ -360,6 +470,16 @@ type Jog struct {
 	Sketch any `json:"sketch,omitempty"`
 	// The side of the jog line that stays put: left or right of the line as drawn, seen from the sheet's surface. Decided once, as the jog is made, and kept with it. Default: the side `fixed` lies on, else the side with more of the sheet joined to it.
 	Stays string `json:"stays,omitempty"`
+}
+
+// GetID returns the command id "sheet.jog".
+func (Jog) GetID() string {
+	return "sheet.jog"
+}
+
+// GetLabel returns the command label "Jog".
+func (Jog) GetLabel() string {
+	return "Jog"
 }
 
 // ManageRules is the input for "sheet.manage_rules".
@@ -404,12 +524,32 @@ type ManageRules struct {
 	UnfoldValue any `json:"unfold_value,omitempty"`
 }
 
+// GetID returns the command id "sheet.manage_rules".
+func (ManageRules) GetID() string {
+	return "sheet.manage_rules"
+}
+
+// GetLabel returns the command label "Sheet Metal Rules".
+func (ManageRules) GetLabel() string {
+	return "Sheet Metal Rules"
+}
+
 // MeasureBody is the input for "sheet.measure_body".
 type MeasureBody struct {
 	// The body to measure.
 	Body string `json:"body"`
 	// A face whose side is the sheet's surface. Default: the body's largest face's side.
 	Face any `json:"face,omitempty"`
+}
+
+// GetID returns the command id "sheet.measure_body".
+func (MeasureBody) GetID() string {
+	return "sheet.measure_body"
+}
+
+// GetLabel returns the command label "Measure Sheet Metal Body".
+func (MeasureBody) GetLabel() string {
+	return "Measure Sheet Metal Body"
 }
 
 // PathFlange is the input for "sheet.path_flange".
@@ -432,6 +572,16 @@ type PathFlange struct {
 	Radius any `json:"radius,omitempty"`
 	// The sketch holding the path, by id or name.
 	Sketch any `json:"sketch"`
+}
+
+// GetID returns the command id "sheet.path_flange".
+func (PathFlange) GetID() string {
+	return "sheet.path_flange"
+}
+
+// GetLabel returns the command label "Path Flange".
+func (PathFlange) GetLabel() string {
+	return "Path Flange"
 }
 
 // PerforateCut is the value of "cut" for "sheet.perforate".
@@ -478,6 +628,16 @@ type Perforate struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sheet.perforate".
+func (Perforate) GetID() string {
+	return "sheet.perforate"
+}
+
+// GetLabel returns the command label "Perforate".
+func (Perforate) GetLabel() string {
+	return "Perforate"
+}
+
 // Recognize is the input for "sheet.recognize".
 type Recognize struct {
 	// Sharp edges that become bends of the rule's radius at their virtual sharp. Default: none.
@@ -502,6 +662,16 @@ type Recognize struct {
 	Skip []any `json:"skip,omitempty"`
 }
 
+// GetID returns the command id "sheet.recognize".
+func (Recognize) GetID() string {
+	return "sheet.recognize"
+}
+
+// GetLabel returns the command label "Recognize Sheet Metal".
+func (Recognize) GetLabel() string {
+	return "Recognize Sheet Metal"
+}
+
 // Refold is the input for "sheet.refold".
 type Refold struct {
 	// The sheet metal body. Default: the last folded sheet (unfold) or the last unfolded one (refold).
@@ -518,10 +688,30 @@ type Refold struct {
 	Participants any `json:"participants,omitempty"`
 }
 
+// GetID returns the command id "sheet.refold".
+func (Refold) GetID() string {
+	return "sheet.refold"
+}
+
+// GetLabel returns the command label "Refold".
+func (Refold) GetLabel() string {
+	return "Refold"
+}
+
 // RuleLibrary is the input for "sheet.rule_library".
 type RuleLibrary struct {
 	// Only this material's gauges (ignoring case). Default: every material.
 	Material string `json:"material,omitempty"`
+}
+
+// GetID returns the command id "sheet.rule_library".
+func (RuleLibrary) GetID() string {
+	return "sheet.rule_library"
+}
+
+// GetLabel returns the command label "Sheet Metal Standard Library".
+func (RuleLibrary) GetLabel() string {
+	return "Sheet Metal Standard Library"
 }
 
 // Tab is the input for "sheet.tab".
@@ -544,6 +734,16 @@ type Tab struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sheet.tab".
+func (Tab) GetID() string {
+	return "sheet.tab"
+}
+
+// GetLabel returns the command label "Tab".
+func (Tab) GetLabel() string {
+	return "Tab"
+}
+
 // Unfold is the input for "sheet.unfold".
 type Unfold struct {
 	// The sheet metal body. Default: the last folded sheet (unfold) or the last unfolded one (refold).
@@ -558,4 +758,14 @@ type Unfold struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "sheet.unfold".
+func (Unfold) GetID() string {
+	return "sheet.unfold"
+}
+
+// GetLabel returns the command label "Unfold".
+func (Unfold) GetLabel() string {
+	return "Unfold"
 }

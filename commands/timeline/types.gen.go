@@ -10,10 +10,30 @@ type Add struct {
 	Params []any `json:"params,omitempty"`
 }
 
+// GetID returns the command id "timeline.add".
+func (Add) GetID() string {
+	return "timeline.add"
+}
+
+// GetLabel returns the command label "Add Recorded Feature".
+func (Add) GetLabel() string {
+	return "Add Recorded Feature"
+}
+
 // Copy is the input for "timeline.copy".
 type Copy struct {
 	// The features to copy, by name or id: one name, or 1 to 1000 names and ids. Pasted in timeline order whatever the order given.
 	Features any `json:"features"`
+}
+
+// GetID returns the command id "timeline.copy".
+func (Copy) GetID() string {
+	return "timeline.copy"
+}
+
+// GetLabel returns the command label "Copy Features".
+func (Copy) GetLabel() string {
+	return "Copy Features"
 }
 
 // Delete is the input for "timeline.delete".
@@ -26,10 +46,30 @@ type Delete struct {
 	Groups []any `json:"groups,omitempty"`
 }
 
+// GetID returns the command id "timeline.delete".
+func (Delete) GetID() string {
+	return "timeline.delete"
+}
+
+// GetLabel returns the command label "Delete".
+func (Delete) GetLabel() string {
+	return "Delete"
+}
+
 // Dependents is the input for "timeline.dependents".
 type Dependents struct {
 	// The feature, by id or name.
 	Feature any `json:"feature"`
+}
+
+// GetID returns the command id "timeline.dependents".
+func (Dependents) GetID() string {
+	return "timeline.dependents"
+}
+
+// GetLabel returns the command label "Feature Dependents".
+func (Dependents) GetLabel() string {
+	return "Feature Dependents"
 }
 
 // Edit is the input for "timeline.edit".
@@ -40,10 +80,30 @@ type Edit struct {
 	Set map[string]any `json:"set"`
 }
 
+// GetID returns the command id "timeline.edit".
+func (Edit) GetID() string {
+	return "timeline.edit"
+}
+
+// GetLabel returns the command label "Edit Feature".
+func (Edit) GetLabel() string {
+	return "Edit Feature"
+}
+
 // ExportScript is the input for "timeline.export_script".
 type ExportScript struct {
 	// A file to write the script to, as JSON. Default: none, the script is only returned.
 	Path string `json:"path,omitempty"`
+}
+
+// GetID returns the command id "timeline.export_script".
+func (ExportScript) GetID() string {
+	return "timeline.export_script"
+}
+
+// GetLabel returns the command label "Export Command Script".
+func (ExportScript) GetLabel() string {
+	return "Export Command Script"
 }
 
 // Group is the input for "timeline.group".
@@ -60,12 +120,32 @@ type Group struct {
 	Parent *int `json:"parent,omitempty"`
 }
 
+// GetID returns the command id "timeline.group".
+func (Group) GetID() string {
+	return "timeline.group"
+}
+
+// GetLabel returns the command label "New Feature Folder".
+func (Group) GetLabel() string {
+	return "New Feature Folder"
+}
+
 // Inspect is the input for "timeline.inspect".
 type Inspect struct {
 	// A feature, by id or name. Without `group`, needed; `null` is refused.
 	Feature any `json:"feature,omitempty"`
 	// A timeline folder, by id. When the key is given (`null` too, which is refused), `feature` is ignored.
 	Group *int `json:"group,omitempty"`
+}
+
+// GetID returns the command id "timeline.inspect".
+func (Inspect) GetID() string {
+	return "timeline.inspect"
+}
+
+// GetLabel returns the command label "Inspect Feature".
+func (Inspect) GetLabel() string {
+	return "Inspect Feature"
 }
 
 // MoveMany is the input for "timeline.move_many".
@@ -84,6 +164,16 @@ type MoveMany struct {
 	Position any `json:"position"`
 }
 
+// GetID returns the command id "timeline.move_many".
+func (MoveMany) GetID() string {
+	return "timeline.move_many"
+}
+
+// GetLabel returns the command label "Move Timeline Items".
+func (MoveMany) GetLabel() string {
+	return "Move Timeline Items"
+}
+
 // MoveToGroup is the input for "timeline.move_to_group".
 type MoveToGroup struct {
 	// Features to move, by id or name. Default: none.
@@ -96,6 +186,16 @@ type MoveToGroup struct {
 	Joints []any `json:"joints,omitempty"`
 }
 
+// GetID returns the command id "timeline.move_to_group".
+func (MoveToGroup) GetID() string {
+	return "timeline.move_to_group"
+}
+
+// GetLabel returns the command label "Move Features to Folder".
+func (MoveToGroup) GetLabel() string {
+	return "Move Features to Folder"
+}
+
 // Paste is the input for "timeline.paste".
 type Paste struct {
 	// The component the copies go into, by id or name. Default: the active one.
@@ -106,6 +206,16 @@ type Paste struct {
 	FromDesign bool `json:"from_design,omitempty"`
 	// Move the copies' geometry by this much, in mm. Default: not moved.
 	Translate any `json:"translate,omitempty"`
+}
+
+// GetID returns the command id "timeline.paste".
+func (Paste) GetID() string {
+	return "timeline.paste"
+}
+
+// GetLabel returns the command label "Paste Features".
+func (Paste) GetLabel() string {
+	return "Paste Features"
 }
 
 // PlayAction is the value of "action" for "timeline.play".
@@ -123,6 +233,16 @@ type Play struct {
 	Action PlayAction `json:"action,omitempty"`
 }
 
+// GetID returns the command id "timeline.play".
+func (Play) GetID() string {
+	return "timeline.play"
+}
+
+// GetLabel returns the command label "Play History".
+func (Play) GetLabel() string {
+	return "Play History"
+}
+
 // Redefine is the input for "timeline.redefine".
 type Redefine struct {
 	// The command that makes the feature, as `timeline.inspect` and the timeline name it.
@@ -133,6 +253,16 @@ type Redefine struct {
 	Params map[string]any `json:"params,omitempty"`
 }
 
+// GetID returns the command id "timeline.redefine".
+func (Redefine) GetID() string {
+	return "timeline.redefine"
+}
+
+// GetLabel returns the command label "Edit Feature".
+func (Redefine) GetLabel() string {
+	return "Edit Feature"
+}
+
 // Rename is the input for "timeline.rename".
 type Rename struct {
 	// The feature, by id or name.
@@ -141,12 +271,32 @@ type Rename struct {
 	Name string `json:"name"`
 }
 
+// GetID returns the command id "timeline.rename".
+func (Rename) GetID() string {
+	return "timeline.rename"
+}
+
+// GetLabel returns the command label "Rename".
+func (Rename) GetLabel() string {
+	return "Rename"
+}
+
 // RenameGroup is the input for "timeline.rename_group".
 type RenameGroup struct {
 	// The folder, by id.
 	Group *int `json:"group"`
 	// The new name.
 	Name string `json:"name"`
+}
+
+// GetID returns the command id "timeline.rename_group".
+func (RenameGroup) GetID() string {
+	return "timeline.rename_group"
+}
+
+// GetLabel returns the command label "Rename Feature Folder".
+func (RenameGroup) GetLabel() string {
+	return "Rename Feature Folder"
 }
 
 // Reorder is the input for "timeline.reorder".
@@ -161,6 +311,16 @@ type Reorder struct {
 	Position any `json:"position"`
 }
 
+// GetID returns the command id "timeline.reorder".
+func (Reorder) GetID() string {
+	return "timeline.reorder"
+}
+
+// GetLabel returns the command label "Reorder Feature".
+func (Reorder) GetLabel() string {
+	return "Reorder Feature"
+}
+
 // ReorderMany is the input for "timeline.reorder_many".
 type ReorderMany struct {
 	// True: the moved features end up before the history marker. False: behind it. Other features keep their state. Default: the marker stays where it is. `null` is read as absent.
@@ -173,6 +333,16 @@ type ReorderMany struct {
 	Position any `json:"position"`
 }
 
+// GetID returns the command id "timeline.reorder_many".
+func (ReorderMany) GetID() string {
+	return "timeline.reorder_many"
+}
+
+// GetLabel returns the command label "Reorder Features".
+func (ReorderMany) GetLabel() string {
+	return "Reorder Features"
+}
+
 // RollTo is the input for "timeline.roll_to".
 type RollTo struct {
 	// Put the marker right after this feature, by id or name. When given, `position` is ignored; `null` is refused.
@@ -181,12 +351,32 @@ type RollTo struct {
 	Position any `json:"position,omitempty"`
 }
 
+// GetID returns the command id "timeline.roll_to".
+func (RollTo) GetID() string {
+	return "timeline.roll_to"
+}
+
+// GetLabel returns the command label "Roll History Marker".
+func (RollTo) GetLabel() string {
+	return "Roll History Marker"
+}
+
 // Rollback is the input for "timeline.rollback".
 type Rollback struct {
 	// Put the marker right after this feature, by id or name. When given, `position` is ignored; `null` is refused.
 	Feature any `json:"feature,omitempty"`
 	// How many features stay active, or "end". Default: end, also when `null`. Ignored when `feature` is given.
 	Position any `json:"position,omitempty"`
+}
+
+// GetID returns the command id "timeline.rollback".
+func (Rollback) GetID() string {
+	return "timeline.rollback"
+}
+
+// GetLabel returns the command label "Move Timeline Marker".
+func (Rollback) GetLabel() string {
+	return "Move Timeline Marker"
 }
 
 // Suppress is the input for "timeline.suppress".
@@ -201,10 +391,30 @@ type Suppress struct {
 	Suppressed bool `json:"suppressed,omitempty"`
 }
 
+// GetID returns the command id "timeline.suppress".
+func (Suppress) GetID() string {
+	return "timeline.suppress"
+}
+
+// GetLabel returns the command label "Suppress Feature".
+func (Suppress) GetLabel() string {
+	return "Suppress Feature"
+}
+
 // Ungroup is the input for "timeline.ungroup".
 type Ungroup struct {
 	// One folder to remove, by id. Ignored when `groups` is given; `null` is refused.
 	Group *int `json:"group,omitempty"`
 	// Folders to remove, by id: 1 to 10000. `null` is refused.
 	Groups []any `json:"groups,omitempty"`
+}
+
+// GetID returns the command id "timeline.ungroup".
+func (Ungroup) GetID() string {
+	return "timeline.ungroup"
+}
+
+// GetLabel returns the command label "Remove Feature Folders".
+func (Ungroup) GetLabel() string {
+	return "Remove Feature Folders"
 }

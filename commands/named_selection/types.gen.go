@@ -8,10 +8,30 @@ type Apply struct {
 	Selection string `json:"selection"`
 }
 
+// GetID returns the command id "named_selection.apply".
+func (Apply) GetID() string {
+	return "named_selection.apply"
+}
+
+// GetLabel returns the command label "Select Named Selection".
+func (Apply) GetLabel() string {
+	return "Select Named Selection"
+}
+
 // Delete is the input for "named_selection.delete".
 type Delete struct {
 	// The named selection, by name.
 	Selection string `json:"selection"`
+}
+
+// GetID returns the command id "named_selection.delete".
+func (Delete) GetID() string {
+	return "named_selection.delete"
+}
+
+// GetLabel returns the command label "Delete Named Selection".
+func (Delete) GetLabel() string {
+	return "Delete Named Selection"
 }
 
 // Rename is the input for "named_selection.rename".
@@ -22,6 +42,16 @@ type Rename struct {
 	Selection string `json:"selection"`
 }
 
+// GetID returns the command id "named_selection.rename".
+func (Rename) GetID() string {
+	return "named_selection.rename"
+}
+
+// GetLabel returns the command label "Rename Named Selection".
+func (Rename) GetLabel() string {
+	return "Rename Named Selection"
+}
+
 // Save is the input for "named_selection.save".
 type Save struct {
 	// The items, as `select.set` takes them. Default: the current selection.
@@ -30,10 +60,30 @@ type Save struct {
 	Name string `json:"name,omitempty"`
 }
 
+// GetID returns the command id "named_selection.save".
+func (Save) GetID() string {
+	return "named_selection.save"
+}
+
+// GetLabel returns the command label "Save Named Selection".
+func (Save) GetLabel() string {
+	return "Save Named Selection"
+}
+
 // Update is the input for "named_selection.update".
 type Update struct {
 	// The items, as `select.set` takes them. Default: the current selection.
 	Items []any `json:"items,omitempty"`
 	// The named selection, by name.
 	Selection string `json:"selection"`
+}
+
+// GetID returns the command id "named_selection.update".
+func (Update) GetID() string {
+	return "named_selection.update"
+}
+
+// GetLabel returns the command label "Update Named Selection".
+func (Update) GetLabel() string {
+	return "Update Named Selection"
 }

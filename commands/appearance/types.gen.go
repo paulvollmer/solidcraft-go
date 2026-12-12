@@ -24,16 +24,46 @@ type Assign struct {
 	Pbr map[string]any `json:"pbr,omitempty"`
 }
 
+// GetID returns the command id "appearance.assign".
+func (Assign) GetID() string {
+	return "appearance.assign"
+}
+
+// GetLabel returns the command label "Appearance".
+func (Assign) GetLabel() string {
+	return "Appearance"
+}
+
 // Chain is the input for "appearance.chain".
 type Chain struct {
 	// The body, face or component whose look chain to read.
 	Target any `json:"target"`
 }
 
+// GetID returns the command id "appearance.chain".
+func (Chain) GetID() string {
+	return "appearance.chain"
+}
+
+// GetLabel returns the command label "Appearance Chain".
+func (Chain) GetLabel() string {
+	return "Appearance Chain"
+}
+
 // Copy is the input for "appearance.copy".
 type Copy struct {
 	// The body, face or component whose look to copy.
 	Target any `json:"target"`
+}
+
+// GetID returns the command id "appearance.copy".
+func (Copy) GetID() string {
+	return "appearance.copy"
+}
+
+// GetLabel returns the command label "Copy Look".
+func (Copy) GetLabel() string {
+	return "Copy Look"
 }
 
 // Favorite is the input for "appearance.favorite".
@@ -44,12 +74,32 @@ type Favorite struct {
 	Look map[string]any `json:"look"`
 }
 
+// GetID returns the command id "appearance.favorite".
+func (Favorite) GetID() string {
+	return "appearance.favorite"
+}
+
+// GetLabel returns the command label "Favorite Look".
+func (Favorite) GetLabel() string {
+	return "Favorite Look"
+}
+
 // List is the input for "appearance.list".
 type List struct {
 	// When `true`, include only overrides whose body or component exists in the active model (excluding removed, suppressed, rolled-back or orphaned targets). Default: `false`.
 	ActiveOnly bool `json:"active_only,omitempty"`
 	// A body (or a placed copy's name, `KB (K:2)`, for the body it shows): the reply adds `body`, its resolved look and its faces' looks.
 	Body string `json:"body,omitempty"`
+}
+
+// GetID returns the command id "appearance.list".
+func (List) GetID() string {
+	return "appearance.list"
+}
+
+// GetLabel returns the command label "List Appearances".
+func (List) GetLabel() string {
+	return "List Appearances"
 }
 
 // Paint is the input for "appearance.paint".
@@ -68,6 +118,16 @@ type Paint struct {
 	Pbr map[string]any `json:"pbr,omitempty"`
 }
 
+// GetID returns the command id "appearance.paint".
+func (Paint) GetID() string {
+	return "appearance.paint"
+}
+
+// GetLabel returns the command label "Paint Appearance".
+func (Paint) GetLabel() string {
+	return "Paint Appearance"
+}
+
 // Paste is the input for "appearance.paste".
 type Paste struct {
 	// Bodies, by name (a placed copy's name, `KB (K:2)`, means the body it shows).
@@ -80,10 +140,30 @@ type Paste struct {
 	Faces []any `json:"faces,omitempty"`
 }
 
+// GetID returns the command id "appearance.paste".
+func (Paste) GetID() string {
+	return "appearance.paste"
+}
+
+// GetLabel returns the command label "Paste Look".
+func (Paste) GetLabel() string {
+	return "Paste Look"
+}
+
 // PickUp is the input for "appearance.pick_up".
 type PickUp struct {
 	// The body, face or component whose look to read. Left out, the reply asks the UI to sample one.
 	Target any `json:"target,omitempty"`
+}
+
+// GetID returns the command id "appearance.pick_up".
+func (PickUp) GetID() string {
+	return "appearance.pick_up"
+}
+
+// GetLabel returns the command label "Pick Up Appearance".
+func (PickUp) GetLabel() string {
+	return "Pick Up Appearance"
 }
 
 // Replace is the input for "appearance.replace".
@@ -94,4 +174,14 @@ type Replace struct {
 	Scope map[string]any `json:"scope,omitempty"`
 	// The look to write in its place, in the same two forms.
 	To any `json:"to"`
+}
+
+// GetID returns the command id "appearance.replace".
+func (Replace) GetID() string {
+	return "appearance.replace"
+}
+
+// GetLabel returns the command label "Replace Appearance".
+func (Replace) GetLabel() string {
+	return "Replace Appearance"
 }

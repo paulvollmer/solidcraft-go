@@ -10,6 +10,16 @@ type Assign struct {
 	Material string `json:"material"`
 }
 
+// GetID returns the command id "material.assign".
+func (Assign) GetID() string {
+	return "material.assign"
+}
+
+// GetLabel returns the command label "Physical Material".
+func (Assign) GetLabel() string {
+	return "Physical Material"
+}
+
 // Create is the input for "material.create".
 type Create struct {
 	// The look, a library appearance by name (see `appearance.library`). Not with `color`.
@@ -27,12 +37,32 @@ type Create struct {
 	PhysicalCard map[string]any `json:"physical_card,omitempty"`
 }
 
+// GetID returns the command id "material.create".
+func (Create) GetID() string {
+	return "material.create"
+}
+
+// GetLabel returns the command label "New Physical Material".
+func (Create) GetLabel() string {
+	return "New Physical Material"
+}
+
 // Delete is the input for "material.delete".
 type Delete struct {
 	// The material, one this design defines.
 	Material string `json:"material"`
 	// Another material, built-in or this design's, for the bodies and configuration cells that use the deleted one. Without it, a material in use is refused.
 	Replace string `json:"replace,omitempty"`
+}
+
+// GetID returns the command id "material.delete".
+func (Delete) GetID() string {
+	return "material.delete"
+}
+
+// GetLabel returns the command label "Delete Physical Material".
+func (Delete) GetLabel() string {
+	return "Delete Physical Material"
 }
 
 // Edit is the input for "material.edit".
@@ -55,10 +85,30 @@ type Edit struct {
 	PhysicalCard map[string]any `json:"physical_card,omitempty"`
 }
 
+// GetID returns the command id "material.edit".
+func (Edit) GetID() string {
+	return "material.edit"
+}
+
+// GetLabel returns the command label "Edit Physical Material".
+func (Edit) GetLabel() string {
+	return "Edit Physical Material"
+}
+
 // Inspect is the input for "material.inspect".
 type Inspect struct {
 	// A built-in material or one this design defines.
 	Material string `json:"material"`
+}
+
+// GetID returns the command id "material.inspect".
+func (Inspect) GetID() string {
+	return "material.inspect"
+}
+
+// GetLabel returns the command label "Inspect Physical Material".
+func (Inspect) GetLabel() string {
+	return "Inspect Physical Material"
 }
 
 // PropertiesDirectional is the input for "material.properties.directional".
@@ -69,8 +119,28 @@ type PropertiesDirectional struct {
 	Direction []any `json:"direction"`
 }
 
+// GetID returns the command id "material.properties.directional".
+func (PropertiesDirectional) GetID() string {
+	return "material.properties.directional"
+}
+
+// GetLabel returns the command label "Directional Elastic Modulus".
+func (PropertiesDirectional) GetLabel() string {
+	return "Directional Elastic Modulus"
+}
+
 // PropertiesValidate is the input for "material.properties.validate".
 type PropertiesValidate struct {
 	// A schema_version 1 engineering material card in SI units (see docs/physical-material-cards.md).
 	Card map[string]any `json:"card"`
+}
+
+// GetID returns the command id "material.properties.validate".
+func (PropertiesValidate) GetID() string {
+	return "material.properties.validate"
+}
+
+// GetLabel returns the command label "Validate Physical Material Data".
+func (PropertiesValidate) GetLabel() string {
+	return "Validate Physical Material Data"
 }

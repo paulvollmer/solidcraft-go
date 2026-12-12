@@ -16,6 +16,16 @@ type Apply struct {
 	Targets map[string]any `json:"targets,omitempty"`
 }
 
+// GetID returns the command id "library.apply".
+func (Apply) GetID() string {
+	return "library.apply"
+}
+
+// GetLabel returns the command label "Apply Local Library Entry".
+func (Apply) GetLabel() string {
+	return "Apply Local Library Entry"
+}
+
 // ExportFormat is the value of "format" for "library.export".
 type ExportFormat string
 
@@ -40,8 +50,28 @@ type Export struct {
 	Provenance map[string]any `json:"provenance,omitempty"`
 }
 
+// GetID returns the command id "library.export".
+func (Export) GetID() string {
+	return "library.export"
+}
+
+// GetLabel returns the command label "Export Design Library".
+func (Export) GetLabel() string {
+	return "Export Design Library"
+}
+
 // Inspect is the input for "library.inspect".
 type Inspect struct {
 	// The library file (`solidcraft-library/1` or `/2` JSON, at most 4 MiB).
 	Path string `json:"path"`
+}
+
+// GetID returns the command id "library.inspect".
+func (Inspect) GetID() string {
+	return "library.inspect"
+}
+
+// GetLabel returns the command label "Inspect Local Library".
+func (Inspect) GetLabel() string {
+	return "Inspect Local Library"
 }

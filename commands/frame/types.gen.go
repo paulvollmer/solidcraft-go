@@ -27,6 +27,16 @@ type Cope struct {
 	Tools []any `json:"tools"`
 }
 
+// GetID returns the command id "frame.cope".
+func (Cope) GetID() string {
+	return "frame.cope"
+}
+
+// GetLabel returns the command label "Cope Round Tube".
+func (Cope) GetLabel() string {
+	return "Cope Round Tube"
+}
+
 // EndCap is the input for "frame.end_cap".
 type EndCap struct {
 	// The new body's name.
@@ -47,6 +57,16 @@ type EndCap struct {
 	// The inset as a share of the thickness (give this or `offset`; neither: flush with the outside of the profile).
 	Ratio     any `json:"ratio,omitempty"`
 	Thickness any `json:"thickness"`
+}
+
+// GetID returns the command id "frame.end_cap".
+func (EndCap) GetID() string {
+	return "frame.end_cap"
+}
+
+// GetLabel returns the command label "End Cap".
+func (EndCap) GetLabel() string {
+	return "End Cap"
 }
 
 // EndPlate is the input for "frame.end_plate".
@@ -76,9 +96,29 @@ type EndPlate struct {
 	Slot any `json:"slot,omitempty"`
 }
 
+// GetID returns the command id "frame.end_plate".
+func (EndPlate) GetID() string {
+	return "frame.end_plate"
+}
+
+// GetLabel returns the command label "Endplate Connector".
+func (EndPlate) GetLabel() string {
+	return "Endplate Connector"
+}
+
 // EndPlateInspect is the input for "frame.end_plate.inspect".
 type EndPlateInspect struct {
 	Feature any `json:"feature"`
+}
+
+// GetID returns the command id "frame.end_plate.inspect".
+func (EndPlateInspect) GetID() string {
+	return "frame.end_plate.inspect"
+}
+
+// GetLabel returns the command label "Inspect Endplate Connector".
+func (EndPlateInspect) GetLabel() string {
+	return "Inspect Endplate Connector"
 }
 
 // ExportCopeDxfEnd is the value of "end" for "frame.export_cope_dxf".
@@ -100,6 +140,16 @@ type ExportCopeDxf struct {
 	Seam any `json:"seam,omitempty"`
 	// Millimetres, independent of the design's display units: 0.001..1, default 0.01.
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "frame.export_cope_dxf".
+func (ExportCopeDxf) GetID() string {
+	return "frame.export_cope_dxf"
+}
+
+// GetLabel returns the command label "Export Cope Template as DXF".
+func (ExportCopeDxf) GetLabel() string {
+	return "Export Cope Template as DXF"
 }
 
 // GussetPlacement is the value of "placement" for "frame.gusset".
@@ -130,6 +180,16 @@ type Gusset struct {
 	// Exactly two ordered, planar support faces in world coordinates.
 	Supports  []any `json:"supports"`
 	Thickness any   `json:"thickness"`
+}
+
+// GetID returns the command id "frame.gusset".
+func (Gusset) GetID() string {
+	return "frame.gusset"
+}
+
+// GetLabel returns the command label "Gusset".
+func (Gusset) GetLabel() string {
+	return "Gusset"
 }
 
 // MemberAnchor is the value of "anchor" for "frame.member".
@@ -227,6 +287,16 @@ type Member struct {
 	Up MemberUp `json:"up,omitempty"`
 }
 
+// GetID returns the command id "frame.member".
+func (Member) GetID() string {
+	return "frame.member"
+}
+
+// GetLabel returns the command label "Frame Member".
+func (Member) GetLabel() string {
+	return "Frame Member"
+}
+
 // MultiTrimKind is the value of "kind" for "frame.multi_trim".
 type MultiTrimKind string
 
@@ -251,6 +321,16 @@ type MultiTrim struct {
 	Members []any `json:"members"`
 	// Take the override of these members away (the corner goes back to the frame's own rules); no `kind`, `flip` or `gap` with it.
 	Remove bool `json:"remove,omitempty"`
+}
+
+// GetID returns the command id "frame.multi_trim".
+func (MultiTrim) GetID() string {
+	return "frame.multi_trim"
+}
+
+// GetLabel returns the command label "Multi-Trim Corner".
+func (MultiTrim) GetLabel() string {
+	return "Multi-Trim Corner"
 }
 
 // PlateShape is the value of "shape" for "frame.plate".
@@ -301,6 +381,16 @@ type Plate struct {
 	YOffset any `json:"y_offset,omitempty"`
 }
 
+// GetID returns the command id "frame.plate".
+func (Plate) GetID() string {
+	return "frame.plate"
+}
+
+// GetLabel returns the command label "Mounting Plate".
+func (Plate) GetLabel() string {
+	return "Mounting Plate"
+}
+
 // ProfileInsertAnchor is the value of "anchor" for "frame.profile.insert".
 type ProfileInsertAnchor string
 
@@ -334,6 +424,16 @@ type ProfileInsert struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "frame.profile.insert".
+func (ProfileInsert) GetID() string {
+	return "frame.profile.insert"
+}
+
+// GetLabel returns the command label "Insert Profile".
+func (ProfileInsert) GetLabel() string {
+	return "Insert Profile"
+}
+
 // ProfileListFamily is the value of "family" for "frame.profile.list".
 type ProfileListFamily string
 
@@ -352,6 +452,16 @@ type ProfileList struct {
 	Family ProfileListFamily `json:"family,omitempty"`
 }
 
+// GetID returns the command id "frame.profile.list".
+func (ProfileList) GetID() string {
+	return "frame.profile.list"
+}
+
+// GetLabel returns the command label "Profile Library".
+func (ProfileList) GetLabel() string {
+	return "Profile Library"
+}
+
 // ProfileProperties is the input for "frame.profile.properties".
 type ProfileProperties struct {
 	// The material's density, which adds `mass_per_m`. Default: none, and no `mass_per_m`.
@@ -360,10 +470,30 @@ type ProfileProperties struct {
 	Profile any `json:"profile"`
 }
 
+// GetID returns the command id "frame.profile.properties".
+func (ProfileProperties) GetID() string {
+	return "frame.profile.properties"
+}
+
+// GetLabel returns the command label "Profile Properties".
+func (ProfileProperties) GetLabel() string {
+	return "Profile Properties"
+}
+
 // RemoveMember is the input for "frame.remove_member".
 type RemoveMember struct {
 	// The tubes to take out.
 	Members []any `json:"members"`
+}
+
+// GetID returns the command id "frame.remove_member".
+func (RemoveMember) GetID() string {
+	return "frame.remove_member"
+}
+
+// GetLabel returns the command label "Remove Tube".
+func (RemoveMember) GetLabel() string {
+	return "Remove Tube"
 }
 
 // RotateMember is the input for "frame.rotate_member".
@@ -382,6 +512,16 @@ type RotateMember struct {
 	ParallelTo any `json:"parallel_to,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "frame.rotate_member".
+func (RotateMember) GetID() string {
+	return "frame.rotate_member"
+}
+
+// GetLabel returns the command label "Rotate Member".
+func (RotateMember) GetLabel() string {
+	return "Rotate Member"
 }
 
 // TrimEnd is the value of "end" for "frame.trim".
@@ -411,4 +551,14 @@ type Trim struct {
 	Participants any `json:"participants,omitempty"`
 	// One or more member sides, {plane} picks, persisted {plane_ref} attachments, {point}, {line} or {surface} references, or {body} names.
 	To any `json:"to"`
+}
+
+// GetID returns the command id "frame.trim".
+func (Trim) GetID() string {
+	return "frame.trim"
+}
+
+// GetLabel returns the command label "Trim/Extend".
+func (Trim) GetLabel() string {
+	return "Trim/Extend"
 }

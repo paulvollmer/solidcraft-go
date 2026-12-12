@@ -12,14 +12,44 @@ type Create struct {
 	Scale any `json:"scale,omitempty"`
 }
 
+// GetID returns the command id "explode.create".
+func (Create) GetID() string {
+	return "explode.create"
+}
+
+// GetLabel returns the command label "Exploded View".
+func (Create) GetLabel() string {
+	return "Exploded View"
+}
+
 // Delete is the input for "explode.delete".
 type Delete struct {
 	// The view to delete, by id (a number) or name.
 	View any `json:"view"`
 }
 
+// GetID returns the command id "explode.delete".
+func (Delete) GetID() string {
+	return "explode.delete"
+}
+
+// GetLabel returns the command label "Delete Exploded View".
+func (Delete) GetLabel() string {
+	return "Delete Exploded View"
+}
+
 // Show is the input for "explode.show".
 type Show struct {
 	// The view to show, by id (a number) or name. Default: none, which shows the assembled placement; `null` and the text `none` (in any case) mean the same.
 	View any `json:"view,omitempty"`
+}
+
+// GetID returns the command id "explode.show".
+func (Show) GetID() string {
+	return "explode.show"
+}
+
+// GetLabel returns the command label "Show Exploded View".
+func (Show) GetLabel() string {
+	return "Show Exploded View"
 }

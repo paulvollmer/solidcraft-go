@@ -8,6 +8,16 @@ type Check struct {
 	Generator string `json:"generator"`
 }
 
+// GetID returns the command id "generator.check".
+func (Check) GetID() string {
+	return "generator.check"
+}
+
+// GetLabel returns the command label "Check Generator".
+func (Check) GetLabel() string {
+	return "Check Generator"
+}
+
 // Code is the input for "generator.code".
 type Code struct {
 	// The generator: an installed package's id, or the path of its folder.
@@ -16,6 +26,16 @@ type Code struct {
 	Parameters map[string]any `json:"parameters"`
 	// Print with this template (its pattern as written); default: the first that can say them.
 	Template string `json:"template,omitempty"`
+}
+
+// GetID returns the command id "generator.code".
+func (Code) GetID() string {
+	return "generator.code"
+}
+
+// GetLabel returns the command label "Print Ordering Code".
+func (Code) GetLabel() string {
+	return "Print Ordering Code"
 }
 
 // Insert is the input for "generator.insert".
@@ -32,6 +52,16 @@ type Insert struct {
 	Placement map[string]any `json:"placement,omitempty"`
 }
 
+// GetID returns the command id "generator.insert".
+func (Insert) GetID() string {
+	return "generator.insert"
+}
+
+// GetLabel returns the command label "Insert Part From Ordering Code".
+func (Insert) GetLabel() string {
+	return "Insert Part From Ordering Code"
+}
+
 // Parse is the input for "generator.parse".
 type Parse struct {
 	// The ordering code, at most 128 characters. Case and separators are ignored.
@@ -42,6 +72,16 @@ type Parse struct {
 	Options map[string]any `json:"options,omitempty"`
 }
 
+// GetID returns the command id "generator.parse".
+func (Parse) GetID() string {
+	return "generator.parse"
+}
+
+// GetLabel returns the command label "Read Ordering Code".
+func (Parse) GetLabel() string {
+	return "Read Ordering Code"
+}
+
 // Template is the input for "generator.template".
 type Template struct {
 	// A code to read. Give this or `parameters`.
@@ -50,4 +90,14 @@ type Template struct {
 	Parameters map[string]any `json:"parameters,omitempty"`
 	// The template, at most 256 characters.
 	Template string `json:"template"`
+}
+
+// GetID returns the command id "generator.template".
+func (Template) GetID() string {
+	return "generator.template"
+}
+
+// GetLabel returns the command label "Try Code Template".
+func (Template) GetLabel() string {
+	return "Try Code Template"
 }

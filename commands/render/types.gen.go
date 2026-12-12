@@ -8,10 +8,30 @@ type Batch struct {
 	Request map[string]any `json:"request,omitempty"`
 }
 
+// GetID returns the command id "render.batch".
+func (Batch) GetID() string {
+	return "render.batch"
+}
+
+// GetLabel returns the command label "Render All Shots".
+func (Batch) GetLabel() string {
+	return "Render All Shots"
+}
+
 // CameraFit is the input for "render.camera.fit".
 type CameraFit struct {
 	// The picture's width over its height: 0.000001 to 1000000. Default: 1.
 	Aspect any `json:"aspect,omitempty"`
+}
+
+// GetID returns the command id "render.camera.fit".
+func (CameraFit) GetID() string {
+	return "render.camera.fit"
+}
+
+// GetLabel returns the command label "Frame Render Subject".
+func (CameraFit) GetLabel() string {
+	return "Frame Render Subject"
 }
 
 // CameraSet is the input for "render.camera.set".
@@ -20,10 +40,30 @@ type CameraSet struct {
 	Camera map[string]any `json:"camera"`
 }
 
+// GetID returns the command id "render.camera.set".
+func (CameraSet) GetID() string {
+	return "render.camera.set"
+}
+
+// GetLabel returns the command label "Set Render Camera".
+func (CameraSet) GetLabel() string {
+	return "Set Render Camera"
+}
+
 // Cancel is the input for "render.cancel".
 type Cancel struct {
 	// The job to cancel. Without it, or with `null`: the shot queue's job, and its waiting shots are dropped. A job that has already finished is left as it is.
 	Job map[string]any `json:"job,omitempty"`
+}
+
+// GetID returns the command id "render.cancel".
+func (Cancel) GetID() string {
+	return "render.cancel"
+}
+
+// GetLabel returns the command label "Cancel Render".
+func (Cancel) GetLabel() string {
+	return "Cancel Render"
 }
 
 // CoatBind is the input for "render.coat.bind".
@@ -38,6 +78,16 @@ type CoatBind struct {
 	Set any `json:"set,omitempty"`
 }
 
+// GetID returns the command id "render.coat.bind".
+func (CoatBind) GetID() string {
+	return "render.coat.bind"
+}
+
+// GetLabel returns the command label "Save Clear Coat".
+func (CoatBind) GetLabel() string {
+	return "Save Clear Coat"
+}
+
 // CoatUnbind is the input for "render.coat.unbind".
 type CoatUnbind struct {
 	ExpectedRevision *int   `json:"expected_revision"`
@@ -46,10 +96,30 @@ type CoatUnbind struct {
 	Target map[string]any `json:"target"`
 }
 
+// GetID returns the command id "render.coat.unbind".
+func (CoatUnbind) GetID() string {
+	return "render.coat.unbind"
+}
+
+// GetLabel returns the command label "Remove Clear Coat".
+func (CoatUnbind) GetLabel() string {
+	return "Remove Clear Coat"
+}
+
 // CompareDivider is the input for "render.compare.divider".
 type CompareDivider struct {
 	// Finite fraction of the canvas width, clamped to 0.05..0.95.
 	Position any `json:"position"`
+}
+
+// GetID returns the command id "render.compare.divider".
+func (CompareDivider) GetID() string {
+	return "render.compare.divider"
+}
+
+// GetLabel returns the command label "Move Render Comparison Divider".
+func (CompareDivider) GetLabel() string {
+	return "Move Render Comparison Divider"
 }
 
 // EnvironmentSet is the input for "render.environment.set".
@@ -61,6 +131,16 @@ type EnvironmentSet struct {
 	RotationDeg any `json:"rotation_deg,omitempty"`
 	// Complete numerical draft, validated before applying the requested edit.
 	Set any `json:"set,omitempty"`
+}
+
+// GetID returns the command id "render.environment.set".
+func (EnvironmentSet) GetID() string {
+	return "render.environment.set"
+}
+
+// GetLabel returns the command label "Set Render Environment".
+func (EnvironmentSet) GetLabel() string {
+	return "Set Render Environment"
 }
 
 // ExportFormat is the value of "format" for "render.export".
@@ -84,10 +164,30 @@ type Export struct {
 	Path string `json:"path"`
 }
 
+// GetID returns the command id "render.export".
+func (Export) GetID() string {
+	return "render.export"
+}
+
+// GetLabel returns the command label "Export Render Image".
+func (Export) GetLabel() string {
+	return "Export Render Image"
+}
+
 // HdrInspect is the input for "render.hdr.inspect".
 type HdrInspect struct {
 	// The HDR file, in a folder the session may read: 1 to 4096 bytes, without control characters. At most 16 MiB.
 	Path string `json:"path"`
+}
+
+// GetID returns the command id "render.hdr.inspect".
+func (HdrInspect) GetID() string {
+	return "render.hdr.inspect"
+}
+
+// GetLabel returns the command label "Inspect HDR Source".
+func (HdrInspect) GetLabel() string {
+	return "Inspect HDR Source"
 }
 
 // LibraryAppearanceApplyVariant is the value of "variant" for "render.library.appearance.apply".
@@ -105,6 +205,16 @@ type LibraryAppearanceApply struct {
 	ID string `json:"id"`
 	// Always `uniform_opaque`: the original scalar look as one opaque colour.
 	Variant LibraryAppearanceApplyVariant `json:"variant"`
+}
+
+// GetID returns the command id "render.library.appearance.apply".
+func (LibraryAppearanceApply) GetID() string {
+	return "render.library.appearance.apply"
+}
+
+// GetLabel returns the command label "Apply Library Opaque Appearance".
+func (LibraryAppearanceApply) GetLabel() string {
+	return "Apply Library Opaque Appearance"
 }
 
 // LibraryDescribeKind is the value of "kind" for "render.library.describe".
@@ -135,6 +245,16 @@ type LibraryDescribe struct {
 	Kind LibraryDescribeKind `json:"kind"`
 }
 
+// GetID returns the command id "render.library.describe".
+func (LibraryDescribe) GetID() string {
+	return "render.library.describe"
+}
+
+// GetLabel returns the command label "Inspect Render Library Resource".
+func (LibraryDescribe) GetLabel() string {
+	return "Inspect Render Library Resource"
+}
+
 // LibraryEnvironmentApply is the input for "render.library.environment.apply".
 type LibraryEnvironmentApply struct {
 	// The HDR, as `render.library.list` gives its id (`HDR-…`).
@@ -151,6 +271,16 @@ type LibraryEnvironmentApply struct {
 	Samples *int `json:"samples,omitempty"`
 	// Changes to the setup before the HDR is added, as `render.settings.set` takes them: an object of at most 15 of the setup's fields. The setup must render with the CPU raytracer or the GPU path tracer. Default: none.
 	Set map[string]any `json:"set,omitempty"`
+}
+
+// GetID returns the command id "render.library.environment.apply".
+func (LibraryEnvironmentApply) GetID() string {
+	return "render.library.environment.apply"
+}
+
+// GetLabel returns the command label "Apply Built-in HDR Environment".
+func (LibraryEnvironmentApply) GetLabel() string {
+	return "Apply Built-in HDR Environment"
 }
 
 // LibraryListAvailability is the value of "availability" for "render.library.list".
@@ -197,6 +327,16 @@ type LibraryList struct {
 	Query string `json:"query,omitempty"`
 }
 
+// GetID returns the command id "render.library.list".
+func (LibraryList) GetID() string {
+	return "render.library.list"
+}
+
+// GetLabel returns the command label "Browse Render Library".
+func (LibraryList) GetLabel() string {
+	return "Browse Render Library"
+}
+
 // LibraryPhysicalPrepare is the input for "render.library.physical.prepare".
 type LibraryPhysicalPrepare struct {
 	// Must be true: the profile is a reference to review, not a grade to rely on.
@@ -207,10 +347,30 @@ type LibraryPhysicalPrepare struct {
 	Name string `json:"name"`
 }
 
+// GetID returns the command id "render.library.physical.prepare".
+func (LibraryPhysicalPrepare) GetID() string {
+	return "render.library.physical.prepare"
+}
+
+// GetLabel returns the command label "Prepare Physical Reference".
+func (LibraryPhysicalPrepare) GetLabel() string {
+	return "Prepare Physical Reference"
+}
+
 // LibraryPreview is the input for "render.library.preview".
 type LibraryPreview struct {
 	// The exact surface or HDR id (`SURF-…` or `HDR-…`) from `render.library.list`.
 	ID string `json:"id"`
+}
+
+// GetID returns the command id "render.library.preview".
+func (LibraryPreview) GetID() string {
+	return "render.library.preview"
+}
+
+// GetLabel returns the command label "Inspect Render Library Source".
+func (LibraryPreview) GetLabel() string {
+	return "Inspect Render Library Source"
 }
 
 // LibraryStudioApply is the input for "render.library.studio.apply".
@@ -229,6 +389,16 @@ type LibraryStudioApply struct {
 	Rig map[string]any `json:"rig"`
 	// Changes to the setup before the rig is added, as `render.settings.set` takes them: an object of at most 15 of the setup's fields. The setup must render with the CPU raytracer or the GPU path tracer. Default: none.
 	Set map[string]any `json:"set,omitempty"`
+}
+
+// GetID returns the command id "render.library.studio.apply".
+func (LibraryStudioApply) GetID() string {
+	return "render.library.studio.apply"
+}
+
+// GetLabel returns the command label "Apply Authored Studio Lights".
+func (LibraryStudioApply) GetLabel() string {
+	return "Apply Authored Studio Lights"
 }
 
 // LibraryStudioPrepareVariant is the value of "variant" for "render.library.studio.prepare".
@@ -257,6 +427,16 @@ type LibraryStudioPrepare struct {
 	Variant LibraryStudioPrepareVariant `json:"variant"`
 }
 
+// GetID returns the command id "render.library.studio.prepare".
+func (LibraryStudioPrepare) GetID() string {
+	return "render.library.studio.prepare"
+}
+
+// GetLabel returns the command label "Prepare Authored Studio Lights".
+func (LibraryStudioPrepare) GetLabel() string {
+	return "Prepare Authored Studio Lights"
+}
+
 // LibrarySurfaceBind is the input for "render.library.surface.bind".
 type LibrarySurfaceBind struct {
 	// The render setup, saved or new.
@@ -267,6 +447,16 @@ type LibrarySurfaceBind struct {
 	Set map[string]any `json:"set,omitempty"`
 	// The library surface and where it goes on the body, as `render.library.surface.prepare` takes it.
 	Surface map[string]any `json:"surface"`
+}
+
+// GetID returns the command id "render.library.surface.bind".
+func (LibrarySurfaceBind) GetID() string {
+	return "render.library.surface.bind"
+}
+
+// GetLabel returns the command label "Save Surface Binding".
+func (LibrarySurfaceBind) GetLabel() string {
+	return "Save Surface Binding"
 }
 
 // LibrarySurfacePrepare is the input for "render.library.surface.prepare".
@@ -287,6 +477,16 @@ type LibrarySurfacePrepare struct {
 	Scale any `json:"scale,omitempty"`
 }
 
+// GetID returns the command id "render.library.surface.prepare".
+func (LibrarySurfacePrepare) GetID() string {
+	return "render.library.surface.prepare"
+}
+
+// GetLabel returns the command label "Prepare Authored Surface Maps".
+func (LibrarySurfacePrepare) GetLabel() string {
+	return "Prepare Authored Surface Maps"
+}
+
 // LibrarySurfaceUnbind is the input for "render.library.surface.unbind".
 type LibrarySurfaceUnbind struct {
 	// The render setup.
@@ -295,6 +495,16 @@ type LibrarySurfaceUnbind struct {
 	Set map[string]any `json:"set,omitempty"`
 	// A body, by the identity a render setup keeps for it, as the setup's `surfaces` or `optics` list gives it. A component and its occurrence path are both 0 and empty for a body outside components.
 	Target map[string]any `json:"target"`
+}
+
+// GetID returns the command id "render.library.surface.unbind".
+func (LibrarySurfaceUnbind) GetID() string {
+	return "render.library.surface.unbind"
+}
+
+// GetLabel returns the command label "Remove Surface Binding".
+func (LibrarySurfaceUnbind) GetLabel() string {
+	return "Remove Surface Binding"
 }
 
 // LibraryTargets is the input for "render.library.targets".
@@ -307,6 +517,16 @@ type LibraryTargets struct {
 	Query string `json:"query,omitempty"`
 }
 
+// GetID returns the command id "render.library.targets".
+func (LibraryTargets) GetID() string {
+	return "render.library.targets"
+}
+
+// GetLabel returns the command label "Find Render Library Targets".
+func (LibraryTargets) GetLabel() string {
+	return "Find Render Library Targets"
+}
+
 // LightsAdd is the input for "render.lights.add".
 type LightsAdd struct {
 	ExpectedRevision *int           `json:"expected_revision,omitempty"`
@@ -315,6 +535,16 @@ type LightsAdd struct {
 	Set              map[string]any `json:"set,omitempty"`
 	// Complete unsaved setup, used as the edit's starting point without losing other controls.
 	Settings map[string]any `json:"settings,omitempty"`
+}
+
+// GetID returns the command id "render.lights.add".
+func (LightsAdd) GetID() string {
+	return "render.lights.add"
+}
+
+// GetLabel returns the command label "Add Light".
+func (LightsAdd) GetLabel() string {
+	return "Add Light"
 }
 
 // LightsDuplicate is the input for "render.lights.duplicate".
@@ -327,6 +557,16 @@ type LightsDuplicate struct {
 	Settings map[string]any `json:"settings,omitempty"`
 }
 
+// GetID returns the command id "render.lights.duplicate".
+func (LightsDuplicate) GetID() string {
+	return "render.lights.duplicate"
+}
+
+// GetLabel returns the command label "Duplicate Render Light".
+func (LightsDuplicate) GetLabel() string {
+	return "Duplicate Render Light"
+}
+
 // LightsList is the input for "render.lights.list".
 type LightsList struct {
 	// Complete RenderSetup snapshot, including an optional typed job. Never saved or applied.
@@ -335,10 +575,30 @@ type LightsList struct {
 	Setup string `json:"setup,omitempty"`
 }
 
+// GetID returns the command id "render.lights.list".
+func (LightsList) GetID() string {
+	return "render.lights.list"
+}
+
+// GetLabel returns the command label "List Render Lights".
+func (LightsList) GetLabel() string {
+	return "List Render Lights"
+}
+
 // LightsMute is the input for "render.lights.mute".
 type LightsMute struct {
 	ID   string `json:"id"`
 	Mute bool   `json:"mute"`
+}
+
+// GetID returns the command id "render.lights.mute".
+func (LightsMute) GetID() string {
+	return "render.lights.mute"
+}
+
+// GetLabel returns the command label "Mute Light".
+func (LightsMute) GetLabel() string {
+	return "Mute Light"
 }
 
 // LightsRemove is the input for "render.lights.remove".
@@ -351,6 +611,16 @@ type LightsRemove struct {
 	Settings map[string]any `json:"settings,omitempty"`
 }
 
+// GetID returns the command id "render.lights.remove".
+func (LightsRemove) GetID() string {
+	return "render.lights.remove"
+}
+
+// GetLabel returns the command label "Remove Render Light".
+func (LightsRemove) GetLabel() string {
+	return "Remove Render Light"
+}
+
 // LightsSet is the input for "render.lights.set".
 type LightsSet struct {
 	ExpectedRevision *int           `json:"expected_revision,omitempty"`
@@ -361,10 +631,30 @@ type LightsSet struct {
 	Settings map[string]any `json:"settings,omitempty"`
 }
 
+// GetID returns the command id "render.lights.set".
+func (LightsSet) GetID() string {
+	return "render.lights.set"
+}
+
+// GetLabel returns the command label "Set Render Light".
+func (LightsSet) GetLabel() string {
+	return "Set Render Light"
+}
+
 // LightsSolo is the input for "render.lights.solo".
 type LightsSolo struct {
 	ID   string `json:"id,omitempty"`
 	Solo bool   `json:"solo"`
+}
+
+// GetID returns the command id "render.lights.solo".
+func (LightsSolo) GetID() string {
+	return "render.lights.solo"
+}
+
+// GetLabel returns the command label "Solo Light".
+func (LightsSolo) GetLabel() string {
+	return "Solo Light"
 }
 
 // OpticsBind is the input for "render.optics.bind".
@@ -385,6 +675,16 @@ type OpticsBind struct {
 	Set map[string]any `json:"set,omitempty"`
 }
 
+// GetID returns the command id "render.optics.bind".
+func (OpticsBind) GetID() string {
+	return "render.optics.bind"
+}
+
+// GetLabel returns the command label "Save Optical Binding".
+func (OpticsBind) GetLabel() string {
+	return "Save Optical Binding"
+}
+
 // OpticsUnbind is the input for "render.optics.unbind".
 type OpticsUnbind struct {
 	// The design's revision when the caller last read it, as `document.inspect` gives it. If the design changed since, the call is refused: read it again and retry.
@@ -395,6 +695,16 @@ type OpticsUnbind struct {
 	Target map[string]any `json:"target"`
 }
 
+// GetID returns the command id "render.optics.unbind".
+func (OpticsUnbind) GetID() string {
+	return "render.optics.unbind"
+}
+
+// GetLabel returns the command label "Remove Optical Binding".
+func (OpticsUnbind) GetLabel() string {
+	return "Remove Optical Binding"
+}
+
 // OutputSize is the input for "render.output.size".
 type OutputSize struct {
 	// The size was typed rather than chosen from the listed sizes. Default: false; an answer leaves the key out unless it is true.
@@ -403,6 +713,16 @@ type OutputSize struct {
 	Height *int `json:"height"`
 	// Output width in pixels, 1..16384. The UI separately limits new choices to 8192 per side and 33554432 output pixels; the command itself accepts the wider range.
 	Width *int `json:"width"`
+}
+
+// GetID returns the command id "render.output.size".
+func (OutputSize) GetID() string {
+	return "render.output.size"
+}
+
+// GetLabel returns the command label "Set Render Output Size".
+func (OutputSize) GetLabel() string {
+	return "Set Render Output Size"
 }
 
 // PreflightExperimentalExecutor is the value of "experimental_executor" for "render.preflight".
@@ -500,10 +820,30 @@ type Preflight struct {
 	Volume map[string]any `json:"volume,omitempty"`
 }
 
+// GetID returns the command id "render.preflight".
+func (Preflight) GetID() string {
+	return "render.preflight"
+}
+
+// GetLabel returns the command label "Check Render Request".
+func (Preflight) GetLabel() string {
+	return "Check Render Request"
+}
+
 // PreflightCopy is the input for "render.preflight.copy".
 type PreflightCopy struct {
 	// Report text, bounded to 65536 UTF-8 bytes by the command handler.
 	Text string `json:"text"`
+}
+
+// GetID returns the command id "render.preflight.copy".
+func (PreflightCopy) GetID() string {
+	return "render.preflight.copy"
+}
+
+// GetLabel returns the command label "Copy Render Check Report".
+func (PreflightCopy) GetLabel() string {
+	return "Copy Render Check Report"
 }
 
 // PresetApply is the input for "render.preset.apply".
@@ -522,6 +862,16 @@ type PresetApply struct {
 	Set map[string]any `json:"set,omitempty"`
 }
 
+// GetID returns the command id "render.preset.apply".
+func (PresetApply) GetID() string {
+	return "render.preset.apply"
+}
+
+// GetLabel returns the command label "Apply Native Studio".
+func (PresetApply) GetLabel() string {
+	return "Apply Native Studio"
+}
+
 // PresetResolve is the input for "render.preset.resolve".
 type PresetResolve struct {
 	// The design's revision when the caller resolved the studio, as `render.preset.resolve` gives it. If the design changed since, the call is refused: resolve it again. Apply needs it; resolve takes it to check the same way. Default: no check.
@@ -536,6 +886,16 @@ type PresetResolve struct {
 	ReplaceStage bool `json:"replace_stage,omitempty"`
 	// Changes to the setup before the studio is fitted, as `render.settings.set` takes them: at most 15 of the setup's fields. The setup they make must render with the CPU or GPU path tracer. Default: none.
 	Set map[string]any `json:"set,omitempty"`
+}
+
+// GetID returns the command id "render.preset.resolve".
+func (PresetResolve) GetID() string {
+	return "render.preset.resolve"
+}
+
+// GetLabel returns the command label "Review Native Studio".
+func (PresetResolve) GetLabel() string {
+	return "Review Native Studio"
 }
 
 // QualityPrepareVariant is the value of "variant" for "render.quality.prepare".
@@ -558,10 +918,30 @@ type QualityPrepare struct {
 	Variant QualityPrepareVariant `json:"variant"`
 }
 
+// GetID returns the command id "render.quality.prepare".
+func (QualityPrepare) GetID() string {
+	return "render.quality.prepare"
+}
+
+// GetLabel returns the command label "Review Fixed Sampling Budget".
+func (QualityPrepare) GetLabel() string {
+	return "Review Fixed Sampling Budget"
+}
+
 // ResultCopy is the input for "render.result.copy".
 type ResultCopy struct {
 	// The finished job whose image to copy. Without it, or with `null`: the selected result. The image may be at most 4096 pixels a side and 4194304 pixels in all.
 	Job map[string]any `json:"job,omitempty"`
+}
+
+// GetID returns the command id "render.result.copy".
+func (ResultCopy) GetID() string {
+	return "render.result.copy"
+}
+
+// GetLabel returns the command label "Copy Render Image".
+func (ResultCopy) GetLabel() string {
+	return "Copy Render Image"
 }
 
 // ResultDiscard is the input for "render.result.discard".
@@ -570,10 +950,30 @@ type ResultDiscard struct {
 	Index *int `json:"index"`
 }
 
+// GetID returns the command id "render.result.discard".
+func (ResultDiscard) GetID() string {
+	return "render.result.discard"
+}
+
+// GetLabel returns the command label "Discard Render Result".
+func (ResultDiscard) GetLabel() string {
+	return "Discard Render Result"
+}
+
 // ResultPin is the input for "render.result.pin".
 type ResultPin struct {
 	// The finished job to select among the eight results kept (the oldest is dropped first). Without it: the result already selected. `null` clears the selection.
 	Job map[string]any `json:"job,omitempty"`
+}
+
+// GetID returns the command id "render.result.pin".
+func (ResultPin) GetID() string {
+	return "render.result.pin"
+}
+
+// GetLabel returns the command label "Retain Displayed Render Result".
+func (ResultPin) GetLabel() string {
+	return "Retain Displayed Render Result"
 }
 
 // ResultRegrade is the input for "render.result.regrade".
@@ -583,10 +983,30 @@ type ResultRegrade struct {
 	Presentation map[string]any `json:"presentation"`
 }
 
+// GetID returns the command id "render.result.regrade".
+func (ResultRegrade) GetID() string {
+	return "render.result.regrade"
+}
+
+// GetLabel returns the command label "Regrade Linear Master".
+func (ResultRegrade) GetLabel() string {
+	return "Regrade Linear Master"
+}
+
 // ResultSelect is the input for "render.result.select".
 type ResultSelect struct {
 	// Zero-based index, oldest first. The result must still be retained.
 	Index *int `json:"index"`
+}
+
+// GetID returns the command id "render.result.select".
+func (ResultSelect) GetID() string {
+	return "render.result.select"
+}
+
+// GetLabel returns the command label "Select Render Result".
+func (ResultSelect) GetLabel() string {
+	return "Select Render Result"
 }
 
 // ResultView is the input for "render.result.view".
@@ -595,10 +1015,30 @@ type ResultView struct {
 	View any `json:"view"`
 }
 
+// GetID returns the command id "render.result.view".
+func (ResultView) GetID() string {
+	return "render.result.view"
+}
+
+// GetLabel returns the command label "View Render Image".
+func (ResultView) GetLabel() string {
+	return "View Render Image"
+}
+
 // SettingsApply is the input for "render.settings.apply".
 type SettingsApply struct {
 	// The saved render setup, by name: trimmed, at most 128 bytes, with no control characters.
 	Name string `json:"name"`
+}
+
+// GetID returns the command id "render.settings.apply".
+func (SettingsApply) GetID() string {
+	return "render.settings.apply"
+}
+
+// GetLabel returns the command label "Apply Render Camera".
+func (SettingsApply) GetLabel() string {
+	return "Apply Render Camera"
 }
 
 // SettingsCaptureHdr is the input for "render.settings.capture_hdr".
@@ -621,10 +1061,30 @@ type SettingsCaptureHdr struct {
 	Set map[string]any `json:"set"`
 }
 
+// GetID returns the command id "render.settings.capture_hdr".
+func (SettingsCaptureHdr) GetID() string {
+	return "render.settings.capture_hdr"
+}
+
+// GetLabel returns the command label "Save Render Settings with HDR".
+func (SettingsCaptureHdr) GetLabel() string {
+	return "Save Render Settings with HDR"
+}
+
 // SettingsGet is the input for "render.settings.get".
 type SettingsGet struct {
 	// The saved setup, by name: trimmed, at most 128 bytes, with no control characters. Left out or `null`: every setup and the defaults.
 	Name string `json:"name,omitempty"`
+}
+
+// GetID returns the command id "render.settings.get".
+func (SettingsGet) GetID() string {
+	return "render.settings.get"
+}
+
+// GetLabel returns the command label "Render Settings".
+func (SettingsGet) GetLabel() string {
+	return "Render Settings"
 }
 
 // SettingsSet is the input for "render.settings.set".
@@ -633,6 +1093,16 @@ type SettingsSet struct {
 	Name string `json:"name"`
 	// The fields to change: at most 15 of the setup's fields, as `render.settings.get` gives them. `job`: `null` clears it, an object replaces it whole.
 	Set map[string]any `json:"set"`
+}
+
+// GetID returns the command id "render.settings.set".
+func (SettingsSet) GetID() string {
+	return "render.settings.set"
+}
+
+// GetLabel returns the command label "Save Render Settings".
+func (SettingsSet) GetLabel() string {
+	return "Save Render Settings"
 }
 
 // ShotDuplicate is the input for "render.shot.duplicate".
@@ -645,6 +1115,16 @@ type ShotDuplicate struct {
 	NewName string `json:"new_name,omitempty"`
 }
 
+// GetID returns the command id "render.shot.duplicate".
+func (ShotDuplicate) GetID() string {
+	return "render.shot.duplicate"
+}
+
+// GetLabel returns the command label "Duplicate Render Shot".
+func (ShotDuplicate) GetLabel() string {
+	return "Duplicate Render Shot"
+}
+
 // ShotRemove is the input for "render.shot.remove".
 type ShotRemove struct {
 	// The design's revision when the caller last read it, as `document.inspect` gives it. If the design changed since, the call is refused: read it again and retry.
@@ -655,6 +1135,16 @@ type ShotRemove struct {
 	NewName string `json:"new_name,omitempty"`
 }
 
+// GetID returns the command id "render.shot.remove".
+func (ShotRemove) GetID() string {
+	return "render.shot.remove"
+}
+
+// GetLabel returns the command label "Remove Render Shot".
+func (ShotRemove) GetLabel() string {
+	return "Remove Render Shot"
+}
+
 // ShotRename is the input for "render.shot.rename".
 type ShotRename struct {
 	// The design's revision when the caller last read it, as `document.inspect` gives it. If the design changed since, the call is refused: read it again and retry.
@@ -663,6 +1153,16 @@ type ShotRename struct {
 	Name string `json:"name"`
 	// The name for the copy or the renamed shot: 1 to 128 bytes, without spaces at either end or control characters, and not in use. A name in use is refused, never replaced. Duplicate and rename need it; remove refuses it. A design holds at most 32 shots.
 	NewName string `json:"new_name,omitempty"`
+}
+
+// GetID returns the command id "render.shot.rename".
+func (ShotRename) GetID() string {
+	return "render.shot.rename"
+}
+
+// GetLabel returns the command label "Rename Render Shot".
+func (ShotRename) GetLabel() string {
+	return "Rename Render Shot"
 }
 
 // StageBackdrop is the input for "render.stage.backdrop".
@@ -680,12 +1180,32 @@ type StageBackdrop struct {
 	Set map[string]any `json:"set,omitempty"`
 }
 
+// GetID returns the command id "render.stage.backdrop".
+func (StageBackdrop) GetID() string {
+	return "render.stage.backdrop"
+}
+
+// GetLabel returns the command label "Save Physical Render Background".
+func (StageBackdrop) GetLabel() string {
+	return "Save Physical Render Background"
+}
+
 // StageClear is the input for "render.stage.clear".
 type StageClear struct {
 	// The render setup, saved or new.
 	Name string `json:"name"`
 	// Changes to the setup made with the removal, as `render.settings.set` takes them: an object of at most 13 setup fields. Default: none.
 	Set map[string]any `json:"set,omitempty"`
+}
+
+// GetID returns the command id "render.stage.clear".
+func (StageClear) GetID() string {
+	return "render.stage.clear"
+}
+
+// GetLabel returns the command label "Remove Render Stage".
+func (StageClear) GetLabel() string {
+	return "Remove Render Stage"
 }
 
 // StageGround is the input for "render.stage.ground".
@@ -702,6 +1222,16 @@ type StageGround struct {
 	ReplaceStage bool `json:"replace_stage,omitempty"`
 	// Changes to the setup before the ground is fitted, as `render.settings.set` takes them: an object of at most 13 setup fields. Default: none.
 	Set map[string]any `json:"set,omitempty"`
+}
+
+// GetID returns the command id "render.stage.ground".
+func (StageGround) GetID() string {
+	return "render.stage.ground"
+}
+
+// GetLabel returns the command label "Save Render Ground".
+func (StageGround) GetLabel() string {
+	return "Save Render Ground"
 }
 
 // StartExperimentalExecutor is the value of "experimental_executor" for "render.start".
@@ -799,10 +1329,30 @@ type Start struct {
 	Volume map[string]any `json:"volume,omitempty"`
 }
 
+// GetID returns the command id "render.start".
+func (Start) GetID() string {
+	return "render.start"
+}
+
+// GetLabel returns the command label "Render Image".
+func (Start) GetLabel() string {
+	return "Render Image"
+}
+
 // Status is the input for "render.status".
 type Status struct {
 	// The job to report. Without it, or with `null`, the reply has the shot queue only. Asking also moves a started shot queue (`render.batch`) on to its next shot when a job has finished; it never renders.
 	Job map[string]any `json:"job,omitempty"`
+}
+
+// GetID returns the command id "render.status".
+func (Status) GetID() string {
+	return "render.status"
+}
+
+// GetLabel returns the command label "Render Progress".
+func (Status) GetLabel() string {
+	return "Render Progress"
 }
 
 // SurfaceImport is the input for "render.surface.import".
@@ -819,7 +1369,27 @@ type SurfaceImport struct {
 	Set            any            `json:"set,omitempty"`
 }
 
+// GetID returns the command id "render.surface.import".
+func (SurfaceImport) GetID() string {
+	return "render.surface.import"
+}
+
+// GetLabel returns the command label "Import Surface Maps".
+func (SurfaceImport) GetLabel() string {
+	return "Import Surface Maps"
+}
+
 // TextureRemove is the input for "render.texture.remove".
 type TextureRemove struct {
 	Sha256 string `json:"sha256"`
+}
+
+// GetID returns the command id "render.texture.remove".
+func (TextureRemove) GetID() string {
+	return "render.texture.remove"
+}
+
+// GetLabel returns the command label "Remove Embedded Surface Image".
+func (TextureRemove) GetLabel() string {
+	return "Remove Embedded Surface Image"
 }

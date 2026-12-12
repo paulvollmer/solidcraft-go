@@ -8,10 +8,30 @@ type Begin struct {
 	Plane *int `json:"plane,omitempty"`
 }
 
+// GetID returns the command id "annotation.begin".
+func (Begin) GetID() string {
+	return "annotation.begin"
+}
+
+// GetLabel returns the command label "Annotate".
+func (Begin) GetLabel() string {
+	return "Annotate"
+}
+
 // Check is the input for "annotation.check".
 type Check struct {
 	// Only this component's annotations (default: every component's).
 	Component *int `json:"component,omitempty"`
+}
+
+// GetID returns the command id "annotation.check".
+func (Check) GetID() string {
+	return "annotation.check"
+}
+
+// GetLabel returns the command label "Check Annotations".
+func (Check) GetLabel() string {
+	return "Check Annotations"
 }
 
 // ChoicesCharacteristic is the value of "characteristic" for "annotation.choices".
@@ -49,6 +69,16 @@ type Choices struct {
 	Pick           ChoicesPick           `json:"pick"`
 }
 
+// GetID returns the command id "annotation.choices".
+func (Choices) GetID() string {
+	return "annotation.choices"
+}
+
+// GetLabel returns the command label "Annotation Choices".
+func (Choices) GetLabel() string {
+	return "Annotation Choices"
+}
+
 // DatumAdd is the input for "annotation.datum.add".
 type DatumAdd struct {
 	// The middle of the box's lower side, in mm on the plane.
@@ -60,9 +90,29 @@ type DatumAdd struct {
 	Plane   *int   `json:"plane"`
 }
 
+// GetID returns the command id "annotation.datum.add".
+func (DatumAdd) GetID() string {
+	return "annotation.datum.add"
+}
+
+// GetLabel returns the command label "Add Model Datum Feature".
+func (DatumAdd) GetLabel() string {
+	return "Add Model Datum Feature"
+}
+
 // DatumDelete is the input for "annotation.datum.delete".
 type DatumDelete struct {
 	Datum *int `json:"datum"`
+}
+
+// GetID returns the command id "annotation.datum.delete".
+func (DatumDelete) GetID() string {
+	return "annotation.datum.delete"
+}
+
+// GetLabel returns the command label "Delete Model Datum Feature".
+func (DatumDelete) GetLabel() string {
+	return "Delete Model Datum Feature"
 }
 
 // DatumEdit is the input for "annotation.datum.edit".
@@ -72,9 +122,29 @@ type DatumEdit struct {
 	Set    map[string]any `json:"set"`
 }
 
+// GetID returns the command id "annotation.datum.edit".
+func (DatumEdit) GetID() string {
+	return "annotation.datum.edit"
+}
+
+// GetLabel returns the command label "Edit Model Datum Feature".
+func (DatumEdit) GetLabel() string {
+	return "Edit Model Datum Feature"
+}
+
 // DatumInspect is the input for "annotation.datum.inspect".
 type DatumInspect struct {
 	Datum *int `json:"datum"`
+}
+
+// GetID returns the command id "annotation.datum.inspect".
+func (DatumInspect) GetID() string {
+	return "annotation.datum.inspect"
+}
+
+// GetLabel returns the command label "Inspect Model Datum Feature".
+func (DatumInspect) GetLabel() string {
+	return "Inspect Model Datum Feature"
 }
 
 // FrameAddCharacteristic is the value of "characteristic" for "annotation.frame.add".
@@ -116,9 +186,29 @@ type FrameAdd struct {
 	ToleranceMm       any `json:"tolerance_mm"`
 }
 
+// GetID returns the command id "annotation.frame.add".
+func (FrameAdd) GetID() string {
+	return "annotation.frame.add"
+}
+
+// GetLabel returns the command label "Add Model Feature Control Frame".
+func (FrameAdd) GetLabel() string {
+	return "Add Model Feature Control Frame"
+}
+
 // FrameDelete is the input for "annotation.frame.delete".
 type FrameDelete struct {
 	Frame *int `json:"frame"`
+}
+
+// GetID returns the command id "annotation.frame.delete".
+func (FrameDelete) GetID() string {
+	return "annotation.frame.delete"
+}
+
+// GetLabel returns the command label "Delete Model Feature Control Frame".
+func (FrameDelete) GetLabel() string {
+	return "Delete Model Feature Control Frame"
 }
 
 // FrameEdit is the input for "annotation.frame.edit".
@@ -128,9 +218,29 @@ type FrameEdit struct {
 	Set    map[string]any `json:"set"`
 }
 
+// GetID returns the command id "annotation.frame.edit".
+func (FrameEdit) GetID() string {
+	return "annotation.frame.edit"
+}
+
+// GetLabel returns the command label "Edit Model Feature Control Frame".
+func (FrameEdit) GetLabel() string {
+	return "Edit Model Feature Control Frame"
+}
+
 // FrameInspect is the input for "annotation.frame.inspect".
 type FrameInspect struct {
 	Frame *int `json:"frame"`
+}
+
+// GetID returns the command id "annotation.frame.inspect".
+func (FrameInspect) GetID() string {
+	return "annotation.frame.inspect"
+}
+
+// GetLabel returns the command label "Inspect Model Feature Control Frame".
+func (FrameInspect) GetLabel() string {
+	return "Inspect Model Feature Control Frame"
 }
 
 // ListKind is the value of "kind" for "annotation.list".
@@ -150,6 +260,16 @@ type List struct {
 	Plane *int     `json:"plane,omitempty"`
 }
 
+// GetID returns the command id "annotation.list".
+func (List) GetID() string {
+	return "annotation.list"
+}
+
+// GetLabel returns the command label "List Annotations".
+func (List) GetLabel() string {
+	return "List Annotations"
+}
+
 // PlaneAdd is the input for "annotation.plane.add".
 type PlaneAdd struct {
 	// The component it belongs to (default 0, the design's root).
@@ -161,9 +281,29 @@ type PlaneAdd struct {
 	On       any `json:"on"`
 }
 
+// GetID returns the command id "annotation.plane.add".
+func (PlaneAdd) GetID() string {
+	return "annotation.plane.add"
+}
+
+// GetLabel returns the command label "Add Annotation Plane".
+func (PlaneAdd) GetLabel() string {
+	return "Add Annotation Plane"
+}
+
 // PlaneDelete is the input for "annotation.plane.delete".
 type PlaneDelete struct {
 	Plane *int `json:"plane"`
+}
+
+// GetID returns the command id "annotation.plane.delete".
+func (PlaneDelete) GetID() string {
+	return "annotation.plane.delete"
+}
+
+// GetLabel returns the command label "Delete Annotation Plane".
+func (PlaneDelete) GetLabel() string {
+	return "Delete Annotation Plane"
 }
 
 // PlaneEdit is the input for "annotation.plane.edit".
@@ -172,10 +312,30 @@ type PlaneEdit struct {
 	Set   map[string]any `json:"set"`
 }
 
+// GetID returns the command id "annotation.plane.edit".
+func (PlaneEdit) GetID() string {
+	return "annotation.plane.edit"
+}
+
+// GetLabel returns the command label "Edit Annotation Plane".
+func (PlaneEdit) GetLabel() string {
+	return "Edit Annotation Plane"
+}
+
 // PlaneList is the input for "annotation.plane.list".
 type PlaneList struct {
 	// Only this component's planes.
 	Component *int `json:"component,omitempty"`
+}
+
+// GetID returns the command id "annotation.plane.list".
+func (PlaneList) GetID() string {
+	return "annotation.plane.list"
+}
+
+// GetLabel returns the command label "List Annotation Planes".
+func (PlaneList) GetLabel() string {
+	return "List Annotation Planes"
 }
 
 // StandardStandard is the value of "standard" for "annotation.standard".
@@ -190,4 +350,14 @@ const (
 type Standard struct {
 	Component *int             `json:"component,omitempty"`
 	Standard  StandardStandard `json:"standard"`
+}
+
+// GetID returns the command id "annotation.standard".
+func (Standard) GetID() string {
+	return "annotation.standard"
+}
+
+// GetLabel returns the command label "Set Annotation Standard".
+func (Standard) GetLabel() string {
+	return "Set Annotation Standard"
 }

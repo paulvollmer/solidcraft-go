@@ -8,6 +8,16 @@ type Check struct {
 	Path string `json:"path"`
 }
 
+// GetID returns the command id "plugin.check".
+func (Check) GetID() string {
+	return "plugin.check"
+}
+
+// GetLabel returns the command label "Check Plugin".
+func (Check) GetLabel() string {
+	return "Check Plugin"
+}
+
 // Edit is the input for "plugin.edit".
 type Edit struct {
 	Entry  string `json:"entry"`
@@ -15,10 +25,30 @@ type Edit struct {
 	Plugin string `json:"plugin"`
 }
 
+// GetID returns the command id "plugin.edit".
+func (Edit) GetID() string {
+	return "plugin.edit"
+}
+
+// GetLabel returns the command label "Edit Plugin Operation".
+func (Edit) GetLabel() string {
+	return "Edit Plugin Operation"
+}
+
 // Inspect is the input for "plugin.inspect".
 type Inspect struct {
 	// Package folder containing plugin.json and its component; subject to the caller's file scope.
 	Path string `json:"path"`
+}
+
+// GetID returns the command id "plugin.inspect".
+func (Inspect) GetID() string {
+	return "plugin.inspect"
+}
+
+// GetLabel returns the command label "Inspect Plugin".
+func (Inspect) GetLabel() string {
+	return "Inspect Plugin"
 }
 
 // Install is the input for "plugin.install".
@@ -41,9 +71,29 @@ type Install struct {
 	Url string `json:"url,omitempty"`
 }
 
+// GetID returns the command id "plugin.install".
+func (Install) GetID() string {
+	return "plugin.install"
+}
+
+// GetLabel returns the command label "Install Plugin".
+func (Install) GetLabel() string {
+	return "Install Plugin"
+}
+
 // Precompile is the input for "plugin.precompile".
 type Precompile struct {
 	Plugin string `json:"plugin"`
+}
+
+// GetID returns the command id "plugin.precompile".
+func (Precompile) GetID() string {
+	return "plugin.precompile"
+}
+
+// GetLabel returns the command label "Precompile Plugin".
+func (Precompile) GetLabel() string {
+	return "Precompile Plugin"
 }
 
 // Remove is the input for "plugin.remove".
@@ -53,9 +103,29 @@ type Remove struct {
 	RemoveUserData bool `json:"remove_user_data,omitempty"`
 }
 
+// GetID returns the command id "plugin.remove".
+func (Remove) GetID() string {
+	return "plugin.remove"
+}
+
+// GetLabel returns the command label "Remove Plugin".
+func (Remove) GetLabel() string {
+	return "Remove Plugin"
+}
+
 // Revoke is the input for "plugin.revoke".
 type Revoke struct {
 	ID string `json:"id"`
+}
+
+// GetID returns the command id "plugin.revoke".
+func (Revoke) GetID() string {
+	return "plugin.revoke"
+}
+
+// GetLabel returns the command label "Revoke Plugin Approvals".
+func (Revoke) GetLabel() string {
+	return "Revoke Plugin Approvals"
 }
 
 // Run is the input for "plugin.run".
@@ -77,6 +147,16 @@ type Run struct {
 	UiEvent map[string]any `json:"ui_event,omitempty"`
 }
 
+// GetID returns the command id "plugin.run".
+func (Run) GetID() string {
+	return "plugin.run"
+}
+
+// GetLabel returns the command label "Run Plugin".
+func (Run) GetLabel() string {
+	return "Run Plugin"
+}
+
 // Screen is the input for "plugin.screen".
 type Screen struct {
 	// The body the face is on, by name. Omit with `point` to clear the plugin's screen.
@@ -85,6 +165,16 @@ type Screen struct {
 	Plugin string `json:"plugin"`
 	// A point on the face, in mm.
 	Point any `json:"point,omitempty"`
+}
+
+// GetID returns the command id "plugin.screen".
+func (Screen) GetID() string {
+	return "plugin.screen"
+}
+
+// GetLabel returns the command label "Plugin Screen".
+func (Screen) GetLabel() string {
+	return "Plugin Screen"
 }
 
 // ScreenRunAction is the value of "action" for "plugin.screen_run".
@@ -104,8 +194,28 @@ type ScreenRun struct {
 	Plugin string `json:"plugin"`
 }
 
+// GetID returns the command id "plugin.screen_run".
+func (ScreenRun) GetID() string {
+	return "plugin.screen_run"
+}
+
+// GetLabel returns the command label "Run Plugin Screen".
+func (ScreenRun) GetLabel() string {
+	return "Run Plugin Screen"
+}
+
 // Tools is the input for "plugin.tools".
 type Tools struct {
 	// Only this tool (`<plugin>.<entry>`), with its `approval`. Without it every tool is listed, without approvals, and no component is read.
 	Name string `json:"name,omitempty"`
+}
+
+// GetID returns the command id "plugin.tools".
+func (Tools) GetID() string {
+	return "plugin.tools"
+}
+
+// GetLabel returns the command label "List Plugin Tools".
+func (Tools) GetLabel() string {
+	return "List Plugin Tools"
 }

@@ -16,10 +16,30 @@ type Add struct {
 	Text string `json:"text"`
 }
 
+// GetID returns the command id "note.add".
+func (Add) GetID() string {
+	return "note.add"
+}
+
+// GetLabel returns the command label "Add Note".
+func (Add) GetLabel() string {
+	return "Add Note"
+}
+
 // Delete is the input for "note.delete".
 type Delete struct {
 	// The note's id.
 	Note *int `json:"note"`
+}
+
+// GetID returns the command id "note.delete".
+func (Delete) GetID() string {
+	return "note.delete"
+}
+
+// GetLabel returns the command label "Delete Note".
+func (Delete) GetLabel() string {
+	return "Delete Note"
 }
 
 // Update is the input for "note.update".
@@ -32,4 +52,14 @@ type Update struct {
 	Note *int `json:"note"`
 	// The new text (may span lines).
 	Text string `json:"text,omitempty"`
+}
+
+// GetID returns the command id "note.update".
+func (Update) GetID() string {
+	return "note.update"
+}
+
+// GetLabel returns the command label "Edit Note".
+func (Update) GetLabel() string {
+	return "Edit Note"
 }

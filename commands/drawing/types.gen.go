@@ -8,10 +8,30 @@ type AutoCenterMarkExclude struct {
 	View string `json:"view"`
 }
 
+// GetID returns the command id "drawing.auto_center_mark.exclude".
+func (AutoCenterMarkExclude) GetID() string {
+	return "drawing.auto_center_mark.exclude"
+}
+
+// GetLabel returns the command label "Exclude Automatic Center Mark".
+func (AutoCenterMarkExclude) GetLabel() string {
+	return "Exclude Automatic Center Mark"
+}
+
 // AutoCenterMarkInclude is the input for "drawing.auto_center_mark.include".
 type AutoCenterMarkInclude struct {
 	Reference any    `json:"reference"`
 	View      string `json:"view"`
+}
+
+// GetID returns the command id "drawing.auto_center_mark.include".
+func (AutoCenterMarkInclude) GetID() string {
+	return "drawing.auto_center_mark.include"
+}
+
+// GetLabel returns the command label "Include Automatic Center Mark".
+func (AutoCenterMarkInclude) GetLabel() string {
+	return "Include Automatic Center Mark"
 }
 
 // AutoCenterMarkInspect is the input for "drawing.auto_center_mark.inspect".
@@ -19,10 +39,30 @@ type AutoCenterMarkInspect struct {
 	View string `json:"view"`
 }
 
+// GetID returns the command id "drawing.auto_center_mark.inspect".
+func (AutoCenterMarkInspect) GetID() string {
+	return "drawing.auto_center_mark.inspect"
+}
+
+// GetLabel returns the command label "Inspect Automatic Center Marks".
+func (AutoCenterMarkInspect) GetLabel() string {
+	return "Inspect Automatic Center Marks"
+}
+
 // AutoCenterMarkSet is the input for "drawing.auto_center_mark.set".
 type AutoCenterMarkSet struct {
 	Enabled bool   `json:"enabled"`
 	View    string `json:"view"`
+}
+
+// GetID returns the command id "drawing.auto_center_mark.set".
+func (AutoCenterMarkSet) GetID() string {
+	return "drawing.auto_center_mark.set"
+}
+
+// GetLabel returns the command label "Set Automatic Center Marks".
+func (AutoCenterMarkSet) GetLabel() string {
+	return "Set Automatic Center Marks"
 }
 
 // BalloonAdd is the input for "drawing.balloon.add".
@@ -38,9 +78,29 @@ type BalloonAdd struct {
 	View      string `json:"view"`
 }
 
+// GetID returns the command id "drawing.balloon.add".
+func (BalloonAdd) GetID() string {
+	return "drawing.balloon.add"
+}
+
+// GetLabel returns the command label "Add Balloon".
+func (BalloonAdd) GetLabel() string {
+	return "Add Balloon"
+}
+
 // BalloonDelete is the input for "drawing.balloon.delete".
 type BalloonDelete struct {
 	Balloon string `json:"balloon"`
+}
+
+// GetID returns the command id "drawing.balloon.delete".
+func (BalloonDelete) GetID() string {
+	return "drawing.balloon.delete"
+}
+
+// GetLabel returns the command label "Delete Balloon".
+func (BalloonDelete) GetLabel() string {
+	return "Delete Balloon"
 }
 
 // BalloonEdit is the input for "drawing.balloon.edit".
@@ -49,15 +109,45 @@ type BalloonEdit struct {
 	Set     map[string]any `json:"set"`
 }
 
+// GetID returns the command id "drawing.balloon.edit".
+func (BalloonEdit) GetID() string {
+	return "drawing.balloon.edit"
+}
+
+// GetLabel returns the command label "Edit Balloon".
+func (BalloonEdit) GetLabel() string {
+	return "Edit Balloon"
+}
+
 // BalloonInspect is the input for "drawing.balloon.inspect".
 type BalloonInspect struct {
 	Balloon string `json:"balloon"`
+}
+
+// GetID returns the command id "drawing.balloon.inspect".
+func (BalloonInspect) GetID() string {
+	return "drawing.balloon.inspect"
+}
+
+// GetLabel returns the command label "Inspect Balloon".
+func (BalloonInspect) GetLabel() string {
+	return "Inspect Balloon"
 }
 
 // BalloonRepair is the input for "drawing.balloon.repair".
 type BalloonRepair struct {
 	Balloon string         `json:"balloon"`
 	Pick    map[string]any `json:"pick"`
+}
+
+// GetID returns the command id "drawing.balloon.repair".
+func (BalloonRepair) GetID() string {
+	return "drawing.balloon.repair"
+}
+
+// GetLabel returns the command label "Repair Balloon".
+func (BalloonRepair) GetLabel() string {
+	return "Repair Balloon"
 }
 
 // BreakPreview is the input for "drawing.break.preview".
@@ -76,6 +166,16 @@ type BreakPreview struct {
 	ShorteningAxis []any `json:"shortening_axis,omitempty"`
 }
 
+// GetID returns the command id "drawing.break.preview".
+func (BreakPreview) GetID() string {
+	return "drawing.break.preview"
+}
+
+// GetLabel returns the command label "Preview View Breaks".
+func (BreakPreview) GetLabel() string {
+	return "Preview View Breaks"
+}
+
 // CenterLineAdd is the input for "drawing.center_line.add".
 type CenterLineAdd struct {
 	A           any    `json:"a"`
@@ -84,10 +184,30 @@ type CenterLineAdd struct {
 	View        string `json:"view"`
 }
 
+// GetID returns the command id "drawing.center_line.add".
+func (CenterLineAdd) GetID() string {
+	return "drawing.center_line.add"
+}
+
+// GetLabel returns the command label "Add Center Line".
+func (CenterLineAdd) GetLabel() string {
+	return "Add Center Line"
+}
+
 // CenterLineEdit is the input for "drawing.center_line.edit".
 type CenterLineEdit struct {
 	Line        string `json:"line"`
 	OvershootMm any    `json:"overshoot_mm"`
+}
+
+// GetID returns the command id "drawing.center_line.edit".
+func (CenterLineEdit) GetID() string {
+	return "drawing.center_line.edit"
+}
+
+// GetLabel returns the command label "Edit Center Line".
+func (CenterLineEdit) GetLabel() string {
+	return "Edit Center Line"
 }
 
 // CenterLineInspect is the input for "drawing.center_line.inspect".
@@ -95,9 +215,29 @@ type CenterLineInspect struct {
 	Line string `json:"line"`
 }
 
+// GetID returns the command id "drawing.center_line.inspect".
+func (CenterLineInspect) GetID() string {
+	return "drawing.center_line.inspect"
+}
+
+// GetLabel returns the command label "Inspect Center Line".
+func (CenterLineInspect) GetLabel() string {
+	return "Inspect Center Line"
+}
+
 // CenterLineRemove is the input for "drawing.center_line.remove".
 type CenterLineRemove struct {
 	Line string `json:"line"`
+}
+
+// GetID returns the command id "drawing.center_line.remove".
+func (CenterLineRemove) GetID() string {
+	return "drawing.center_line.remove"
+}
+
+// GetLabel returns the command label "Remove Center Line".
+func (CenterLineRemove) GetLabel() string {
+	return "Remove Center Line"
 }
 
 // CenterMarkAdd is the input for "drawing.center_mark.add".
@@ -107,10 +247,30 @@ type CenterMarkAdd struct {
 	View        string `json:"view"`
 }
 
+// GetID returns the command id "drawing.center_mark.add".
+func (CenterMarkAdd) GetID() string {
+	return "drawing.center_mark.add"
+}
+
+// GetLabel returns the command label "Add Center Mark".
+func (CenterMarkAdd) GetLabel() string {
+	return "Add Center Mark"
+}
+
 // CenterMarkEdit is the input for "drawing.center_mark.edit".
 type CenterMarkEdit struct {
 	Mark        string `json:"mark"`
 	OvershootMm any    `json:"overshoot_mm"`
+}
+
+// GetID returns the command id "drawing.center_mark.edit".
+func (CenterMarkEdit) GetID() string {
+	return "drawing.center_mark.edit"
+}
+
+// GetLabel returns the command label "Edit Center Mark".
+func (CenterMarkEdit) GetLabel() string {
+	return "Edit Center Mark"
 }
 
 // CenterMarkInspect is the input for "drawing.center_mark.inspect".
@@ -118,15 +278,45 @@ type CenterMarkInspect struct {
 	Mark string `json:"mark"`
 }
 
+// GetID returns the command id "drawing.center_mark.inspect".
+func (CenterMarkInspect) GetID() string {
+	return "drawing.center_mark.inspect"
+}
+
+// GetLabel returns the command label "Inspect Center Mark".
+func (CenterMarkInspect) GetLabel() string {
+	return "Inspect Center Mark"
+}
+
 // CenterMarkRemove is the input for "drawing.center_mark.remove".
 type CenterMarkRemove struct {
 	Mark string `json:"mark"`
+}
+
+// GetID returns the command id "drawing.center_mark.remove".
+func (CenterMarkRemove) GetID() string {
+	return "drawing.center_mark.remove"
+}
+
+// GetLabel returns the command label "Remove Center Mark".
+func (CenterMarkRemove) GetLabel() string {
+	return "Remove Center Mark"
 }
 
 // Check is the input for "drawing.check".
 type Check struct {
 	// The sheet, by id or name (default: every sheet).
 	Sheet string `json:"sheet,omitempty"`
+}
+
+// GetID returns the command id "drawing.check".
+func (Check) GetID() string {
+	return "drawing.check"
+}
+
+// GetLabel returns the command label "Check Drawing".
+func (Check) GetLabel() string {
+	return "Check Drawing"
 }
 
 // CreateLineGroup is the value of "line_group" for "drawing.create".
@@ -188,6 +378,16 @@ type Create struct {
 	Units string `json:"units,omitempty"`
 }
 
+// GetID returns the command id "drawing.create".
+func (Create) GetID() string {
+	return "drawing.create"
+}
+
+// GetLabel returns the command label "Create Drawing".
+func (Create) GetLabel() string {
+	return "Create Drawing"
+}
+
 // DimensionAdd is the input for "drawing.dimension.add".
 type DimensionAdd struct {
 	// 0 to 6.
@@ -210,10 +410,30 @@ type DimensionAdd struct {
 	View      string `json:"view"`
 }
 
+// GetID returns the command id "drawing.dimension.add".
+func (DimensionAdd) GetID() string {
+	return "drawing.dimension.add"
+}
+
+// GetLabel returns the command label "Add Drawing Dimension".
+func (DimensionAdd) GetLabel() string {
+	return "Add Drawing Dimension"
+}
+
 // DimensionEdit is the input for "drawing.dimension.edit".
 type DimensionEdit struct {
 	Dimension string         `json:"dimension"`
 	Set       map[string]any `json:"set"`
+}
+
+// GetID returns the command id "drawing.dimension.edit".
+func (DimensionEdit) GetID() string {
+	return "drawing.dimension.edit"
+}
+
+// GetLabel returns the command label "Edit Drawing Dimension".
+func (DimensionEdit) GetLabel() string {
+	return "Edit Drawing Dimension"
 }
 
 // DimensionFromModel is the input for "drawing.dimension.from_model".
@@ -227,9 +447,29 @@ type DimensionFromModel struct {
 	View   string `json:"view"`
 }
 
+// GetID returns the command id "drawing.dimension.from_model".
+func (DimensionFromModel) GetID() string {
+	return "drawing.dimension.from_model"
+}
+
+// GetLabel returns the command label "Model Dimensions".
+func (DimensionFromModel) GetLabel() string {
+	return "Model Dimensions"
+}
+
 // DimensionInspect is the input for "drawing.dimension.inspect".
 type DimensionInspect struct {
 	Dimension string `json:"dimension"`
+}
+
+// GetID returns the command id "drawing.dimension.inspect".
+func (DimensionInspect) GetID() string {
+	return "drawing.dimension.inspect"
+}
+
+// GetLabel returns the command label "Inspect Drawing Dimension".
+func (DimensionInspect) GetLabel() string {
+	return "Inspect Drawing Dimension"
 }
 
 // DimensionRepair is the input for "drawing.dimension.repair".
@@ -237,6 +477,16 @@ type DimensionRepair struct {
 	Dimension string         `json:"dimension"`
 	Pick      map[string]any `json:"pick"`
 	Slot      any            `json:"slot"`
+}
+
+// GetID returns the command id "drawing.dimension.repair".
+func (DimensionRepair) GetID() string {
+	return "drawing.dimension.repair"
+}
+
+// GetLabel returns the command label "Repair Drawing Dimension".
+func (DimensionRepair) GetLabel() string {
+	return "Repair Drawing Dimension"
 }
 
 // Export is the input for "drawing.export".
@@ -261,9 +511,29 @@ type Export struct {
 	Text any `json:"text,omitempty"`
 }
 
+// GetID returns the command id "drawing.export".
+func (Export) GetID() string {
+	return "drawing.export"
+}
+
+// GetLabel returns the command label "Export Sheet".
+func (Export) GetLabel() string {
+	return "Export Sheet"
+}
+
 // FillDelete is the input for "drawing.fill.delete".
 type FillDelete struct {
 	Fill string `json:"fill"`
+}
+
+// GetID returns the command id "drawing.fill.delete".
+func (FillDelete) GetID() string {
+	return "drawing.fill.delete"
+}
+
+// GetLabel returns the command label "Delete Sheet Fill".
+func (FillDelete) GetLabel() string {
+	return "Delete Sheet Fill"
 }
 
 // FillEdit is the input for "drawing.fill.edit".
@@ -273,14 +543,44 @@ type FillEdit struct {
 	Paint    any            `json:"paint,omitempty"`
 }
 
+// GetID returns the command id "drawing.fill.edit".
+func (FillEdit) GetID() string {
+	return "drawing.fill.edit"
+}
+
+// GetLabel returns the command label "Edit Sheet Fill".
+func (FillEdit) GetLabel() string {
+	return "Edit Sheet Fill"
+}
+
 // FillInspect is the input for "drawing.fill.inspect".
 type FillInspect struct {
 	Fill string `json:"fill,omitempty"`
 }
 
+// GetID returns the command id "drawing.fill.inspect".
+func (FillInspect) GetID() string {
+	return "drawing.fill.inspect"
+}
+
+// GetLabel returns the command label "Inspect Sheet Fill".
+func (FillInspect) GetLabel() string {
+	return "Inspect Sheet Fill"
+}
+
 // FillProfiles is the input for "drawing.fill.profiles".
 type FillProfiles struct {
 	Sketch string `json:"sketch"`
+}
+
+// GetID returns the command id "drawing.fill.profiles".
+func (FillProfiles) GetID() string {
+	return "drawing.fill.profiles"
+}
+
+// GetLabel returns the command label "List Fill Profiles".
+func (FillProfiles) GetLabel() string {
+	return "List Fill Profiles"
 }
 
 // GdtChoicesCharacteristic is the value of "characteristic" for "drawing.gdt.choices".
@@ -318,6 +618,16 @@ type GdtChoices struct {
 	Pick GdtChoicesPick `json:"pick"`
 }
 
+// GetID returns the command id "drawing.gdt.choices".
+func (GdtChoices) GetID() string {
+	return "drawing.gdt.choices"
+}
+
+// GetLabel returns the command label "GD&T Choices".
+func (GdtChoices) GetLabel() string {
+	return "GD&T Choices"
+}
+
 // GdtDatumAdd is the input for "drawing.gdt.datum.add".
 type GdtDatumAdd struct {
 	// The middle of the box's lower side, in millimetres of paper from the view's centre.
@@ -329,6 +639,16 @@ type GdtDatumAdd struct {
 	View    string `json:"view"`
 }
 
+// GetID returns the command id "drawing.gdt.datum.add".
+func (GdtDatumAdd) GetID() string {
+	return "drawing.gdt.datum.add"
+}
+
+// GetLabel returns the command label "Add Datum Feature".
+func (GdtDatumAdd) GetLabel() string {
+	return "Add Datum Feature"
+}
+
 // GdtDatumEdit is the input for "drawing.gdt.datum.edit".
 type GdtDatumEdit struct {
 	Datum  string         `json:"datum"`
@@ -336,14 +656,44 @@ type GdtDatumEdit struct {
 	Set    map[string]any `json:"set"`
 }
 
+// GetID returns the command id "drawing.gdt.datum.edit".
+func (GdtDatumEdit) GetID() string {
+	return "drawing.gdt.datum.edit"
+}
+
+// GetLabel returns the command label "Edit Datum Feature".
+func (GdtDatumEdit) GetLabel() string {
+	return "Edit Datum Feature"
+}
+
 // GdtDatumInspect is the input for "drawing.gdt.datum.inspect".
 type GdtDatumInspect struct {
 	Datum string `json:"datum"`
 }
 
+// GetID returns the command id "drawing.gdt.datum.inspect".
+func (GdtDatumInspect) GetID() string {
+	return "drawing.gdt.datum.inspect"
+}
+
+// GetLabel returns the command label "Inspect Datum Feature".
+func (GdtDatumInspect) GetLabel() string {
+	return "Inspect Datum Feature"
+}
+
 // GdtDatumRemove is the input for "drawing.gdt.datum.remove".
 type GdtDatumRemove struct {
 	Datum string `json:"datum"`
+}
+
+// GetID returns the command id "drawing.gdt.datum.remove".
+func (GdtDatumRemove) GetID() string {
+	return "drawing.gdt.datum.remove"
+}
+
+// GetLabel returns the command label "Remove Datum Feature".
+func (GdtDatumRemove) GetLabel() string {
+	return "Remove Datum Feature"
 }
 
 // GdtFrameAddCharacteristic is the value of "characteristic" for "drawing.gdt.frame.add".
@@ -385,6 +735,16 @@ type GdtFrameAdd struct {
 	View              string `json:"view"`
 }
 
+// GetID returns the command id "drawing.gdt.frame.add".
+func (GdtFrameAdd) GetID() string {
+	return "drawing.gdt.frame.add"
+}
+
+// GetLabel returns the command label "Add Feature Control Frame".
+func (GdtFrameAdd) GetLabel() string {
+	return "Add Feature Control Frame"
+}
+
 // GdtFrameEdit is the input for "drawing.gdt.frame.edit".
 type GdtFrameEdit struct {
 	DryRun bool           `json:"dry_run,omitempty"`
@@ -392,14 +752,44 @@ type GdtFrameEdit struct {
 	Set    map[string]any `json:"set"`
 }
 
+// GetID returns the command id "drawing.gdt.frame.edit".
+func (GdtFrameEdit) GetID() string {
+	return "drawing.gdt.frame.edit"
+}
+
+// GetLabel returns the command label "Edit Feature Control Frame".
+func (GdtFrameEdit) GetLabel() string {
+	return "Edit Feature Control Frame"
+}
+
 // GdtFrameInspect is the input for "drawing.gdt.frame.inspect".
 type GdtFrameInspect struct {
 	Frame string `json:"frame"`
 }
 
+// GetID returns the command id "drawing.gdt.frame.inspect".
+func (GdtFrameInspect) GetID() string {
+	return "drawing.gdt.frame.inspect"
+}
+
+// GetLabel returns the command label "Inspect Feature Control Frame".
+func (GdtFrameInspect) GetLabel() string {
+	return "Inspect Feature Control Frame"
+}
+
 // GdtFrameRemove is the input for "drawing.gdt.frame.remove".
 type GdtFrameRemove struct {
 	Frame string `json:"frame"`
+}
+
+// GetID returns the command id "drawing.gdt.frame.remove".
+func (GdtFrameRemove) GetID() string {
+	return "drawing.gdt.frame.remove"
+}
+
+// GetLabel returns the command label "Remove Feature Control Frame".
+func (GdtFrameRemove) GetLabel() string {
+	return "Remove Feature Control Frame"
 }
 
 // GdtStandardStandard is the value of "standard" for "drawing.gdt.standard".
@@ -415,6 +805,16 @@ type GdtStandard struct {
 	Standard GdtStandardStandard `json:"standard"`
 }
 
+// GetID returns the command id "drawing.gdt.standard".
+func (GdtStandard) GetID() string {
+	return "drawing.gdt.standard"
+}
+
+// GetLabel returns the command label "Set GD&T Standard".
+func (GdtStandard) GetLabel() string {
+	return "Set GD&T Standard"
+}
+
 // HardwareCalloutAdd is the input for "drawing.hardware_callout.add".
 type HardwareCalloutAdd struct {
 	// Where the callout's text sits on paper, in millimetres from the view's centre.
@@ -427,6 +827,16 @@ type HardwareCalloutAdd struct {
 	Feature *int `json:"feature"`
 	// The view to put the callout on: a view of the part, or its flat pattern view.
 	View string `json:"view"`
+}
+
+// GetID returns the command id "drawing.hardware_callout.add".
+func (HardwareCalloutAdd) GetID() string {
+	return "drawing.hardware_callout.add"
+}
+
+// GetLabel returns the command label "Add Hardware Callout".
+func (HardwareCalloutAdd) GetLabel() string {
+	return "Add Hardware Callout"
 }
 
 // HoleCallout is the input for "drawing.hole_callout".
@@ -445,6 +855,16 @@ type HoleCallout struct {
 	Units string `json:"units,omitempty"`
 }
 
+// GetID returns the command id "drawing.hole_callout".
+func (HoleCallout) GetID() string {
+	return "drawing.hole_callout"
+}
+
+// GetLabel returns the command label "Hole Callout".
+func (HoleCallout) GetLabel() string {
+	return "Hole Callout"
+}
+
 // ImageAdd is the input for "drawing.image.add".
 type ImageAdd struct {
 	// The PNG or JPEG file to read. Its bytes are saved in the design and its path isn't.
@@ -453,6 +873,16 @@ type ImageAdd struct {
 	RectMm []any `json:"rect_mm"`
 	// The sheet it goes on, by id or name.
 	Sheet string `json:"sheet"`
+}
+
+// GetID returns the command id "drawing.image.add".
+func (ImageAdd) GetID() string {
+	return "drawing.image.add"
+}
+
+// GetLabel returns the command label "Add Image".
+func (ImageAdd) GetLabel() string {
+	return "Add Image"
 }
 
 // NoteAddAlign is the value of "align" for "drawing.note.add".
@@ -481,9 +911,29 @@ type NoteAdd struct {
 	Content any `json:"content"`
 }
 
+// GetID returns the command id "drawing.note.add".
+func (NoteAdd) GetID() string {
+	return "drawing.note.add"
+}
+
+// GetLabel returns the command label "Add Note".
+func (NoteAdd) GetLabel() string {
+	return "Add Note"
+}
+
 // NoteDelete is the input for "drawing.note.delete".
 type NoteDelete struct {
 	Note string `json:"note"`
+}
+
+// GetID returns the command id "drawing.note.delete".
+func (NoteDelete) GetID() string {
+	return "drawing.note.delete"
+}
+
+// GetLabel returns the command label "Delete Note".
+func (NoteDelete) GetLabel() string {
+	return "Delete Note"
 }
 
 // NoteEdit is the input for "drawing.note.edit".
@@ -492,9 +942,29 @@ type NoteEdit struct {
 	Set  map[string]any `json:"set"`
 }
 
+// GetID returns the command id "drawing.note.edit".
+func (NoteEdit) GetID() string {
+	return "drawing.note.edit"
+}
+
+// GetLabel returns the command label "Edit Note".
+func (NoteEdit) GetLabel() string {
+	return "Edit Note"
+}
+
 // NoteInspect is the input for "drawing.note.inspect".
 type NoteInspect struct {
 	Note string `json:"note"`
+}
+
+// GetID returns the command id "drawing.note.inspect".
+func (NoteInspect) GetID() string {
+	return "drawing.note.inspect"
+}
+
+// GetLabel returns the command label "Inspect Note".
+func (NoteInspect) GetLabel() string {
+	return "Inspect Note"
 }
 
 // ObjectMove is the input for "drawing.object.move".
@@ -507,10 +977,30 @@ type ObjectMove struct {
 	Objects []any `json:"objects"`
 }
 
+// GetID returns the command id "drawing.object.move".
+func (ObjectMove) GetID() string {
+	return "drawing.object.move"
+}
+
+// GetLabel returns the command label "Move on Sheet".
+func (ObjectMove) GetLabel() string {
+	return "Move on Sheet"
+}
+
 // OpenFile is the input for "drawing.open_file".
 type OpenFile struct {
 	// The drawing file: a `.scdwg` path, at most 4096 bytes long.
 	Path string `json:"path"`
+}
+
+// GetID returns the command id "drawing.open_file".
+func (OpenFile) GetID() string {
+	return "drawing.open_file"
+}
+
+// GetLabel returns the command label "Open Drawing File".
+func (OpenFile) GetLabel() string {
+	return "Open Drawing File"
 }
 
 // PatternDelete is the input for "drawing.pattern.delete".
@@ -518,15 +1008,45 @@ type PatternDelete struct {
 	Pattern string `json:"pattern"`
 }
 
+// GetID returns the command id "drawing.pattern.delete".
+func (PatternDelete) GetID() string {
+	return "drawing.pattern.delete"
+}
+
+// GetLabel returns the command label "Delete Fill Pattern".
+func (PatternDelete) GetLabel() string {
+	return "Delete Fill Pattern"
+}
+
 // PatternInspect is the input for "drawing.pattern.inspect".
 type PatternInspect struct {
 	Pattern string `json:"pattern,omitempty"`
+}
+
+// GetID returns the command id "drawing.pattern.inspect".
+func (PatternInspect) GetID() string {
+	return "drawing.pattern.inspect"
+}
+
+// GetLabel returns the command label "Inspect Fill Pattern".
+func (PatternInspect) GetLabel() string {
+	return "Inspect Fill Pattern"
 }
 
 // Print is the input for "drawing.print".
 type Print struct {
 	// The .pdf file to write. The app's own print takes the PDF's bytes in-process instead.
 	Path string `json:"path,omitempty"`
+}
+
+// GetID returns the command id "drawing.print".
+func (Print) GetID() string {
+	return "drawing.print"
+}
+
+// GetLabel returns the command label "Print Drawing".
+func (Print) GetLabel() string {
+	return "Print Drawing"
 }
 
 // Revise is the input for "drawing.revise".
@@ -537,10 +1057,30 @@ type Revise struct {
 	Set map[string]any `json:"set,omitempty"`
 }
 
+// GetID returns the command id "drawing.revise".
+func (Revise) GetID() string {
+	return "drawing.revise"
+}
+
+// GetLabel returns the command label "Issue Revision".
+func (Revise) GetLabel() string {
+	return "Issue Revision"
+}
+
 // RevisionAdd is the input for "drawing.revision.add".
 type RevisionAdd struct {
 	// The new row's texts (when not given, only the next revision).
 	Set map[string]any `json:"set,omitempty"`
+}
+
+// GetID returns the command id "drawing.revision.add".
+func (RevisionAdd) GetID() string {
+	return "drawing.revision.add"
+}
+
+// GetLabel returns the command label "Add Revision".
+func (RevisionAdd) GetLabel() string {
+	return "Add Revision"
 }
 
 // RevisionDelete is the input for "drawing.revision.delete".
@@ -548,10 +1088,30 @@ type RevisionDelete struct {
 	Row string `json:"row"`
 }
 
+// GetID returns the command id "drawing.revision.delete".
+func (RevisionDelete) GetID() string {
+	return "drawing.revision.delete"
+}
+
+// GetLabel returns the command label "Delete Revision".
+func (RevisionDelete) GetLabel() string {
+	return "Delete Revision"
+}
+
 // RevisionEdit is the input for "drawing.revision.edit".
 type RevisionEdit struct {
 	Row string         `json:"row"`
 	Set map[string]any `json:"set"`
+}
+
+// GetID returns the command id "drawing.revision.edit".
+func (RevisionEdit) GetID() string {
+	return "drawing.revision.edit"
+}
+
+// GetLabel returns the command label "Edit Revision".
+func (RevisionEdit) GetLabel() string {
+	return "Edit Revision"
 }
 
 // RevisionTagAdd is the input for "drawing.revision.tag.add".
@@ -567,15 +1127,45 @@ type RevisionTagAdd struct {
 	Text string `json:"text,omitempty"`
 }
 
+// GetID returns the command id "drawing.revision.tag.add".
+func (RevisionTagAdd) GetID() string {
+	return "drawing.revision.tag.add"
+}
+
+// GetLabel returns the command label "Add Revision Tag".
+func (RevisionTagAdd) GetLabel() string {
+	return "Add Revision Tag"
+}
+
 // RevisionTagDelete is the input for "drawing.revision.tag.delete".
 type RevisionTagDelete struct {
 	Tag string `json:"tag"`
+}
+
+// GetID returns the command id "drawing.revision.tag.delete".
+func (RevisionTagDelete) GetID() string {
+	return "drawing.revision.tag.delete"
+}
+
+// GetLabel returns the command label "Delete Revision Tag".
+func (RevisionTagDelete) GetLabel() string {
+	return "Delete Revision Tag"
 }
 
 // RevisionTagEdit is the input for "drawing.revision.tag.edit".
 type RevisionTagEdit struct {
 	Set map[string]any `json:"set"`
 	Tag string         `json:"tag"`
+}
+
+// GetID returns the command id "drawing.revision.tag.edit".
+func (RevisionTagEdit) GetID() string {
+	return "drawing.revision.tag.edit"
+}
+
+// GetLabel returns the command label "Edit Revision Tag".
+func (RevisionTagEdit) GetLabel() string {
+	return "Edit Revision Tag"
 }
 
 // SaveFile is the input for "drawing.save_file".
@@ -586,10 +1176,30 @@ type SaveFile struct {
 	Path string `json:"path"`
 }
 
+// GetID returns the command id "drawing.save_file".
+func (SaveFile) GetID() string {
+	return "drawing.save_file"
+}
+
+// GetLabel returns the command label "Save Drawing to File".
+func (SaveFile) GetLabel() string {
+	return "Save Drawing to File"
+}
+
 // Scene is the input for "drawing.scene".
 type Scene struct {
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
+}
+
+// GetID returns the command id "drawing.scene".
+func (Scene) GetID() string {
+	return "drawing.scene"
+}
+
+// GetLabel returns the command label "Draw Sheet".
+func (Scene) GetLabel() string {
+	return "Draw Sheet"
 }
 
 // SceneHit is the input for "drawing.scene.hit".
@@ -602,6 +1212,16 @@ type SceneHit struct {
 	Sheet string `json:"sheet"`
 }
 
+// GetID returns the command id "drawing.scene.hit".
+func (SceneHit) GetID() string {
+	return "drawing.scene.hit"
+}
+
+// GetLabel returns the command label "What Is Under a Point".
+func (SceneHit) GetLabel() string {
+	return "What Is Under a Point"
+}
+
 // SceneLine is the input for "drawing.scene.line".
 type SceneLine struct {
 	// How far from a line the point may be and still name it, in paper millimetres: 0 or more (1 when not given).
@@ -610,6 +1230,16 @@ type SceneLine struct {
 	PointMm any `json:"point_mm"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
+}
+
+// GetID returns the command id "drawing.scene.line".
+func (SceneLine) GetID() string {
+	return "drawing.scene.line"
+}
+
+// GetLabel returns the command label "Line Under a Point".
+func (SceneLine) GetLabel() string {
+	return "Line Under a Point"
 }
 
 // SetLineGroup is the value of "line_group" for "drawing.set".
@@ -676,6 +1306,16 @@ type Set struct {
 	ViewLettersReuse bool `json:"view_letters_reuse,omitempty"`
 }
 
+// GetID returns the command id "drawing.set".
+func (Set) GetID() string {
+	return "drawing.set"
+}
+
+// GetLabel returns the command label "Drawing Settings".
+func (Set) GetLabel() string {
+	return "Drawing Settings"
+}
+
 // SheetAddLineGroup is the value of "line_group" for "drawing.sheet.add".
 type SheetAddLineGroup string
 
@@ -713,6 +1353,16 @@ type SheetAdd struct {
 	TitleBlockOverrides any `json:"title_block_overrides,omitempty"`
 }
 
+// GetID returns the command id "drawing.sheet.add".
+func (SheetAdd) GetID() string {
+	return "drawing.sheet.add"
+}
+
+// GetLabel returns the command label "Add Sheet".
+func (SheetAdd) GetLabel() string {
+	return "Add Sheet"
+}
+
 // SheetDelete is the input for "drawing.sheet.delete".
 type SheetDelete struct {
 	// `delete`: the views on it and their dimensions go with it, in the same undo step.
@@ -721,10 +1371,30 @@ type SheetDelete struct {
 	Sheet string `json:"sheet"`
 }
 
+// GetID returns the command id "drawing.sheet.delete".
+func (SheetDelete) GetID() string {
+	return "drawing.sheet.delete"
+}
+
+// GetLabel returns the command label "Delete Sheet".
+func (SheetDelete) GetLabel() string {
+	return "Delete Sheet"
+}
+
 // SheetReorder is the input for "drawing.sheet.reorder".
 type SheetReorder struct {
 	// Every sheet's id, once each, in the new order.
 	Sheets []any `json:"sheets"`
+}
+
+// GetID returns the command id "drawing.sheet.reorder".
+func (SheetReorder) GetID() string {
+	return "drawing.sheet.reorder"
+}
+
+// GetLabel returns the command label "Reorder Sheets".
+func (SheetReorder) GetLabel() string {
+	return "Reorder Sheets"
 }
 
 // SheetSetLineGroup is the value of "line_group" for "drawing.sheet.set".
@@ -764,6 +1434,16 @@ type SheetSet struct {
 	TitleBlockOverrides any `json:"title_block_overrides,omitempty"`
 }
 
+// GetID returns the command id "drawing.sheet.set".
+func (SheetSet) GetID() string {
+	return "drawing.sheet.set"
+}
+
+// GetLabel returns the command label "Sheet Settings".
+func (SheetSet) GetLabel() string {
+	return "Sheet Settings"
+}
+
 // SketchCreate is the input for "drawing.sketch.create".
 type SketchCreate struct {
 	Name string `json:"name,omitempty"`
@@ -773,10 +1453,30 @@ type SketchCreate struct {
 	View *int `json:"view,omitempty"`
 }
 
+// GetID returns the command id "drawing.sketch.create".
+func (SketchCreate) GetID() string {
+	return "drawing.sketch.create"
+}
+
+// GetLabel returns the command label "Create Sheet Sketch".
+func (SketchCreate) GetLabel() string {
+	return "Create Sheet Sketch"
+}
+
 // SketchEdit is the input for "drawing.sketch.edit".
 type SketchEdit struct {
 	Sketch string `json:"sketch"`
 	View   *int   `json:"view,omitempty"`
+}
+
+// GetID returns the command id "drawing.sketch.edit".
+func (SketchEdit) GetID() string {
+	return "drawing.sketch.edit"
+}
+
+// GetLabel returns the command label "Edit Sheet Sketch".
+func (SketchEdit) GetLabel() string {
+	return "Edit Sheet Sketch"
 }
 
 // SketchFill is the input for "drawing.sketch.fill".
@@ -786,9 +1486,29 @@ type SketchFill struct {
 	Sketch   string         `json:"sketch"`
 }
 
+// GetID returns the command id "drawing.sketch.fill".
+func (SketchFill) GetID() string {
+	return "drawing.sketch.fill"
+}
+
+// GetLabel returns the command label "Fill Sheet Sketch".
+func (SketchFill) GetLabel() string {
+	return "Fill Sheet Sketch"
+}
+
 // SketchInspect is the input for "drawing.sketch.inspect".
 type SketchInspect struct {
 	Sketch string `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "drawing.sketch.inspect".
+func (SketchInspect) GetID() string {
+	return "drawing.sketch.inspect"
+}
+
+// GetLabel returns the command label "Inspect Sheet Sketch".
+func (SketchInspect) GetLabel() string {
+	return "Inspect Sheet Sketch"
 }
 
 // SymbolDefine is the input for "drawing.symbol.define".
@@ -796,6 +1516,16 @@ type SymbolDefine struct {
 	// Its own among the drawing's symbols.
 	Name   string `json:"name"`
 	Pieces []any  `json:"pieces"`
+}
+
+// GetID returns the command id "drawing.symbol.define".
+func (SymbolDefine) GetID() string {
+	return "drawing.symbol.define"
+}
+
+// GetLabel returns the command label "Define Symbol".
+func (SymbolDefine) GetLabel() string {
+	return "Define Symbol"
 }
 
 // SymbolDeletePlacements is the value of "placements" for "drawing.symbol.delete".
@@ -812,10 +1542,30 @@ type SymbolDelete struct {
 	Symbol     string                 `json:"symbol"`
 }
 
+// GetID returns the command id "drawing.symbol.delete".
+func (SymbolDelete) GetID() string {
+	return "drawing.symbol.delete"
+}
+
+// GetLabel returns the command label "Delete Symbol".
+func (SymbolDelete) GetLabel() string {
+	return "Delete Symbol"
+}
+
 // SymbolEdit is the input for "drawing.symbol.edit".
 type SymbolEdit struct {
 	Set    map[string]any `json:"set"`
 	Symbol string         `json:"symbol"`
+}
+
+// GetID returns the command id "drawing.symbol.edit".
+func (SymbolEdit) GetID() string {
+	return "drawing.symbol.edit"
+}
+
+// GetLabel returns the command label "Edit Symbol".
+func (SymbolEdit) GetLabel() string {
+	return "Edit Symbol"
 }
 
 // SymbolPlace is the input for "drawing.symbol.place".
@@ -832,9 +1582,29 @@ type SymbolPlace struct {
 	Symbol string `json:"symbol"`
 }
 
+// GetID returns the command id "drawing.symbol.place".
+func (SymbolPlace) GetID() string {
+	return "drawing.symbol.place"
+}
+
+// GetLabel returns the command label "Place Symbol".
+func (SymbolPlace) GetLabel() string {
+	return "Place Symbol"
+}
+
 // SymbolPlacedDelete is the input for "drawing.symbol.placed.delete".
 type SymbolPlacedDelete struct {
 	Placement string `json:"placement"`
+}
+
+// GetID returns the command id "drawing.symbol.placed.delete".
+func (SymbolPlacedDelete) GetID() string {
+	return "drawing.symbol.placed.delete"
+}
+
+// GetLabel returns the command label "Delete Placed Symbol".
+func (SymbolPlacedDelete) GetLabel() string {
+	return "Delete Placed Symbol"
 }
 
 // SymbolPlacedEdit is the input for "drawing.symbol.placed.edit".
@@ -843,9 +1613,29 @@ type SymbolPlacedEdit struct {
 	Set       map[string]any `json:"set"`
 }
 
+// GetID returns the command id "drawing.symbol.placed.edit".
+func (SymbolPlacedEdit) GetID() string {
+	return "drawing.symbol.placed.edit"
+}
+
+// GetLabel returns the command label "Edit Placed Symbol".
+func (SymbolPlacedEdit) GetLabel() string {
+	return "Edit Placed Symbol"
+}
+
 // SymbolPlacedInspect is the input for "drawing.symbol.placed.inspect".
 type SymbolPlacedInspect struct {
 	Placement string `json:"placement"`
+}
+
+// GetID returns the command id "drawing.symbol.placed.inspect".
+func (SymbolPlacedInspect) GetID() string {
+	return "drawing.symbol.placed.inspect"
+}
+
+// GetLabel returns the command label "Inspect Placed Symbol".
+func (SymbolPlacedInspect) GetLabel() string {
+	return "Inspect Placed Symbol"
 }
 
 // TableAddKind is the value of "kind" for "drawing.table.add".
@@ -864,9 +1654,29 @@ type TableAdd struct {
 	Sheet string `json:"sheet"`
 }
 
+// GetID returns the command id "drawing.table.add".
+func (TableAdd) GetID() string {
+	return "drawing.table.add"
+}
+
+// GetLabel returns the command label "Add Table".
+func (TableAdd) GetLabel() string {
+	return "Add Table"
+}
+
 // TableDelete is the input for "drawing.table.delete".
 type TableDelete struct {
 	Table string `json:"table"`
+}
+
+// GetID returns the command id "drawing.table.delete".
+func (TableDelete) GetID() string {
+	return "drawing.table.delete"
+}
+
+// GetLabel returns the command label "Delete Table".
+func (TableDelete) GetLabel() string {
+	return "Delete Table"
 }
 
 // TableEdit is the input for "drawing.table.edit".
@@ -875,9 +1685,29 @@ type TableEdit struct {
 	Table string         `json:"table"`
 }
 
+// GetID returns the command id "drawing.table.edit".
+func (TableEdit) GetID() string {
+	return "drawing.table.edit"
+}
+
+// GetLabel returns the command label "Edit Table".
+func (TableEdit) GetLabel() string {
+	return "Edit Table"
+}
+
 // TableInspect is the input for "drawing.table.inspect".
 type TableInspect struct {
 	Table string `json:"table"`
+}
+
+// GetID returns the command id "drawing.table.inspect".
+func (TableInspect) GetID() string {
+	return "drawing.table.inspect"
+}
+
+// GetLabel returns the command label "Inspect Table".
+func (TableInspect) GetLabel() string {
+	return "Inspect Table"
 }
 
 // TemplateApply is the input for "drawing.template.apply".
@@ -886,6 +1716,16 @@ type TemplateApply struct {
 	DryRun bool `json:"dry_run,omitempty"`
 	// A built-in's name, as `drawing.template.list` lists it, or a .scdwgt template file (`drawing.template.save`; a .scdwg drawing file or a .json template file is read too). Its sheet in each sheet's place is applied, its last for the sheets past its own.
 	Template string `json:"template"`
+}
+
+// GetID returns the command id "drawing.template.apply".
+func (TemplateApply) GetID() string {
+	return "drawing.template.apply"
+}
+
+// GetLabel returns the command label "Apply Drawing Template".
+func (TemplateApply) GetLabel() string {
+	return "Apply Drawing Template"
 }
 
 // TemplateImport is the input for "drawing.template.import".
@@ -898,10 +1738,30 @@ type TemplateImport struct {
 	Path string `json:"path,omitempty"`
 }
 
+// GetID returns the command id "drawing.template.import".
+func (TemplateImport) GetID() string {
+	return "drawing.template.import"
+}
+
+// GetLabel returns the command label "Import Drawing Template".
+func (TemplateImport) GetLabel() string {
+	return "Import Drawing Template"
+}
+
 // TemplateSave is the input for "drawing.template.save".
 type TemplateSave struct {
 	// The file to write: a .scdwgt path, at most 4096 bytes long. A .json or .scdwg path gets the .scdwgt file beside it with the same stem.
 	Path string `json:"path"`
+}
+
+// GetID returns the command id "drawing.template.save".
+func (TemplateSave) GetID() string {
+	return "drawing.template.save"
+}
+
+// GetLabel returns the command label "Save as Drawing Template".
+func (TemplateSave) GetLabel() string {
+	return "Save as Drawing Template"
 }
 
 // TitleBlockLogo is the input for "drawing.title_block.logo".
@@ -912,6 +1772,16 @@ type TitleBlockLogo struct {
 	File string `json:"file"`
 	// The sheets, by id or name: every sheet whose block has the cell when not given.
 	Sheets []any `json:"sheets,omitempty"`
+}
+
+// GetID returns the command id "drawing.title_block.logo".
+func (TitleBlockLogo) GetID() string {
+	return "drawing.title_block.logo"
+}
+
+// GetLabel returns the command label "Title Block Logo".
+func (TitleBlockLogo) GetLabel() string {
+	return "Title Block Logo"
 }
 
 // ViewAuxiliary is the input for "drawing.view.auxiliary".
@@ -927,6 +1797,16 @@ type ViewAuxiliary struct {
 	Place any `json:"place,omitempty"`
 	// The side of its parent it sits on, a direction on paper `[dx, dy]` (when not given, the side away from the middle of what the parent shows).
 	Toward []any `json:"toward,omitempty"`
+}
+
+// GetID returns the command id "drawing.view.auxiliary".
+func (ViewAuxiliary) GetID() string {
+	return "drawing.view.auxiliary"
+}
+
+// GetLabel returns the command label "Auxiliary View".
+func (ViewAuxiliary) GetLabel() string {
+	return "Auxiliary View"
 }
 
 // ViewBaseReferenceStyle is the value of "reference_style" for "drawing.view.base".
@@ -1003,6 +1883,16 @@ type ViewBase struct {
 	VisualStyle ViewBaseVisualStyle `json:"visual_style,omitempty"`
 }
 
+// GetID returns the command id "drawing.view.base".
+func (ViewBase) GetID() string {
+	return "drawing.view.base"
+}
+
+// GetLabel returns the command label "Base View".
+func (ViewBase) GetLabel() string {
+	return "Base View"
+}
+
 // ViewBreak is the input for "drawing.view.break".
 type ViewBreak struct {
 	// Direction of the cut lines, counterclockwise in the original view plane.
@@ -1011,6 +1901,16 @@ type ViewBreak struct {
 	Breaks         []any  `json:"breaks"`
 	ShorteningAxis []any  `json:"shortening_axis,omitempty"`
 	View           string `json:"view"`
+}
+
+// GetID returns the command id "drawing.view.break".
+func (ViewBreak) GetID() string {
+	return "drawing.view.break"
+}
+
+// GetLabel returns the command label "Break View".
+func (ViewBreak) GetLabel() string {
+	return "Break View"
 }
 
 // ViewCopyToSheet is the input for "drawing.view.copy_to_sheet".
@@ -1022,6 +1922,16 @@ type ViewCopyToSheet struct {
 	View  string `json:"view"`
 	// Whether the views lined up with it are copied too, lined up with the copy. Needed when it has any.
 	WithLinked bool `json:"with_linked,omitempty"`
+}
+
+// GetID returns the command id "drawing.view.copy_to_sheet".
+func (ViewCopyToSheet) GetID() string {
+	return "drawing.view.copy_to_sheet"
+}
+
+// GetLabel returns the command label "Copy View to Sheet".
+func (ViewCopyToSheet) GetLabel() string {
+	return "Copy View to Sheet"
 }
 
 // ViewDetail is the input for "drawing.view.detail".
@@ -1037,10 +1947,30 @@ type ViewDetail struct {
 	Scale string `json:"scale,omitempty"`
 }
 
+// GetID returns the command id "drawing.view.detail".
+func (ViewDetail) GetID() string {
+	return "drawing.view.detail"
+}
+
+// GetLabel returns the command label "Detail View".
+func (ViewDetail) GetLabel() string {
+	return "Detail View"
+}
+
 // ViewEdit is the input for "drawing.view.edit".
 type ViewEdit struct {
 	Set  map[string]any `json:"set"`
 	View string         `json:"view"`
+}
+
+// GetID returns the command id "drawing.view.edit".
+func (ViewEdit) GetID() string {
+	return "drawing.view.edit"
+}
+
+// GetLabel returns the command label "Edit Drawing View".
+func (ViewEdit) GetLabel() string {
+	return "Edit Drawing View"
 }
 
 // ViewFlatTurn is the value of "turn" for "drawing.view.flat".
@@ -1066,9 +1996,29 @@ type ViewFlat struct {
 	Turn  *ViewFlatTurn `json:"turn,omitempty"`
 }
 
+// GetID returns the command id "drawing.view.flat".
+func (ViewFlat) GetID() string {
+	return "drawing.view.flat"
+}
+
+// GetLabel returns the command label "Flat Pattern View".
+func (ViewFlat) GetLabel() string {
+	return "Flat Pattern View"
+}
+
 // ViewInspect is the input for "drawing.view.inspect".
 type ViewInspect struct {
 	View string `json:"view"`
+}
+
+// GetID returns the command id "drawing.view.inspect".
+func (ViewInspect) GetID() string {
+	return "drawing.view.inspect"
+}
+
+// GetLabel returns the command label "Inspect Drawing View".
+func (ViewInspect) GetLabel() string {
+	return "Inspect Drawing View"
 }
 
 // ViewMove is the input for "drawing.view.move".
@@ -1080,6 +2030,16 @@ type ViewMove struct {
 	View string `json:"view"`
 }
 
+// GetID returns the command id "drawing.view.move".
+func (ViewMove) GetID() string {
+	return "drawing.view.move"
+}
+
+// GetLabel returns the command label "Move View".
+func (ViewMove) GetLabel() string {
+	return "Move View"
+}
+
 // ViewMoveToSheet is the input for "drawing.view.move_to_sheet".
 type ViewMoveToSheet struct {
 	// A view lined up with its parent moves only when this is true, and is then placed apart.
@@ -1089,6 +2049,16 @@ type ViewMoveToSheet struct {
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 	View  string `json:"view"`
+}
+
+// GetID returns the command id "drawing.view.move_to_sheet".
+func (ViewMoveToSheet) GetID() string {
+	return "drawing.view.move_to_sheet"
+}
+
+// GetLabel returns the command label "Move View to Sheet".
+func (ViewMoveToSheet) GetLabel() string {
+	return "Move View to Sheet"
 }
 
 // ViewProjectedSide is the value of "side" for "drawing.view.projected".
@@ -1115,6 +2085,16 @@ type ViewProjected struct {
 	Side  ViewProjectedSide `json:"side"`
 }
 
+// GetID returns the command id "drawing.view.projected".
+func (ViewProjected) GetID() string {
+	return "drawing.view.projected"
+}
+
+// GetLabel returns the command label "Projected View".
+func (ViewProjected) GetLabel() string {
+	return "Projected View"
+}
+
 // ViewProjectionFor is the input for "drawing.view.projection_for".
 type ViewProjectionFor struct {
 	// The axonometry of the pictorial view a diagonal gives (isometric when not given); a side's view has none.
@@ -1124,12 +2104,32 @@ type ViewProjectionFor struct {
 	Parent   string `json:"parent"`
 }
 
+// GetID returns the command id "drawing.view.projection_for".
+func (ViewProjectionFor) GetID() string {
+	return "drawing.view.projection_for"
+}
+
+// GetLabel returns the command label "Projected View at Point".
+func (ViewProjectionFor) GetLabel() string {
+	return "Projected View at Point"
+}
+
 // ViewSection is the input for "drawing.view.section".
 type ViewSection struct {
 	Line   map[string]any `json:"line"`
 	Parent string         `json:"parent"`
 	// Where it sits: a point (when not given, where the projected view looking its way would sit, lined up with its parent, a gap past the parent's boundary).
 	Place any `json:"place,omitempty"`
+}
+
+// GetID returns the command id "drawing.view.section".
+func (ViewSection) GetID() string {
+	return "drawing.view.section"
+}
+
+// GetLabel returns the command label "Section View".
+func (ViewSection) GetLabel() string {
+	return "Section View"
 }
 
 // ViewSnapshotReferenceStyle is the value of "reference_style" for "drawing.view.snapshot".
@@ -1207,6 +2207,16 @@ type ViewSnapshot struct {
 	VisualStyle ViewSnapshotVisualStyle `json:"visual_style,omitempty"`
 }
 
+// GetID returns the command id "drawing.view.snapshot".
+func (ViewSnapshot) GetID() string {
+	return "drawing.view.snapshot"
+}
+
+// GetLabel returns the command label "Drawing View Snapshot".
+func (ViewSnapshot) GetLabel() string {
+	return "Drawing View Snapshot"
+}
+
 // ViewStandard is the input for "drawing.view.standard".
 type ViewStandard struct {
 	// The least paper gap from each view to the sheet's border and title block, 0 to 1000 mm (when not given, the room one row of dimensions takes, with the main view at most a third of the sheet's width, down to two thirds of the scale at which they fit 20 mm apart; else 20 mm between the views and none to the border); the views keep twice it between them.
@@ -1219,4 +2229,14 @@ type ViewStandard struct {
 	Sheet string `json:"sheet"`
 	// Which way the main view looks (front when not given); the other two are projected from it.
 	View any `json:"view,omitempty"`
+}
+
+// GetID returns the command id "drawing.view.standard".
+func (ViewStandard) GetID() string {
+	return "drawing.view.standard"
+}
+
+// GetLabel returns the command label "Standard Views".
+func (ViewStandard) GetLabel() string {
+	return "Standard Views"
 }

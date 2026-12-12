@@ -18,6 +18,16 @@ type Add struct {
 	Value any `json:"value,omitempty"`
 }
 
+// GetID returns the command id "parameters.add".
+func (Add) GetID() string {
+	return "parameters.add"
+}
+
+// GetLabel returns the command label "Add User Parameter".
+func (Add) GetLabel() string {
+	return "Add User Parameter"
+}
+
 // Change is the input for "parameters.change".
 type Change struct {
 	// Several existing parameters at once, `{name: expression}`: they are checked together and the design is rebuilt once, all or nothing. Renaming isn't done this way. When given, no other key is read.
@@ -40,6 +50,16 @@ type Change struct {
 	Value any `json:"value,omitempty"`
 }
 
+// GetID returns the command id "parameters.change".
+func (Change) GetID() string {
+	return "parameters.change"
+}
+
+// GetLabel returns the command label "Change Parameters".
+func (Change) GetLabel() string {
+	return "Change Parameters"
+}
+
 // Comment is the input for "parameters.comment".
 type Comment struct {
 	// The comment; empty text clears it.
@@ -48,16 +68,46 @@ type Comment struct {
 	Name string `json:"name"`
 }
 
+// GetID returns the command id "parameters.comment".
+func (Comment) GetID() string {
+	return "parameters.comment"
+}
+
+// GetLabel returns the command label "Comment Parameter".
+func (Comment) GetLabel() string {
+	return "Comment Parameter"
+}
+
 // Complete is the input for "parameters.complete".
 type Complete struct {
 	// The text before the cursor; the word being typed is its trailing letters, digits and underscores. Default: empty, which lists every parameter, function and constant.
 	Prefix string `json:"prefix,omitempty"`
 }
 
+// GetID returns the command id "parameters.complete".
+func (Complete) GetID() string {
+	return "parameters.complete"
+}
+
+// GetLabel returns the command label "Complete Expression".
+func (Complete) GetLabel() string {
+	return "Complete Expression"
+}
+
 // Delete is the input for "parameters.delete".
 type Delete struct {
 	// The parameter, by name.
 	Name string `json:"name"`
+}
+
+// GetID returns the command id "parameters.delete".
+func (Delete) GetID() string {
+	return "parameters.delete"
+}
+
+// GetLabel returns the command label "Delete Parameter".
+func (Delete) GetLabel() string {
+	return "Delete Parameter"
 }
 
 // Export is the input for "parameters.export".
@@ -68,12 +118,32 @@ type Export struct {
 	Path string `json:"path,omitempty"`
 }
 
+// GetID returns the command id "parameters.export".
+func (Export) GetID() string {
+	return "parameters.export"
+}
+
+// GetLabel returns the command label "Export Parameters".
+func (Export) GetLabel() string {
+	return "Export Parameters"
+}
+
 // Favorite is the input for "parameters.favorite".
 type Favorite struct {
 	// Whether it's a favourite. Default: true.
 	Favorite bool `json:"favorite,omitempty"`
 	// The parameter, by name.
 	Name string `json:"name"`
+}
+
+// GetID returns the command id "parameters.favorite".
+func (Favorite) GetID() string {
+	return "parameters.favorite"
+}
+
+// GetLabel returns the command label "Favorite Parameter".
+func (Favorite) GetLabel() string {
+	return "Favorite Parameter"
 }
 
 // Import is the input for "parameters.import".
@@ -84,12 +154,32 @@ type Import struct {
 	Text string `json:"text,omitempty"`
 }
 
+// GetID returns the command id "parameters.import".
+func (Import) GetID() string {
+	return "parameters.import"
+}
+
+// GetLabel returns the command label "Import Parameters".
+func (Import) GetLabel() string {
+	return "Import Parameters"
+}
+
 // List is the input for "parameters.list".
 type List struct {
 	// Only the favourites. When true, `filter` isn't read. Default: false.
 	Favorites bool `json:"favorites,omitempty"`
 	// Which parameters, ignoring case: `all`, `user`, `sketch` (dimensions), `driven` (read-only driven sketch dimensions), `feature` (inputs), `model` (every one but the user's) or `favorites`. Anything else lists all. Default: all.
 	Filter string `json:"filter,omitempty"`
+}
+
+// GetID returns the command id "parameters.list".
+func (List) GetID() string {
+	return "parameters.list"
+}
+
+// GetLabel returns the command label "List Parameters".
+func (List) GetLabel() string {
+	return "List Parameters"
 }
 
 // Move is the input for "parameters.move".
@@ -102,6 +192,16 @@ type Move struct {
 	Name string `json:"name"`
 }
 
+// GetID returns the command id "parameters.move".
+func (Move) GetID() string {
+	return "parameters.move"
+}
+
+// GetLabel returns the command label "Move Parameter".
+func (Move) GetLabel() string {
+	return "Move Parameter"
+}
+
 // NameDriven is the input for "parameters.name_driven".
 type NameDriven struct {
 	// The driven dimension's constraint id.
@@ -112,6 +212,16 @@ type NameDriven struct {
 	Sketch *int `json:"sketch"`
 }
 
+// GetID returns the command id "parameters.name_driven".
+func (NameDriven) GetID() string {
+	return "parameters.name_driven"
+}
+
+// GetLabel returns the command label "Name Driven Dimension".
+func (NameDriven) GetLabel() string {
+	return "Name Driven Dimension"
+}
+
 // Rename is the input for "parameters.rename".
 type Rename struct {
 	// The parameter, by name.
@@ -120,8 +230,28 @@ type Rename struct {
 	NewName string `json:"new_name"`
 }
 
+// GetID returns the command id "parameters.rename".
+func (Rename) GetID() string {
+	return "parameters.rename"
+}
+
+// GetLabel returns the command label "Rename Parameter".
+func (Rename) GetLabel() string {
+	return "Rename Parameter"
+}
+
 // Users is the input for "parameters.users".
 type Users struct {
 	// The parameter, by name: a user parameter, a dimension or a feature's named input.
 	Name string `json:"name"`
+}
+
+// GetID returns the command id "parameters.users".
+func (Users) GetID() string {
+	return "parameters.users"
+}
+
+// GetLabel returns the command label "Parameter Users".
+func (Users) GetLabel() string {
+	return "Parameter Users"
 }

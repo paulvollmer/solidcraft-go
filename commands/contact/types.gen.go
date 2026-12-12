@@ -9,6 +9,16 @@ type Create struct {
 	Occurrences []any  `json:"occurrences"`
 }
 
+// GetID returns the command id "contact.create".
+func (Create) GetID() string {
+	return "contact.create"
+}
+
+// GetLabel returns the command label "New Contact Set".
+func (Create) GetLabel() string {
+	return "New Contact Set"
+}
+
 // Edit is the input for "contact.edit".
 type Edit struct {
 	// Delete the set instead; the other keys are then not used. Default: false.
@@ -23,8 +33,28 @@ type Edit struct {
 	Suppressed bool `json:"suppressed,omitempty"`
 }
 
+// GetID returns the command id "contact.edit".
+func (Edit) GetID() string {
+	return "contact.edit"
+}
+
+// GetLabel returns the command label "Edit Contact Set".
+func (Edit) GetLabel() string {
+	return "Edit Contact Set"
+}
+
 // EnableSets is the input for "contact.enable_sets".
 type EnableSets struct {
 	// Whether contact sets are on. Default: true.
 	Enabled bool `json:"enabled,omitempty"`
+}
+
+// GetID returns the command id "contact.enable_sets".
+func (EnableSets) GetID() string {
+	return "contact.enable_sets"
+}
+
+// GetLabel returns the command label "Enable Contact Sets".
+func (EnableSets) GetLabel() string {
+	return "Enable Contact Sets"
 }

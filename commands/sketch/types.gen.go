@@ -24,6 +24,16 @@ type ArcCenterPoint struct {
 	Sweep any `json:"sweep,omitempty"`
 }
 
+// GetID returns the command id "sketch.arc.center_point".
+func (ArcCenterPoint) GetID() string {
+	return "sketch.arc.center_point"
+}
+
+// GetLabel returns the command label "Center Point Arc".
+func (ArcCenterPoint) GetLabel() string {
+	return "Center Point Arc"
+}
+
 // ArcTangent is the input for "sketch.arc.tangent".
 type ArcTangent struct {
 	// The curve to be tangent to. Default: the first drawn curve that ends at `start`.
@@ -34,6 +44,16 @@ type ArcTangent struct {
 	Sketch any `json:"sketch,omitempty"`
 	// Where the arc starts: the end point of a drawn line, arc or spline, by id (`l1.end`).
 	Start any `json:"start"`
+}
+
+// GetID returns the command id "sketch.arc.tangent".
+func (ArcTangent) GetID() string {
+	return "sketch.arc.tangent"
+}
+
+// GetLabel returns the command label "Tangent Arc".
+func (ArcTangent) GetLabel() string {
+	return "Tangent Arc"
 }
 
 // ArcThreePoint is the input for "sketch.arc.three_point".
@@ -54,6 +74,16 @@ type ArcThreePoint struct {
 	Through any `json:"through"`
 }
 
+// GetID returns the command id "sketch.arc.three_point".
+func (ArcThreePoint) GetID() string {
+	return "sketch.arc.three_point"
+}
+
+// GetLabel returns the command label "3-Point Arc".
+func (ArcThreePoint) GetLabel() string {
+	return "3-Point Arc"
+}
+
 // Arc3d is the input for "sketch.arc3d".
 type Arc3d struct {
 	// The arc's other end, as a world point [x, y, z] in mm.
@@ -64,6 +94,16 @@ type Arc3d struct {
 	Start any `json:"start"`
 	// A point the arc bends through, between its two ends, as a world point [x, y, z] in mm.
 	Through any `json:"through"`
+}
+
+// GetID returns the command id "sketch.arc3d".
+func (Arc3d) GetID() string {
+	return "sketch.arc3d"
+}
+
+// GetLabel returns the command label "3D Arc".
+func (Arc3d) GetLabel() string {
+	return "3D Arc"
 }
 
 // AutoConstrain is the input for "sketch.auto_constrain".
@@ -80,6 +120,16 @@ type AutoConstrain struct {
 	Tolerance any `json:"tolerance,omitempty"`
 }
 
+// GetID returns the command id "sketch.auto_constrain".
+func (AutoConstrain) GetID() string {
+	return "sketch.auto_constrain"
+}
+
+// GetLabel returns the command label "AutoConstrain".
+func (AutoConstrain) GetLabel() string {
+	return "AutoConstrain"
+}
+
 // AutoConstrainFromDatum is the input for "sketch.auto_constrain_from_datum".
 type AutoConstrainFromDatum struct {
 	// How far a line may be from horizontal or vertical, or a joint from tangent, in degrees (a number of 0 or less, or of 1e9 or more, is read as the default). Default: 1.
@@ -94,10 +144,30 @@ type AutoConstrainFromDatum struct {
 	Tolerance any `json:"tolerance,omitempty"`
 }
 
+// GetID returns the command id "sketch.auto_constrain_from_datum".
+func (AutoConstrainFromDatum) GetID() string {
+	return "sketch.auto_constrain_from_datum"
+}
+
+// GetLabel returns the command label "AutoConstrain from Datum".
+func (AutoConstrainFromDatum) GetLabel() string {
+	return "AutoConstrain from Datum"
+}
+
 // AutoProject is the input for "sketch.auto_project".
 type AutoProject struct {
 	// True to project, false not to. Default: the opposite of what it is now. Anything but true or false is read as left out.
 	Value bool `json:"value,omitempty"`
+}
+
+// GetID returns the command id "sketch.auto_project".
+func (AutoProject) GetID() string {
+	return "sketch.auto_project"
+}
+
+// GetLabel returns the command label "Auto-Project Edges on Reference".
+func (AutoProject) GetLabel() string {
+	return "Auto-Project Edges on Reference"
 }
 
 // BlendCurve is the input for "sketch.blend_curve".
@@ -114,6 +184,16 @@ type BlendCurve struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.blend_curve".
+func (BlendCurve) GetID() string {
+	return "sketch.blend_curve"
+}
+
+// GetLabel returns the command label "Blend Curve".
+func (BlendCurve) GetLabel() string {
+	return "Blend Curve"
+}
+
 // BlendCurve3d is the input for "sketch.blend_curve3d".
 type BlendCurve3d struct {
 	// The end the new curve starts on: a 3D curve's id and `.start` or `.end`, such as `w1.end`.
@@ -122,6 +202,16 @@ type BlendCurve3d struct {
 	B string `json:"b"`
 	// The sketch the curves are in: its feature id or its name. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.blend_curve3d".
+func (BlendCurve3d) GetID() string {
+	return "sketch.blend_curve3d"
+}
+
+// GetLabel returns the command label "3D Blend Curve".
+func (BlendCurve3d) GetLabel() string {
+	return "3D Blend Curve"
 }
 
 // Break is the input for "sketch.break".
@@ -136,12 +226,32 @@ type Break struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.break".
+func (Break) GetID() string {
+	return "sketch.break"
+}
+
+// GetLabel returns the command label "Break".
+func (Break) GetLabel() string {
+	return "Break"
+}
+
 // BreakLink is the input for "sketch.break_link".
 type BreakLink struct {
 	// The ids of linked curves or points: each one's whole link is broken. Default: none.
 	Entities any `json:"entities,omitempty"`
 	// A link's id (`j1`). Text only; anything else is read as left out.
 	Link string `json:"link,omitempty"`
+}
+
+// GetID returns the command id "sketch.break_link".
+func (BreakLink) GetID() string {
+	return "sketch.break_link"
+}
+
+// GetLabel returns the command label "Break Link".
+func (BreakLink) GetLabel() string {
+	return "Break Link"
 }
 
 // Brush3D is the input for "sketch.brush_3d".
@@ -156,10 +266,30 @@ type Brush3D struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.brush_3d".
+func (Brush3D) GetID() string {
+	return "sketch.brush_3d"
+}
+
+// GetLabel returns the command label "3D Brush".
+func (Brush3D) GetLabel() string {
+	return "3D Brush"
+}
+
 // Cancel is the input for "sketch.cancel".
 type Cancel struct {
 	// Restore the temporary editor marker (default true). False transfers it directly to another editor without rebuilding the intermediate timeline.
 	RestoreMarker bool `json:"restore_marker,omitempty"`
+}
+
+// GetID returns the command id "sketch.cancel".
+func (Cancel) GetID() string {
+	return "sketch.cancel"
+}
+
+// GetLabel returns the command label "Cancel Sketch".
+func (Cancel) GetLabel() string {
+	return "Cancel Sketch"
 }
 
 // Centerline is the input for "sketch.centerline".
@@ -172,12 +302,32 @@ type Centerline struct {
 	Value bool `json:"value,omitempty"`
 }
 
+// GetID returns the command id "sketch.centerline".
+func (Centerline) GetID() string {
+	return "sketch.centerline"
+}
+
+// GetLabel returns the command label "Centerline".
+func (Centerline) GetLabel() string {
+	return "Centerline"
+}
+
 // Chain is the input for "sketch.chain".
 type Chain struct {
 	// The curve, by id.
 	Curve string `json:"curve"`
 	// The sketch. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.chain".
+func (Chain) GetID() string {
+	return "sketch.chain"
+}
+
+// GetLabel returns the command label "Chain".
+func (Chain) GetLabel() string {
+	return "Chain"
 }
 
 // ChamferDistanceAngle is the input for "sketch.chamfer.distance_angle".
@@ -198,6 +348,16 @@ type ChamferDistanceAngle struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.chamfer.distance_angle".
+func (ChamferDistanceAngle) GetID() string {
+	return "sketch.chamfer.distance_angle"
+}
+
+// GetLabel returns the command label "Distance and Angle Chamfer".
+func (ChamferDistanceAngle) GetLabel() string {
+	return "Distance and Angle Chamfer"
+}
+
 // ChamferEqualDistance is the input for "sketch.chamfer.equal_distance".
 type ChamferEqualDistance struct {
 	// One of the two curves that meet at the corner (used when `point` is not text). Two lines that share no end are first brought to where they meet.
@@ -212,6 +372,16 @@ type ChamferEqualDistance struct {
 	Points []any `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.chamfer.equal_distance".
+func (ChamferEqualDistance) GetID() string {
+	return "sketch.chamfer.equal_distance"
+}
+
+// GetLabel returns the command label "Equal Distance Chamfer".
+func (ChamferEqualDistance) GetLabel() string {
+	return "Equal Distance Chamfer"
 }
 
 // ChamferTwoDistance is the input for "sketch.chamfer.two_distance".
@@ -230,6 +400,16 @@ type ChamferTwoDistance struct {
 	Points []any `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.chamfer.two_distance".
+func (ChamferTwoDistance) GetID() string {
+	return "sketch.chamfer.two_distance"
+}
+
+// GetLabel returns the command label "Two Distance Chamfer".
+func (ChamferTwoDistance) GetLabel() string {
+	return "Two Distance Chamfer"
 }
 
 // CircleCenter is the input for "sketch.circle.center".
@@ -252,6 +432,16 @@ type CircleCenter struct {
 	Through any `json:"through,omitempty"`
 }
 
+// GetID returns the command id "sketch.circle.center".
+func (CircleCenter) GetID() string {
+	return "sketch.circle.center"
+}
+
+// GetLabel returns the command label "Center Diameter Circle".
+func (CircleCenter) GetLabel() string {
+	return "Center Diameter Circle"
+}
+
 // CircleThreePoint is the input for "sketch.circle.three_point".
 type CircleThreePoint struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
@@ -268,6 +458,16 @@ type CircleThreePoint struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.circle.three_point".
+func (CircleThreePoint) GetID() string {
+	return "sketch.circle.three_point"
+}
+
+// GetLabel returns the command label "3-Point Circle".
+func (CircleThreePoint) GetLabel() string {
+	return "3-Point Circle"
+}
+
 // CircleThreeTangent is the input for "sketch.circle.three_tangent".
 type CircleThreeTangent struct {
 	// The three curves, by id: lines, circles or arcs of the sketch.
@@ -276,6 +476,16 @@ type CircleThreeTangent struct {
 	Near any `json:"near"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.circle.three_tangent".
+func (CircleThreeTangent) GetID() string {
+	return "sketch.circle.three_tangent"
+}
+
+// GetLabel returns the command label "3-Tangent Circle".
+func (CircleThreeTangent) GetLabel() string {
+	return "3-Tangent Circle"
 }
 
 // CircleTwoPoint is the input for "sketch.circle.two_point".
@@ -292,6 +502,16 @@ type CircleTwoPoint struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.circle.two_point".
+func (CircleTwoPoint) GetID() string {
+	return "sketch.circle.two_point"
+}
+
+// GetLabel returns the command label "2-Point Circle".
+func (CircleTwoPoint) GetLabel() string {
+	return "2-Point Circle"
+}
+
 // CircleTwoTangent is the input for "sketch.circle.two_tangent".
 type CircleTwoTangent struct {
 	// The two curves, by id: lines, circles or arcs of the sketch.
@@ -304,6 +524,16 @@ type CircleTwoTangent struct {
 	Radius any `json:"radius,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.circle.two_tangent".
+func (CircleTwoTangent) GetID() string {
+	return "sketch.circle.two_tangent"
+}
+
+// GetLabel returns the command label "2-Tangent Circle".
+func (CircleTwoTangent) GetLabel() string {
+	return "2-Tangent Circle"
 }
 
 // Conic is the input for "sketch.conic".
@@ -322,6 +552,16 @@ type Conic struct {
 	Start any `json:"start"`
 }
 
+// GetID returns the command id "sketch.conic".
+func (Conic) GetID() string {
+	return "sketch.conic"
+}
+
+// GetLabel returns the command label "Conic Curve".
+func (Conic) GetLabel() string {
+	return "Conic Curve"
+}
+
 // Constrainer is the input for "sketch.constrainer".
 type Constrainer struct {
 	// One or two sketch entity ids (curves or points): one line, or two entities.
@@ -330,6 +570,16 @@ type Constrainer struct {
 	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.constrainer".
+func (Constrainer) GetID() string {
+	return "sketch.constrainer"
+}
+
+// GetLabel returns the command label "Sketch Constrainer".
+func (Constrainer) GetLabel() string {
+	return "Sketch Constrainer"
 }
 
 // ConstraintAlongAxis is the input for "sketch.constraint.along_axis".
@@ -344,6 +594,16 @@ type ConstraintAlongAxis struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.constraint.along_axis".
+func (ConstraintAlongAxis) GetID() string {
+	return "sketch.constraint.along_axis"
+}
+
+// GetLabel returns the command label "Along Axis".
+func (ConstraintAlongAxis) GetLabel() string {
+	return "Along Axis"
+}
+
 // ConstraintCoincident is the input for "sketch.constraint.coincident".
 type ConstraintCoincident struct {
 	// A point, a curve or axis (`x` / `y`: the sketch's own axes, unless a curve has that id; an axis becomes a linked construction line on it, reported in `created`), a line's middle `{midpoint: line_id}` or a model edge or vertex.
@@ -354,6 +614,16 @@ type ConstraintCoincident struct {
 	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.constraint.coincident".
+func (ConstraintCoincident) GetID() string {
+	return "sketch.constraint.coincident"
+}
+
+// GetLabel returns the command label "Coincident".
+func (ConstraintCoincident) GetLabel() string {
+	return "Coincident"
 }
 
 // ConstraintCollinear is the input for "sketch.constraint.collinear".
@@ -368,6 +638,16 @@ type ConstraintCollinear struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.constraint.collinear".
+func (ConstraintCollinear) GetID() string {
+	return "sketch.constraint.collinear"
+}
+
+// GetLabel returns the command label "Collinear".
+func (ConstraintCollinear) GetLabel() string {
+	return "Collinear"
+}
+
 // ConstraintConcentric is the input for "sketch.constraint.concentric".
 type ConstraintConcentric struct {
 	// A circle's or arc's id, or a sketch point's id, or a model edge or vertex.
@@ -380,6 +660,16 @@ type ConstraintConcentric struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.constraint.concentric".
+func (ConstraintConcentric) GetID() string {
+	return "sketch.constraint.concentric"
+}
+
+// GetLabel returns the command label "Concentric".
+func (ConstraintConcentric) GetLabel() string {
+	return "Concentric"
+}
+
 // ConstraintCurvature is the input for "sketch.constraint.curvature".
 type ConstraintCurvature struct {
 	// The first curve's id.
@@ -390,6 +680,16 @@ type ConstraintCurvature struct {
 	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.constraint.curvature".
+func (ConstraintCurvature) GetID() string {
+	return "sketch.constraint.curvature"
+}
+
+// GetLabel returns the command label "Curvature".
+func (ConstraintCurvature) GetLabel() string {
+	return "Curvature"
 }
 
 // ConstraintEqual is the input for "sketch.constraint.equal".
@@ -406,6 +706,16 @@ type ConstraintEqual struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.constraint.equal".
+func (ConstraintEqual) GetID() string {
+	return "sketch.constraint.equal"
+}
+
+// GetLabel returns the command label "Equal".
+func (ConstraintEqual) GetLabel() string {
+	return "Equal"
+}
+
 // ConstraintFix is the input for "sketch.constraint.fix".
 type ConstraintFix struct {
 	// Points and curves (ids): one, or a list of up to 10000. `entity` or `entities` must name at least one.
@@ -416,6 +726,16 @@ type ConstraintFix struct {
 	Fixed bool `json:"fixed,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.constraint.fix".
+func (ConstraintFix) GetID() string {
+	return "sketch.constraint.fix"
+}
+
+// GetLabel returns the command label "Fix/Unfix".
+func (ConstraintFix) GetLabel() string {
+	return "Fix/Unfix"
 }
 
 // ConstraintHorizontal is the input for "sketch.constraint.horizontal".
@@ -430,6 +750,16 @@ type ConstraintHorizontal struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.constraint.horizontal".
+func (ConstraintHorizontal) GetID() string {
+	return "sketch.constraint.horizontal"
+}
+
+// GetLabel returns the command label "Horizontal".
+func (ConstraintHorizontal) GetLabel() string {
+	return "Horizontal"
+}
+
 // ConstraintHorizontalVertical is the input for "sketch.constraint.horizontal_vertical".
 type ConstraintHorizontalVertical struct {
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when the constraint turns out redundant.
@@ -442,6 +772,16 @@ type ConstraintHorizontalVertical struct {
 	Points []any `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.constraint.horizontal_vertical".
+func (ConstraintHorizontalVertical) GetID() string {
+	return "sketch.constraint.horizontal_vertical"
+}
+
+// GetLabel returns the command label "Horizontal/Vertical".
+func (ConstraintHorizontalVertical) GetLabel() string {
+	return "Horizontal/Vertical"
 }
 
 // ConstraintMidpoint is the input for "sketch.constraint.midpoint".
@@ -460,6 +800,16 @@ type ConstraintMidpoint struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.constraint.midpoint".
+func (ConstraintMidpoint) GetID() string {
+	return "sketch.constraint.midpoint"
+}
+
+// GetLabel returns the command label "MidPoint".
+func (ConstraintMidpoint) GetLabel() string {
+	return "MidPoint"
+}
+
 // ConstraintOnPlane is the input for "sketch.constraint.on_plane".
 type ConstraintOnPlane struct {
 	// The plane: an origin plane of the sketch's 3D space, a construction plane, or a planar model face.
@@ -470,6 +820,16 @@ type ConstraintOnPlane struct {
 	Points []any `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.constraint.on_plane".
+func (ConstraintOnPlane) GetID() string {
+	return "sketch.constraint.on_plane"
+}
+
+// GetLabel returns the command label "On Plane".
+func (ConstraintOnPlane) GetLabel() string {
+	return "On Plane"
 }
 
 // ConstraintParallel is the input for "sketch.constraint.parallel".
@@ -484,6 +844,16 @@ type ConstraintParallel struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.constraint.parallel".
+func (ConstraintParallel) GetID() string {
+	return "sketch.constraint.parallel"
+}
+
+// GetLabel returns the command label "Parallel".
+func (ConstraintParallel) GetLabel() string {
+	return "Parallel"
+}
+
 // ConstraintPerpendicular is the input for "sketch.constraint.perpendicular".
 type ConstraintPerpendicular struct {
 	// A line's id, or `x` / `y` for the sketch's own axis (a curve with that id wins; an axis becomes a linked construction line, reported in `created`), or a model edge.
@@ -494,6 +864,16 @@ type ConstraintPerpendicular struct {
 	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.constraint.perpendicular".
+func (ConstraintPerpendicular) GetID() string {
+	return "sketch.constraint.perpendicular"
+}
+
+// GetLabel returns the command label "Perpendicular".
+func (ConstraintPerpendicular) GetLabel() string {
+	return "Perpendicular"
 }
 
 // ConstraintPierce is the input for "sketch.constraint.pierce".
@@ -508,12 +888,32 @@ type ConstraintPierce struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.constraint.pierce".
+func (ConstraintPierce) GetID() string {
+	return "sketch.constraint.pierce"
+}
+
+// GetLabel returns the command label "Pierce".
+func (ConstraintPierce) GetLabel() string {
+	return "Pierce"
+}
+
 // ConstraintPolygon is the input for "sketch.constraint.polygon".
 type ConstraintPolygon struct {
 	// The ids of the lines of the closed chain: 3 to 200 of them, each a line whose end points are shared with its neighbours.
 	Lines any `json:"lines"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.constraint.polygon".
+func (ConstraintPolygon) GetID() string {
+	return "sketch.constraint.polygon"
+}
+
+// GetLabel returns the command label "Polygon".
+func (ConstraintPolygon) GetLabel() string {
+	return "Polygon"
 }
 
 // ConstraintSymmetry is the input for "sketch.constraint.symmetry".
@@ -532,6 +932,16 @@ type ConstraintSymmetry struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.constraint.symmetry".
+func (ConstraintSymmetry) GetID() string {
+	return "sketch.constraint.symmetry"
+}
+
+// GetLabel returns the command label "Symmetry".
+func (ConstraintSymmetry) GetLabel() string {
+	return "Symmetry"
+}
+
 // ConstraintTangent is the input for "sketch.constraint.tangent".
 type ConstraintTangent struct {
 	// A curve's id, or `x` / `y` for the sketch's own axis (a curve with that id wins; an axis becomes a linked construction line, reported in `created`), or a model edge, or the end point of a line or an arc (such as `l1.end`): that end then lies on the other curve, and its curve is tangent there (`constraints` lists both).
@@ -542,6 +952,16 @@ type ConstraintTangent struct {
 	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.constraint.tangent".
+func (ConstraintTangent) GetID() string {
+	return "sketch.constraint.tangent"
+}
+
+// GetLabel returns the command label "Tangent".
+func (ConstraintTangent) GetLabel() string {
+	return "Tangent"
 }
 
 // ConstraintVertical is the input for "sketch.constraint.vertical".
@@ -556,6 +976,16 @@ type ConstraintVertical struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.constraint.vertical".
+func (ConstraintVertical) GetID() string {
+	return "sketch.constraint.vertical"
+}
+
+// GetLabel returns the command label "Vertical".
+func (ConstraintVertical) GetLabel() string {
+	return "Vertical"
+}
+
 // Construction is the input for "sketch.construction".
 type Construction struct {
 	// The curves, by id.
@@ -566,6 +996,16 @@ type Construction struct {
 	Sketch any `json:"sketch,omitempty"`
 	// True makes them construction, false makes them normal. Default: construction unless all of them already are.
 	Value bool `json:"value,omitempty"`
+}
+
+// GetID returns the command id "sketch.construction".
+func (Construction) GetID() string {
+	return "sketch.construction"
+}
+
+// GetLabel returns the command label "Normal/Construction".
+func (Construction) GetLabel() string {
+	return "Normal/Construction"
 }
 
 // ConstructionLineMode is the value of "mode" for "sketch.construction_line".
@@ -614,6 +1054,16 @@ type ConstructionLine struct {
 	Through any `json:"through,omitempty"`
 }
 
+// GetID returns the command id "sketch.construction_line".
+func (ConstructionLine) GetID() string {
+	return "sketch.construction_line"
+}
+
+// GetLabel returns the command label "Construction Line".
+func (ConstructionLine) GetLabel() string {
+	return "Construction Line"
+}
+
 // ConstructionLineAngleMode is the value of "mode" for "sketch.construction_line.angle".
 type ConstructionLineAngleMode string
 
@@ -658,6 +1108,16 @@ type ConstructionLineAngle struct {
 	Solution *int `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
+}
+
+// GetID returns the command id "sketch.construction_line.angle".
+func (ConstructionLineAngle) GetID() string {
+	return "sketch.construction_line.angle"
+}
+
+// GetLabel returns the command label "Construction Line at Angle".
+func (ConstructionLineAngle) GetLabel() string {
+	return "Construction Line at Angle"
 }
 
 // ConstructionLineBisectorMode is the value of "mode" for "sketch.construction_line.bisector".
@@ -706,6 +1166,16 @@ type ConstructionLineBisector struct {
 	Through any `json:"through,omitempty"`
 }
 
+// GetID returns the command id "sketch.construction_line.bisector".
+func (ConstructionLineBisector) GetID() string {
+	return "sketch.construction_line.bisector"
+}
+
+// GetLabel returns the command label "Angle Bisector".
+func (ConstructionLineBisector) GetLabel() string {
+	return "Angle Bisector"
+}
+
 // ConstructionLineHorizontalMode is the value of "mode" for "sketch.construction_line.horizontal".
 type ConstructionLineHorizontalMode string
 
@@ -750,6 +1220,16 @@ type ConstructionLineHorizontal struct {
 	Solution *int `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
+}
+
+// GetID returns the command id "sketch.construction_line.horizontal".
+func (ConstructionLineHorizontal) GetID() string {
+	return "sketch.construction_line.horizontal"
+}
+
+// GetLabel returns the command label "Horizontal Construction Line".
+func (ConstructionLineHorizontal) GetLabel() string {
+	return "Horizontal Construction Line"
 }
 
 // ConstructionLineParallelMode is the value of "mode" for "sketch.construction_line.parallel".
@@ -798,6 +1278,16 @@ type ConstructionLineParallel struct {
 	Through any `json:"through,omitempty"`
 }
 
+// GetID returns the command id "sketch.construction_line.parallel".
+func (ConstructionLineParallel) GetID() string {
+	return "sketch.construction_line.parallel"
+}
+
+// GetLabel returns the command label "Parallel Construction Line".
+func (ConstructionLineParallel) GetLabel() string {
+	return "Parallel Construction Line"
+}
+
 // ConstructionLinePerpendicularMode is the value of "mode" for "sketch.construction_line.perpendicular".
 type ConstructionLinePerpendicularMode string
 
@@ -842,6 +1332,16 @@ type ConstructionLinePerpendicular struct {
 	Solution *int `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
+}
+
+// GetID returns the command id "sketch.construction_line.perpendicular".
+func (ConstructionLinePerpendicular) GetID() string {
+	return "sketch.construction_line.perpendicular"
+}
+
+// GetLabel returns the command label "Perpendicular Construction Line".
+func (ConstructionLinePerpendicular) GetLabel() string {
+	return "Perpendicular Construction Line"
 }
 
 // ConstructionLineTangentAtMode is the value of "mode" for "sketch.construction_line.tangent_at".
@@ -890,6 +1390,16 @@ type ConstructionLineTangentAt struct {
 	Through any `json:"through,omitempty"`
 }
 
+// GetID returns the command id "sketch.construction_line.tangent_at".
+func (ConstructionLineTangentAt) GetID() string {
+	return "sketch.construction_line.tangent_at"
+}
+
+// GetLabel returns the command label "Tangent at Curve Point".
+func (ConstructionLineTangentAt) GetLabel() string {
+	return "Tangent at Curve Point"
+}
+
 // ConstructionLineTangentExternalMode is the value of "mode" for "sketch.construction_line.tangent_external".
 type ConstructionLineTangentExternalMode string
 
@@ -934,6 +1444,16 @@ type ConstructionLineTangentExternal struct {
 	Solution *int `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
+}
+
+// GetID returns the command id "sketch.construction_line.tangent_external".
+func (ConstructionLineTangentExternal) GetID() string {
+	return "sketch.construction_line.tangent_external"
+}
+
+// GetLabel returns the command label "Tangent through External Point".
+func (ConstructionLineTangentExternal) GetLabel() string {
+	return "Tangent through External Point"
 }
 
 // ConstructionLineTangentTwoMode is the value of "mode" for "sketch.construction_line.tangent_two".
@@ -982,6 +1502,16 @@ type ConstructionLineTangentTwo struct {
 	Through any `json:"through,omitempty"`
 }
 
+// GetID returns the command id "sketch.construction_line.tangent_two".
+func (ConstructionLineTangentTwo) GetID() string {
+	return "sketch.construction_line.tangent_two"
+}
+
+// GetLabel returns the command label "Common Tangent".
+func (ConstructionLineTangentTwo) GetLabel() string {
+	return "Common Tangent"
+}
+
 // ConstructionLineVerticalMode is the value of "mode" for "sketch.construction_line.vertical".
 type ConstructionLineVerticalMode string
 
@@ -1028,12 +1558,32 @@ type ConstructionLineVertical struct {
 	Through any `json:"through,omitempty"`
 }
 
+// GetID returns the command id "sketch.construction_line.vertical".
+func (ConstructionLineVertical) GetID() string {
+	return "sketch.construction_line.vertical"
+}
+
+// GetLabel returns the command label "Vertical Construction Line".
+func (ConstructionLineVertical) GetLabel() string {
+	return "Vertical Construction Line"
+}
+
 // Copy is the input for "sketch.copy".
 type Copy struct {
 	// Curve or point ids (default: the selected sketch geometry).
 	Entities any `json:"entities,omitempty"`
 	// The sketch they are in (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.copy".
+func (Copy) GetID() string {
+	return "sketch.copy"
+}
+
+// GetLabel returns the command label "Copy Sketch Entities".
+func (Copy) GetLabel() string {
+	return "Copy Sketch Entities"
 }
 
 // CreateFrame is the value of "frame" for "sketch.create".
@@ -1072,6 +1622,16 @@ type Create struct {
 	YDir any `json:"y_dir,omitempty"`
 }
 
+// GetID returns the command id "sketch.create".
+func (Create) GetID() string {
+	return "sketch.create"
+}
+
+// GetLabel returns the command label "Create Sketch".
+func (Create) GetLabel() string {
+	return "Create Sketch"
+}
+
 // Create3d is the input for "sketch.create3d".
 type Create3d struct {
 	// The sketch's name. Default: numbered.
@@ -1080,10 +1640,30 @@ type Create3d struct {
 	View *int `json:"view,omitempty"`
 }
 
+// GetID returns the command id "sketch.create3d".
+func (Create3d) GetID() string {
+	return "sketch.create3d"
+}
+
+// GetLabel returns the command label "3D Sketch".
+func (Create3d) GetLabel() string {
+	return "3D Sketch"
+}
+
 // Crosshairs is the input for "sketch.crosshairs".
 type Crosshairs struct {
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.crosshairs".
+func (Crosshairs) GetID() string {
+	return "sketch.crosshairs"
+}
+
+// GetLabel returns the command label "Coordinate Crosshairs".
+func (Crosshairs) GetLabel() string {
+	return "Coordinate Crosshairs"
 }
 
 // Cut is the input for "sketch.cut".
@@ -1094,6 +1674,16 @@ type Cut struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.cut".
+func (Cut) GetID() string {
+	return "sketch.cut"
+}
+
+// GetLabel returns the command label "Cut Sketch Entities".
+func (Cut) GetLabel() string {
+	return "Cut Sketch Entities"
+}
+
 // Delete is the input for "sketch.delete".
 type Delete struct {
 	// What to delete: curve, point, constraint, wire, link or group ids. A group's id, or its axis line, ungroups the group (its curves stay); deleting a group's last member deletes the group and its axis.
@@ -1102,6 +1692,16 @@ type Delete struct {
 	PreserveProjectionLink bool `json:"preserve_projection_link,omitempty"`
 	// The sketch. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.delete".
+func (Delete) GetID() string {
+	return "sketch.delete"
+}
+
+// GetLabel returns the command label "Delete Sketch Entities".
+func (Delete) GetLabel() string {
+	return "Delete Sketch Entities"
 }
 
 // DetachPoint is the input for "sketch.detach_point".
@@ -1118,6 +1718,16 @@ type DetachPoint struct {
 	Point string `json:"point"`
 	// The sketch. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.detach_point".
+func (DetachPoint) GetID() string {
+	return "sketch.detach_point"
+}
+
+// GetLabel returns the command label "Detach Sketch Point".
+func (DetachPoint) GetLabel() string {
+	return "Detach Sketch Point"
 }
 
 // Dimension is the input for "sketch.dimension".
@@ -1152,6 +1762,16 @@ type Dimension struct {
 	Value any `json:"value,omitempty"`
 }
 
+// GetID returns the command id "sketch.dimension".
+func (Dimension) GetID() string {
+	return "sketch.dimension"
+}
+
+// GetLabel returns the command label "Sketch Dimension".
+func (Dimension) GetLabel() string {
+	return "Sketch Dimension"
+}
+
 // DimensionText is the input for "sketch.dimension_text".
 type DimensionText struct {
 	// Where the text's centre goes, in sketch coordinates (mm). Not read with `reset: true`.
@@ -1162,6 +1782,16 @@ type DimensionText struct {
 	Reset bool `json:"reset,omitempty"`
 	// The sketch. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.dimension_text".
+func (DimensionText) GetID() string {
+	return "sketch.dimension_text"
+}
+
+// GetLabel returns the command label "Move Dimension Text".
+func (DimensionText) GetLabel() string {
+	return "Move Dimension Text"
 }
 
 // DimensionToleranceRole is the value of "role" for "sketch.dimension_tolerance".
@@ -1187,6 +1817,16 @@ type DimensionTolerance struct {
 	Tolerance any `json:"tolerance,omitempty"`
 }
 
+// GetID returns the command id "sketch.dimension_tolerance".
+func (DimensionTolerance) GetID() string {
+	return "sketch.dimension_tolerance"
+}
+
+// GetLabel returns the command label "Dimension Tolerance".
+func (DimensionTolerance) GetLabel() string {
+	return "Dimension Tolerance"
+}
+
 // Drag is the input for "sketch.drag".
 type Drag struct {
 	// The point or curve to drag, by id.
@@ -1203,12 +1843,32 @@ type Drag struct {
 	With []any `json:"with,omitempty"`
 }
 
+// GetID returns the command id "sketch.drag".
+func (Drag) GetID() string {
+	return "sketch.drag"
+}
+
+// GetLabel returns the command label "Drag Sketch Geometry".
+func (Drag) GetLabel() string {
+	return "Drag Sketch Geometry"
+}
+
 // DragEnd is the input for "sketch.drag_end".
 type DragEnd struct {
 	// The constraint to add, `{command, params}`. Default: none.
 	Constraint map[string]any `json:"constraint,omitempty"`
 	// The sketch. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.drag_end".
+func (DragEnd) GetID() string {
+	return "sketch.drag_end"
+}
+
+// GetLabel returns the command label "End Sketch Drag".
+func (DragEnd) GetLabel() string {
+	return "End Sketch Drag"
 }
 
 // DrawDimensionedCommand is the value of "command" for "sketch.draw.dimensioned".
@@ -1251,6 +1911,16 @@ type DrawDimensioned struct {
 	Params map[string]any `json:"params"`
 }
 
+// GetID returns the command id "sketch.draw.dimensioned".
+func (DrawDimensioned) GetID() string {
+	return "sketch.draw.dimensioned"
+}
+
+// GetLabel returns the command label "Draw Dimensioned Sketch Geometry".
+func (DrawDimensioned) GetLabel() string {
+	return "Draw Dimensioned Sketch Geometry"
+}
+
 // DrawingBounds is the input for "sketch.drawing_bounds".
 type DrawingBounds struct {
 	// The dots per inch an SVG's pixels are read at, 1 to 10000, as `sketch.insert_svg`'s `dpi`. Default: 96. For SVG drawings; a DXF has no pixels.
@@ -1265,6 +1935,16 @@ type DrawingBounds struct {
 	Text string `json:"text,omitempty"`
 }
 
+// GetID returns the command id "sketch.drawing_bounds".
+func (DrawingBounds) GetID() string {
+	return "sketch.drawing_bounds"
+}
+
+// GetLabel returns the command label "Drawing Size".
+func (DrawingBounds) GetLabel() string {
+	return "Drawing Size"
+}
+
 // Edit is the input for "sketch.edit".
 type Edit struct {
 	// A position (or null, the end of the timeline): temporarily roll to this sketch and restore that position when the edit ends. Left out, a sketch with features after it is rolled to and the current position restored, so those features rebuild once, when the edit ends (#14010). `false` leaves the timeline in place, rebuilding them after every sketch command.
@@ -1274,11 +1954,31 @@ type Edit struct {
 	View *int `json:"view,omitempty"`
 }
 
+// GetID returns the command id "sketch.edit".
+func (Edit) GetID() string {
+	return "sketch.edit"
+}
+
+// GetLabel returns the command label "Edit Sketch".
+func (Edit) GetLabel() string {
+	return "Edit Sketch"
+}
+
 // EditInk is the input for "sketch.edit_ink".
 type EditInk struct {
 	Color    []any `json:"color,omitempty"`
 	Diameter any   `json:"diameter,omitempty"`
 	Strokes  []any `json:"strokes"`
+}
+
+// GetID returns the command id "sketch.edit_ink".
+func (EditInk) GetID() string {
+	return "sketch.edit_ink"
+}
+
+// GetLabel returns the command label "Edit Stroke".
+func (EditInk) GetLabel() string {
+	return "Edit Stroke"
 }
 
 // EditText is the input for "sketch.edit_text".
@@ -1323,6 +2023,16 @@ type EditText struct {
 	VerticalAlign string `json:"vertical_align,omitempty"`
 }
 
+// GetID returns the command id "sketch.edit_text".
+func (EditText) GetID() string {
+	return "sketch.edit_text"
+}
+
+// GetLabel returns the command label "Edit Text".
+func (EditText) GetLabel() string {
+	return "Edit Text"
+}
+
 // Ellipse is the input for "sketch.ellipse".
 type Ellipse struct {
 	// Also add the major and minor axes as construction lines. Default: true.
@@ -1339,6 +2049,16 @@ type Ellipse struct {
 	MinorRadius any `json:"minor_radius,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.ellipse".
+func (Ellipse) GetID() string {
+	return "sketch.ellipse"
+}
+
+// GetLabel returns the command label "Ellipse".
+func (Ellipse) GetLabel() string {
+	return "Ellipse"
 }
 
 // EquationCurveVariableUnit is the value of "variable_unit" for "sketch.equation_curve".
@@ -1373,6 +2093,16 @@ type EquationCurve struct {
 	Z any `json:"z,omitempty"`
 }
 
+// GetID returns the command id "sketch.equation_curve".
+func (EquationCurve) GetID() string {
+	return "sketch.equation_curve"
+}
+
+// GetLabel returns the command label "Equation Curve".
+func (EquationCurve) GetLabel() string {
+	return "Equation Curve"
+}
+
 // EquationCurveEditVariableUnit is the value of "variable_unit" for "sketch.equation_curve.edit".
 type EquationCurveEditVariableUnit string
 
@@ -1405,9 +2135,29 @@ type EquationCurveEdit struct {
 	Z any `json:"z,omitempty"`
 }
 
+// GetID returns the command id "sketch.equation_curve.edit".
+func (EquationCurveEdit) GetID() string {
+	return "sketch.equation_curve.edit"
+}
+
+// GetLabel returns the command label "Edit Equation Curve".
+func (EquationCurveEdit) GetLabel() string {
+	return "Edit Equation Curve"
+}
+
 // EraseInk is the input for "sketch.erase_ink".
 type EraseInk struct {
 	Strokes []any `json:"strokes"`
+}
+
+// GetID returns the command id "sketch.erase_ink".
+func (EraseInk) GetID() string {
+	return "sketch.erase_ink"
+}
+
+// GetLabel returns the command label "Erase Stroke".
+func (EraseInk) GetLabel() string {
+	return "Erase Stroke"
 }
 
 // ExportDxf is the input for "sketch.export_dxf".
@@ -1428,6 +2178,16 @@ type ExportDxf struct {
 	Units string `json:"units,omitempty"`
 }
 
+// GetID returns the command id "sketch.export_dxf".
+func (ExportDxf) GetID() string {
+	return "sketch.export_dxf"
+}
+
+// GetLabel returns the command label "Save As DXF".
+func (ExportDxf) GetLabel() string {
+	return "Save As DXF"
+}
+
 // ExportSvg is the input for "sketch.export_svg".
 type ExportSvg struct {
 	// The file to write. Default (also when blank): none, and the SVG text is returned.
@@ -1436,6 +2196,16 @@ type ExportSvg struct {
 	Sketch any `json:"sketch,omitempty"`
 	// The drawing's unit (any case): `mm`, `cm`, or `in` or `inch`. Default: mm.
 	Units string `json:"units,omitempty"`
+}
+
+// GetID returns the command id "sketch.export_svg".
+func (ExportSvg) GetID() string {
+	return "sketch.export_svg"
+}
+
+// GetLabel returns the command label "Save As SVG".
+func (ExportSvg) GetLabel() string {
+	return "Save As SVG"
 }
 
 // Extend is the input for "sketch.extend".
@@ -1448,6 +2218,16 @@ type Extend struct {
 	Curves []any `json:"curves,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.extend".
+func (Extend) GetID() string {
+	return "sketch.extend"
+}
+
+// GetLabel returns the command label "Extend".
+func (Extend) GetLabel() string {
+	return "Extend"
 }
 
 // Fillet is the input for "sketch.fillet".
@@ -1468,10 +2248,30 @@ type Fillet struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.fillet".
+func (Fillet) GetID() string {
+	return "sketch.fillet"
+}
+
+// GetLabel returns the command label "Fillet".
+func (Fillet) GetLabel() string {
+	return "Fillet"
+}
+
 // Finish is the input for "sketch.finish".
 type Finish struct {
 	// Restore the temporary editor marker (default true). False transfers it directly to another editor without rebuilding the intermediate timeline.
 	RestoreMarker bool `json:"restore_marker,omitempty"`
+}
+
+// GetID returns the command id "sketch.finish".
+func (Finish) GetID() string {
+	return "sketch.finish"
+}
+
+// GetLabel returns the command label "Finish Sketch".
+func (Finish) GetLabel() string {
+	return "Finish Sketch"
 }
 
 // FinishAutoConstrain is the input for "sketch.finish_auto_constrain".
@@ -1488,10 +2288,30 @@ type FinishAutoConstrain struct {
 	Tolerance any `json:"tolerance,omitempty"`
 }
 
+// GetID returns the command id "sketch.finish_auto_constrain".
+func (FinishAutoConstrain) GetID() string {
+	return "sketch.finish_auto_constrain"
+}
+
+// GetLabel returns the command label "Finish with AutoConstrain".
+func (FinishAutoConstrain) GetLabel() string {
+	return "Finish with AutoConstrain"
+}
+
 // FitCurvesToSection is the input for "sketch.fit_curves_to_section".
 type FitCurvesToSection struct {
 	// The body to cut with the sketch plane.
 	Body string `json:"body"`
+}
+
+// GetID returns the command id "sketch.fit_curves_to_section".
+func (FitCurvesToSection) GetID() string {
+	return "sketch.fit_curves_to_section"
+}
+
+// GetLabel returns the command label "Fit Curves to Mesh Section".
+func (FitCurvesToSection) GetLabel() string {
+	return "Fit Curves to Mesh Section"
 }
 
 // FreezeLink is the input for "sketch.freeze_link".
@@ -1506,10 +2326,30 @@ type FreezeLink struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.freeze_link".
+func (FreezeLink) GetID() string {
+	return "sketch.freeze_link"
+}
+
+// GetLabel returns the command label "Freeze Link".
+func (FreezeLink) GetLabel() string {
+	return "Freeze Link"
+}
+
 // Glyphs is the input for "sketch.glyphs".
 type Glyphs struct {
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.glyphs".
+func (Glyphs) GetID() string {
+	return "sketch.glyphs"
+}
+
+// GetLabel returns the command label "Constraint Glyphs".
+func (Glyphs) GetLabel() string {
+	return "Constraint Glyphs"
 }
 
 // GroupClose is the input for "sketch.group.close".
@@ -1518,6 +2358,16 @@ type GroupClose struct {
 	Group string `json:"group,omitempty"`
 	// The sketch: its feature id or name. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.group.close".
+func (GroupClose) GetID() string {
+	return "sketch.group.close"
+}
+
+// GetLabel returns the command label "Close Group".
+func (GroupClose) GetLabel() string {
+	return "Close Group"
 }
 
 // GroupMakeScale is the value of "scale" for "sketch.group.make".
@@ -1544,12 +2394,32 @@ type GroupMake struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.group.make".
+func (GroupMake) GetID() string {
+	return "sketch.group.make"
+}
+
+// GetLabel returns the command label "Make Group".
+func (GroupMake) GetLabel() string {
+	return "Make Group"
+}
+
 // GroupOpen is the input for "sketch.group.open".
 type GroupOpen struct {
 	// The group's id.
 	Group string `json:"group"`
 	// The sketch: its feature id or name. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.group.open".
+func (GroupOpen) GetID() string {
+	return "sketch.group.open"
+}
+
+// GetLabel returns the command label "Edit Group Contents".
+func (GroupOpen) GetLabel() string {
+	return "Edit Group Contents"
 }
 
 // GroupPropertiesScale is the value of "scale" for "sketch.group.properties".
@@ -1578,12 +2448,32 @@ type GroupProperties struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.group.properties".
+func (GroupProperties) GetID() string {
+	return "sketch.group.properties"
+}
+
+// GetLabel returns the command label "Group Properties".
+func (GroupProperties) GetLabel() string {
+	return "Group Properties"
+}
+
 // GroupUngroup is the input for "sketch.group.ungroup".
 type GroupUngroup struct {
 	// The group's id.
 	Group string `json:"group"`
 	// The sketch: its feature id or name. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.group.ungroup".
+func (GroupUngroup) GetID() string {
+	return "sketch.group.ungroup"
+}
+
+// GetLabel returns the command label "Ungroup".
+func (GroupUngroup) GetLabel() string {
+	return "Ungroup"
 }
 
 // Include3D is the input for "sketch.include_3d".
@@ -1598,6 +2488,16 @@ type Include3D struct {
 	StrictOccurrenceReferences bool `json:"strict_occurrence_references,omitempty"`
 }
 
+// GetID returns the command id "sketch.include_3d".
+func (Include3D) GetID() string {
+	return "sketch.include_3d"
+}
+
+// GetLabel returns the command label "Include 3D Geometry".
+func (Include3D) GetLabel() string {
+	return "Include 3D Geometry"
+}
+
 // Infinite is the input for "sketch.infinite".
 type Infinite struct {
 	// The lines, by id.
@@ -1606,6 +2506,16 @@ type Infinite struct {
 	Sketch any `json:"sketch,omitempty"`
 	// True makes them infinite, false ordinary lines. Default: each line switches.
 	Value bool `json:"value,omitempty"`
+}
+
+// GetID returns the command id "sketch.infinite".
+func (Infinite) GetID() string {
+	return "sketch.infinite"
+}
+
+// GetLabel returns the command label "Infinite Line".
+func (Infinite) GetLabel() string {
+	return "Infinite Line"
 }
 
 // InsertAirfoil is the input for "sketch.insert_airfoil".
@@ -1634,6 +2544,16 @@ type InsertAirfoil struct {
 	Text string `json:"text,omitempty"`
 	// The distance in mm within which points of the file become one sketch point, 1e-9 to 10 (a value outside is brought inside; one that is not above 0 reads as the default). Within it the trailing edge counts as closed. Default: 0.0001.
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "sketch.insert_airfoil".
+func (InsertAirfoil) GetID() string {
+	return "sketch.insert_airfoil"
+}
+
+// GetLabel returns the command label "Insert Airfoil".
+func (InsertAirfoil) GetLabel() string {
+	return "Insert Airfoil"
 }
 
 // InsertDxfAlign is the value of "align" for "sketch.insert_dxf".
@@ -1690,6 +2610,16 @@ type InsertDxf struct {
 	Width any `json:"width,omitempty"`
 }
 
+// GetID returns the command id "sketch.insert_dxf".
+func (InsertDxf) GetID() string {
+	return "sketch.insert_dxf"
+}
+
+// GetLabel returns the command label "Insert DXF".
+func (InsertDxf) GetLabel() string {
+	return "Insert DXF"
+}
+
 // InsertSvgAlign is the value of "align" for "sketch.insert_svg".
 type InsertSvgAlign string
 
@@ -1744,10 +2674,30 @@ type InsertSvg struct {
 	Width any `json:"width,omitempty"`
 }
 
+// GetID returns the command id "sketch.insert_svg".
+func (InsertSvg) GetID() string {
+	return "sketch.insert_svg"
+}
+
+// GetLabel returns the command label "Insert SVG".
+func (InsertSvg) GetLabel() string {
+	return "Insert SVG"
+}
+
 // Inspect is the input for "sketch.inspect".
 type Inspect struct {
 	// The sketch. Default (also `null`): the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.inspect".
+func (Inspect) GetID() string {
+	return "sketch.inspect"
+}
+
+// GetLabel returns the command label "Inspect Sketch".
+func (Inspect) GetLabel() string {
+	return "Inspect Sketch"
 }
 
 // Intersect is the input for "sketch.intersect".
@@ -1764,12 +2714,32 @@ type Intersect struct {
 	StrictOccurrenceReferences bool `json:"strict_occurrence_references,omitempty"`
 }
 
+// GetID returns the command id "sketch.intersect".
+func (Intersect) GetID() string {
+	return "sketch.intersect"
+}
+
+// GetLabel returns the command label "Intersect".
+func (Intersect) GetLabel() string {
+	return "Intersect"
+}
+
 // IntersectionCurve is the input for "sketch.intersection_curve".
 type IntersectionCurve struct {
 	// The first side: a body, a face or a curve of another sketch.
 	A any `json:"a"`
 	// The second side, of the same forms.
 	B any `json:"b"`
+}
+
+// GetID returns the command id "sketch.intersection_curve".
+func (IntersectionCurve) GetID() string {
+	return "sketch.intersection_curve"
+}
+
+// GetLabel returns the command label "Intersection Curve".
+func (IntersectionCurve) GetLabel() string {
+	return "Intersection Curve"
 }
 
 // IsoparametricCurve is the input for "sketch.isoparametric_curve".
@@ -1780,6 +2750,16 @@ type IsoparametricCurve struct {
 	Direction any `json:"direction,omitempty"`
 	// A point [x, y, z] in mm on the face: the curve passes through it.
 	Face any `json:"face"`
+}
+
+// GetID returns the command id "sketch.isoparametric_curve".
+func (IsoparametricCurve) GetID() string {
+	return "sketch.isoparametric_curve"
+}
+
+// GetLabel returns the command label "Isoparametric Curve".
+func (IsoparametricCurve) GetLabel() string {
+	return "Isoparametric Curve"
 }
 
 // Line is the input for "sketch.line".
@@ -1800,6 +2780,16 @@ type Line struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.line".
+func (Line) GetID() string {
+	return "sketch.line"
+}
+
+// GetLabel returns the command label "Line".
+func (Line) GetLabel() string {
+	return "Line"
+}
+
 // LineMidpoint is the input for "sketch.line.midpoint".
 type LineMidpoint struct {
 	// Make it construction geometry. Default: false.
@@ -1812,12 +2802,32 @@ type LineMidpoint struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.line.midpoint".
+func (LineMidpoint) GetID() string {
+	return "sketch.line.midpoint"
+}
+
+// GetLabel returns the command label "Midpoint Line".
+func (LineMidpoint) GetLabel() string {
+	return "Midpoint Line"
+}
+
 // Line3d is the input for "sketch.line3d".
 type Line3d struct {
 	// The world points [x, y, z] in mm, 2 to 500: one line per segment between neighbours.
 	Points []any `json:"points"`
 	// The sketch to draw in: its feature id or its name. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.line3d".
+func (Line3d) GetID() string {
+	return "sketch.line3d"
+}
+
+// GetLabel returns the command label "3D Line".
+func (Line3d) GetLabel() string {
+	return "3D Line"
 }
 
 // LinkVisibility is the input for "sketch.link_visibility".
@@ -1834,9 +2844,29 @@ type LinkVisibility struct {
 	Visible bool `json:"visible,omitempty"`
 }
 
+// GetID returns the command id "sketch.link_visibility".
+func (LinkVisibility) GetID() string {
+	return "sketch.link_visibility"
+}
+
+// GetLabel returns the command label "Show/Hide Projection".
+func (LinkVisibility) GetLabel() string {
+	return "Show/Hide Projection"
+}
+
 // LooseEnds is the input for "sketch.loose_ends".
 type LooseEnds struct {
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.loose_ends".
+func (LooseEnds) GetID() string {
+	return "sketch.loose_ends"
+}
+
+// GetLabel returns the command label "Loose Ends".
+func (LooseEnds) GetLabel() string {
+	return "Loose Ends"
 }
 
 // LooseEndsTie is the input for "sketch.loose_ends.tie".
@@ -1844,6 +2874,16 @@ type LooseEndsTie struct {
 	// The untied ends to tie, by point id (default: every untied end). An id that isn't an untied end is left as it is.
 	Points []any `json:"points,omitempty"`
 	Sketch any   `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.loose_ends.tie".
+func (LooseEndsTie) GetID() string {
+	return "sketch.loose_ends.tie"
+}
+
+// GetLabel returns the command label "Tie Loose Ends".
+func (LooseEndsTie) GetLabel() string {
+	return "Tie Loose Ends"
 }
 
 // MergeLines is the input for "sketch.merge_lines".
@@ -1854,6 +2894,16 @@ type MergeLines struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.merge_lines".
+func (MergeLines) GetID() string {
+	return "sketch.merge_lines"
+}
+
+// GetLabel returns the command label "Merge Lines".
+func (MergeLines) GetLabel() string {
+	return "Merge Lines"
+}
+
 // Mirror is the input for "sketch.mirror".
 type Mirror struct {
 	// The curves and points to mirror, by id (one id is taken as a list of one).
@@ -1862,6 +2912,16 @@ type Mirror struct {
 	Line any `json:"line"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.mirror".
+func (Mirror) GetID() string {
+	return "sketch.mirror"
+}
+
+// GetLabel returns the command label "Mirror".
+func (Mirror) GetLabel() string {
+	return "Mirror"
 }
 
 // Move is the input for "sketch.move".
@@ -1884,6 +2944,16 @@ type Move struct {
 	Z any `json:"z,omitempty"`
 }
 
+// GetID returns the command id "sketch.move".
+func (Move) GetID() string {
+	return "sketch.move"
+}
+
+// GetLabel returns the command label "Move/Copy Sketch Entities".
+func (Move) GetLabel() string {
+	return "Move/Copy Sketch Entities"
+}
+
 // Move3d is the input for "sketch.move3d".
 type Move3d struct {
 	// How far the fit point moves, as a world offset [dx, dy, dz] in mm. Used when `to` is not given.
@@ -1900,11 +2970,31 @@ type Move3d struct {
 	Wire string `json:"wire,omitempty"`
 }
 
+// GetID returns the command id "sketch.move3d".
+func (Move3d) GetID() string {
+	return "sketch.move3d"
+}
+
+// GetLabel returns the command label "Move 3D Point".
+func (Move3d) GetLabel() string {
+	return "Move 3D Point"
+}
+
 // MoveInk is the input for "sketch.move_ink".
 type MoveInk struct {
 	By      []any `json:"by,omitempty"`
 	Matrix  any   `json:"matrix,omitempty"`
 	Strokes []any `json:"strokes"`
+}
+
+// GetID returns the command id "sketch.move_ink".
+func (MoveInk) GetID() string {
+	return "sketch.move_ink"
+}
+
+// GetLabel returns the command label "Move Brush Stroke".
+func (MoveInk) GetLabel() string {
+	return "Move Brush Stroke"
 }
 
 // MovePoint is the input for "sketch.move_point".
@@ -1917,6 +3007,16 @@ type MovePoint struct {
 	To any `json:"to"`
 }
 
+// GetID returns the command id "sketch.move_point".
+func (MovePoint) GetID() string {
+	return "sketch.move_point"
+}
+
+// GetLabel returns the command label "Drag Sketch Point".
+func (MovePoint) GetLabel() string {
+	return "Drag Sketch Point"
+}
+
 // MovePoints is the input for "sketch.move_points".
 type MovePoints struct {
 	// The points to move, each `{point | near, to}`.
@@ -1925,6 +3025,16 @@ type MovePoints struct {
 	Sketch any `json:"sketch,omitempty"`
 	// How close a sketch point must be to `near` to be the one moved, mm (default 0.1).
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "sketch.move_points".
+func (MovePoints) GetID() string {
+	return "sketch.move_points"
+}
+
+// GetLabel returns the command label "Move Sketch Points".
+func (MovePoints) GetLabel() string {
+	return "Move Sketch Points"
 }
 
 // Offset is the input for "sketch.offset".
@@ -1953,12 +3063,32 @@ type Offset struct {
 	Symmetric bool `json:"symmetric,omitempty"`
 }
 
+// GetID returns the command id "sketch.offset".
+func (Offset) GetID() string {
+	return "sketch.offset"
+}
+
+// GetLabel returns the command label "Offset".
+func (Offset) GetLabel() string {
+	return "Offset"
+}
+
 // OffsetBreak is the input for "sketch.offset.break".
 type OffsetBreak struct {
 	// A curve the offset made, by id.
 	Curve string `json:"curve"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.offset.break".
+func (OffsetBreak) GetID() string {
+	return "sketch.offset.break"
+}
+
+// GetLabel returns the command label "Break Offset Association".
+func (OffsetBreak) GetLabel() string {
+	return "Break Offset Association"
 }
 
 // Options is the input for "sketch.options".
@@ -1989,6 +3119,16 @@ type Options struct {
 	Snap bool `json:"snap,omitempty"`
 }
 
+// GetID returns the command id "sketch.options".
+func (Options) GetID() string {
+	return "sketch.options"
+}
+
+// GetLabel returns the command label "Sketch Palette Options".
+func (Options) GetLabel() string {
+	return "Sketch Palette Options"
+}
+
 // Paste is the input for "sketch.paste".
 type Paste struct {
 	// The sketch point the copy's centre goes to. Takes the place of `translate`.
@@ -1999,10 +3139,30 @@ type Paste struct {
 	Translate any `json:"translate,omitempty"`
 }
 
+// GetID returns the command id "sketch.paste".
+func (Paste) GetID() string {
+	return "sketch.paste"
+}
+
+// GetLabel returns the command label "Paste Sketch Entities".
+func (Paste) GetLabel() string {
+	return "Paste Sketch Entities"
+}
+
 // PasteInk is the input for "sketch.paste_ink".
 type PasteInk struct {
 	Sketch  any   `json:"sketch,omitempty"`
 	Strokes []any `json:"strokes"`
+}
+
+// GetID returns the command id "sketch.paste_ink".
+func (PasteInk) GetID() string {
+	return "sketch.paste_ink"
+}
+
+// GetLabel returns the command label "Paste Strokes".
+func (PasteInk) GetLabel() string {
+	return "Paste Strokes"
 }
 
 // PatternCircularAlignment is the value of "alignment" for "sketch.pattern.circular".
@@ -2032,6 +3192,16 @@ type PatternCircular struct {
 	Reversed bool `json:"reversed,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.pattern.circular".
+func (PatternCircular) GetID() string {
+	return "sketch.pattern.circular"
+}
+
+// GetLabel returns the command label "Circular Pattern".
+func (PatternCircular) GetLabel() string {
+	return "Circular Pattern"
 }
 
 // PatternRectangularAlignment is the value of "alignment" for "sketch.pattern.rectangular".
@@ -2122,6 +3292,16 @@ type PatternRectangular struct {
 	SpacingList2 []any `json:"spacing_list2,omitempty"`
 }
 
+// GetID returns the command id "sketch.pattern.rectangular".
+func (PatternRectangular) GetID() string {
+	return "sketch.pattern.rectangular"
+}
+
+// GetLabel returns the command label "Rectangular Pattern".
+func (PatternRectangular) GetLabel() string {
+	return "Rectangular Pattern"
+}
+
 // Point is the input for "sketch.point".
 type Point struct {
 	// Join the new point to an existing point it lands exactly on (the origin too): merged into it when no `id` is given and neither point is special (the origin, linked, fixed, placed by or named in expressions, owned by a pattern or offset), otherwise made coincident with it. A point placed by expressions is not joined. Default: true. Ignored when `point` is a snap.
@@ -2132,6 +3312,16 @@ type Point struct {
 	Point any `json:"point"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.point".
+func (Point) GetID() string {
+	return "sketch.point"
+}
+
+// GetLabel returns the command label "Point".
+func (Point) GetLabel() string {
+	return "Point"
 }
 
 // PointDivide is the input for "sketch.point.divide".
@@ -2146,12 +3336,32 @@ type PointDivide struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.point.divide".
+func (PointDivide) GetID() string {
+	return "sketch.point.divide"
+}
+
+// GetLabel returns the command label "Divide Curve".
+func (PointDivide) GetLabel() string {
+	return "Divide Curve"
+}
+
 // Point3d is the input for "sketch.point3d".
 type Point3d struct {
 	// The world point [x, y, z] in mm.
 	Point any `json:"point"`
 	// The sketch to draw in: its feature id or its name. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.point3d".
+func (Point3d) GetID() string {
+	return "sketch.point3d"
+}
+
+// GetLabel returns the command label "3D Point".
+func (Point3d) GetLabel() string {
+	return "3D Point"
 }
 
 // PolygonCircumscribed is the input for "sketch.polygon.circumscribed".
@@ -2172,6 +3382,16 @@ type PolygonCircumscribed struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.polygon.circumscribed".
+func (PolygonCircumscribed) GetID() string {
+	return "sketch.polygon.circumscribed"
+}
+
+// GetLabel returns the command label "Circumscribed Polygon".
+func (PolygonCircumscribed) GetLabel() string {
+	return "Circumscribed Polygon"
+}
+
 // PolygonEdge is the input for "sketch.polygon.edge".
 type PolygonEdge struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
@@ -2184,6 +3404,16 @@ type PolygonEdge struct {
 	Sides any `json:"sides,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.polygon.edge".
+func (PolygonEdge) GetID() string {
+	return "sketch.polygon.edge"
+}
+
+// GetLabel returns the command label "Edge Polygon".
+func (PolygonEdge) GetLabel() string {
+	return "Edge Polygon"
 }
 
 // PolygonInscribed is the input for "sketch.polygon.inscribed".
@@ -2204,6 +3434,16 @@ type PolygonInscribed struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.polygon.inscribed".
+func (PolygonInscribed) GetID() string {
+	return "sketch.polygon.inscribed"
+}
+
+// GetLabel returns the command label "Inscribed Polygon".
+func (PolygonInscribed) GetLabel() string {
+	return "Inscribed Polygon"
+}
+
 // Project is the input for "sketch.project".
 type Project struct {
 	// Make the created curves construction geometry (dashed, left out of profiles; they stay linked). Default: the "Project references as construction geometry" preference, off.
@@ -2220,6 +3460,16 @@ type Project struct {
 	StrictOccurrenceReferences bool `json:"strict_occurrence_references,omitempty"`
 }
 
+// GetID returns the command id "sketch.project".
+func (Project) GetID() string {
+	return "sketch.project"
+}
+
+// GetLabel returns the command label "Project".
+func (Project) GetLabel() string {
+	return "Project"
+}
+
 // ProjectToSurface is the input for "sketch.project_to_surface".
 type ProjectToSurface struct {
 	// The face's body. Default: any body the point is on. Text only; anything else is read as left out.
@@ -2230,6 +3480,16 @@ type ProjectToSurface struct {
 	Direction string `json:"direction,omitempty"`
 	// A point [x, y, z] in mm on the target face.
 	Face any `json:"face"`
+}
+
+// GetID returns the command id "sketch.project_to_surface".
+func (ProjectToSurface) GetID() string {
+	return "sketch.project_to_surface"
+}
+
+// GetLabel returns the command label "Project To Surface".
+func (ProjectToSurface) GetLabel() string {
+	return "Project To Surface"
 }
 
 // RectangleCenter is the input for "sketch.rectangle.center".
@@ -2250,6 +3510,16 @@ type RectangleCenter struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.rectangle.center".
+func (RectangleCenter) GetID() string {
+	return "sketch.rectangle.center"
+}
+
+// GetLabel returns the command label "Center Rectangle".
+func (RectangleCenter) GetLabel() string {
+	return "Center Rectangle"
+}
+
 // RectangleEdgeCenter is the input for "sketch.rectangle.edge_center".
 type RectangleEdgeCenter struct {
 	// The middle of the first edge. An existing point's id, or a snap such as `"mid:l1"` (the middle of line `l1`, whose direction the edge then takes unless `direction` or `line` is given).
@@ -2266,6 +3536,16 @@ type RectangleEdgeCenter struct {
 	Line string `json:"line,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.rectangle.edge_center".
+func (RectangleEdgeCenter) GetID() string {
+	return "sketch.rectangle.edge_center"
+}
+
+// GetLabel returns the command label "Edge Center Rectangle".
+func (RectangleEdgeCenter) GetLabel() string {
+	return "Edge Center Rectangle"
 }
 
 // RectangleRounded is the input for "sketch.rectangle.rounded".
@@ -2286,6 +3566,16 @@ type RectangleRounded struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.rectangle.rounded".
+func (RectangleRounded) GetID() string {
+	return "sketch.rectangle.rounded"
+}
+
+// GetLabel returns the command label "Rounded Rectangle".
+func (RectangleRounded) GetLabel() string {
+	return "Rounded Rectangle"
+}
+
 // RectangleThreePoint is the input for "sketch.rectangle.three_point".
 type RectangleThreePoint struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
@@ -2304,6 +3594,16 @@ type RectangleThreePoint struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.rectangle.three_point".
+func (RectangleThreePoint) GetID() string {
+	return "sketch.rectangle.three_point"
+}
+
+// GetLabel returns the command label "3-Point Rectangle".
+func (RectangleThreePoint) GetLabel() string {
+	return "3-Point Rectangle"
+}
+
 // RectangleTwoPoint is the input for "sketch.rectangle.two_point".
 type RectangleTwoPoint struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
@@ -2320,6 +3620,16 @@ type RectangleTwoPoint struct {
 	Rotatable bool `json:"rotatable,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.rectangle.two_point".
+func (RectangleTwoPoint) GetID() string {
+	return "sketch.rectangle.two_point"
+}
+
+// GetLabel returns the command label "2-Point Rectangle".
+func (RectangleTwoPoint) GetLabel() string {
+	return "2-Point Rectangle"
 }
 
 // RedefineFrame is the value of "frame" for "sketch.redefine".
@@ -2346,10 +3656,30 @@ type Redefine struct {
 	Sketch any `json:"sketch"`
 }
 
+// GetID returns the command id "sketch.redefine".
+func (Redefine) GetID() string {
+	return "sketch.redefine"
+}
+
+// GetLabel returns the command label "Redefine Sketch Plane".
+func (Redefine) GetLabel() string {
+	return "Redefine Sketch Plane"
+}
+
 // References is the input for "sketch.references".
 type References struct {
 	// The sketch. Default: the sketch being edited, else every sketch with references.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.references".
+func (References) GetID() string {
+	return "sketch.references"
+}
+
+// GetLabel returns the command label "Sketch References".
+func (References) GetLabel() string {
+	return "Sketch References"
 }
 
 // RemoveLink is the input for "sketch.remove_link".
@@ -2364,6 +3694,16 @@ type RemoveLink struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.remove_link".
+func (RemoveLink) GetID() string {
+	return "sketch.remove_link"
+}
+
+// GetLabel returns the command label "Remove Projection".
+func (RemoveLink) GetLabel() string {
+	return "Remove Projection"
+}
+
 // RepairLink is the input for "sketch.repair_link".
 type RepairLink struct {
 	// The body whose placement a pick is read in (read by the engine's frame mapping, before the command runs). Usually given inside `ref` instead.
@@ -2372,6 +3712,16 @@ type RepairLink struct {
 	Link string `json:"link"`
 	// The new source, as one entry of `sketch.project`'s `refs` takes it (`{edge: [x,y,z], body?, path?}`, `{face: …}`, `{vertex: …}`, `{body}`, `{sketch, curve}`, …); `path` names the exact occurrence placement by occurrence ids.
 	Ref any `json:"ref"`
+}
+
+// GetID returns the command id "sketch.repair_link".
+func (RepairLink) GetID() string {
+	return "sketch.repair_link"
+}
+
+// GetLabel returns the command label "Repair Link".
+func (RepairLink) GetLabel() string {
+	return "Repair Link"
 }
 
 // Replace is the input for "sketch.replace".
@@ -2386,6 +3736,16 @@ type Replace struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.replace".
+func (Replace) GetID() string {
+	return "sketch.replace"
+}
+
+// GetLabel returns the command label "Replace Sketch".
+func (Replace) GetLabel() string {
+	return "Replace Sketch"
+}
+
 // ResumeLink is the input for "sketch.resume_link".
 type ResumeLink struct {
 	// Curves or points (or 3D curves) of links: the links they belong to.
@@ -2396,6 +3756,16 @@ type ResumeLink struct {
 	Links []any `json:"links,omitempty"`
 	// The sketch. Default: the sketch being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.resume_link".
+func (ResumeLink) GetID() string {
+	return "sketch.resume_link"
+}
+
+// GetLabel returns the command label "Resume Link".
+func (ResumeLink) GetLabel() string {
+	return "Resume Link"
 }
 
 // Scale is the input for "sketch.scale".
@@ -2410,10 +3780,30 @@ type Scale struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.scale".
+func (Scale) GetID() string {
+	return "sketch.scale"
+}
+
+// GetLabel returns the command label "Sketch Scale".
+func (Scale) GetLabel() string {
+	return "Sketch Scale"
+}
+
 // ScaleInk is the input for "sketch.scale_ink".
 type ScaleInk struct {
 	Factor  any   `json:"factor"`
 	Strokes []any `json:"strokes"`
+}
+
+// GetID returns the command id "sketch.scale_ink".
+func (ScaleInk) GetID() string {
+	return "sketch.scale_ink"
+}
+
+// GetLabel returns the command label "Scale Strokes".
+func (ScaleInk) GetLabel() string {
+	return "Scale Strokes"
 }
 
 // SetColor is the input for "sketch.set_color".
@@ -2422,6 +3812,16 @@ type SetColor struct {
 	Color any `json:"color,omitempty"`
 	// The sketch. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.set_color".
+func (SetColor) GetID() string {
+	return "sketch.set_color"
+}
+
+// GetLabel returns the command label "Sketch Color".
+func (SetColor) GetLabel() string {
+	return "Sketch Color"
 }
 
 // SlotArcCenter is the input for "sketch.slot.arc_center".
@@ -2440,6 +3840,16 @@ type SlotArcCenter struct {
 	Width any `json:"width"`
 }
 
+// GetID returns the command id "sketch.slot.arc_center".
+func (SlotArcCenter) GetID() string {
+	return "sketch.slot.arc_center"
+}
+
+// GetLabel returns the command label "Center Point Arc Slot".
+func (SlotArcCenter) GetLabel() string {
+	return "Center Point Arc Slot"
+}
+
 // SlotArcThreePoint is the input for "sketch.slot.arc_three_point".
 type SlotArcThreePoint struct {
 	// The centre arc's end, [x, y] in mm.
@@ -2452,6 +3862,16 @@ type SlotArcThreePoint struct {
 	Through any `json:"through"`
 	// The slot's width, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
 	Width any `json:"width"`
+}
+
+// GetID returns the command id "sketch.slot.arc_three_point".
+func (SlotArcThreePoint) GetID() string {
+	return "sketch.slot.arc_three_point"
+}
+
+// GetLabel returns the command label "Three Point Arc Slot".
+func (SlotArcThreePoint) GetLabel() string {
+	return "Three Point Arc Slot"
 }
 
 // SlotCenterPoint is the input for "sketch.slot.center_point".
@@ -2468,6 +3888,16 @@ type SlotCenterPoint struct {
 	Width any `json:"width"`
 }
 
+// GetID returns the command id "sketch.slot.center_point".
+func (SlotCenterPoint) GetID() string {
+	return "sketch.slot.center_point"
+}
+
+// GetLabel returns the command label "Center Point Slot".
+func (SlotCenterPoint) GetLabel() string {
+	return "Center Point Slot"
+}
+
 // SlotCenterToCenter is the input for "sketch.slot.center_to_center".
 type SlotCenterToCenter struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
@@ -2480,6 +3910,16 @@ type SlotCenterToCenter struct {
 	Sketch any `json:"sketch,omitempty"`
 	// The width of the slot, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
 	Width any `json:"width"`
+}
+
+// GetID returns the command id "sketch.slot.center_to_center".
+func (SlotCenterToCenter) GetID() string {
+	return "sketch.slot.center_to_center"
+}
+
+// GetLabel returns the command label "Center to Center Slot".
+func (SlotCenterToCenter) GetLabel() string {
+	return "Center to Center Slot"
 }
 
 // SlotOverall is the input for "sketch.slot.overall".
@@ -2496,6 +3936,16 @@ type SlotOverall struct {
 	Width any `json:"width"`
 }
 
+// GetID returns the command id "sketch.slot.overall".
+func (SlotOverall) GetID() string {
+	return "sketch.slot.overall"
+}
+
+// GetLabel returns the command label "Overall Slot".
+func (SlotOverall) GetLabel() string {
+	return "Overall Slot"
+}
+
 // Snap is the input for "sketch.snap".
 type Snap struct {
 	// The click, [x, y] in the sketch's coordinates, in mm.
@@ -2506,10 +3956,30 @@ type Snap struct {
 	Radius any `json:"radius,omitempty"`
 }
 
+// GetID returns the command id "sketch.snap".
+func (Snap) GetID() string {
+	return "sketch.snap"
+}
+
+// GetLabel returns the command label "Snap Inference".
+func (Snap) GetLabel() string {
+	return "Snap Inference"
+}
+
 // Solve is the input for "sketch.solve".
 type Solve struct {
 	// The sketch. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.solve".
+func (Solve) GetID() string {
+	return "sketch.solve"
+}
+
+// GetLabel returns the command label "Solve Sketch".
+func (Solve) GetLabel() string {
+	return "Solve Sketch"
 }
 
 // SplineControlKnots is the input for "sketch.spline.control_knots".
@@ -2528,6 +3998,16 @@ type SplineControlKnots struct {
 	Weights []any `json:"weights,omitempty"`
 }
 
+// GetID returns the command id "sketch.spline.control_knots".
+func (SplineControlKnots) GetID() string {
+	return "sketch.spline.control_knots"
+}
+
+// GetLabel returns the command label "Control Point Spline with Knots".
+func (SplineControlKnots) GetLabel() string {
+	return "Control Point Spline with Knots"
+}
+
 // SplineControlPoint is the input for "sketch.spline.control_point".
 type SplineControlPoint struct {
 	// Make it construction geometry. Default: false.
@@ -2544,6 +4024,16 @@ type SplineControlPoint struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.spline.control_point".
+func (SplineControlPoint) GetID() string {
+	return "sketch.spline.control_point"
+}
+
+// GetLabel returns the command label "Control Point Spline".
+func (SplineControlPoint) GetLabel() string {
+	return "Control Point Spline"
+}
+
 // SplineControlPoint5 is the input for "sketch.spline.control_point_5".
 type SplineControlPoint5 struct {
 	// Make it construction geometry. Default: false.
@@ -2558,12 +4048,32 @@ type SplineControlPoint5 struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.spline.control_point_5".
+func (SplineControlPoint5) GetID() string {
+	return "sketch.spline.control_point_5"
+}
+
+// GetLabel returns the command label "Control Point Spline (Degree 5)".
+func (SplineControlPoint5) GetLabel() string {
+	return "Control Point Spline (Degree 5)"
+}
+
 // SplineControlPolygon is the input for "sketch.spline.control_polygon".
 type SplineControlPolygon struct {
 	// The spline's curve id.
 	Curve string `json:"curve"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.spline.control_polygon".
+func (SplineControlPolygon) GetID() string {
+	return "sketch.spline.control_polygon"
+}
+
+// GetLabel returns the command label "Add Control Polygon".
+func (SplineControlPolygon) GetLabel() string {
+	return "Add Control Polygon"
 }
 
 // SplineFitPoint is the input for "sketch.spline.fit_point".
@@ -2576,6 +4086,16 @@ type SplineFitPoint struct {
 	Points []any `json:"points"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.spline.fit_point".
+func (SplineFitPoint) GetID() string {
+	return "sketch.spline.fit_point"
+}
+
+// GetLabel returns the command label "Fit Point Spline".
+func (SplineFitPoint) GetLabel() string {
+	return "Fit Point Spline"
 }
 
 // SplineFitTolerance is the input for "sketch.spline.fit_tolerance".
@@ -2592,12 +4112,32 @@ type SplineFitTolerance struct {
 	Tolerance any `json:"tolerance,omitempty"`
 }
 
+// GetID returns the command id "sketch.spline.fit_tolerance".
+func (SplineFitTolerance) GetID() string {
+	return "sketch.spline.fit_tolerance"
+}
+
+// GetLabel returns the command label "Fit Spline Within Tolerance".
+func (SplineFitTolerance) GetLabel() string {
+	return "Fit Spline Within Tolerance"
+}
+
 // SplineHandles is the input for "sketch.spline.handles".
 type SplineHandles struct {
 	// The spline's curve id.
 	Curve string `json:"curve"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.spline.handles".
+func (SplineHandles) GetID() string {
+	return "sketch.spline.handles"
+}
+
+// GetLabel returns the command label "Add Tangent Handles".
+func (SplineHandles) GetLabel() string {
+	return "Add Tangent Handles"
 }
 
 // SplineInsertPointEnd is the value of "end" for "sketch.spline.insert_point".
@@ -2620,6 +4160,16 @@ type SplineInsertPoint struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.spline.insert_point".
+func (SplineInsertPoint) GetID() string {
+	return "sketch.spline.insert_point"
+}
+
+// GetLabel returns the command label "Add Spline Point".
+func (SplineInsertPoint) GetLabel() string {
+	return "Add Spline Point"
+}
+
 // SplineRemovePoint is the input for "sketch.spline.remove_point".
 type SplineRemovePoint struct {
 	// The spline's curve id.
@@ -2630,12 +4180,32 @@ type SplineRemovePoint struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.spline.remove_point".
+func (SplineRemovePoint) GetID() string {
+	return "sketch.spline.remove_point"
+}
+
+// GetLabel returns the command label "Remove Spline Point".
+func (SplineRemovePoint) GetLabel() string {
+	return "Remove Spline Point"
+}
+
 // SplineResetHandles is the input for "sketch.spline.reset_handles".
 type SplineResetHandles struct {
 	// The spline's curve id.
 	Curve string `json:"curve"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.spline.reset_handles".
+func (SplineResetHandles) GetID() string {
+	return "sketch.spline.reset_handles"
+}
+
+// GetLabel returns the command label "Reset Tangent Handles".
+func (SplineResetHandles) GetLabel() string {
+	return "Reset Tangent Handles"
 }
 
 // SplineReverse is the input for "sketch.spline.reverse".
@@ -2646,12 +4216,32 @@ type SplineReverse struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.spline.reverse".
+func (SplineReverse) GetID() string {
+	return "sketch.spline.reverse"
+}
+
+// GetLabel returns the command label "Reverse Spline Direction".
+func (SplineReverse) GetLabel() string {
+	return "Reverse Spline Direction"
+}
+
 // Spline3d is the input for "sketch.spline3d".
 type Spline3d struct {
 	// The world fit points [x, y, z] in mm, 2 to 500, which the curve passes through.
 	Points []any `json:"points"`
 	// The sketch to draw in: its feature id or its name. Default: the one being edited.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.spline3d".
+func (Spline3d) GetID() string {
+	return "sketch.spline3d"
+}
+
+// GetLabel returns the command label "3D Spline".
+func (Spline3d) GetLabel() string {
+	return "3D Spline"
 }
 
 // Spline3dControlPoint is the input for "sketch.spline3d.control_point".
@@ -2662,12 +4252,32 @@ type Spline3dControlPoint struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.spline3d.control_point".
+func (Spline3dControlPoint) GetID() string {
+	return "sketch.spline3d.control_point"
+}
+
+// GetLabel returns the command label "3D Control Point Spline".
+func (Spline3dControlPoint) GetLabel() string {
+	return "3D Control Point Spline"
+}
+
 // SpunProfile is the input for "sketch.spun_profile".
 type SpunProfile struct {
 	// The axis to revolve about: X, Y or Z, or the id of a line of the active sketch.
 	Axis string `json:"axis"`
 	// The body to revolve.
 	Body string `json:"body"`
+}
+
+// GetID returns the command id "sketch.spun_profile".
+func (SpunProfile) GetID() string {
+	return "sketch.spun_profile"
+}
+
+// GetLabel returns the command label "Spun Profile".
+func (SpunProfile) GetLabel() string {
+	return "Spun Profile"
 }
 
 // Text is the input for "sketch.text".
@@ -2704,6 +4314,16 @@ type Text struct {
 	VerticalAlign string `json:"vertical_align,omitempty"`
 }
 
+// GetID returns the command id "sketch.text".
+func (Text) GetID() string {
+	return "sketch.text"
+}
+
+// GetLabel returns the command label "Text".
+func (Text) GetLabel() string {
+	return "Text"
+}
+
 // ToggleDiameter is the input for "sketch.toggle_diameter".
 type ToggleDiameter struct {
 	// The radius, diameter or distance dimension's constraint id.
@@ -2712,6 +4332,16 @@ type ToggleDiameter struct {
 	Diameter bool `json:"diameter,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.toggle_diameter".
+func (ToggleDiameter) GetID() string {
+	return "sketch.toggle_diameter"
+}
+
+// GetLabel returns the command label "Toggle Radius / Diameter".
+func (ToggleDiameter) GetLabel() string {
+	return "Toggle Radius / Diameter"
 }
 
 // ToggleDriven is the input for "sketch.toggle_driven".
@@ -2724,6 +4354,16 @@ type ToggleDriven struct {
 	Name string `json:"name,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.toggle_driven".
+func (ToggleDriven) GetID() string {
+	return "sketch.toggle_driven"
+}
+
+// GetLabel returns the command label "Toggle Driven Dimension".
+func (ToggleDriven) GetLabel() string {
+	return "Toggle Driven Dimension"
 }
 
 // Transform is the input for "sketch.transform".
@@ -2746,6 +4386,16 @@ type Transform struct {
 	Translate any `json:"translate,omitempty"`
 }
 
+// GetID returns the command id "sketch.transform".
+func (Transform) GetID() string {
+	return "sketch.transform"
+}
+
+// GetLabel returns the command label "Transform".
+func (Transform) GetLabel() string {
+	return "Transform"
+}
+
 // Trim is the input for "sketch.trim".
 type Trim struct {
 	// A point on the piece to remove, in mm (`[x, y]` on the sketch plane, or `[x, y, z]` in world space for a 3D sketch curve).
@@ -2756,6 +4406,16 @@ type Trim struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.trim".
+func (Trim) GetID() string {
+	return "sketch.trim"
+}
+
+// GetLabel returns the command label "Trim".
+func (Trim) GetLabel() string {
+	return "Trim"
+}
+
 // TrimPath is the input for "sketch.trim.path".
 type TrimPath struct {
 	// Report what would be trimmed without changing the design. Default: false.
@@ -2764,6 +4424,16 @@ type TrimPath struct {
 	Points []any `json:"points"`
 	// The sketch (default: the one being edited).
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.trim.path".
+func (TrimPath) GetID() string {
+	return "sketch.trim.path"
+}
+
+// GetLabel returns the command label "Trim Along Path".
+func (TrimPath) GetLabel() string {
+	return "Trim Along Path"
 }
 
 // UnlinkCurveGroupKind is the value of "kind" for "sketch.unlink_curve_group".
@@ -2784,6 +4454,16 @@ type UnlinkCurveGroup struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "sketch.unlink_curve_group".
+func (UnlinkCurveGroup) GetID() string {
+	return "sketch.unlink_curve_group"
+}
+
+// GetLabel returns the command label "Unlink Curve From Constraint Group".
+func (UnlinkCurveGroup) GetLabel() string {
+	return "Unlink Curve From Constraint Group"
+}
+
 // UpdateReferences is the input for "sketch.update_references".
 type UpdateReferences struct {
 	// First capture the uncaptured moves of the occurrence placements the references read. Default: false.
@@ -2794,4 +4474,14 @@ type UpdateReferences struct {
 	Reproject bool `json:"reproject,omitempty"`
 	// The sketch. Default: the sketch being edited, else every sketch with references.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "sketch.update_references".
+func (UpdateReferences) GetID() string {
+	return "sketch.update_references"
+}
+
+// GetLabel returns the command label "Update References".
+func (UpdateReferences) GetLabel() string {
+	return "Update References"
 }

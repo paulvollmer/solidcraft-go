@@ -18,6 +18,16 @@ type Convert struct {
 	Tolerance any `json:"tolerance,omitempty"`
 }
 
+// GetID returns the command id "mesh.convert".
+func (Convert) GetID() string {
+	return "mesh.convert"
+}
+
+// GetLabel returns the command label "Convert Mesh".
+func (Convert) GetLabel() string {
+	return "Convert Mesh"
+}
+
 // Reduce is the input for "mesh.reduce".
 type Reduce struct {
 	// Mesh body name; omitted or blank uses the selected body.
@@ -30,6 +40,16 @@ type Reduce struct {
 	Percentage any `json:"percentage,omitempty"`
 	// Desired positive triangle count. Specify this or `percentage`, not both.
 	TriangleCount *int `json:"triangle_count,omitempty"`
+}
+
+// GetID returns the command id "mesh.reduce".
+func (Reduce) GetID() string {
+	return "mesh.reduce"
+}
+
+// GetLabel returns the command label "Reduce Mesh".
+func (Reduce) GetLabel() string {
+	return "Reduce Mesh"
 }
 
 // SectionStack is the input for "mesh.section_stack".
@@ -50,4 +70,14 @@ type SectionStack struct {
 	Spacing any `json:"spacing"`
 	// The last section's distance from `plane` along its normal. Default: where the body ends along the normal. `from` and `to` may be given either way round; a range wholly outside the body is refused.
 	To any `json:"to,omitempty"`
+}
+
+// GetID returns the command id "mesh.section_stack".
+func (SectionStack) GetID() string {
+	return "mesh.section_stack"
+}
+
+// GetLabel returns the command label "Section Stack".
+func (SectionStack) GetLabel() string {
+	return "Section Stack"
 }

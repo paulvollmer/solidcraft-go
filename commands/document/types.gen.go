@@ -8,10 +8,30 @@ type Activate struct {
 	DocumentID string `json:"document_id"`
 }
 
+// GetID returns the command id "document.activate".
+func (Activate) GetID() string {
+	return "document.activate"
+}
+
+// GetLabel returns the command label "Show Design".
+func (Activate) GetLabel() string {
+	return "Show Design"
+}
+
 // CertifyGeometry is the input for "document.certify_geometry".
 type CertifyGeometry struct {
 	// Whether the design proves its geometry's bounds.
 	On bool `json:"on"`
+}
+
+// GetID returns the command id "document.certify_geometry".
+func (CertifyGeometry) GetID() string {
+	return "document.certify_geometry"
+}
+
+// GetLabel returns the command label "Certify Geometry".
+func (CertifyGeometry) GetLabel() string {
+	return "Certify Geometry"
 }
 
 // Close is the input for "document.close".
@@ -20,6 +40,16 @@ type Close struct {
 	DocumentID string `json:"document_id,omitempty"`
 	// Optional `document_id` of another open design to make active after closing. When omitted, closing the active tab returns to the most recently active remaining tab (falling back to a neighbour).
 	ThenActivate string `json:"then_activate,omitempty"`
+}
+
+// GetID returns the command id "document.close".
+func (Close) GetID() string {
+	return "document.close"
+}
+
+// GetLabel returns the command label "Close design".
+func (Close) GetLabel() string {
+	return "Close design"
 }
 
 // Inspect is the input for "document.inspect".
@@ -34,12 +64,32 @@ type Inspect struct {
 	Timeline any `json:"timeline,omitempty"`
 }
 
+// GetID returns the command id "document.inspect".
+func (Inspect) GetID() string {
+	return "document.inspect"
+}
+
+// GetLabel returns the command label "Inspect Design".
+func (Inspect) GetLabel() string {
+	return "Inspect Design"
+}
+
 // MetadataRemove is the input for "document.metadata.remove".
 type MetadataRemove struct {
 	// The property to remove. Not with `keys`.
 	Key string `json:"key,omitempty"`
 	// The properties to remove, at most 256. Not with `key`.
 	Keys []any `json:"keys,omitempty"`
+}
+
+// GetID returns the command id "document.metadata.remove".
+func (MetadataRemove) GetID() string {
+	return "document.metadata.remove"
+}
+
+// GetLabel returns the command label "Remove Design Property".
+func (MetadataRemove) GetLabel() string {
+	return "Remove Design Property"
 }
 
 // MetadataSet is the input for "document.metadata.set".
@@ -50,6 +100,16 @@ type MetadataSet struct {
 	Value any `json:"value,omitempty"`
 	// Several properties at once, `{key: value, …}`, at most 256 keys, each as `key` and `value` take them. Not with `key`.
 	Values map[string]any `json:"values,omitempty"`
+}
+
+// GetID returns the command id "document.metadata.set".
+func (MetadataSet) GetID() string {
+	return "document.metadata.set"
+}
+
+// GetLabel returns the command label "Change Design Properties".
+func (MetadataSet) GetLabel() string {
+	return "Change Design Properties"
 }
 
 // UnitsUnits is the value of "units" for "document.units".
@@ -67,4 +127,14 @@ const (
 type Units struct {
 	// The design's new units: mm, cm, m, in or ft.
 	Units UnitsUnits `json:"units"`
+}
+
+// GetID returns the command id "document.units".
+func (Units) GetID() string {
+	return "document.units"
+}
+
+// GetLabel returns the command label "Change Design Units".
+func (Units) GetLabel() string {
+	return "Change Design Units"
 }

@@ -8,6 +8,16 @@ type Delete struct {
 	Study any `json:"study"`
 }
 
+// GetID returns the command id "motion.delete".
+func (Delete) GetID() string {
+	return "motion.delete"
+}
+
+// GetLabel returns the command label "Delete Motion Study".
+func (Delete) GetLabel() string {
+	return "Delete Motion Study"
+}
+
 // Export is the input for "motion.export".
 type Export struct {
 	// A file to write the samples to: CSV when it ends in `.csv` (one row per occurrence per sample), JSON otherwise. The reply then gives the path and the number of samples. Blank text is read as no path. Default: the reply carries the samples.
@@ -16,6 +26,16 @@ type Export struct {
 	Samples any `json:"samples,omitempty"`
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study"`
+}
+
+// GetID returns the command id "motion.export".
+func (Export) GetID() string {
+	return "motion.export"
+}
+
+// GetLabel returns the command label "Export Motion Study".
+func (Export) GetLabel() string {
+	return "Export Motion Study"
 }
 
 // ExportAnimation is the input for "motion.export_animation".
@@ -56,6 +76,16 @@ type ExportAnimation struct {
 	Width any `json:"width,omitempty"`
 }
 
+// GetID returns the command id "motion.export_animation".
+func (ExportAnimation) GetID() string {
+	return "motion.export_animation"
+}
+
+// GetLabel returns the command label "Export Motion Animation".
+func (ExportAnimation) GetLabel() string {
+	return "Export Motion Animation"
+}
+
 // Interference is the input for "motion.interference".
 type Interference struct {
 	// The parts that must be missed: each of `occurrences` is checked only against these. Default (or `null`): none.
@@ -72,6 +102,16 @@ type Interference struct {
 	Samples any `json:"samples,omitempty"`
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study"`
+}
+
+// GetID returns the command id "motion.interference".
+func (Interference) GetID() string {
+	return "motion.interference"
+}
+
+// GetLabel returns the command label "Motion Interference".
+func (Interference) GetLabel() string {
+	return "Motion Interference"
 }
 
 // LoadCase is the input for "motion.load_case".
@@ -92,6 +132,16 @@ type LoadCase struct {
 	Simulation map[string]any `json:"simulation"`
 }
 
+// GetID returns the command id "motion.load_case".
+func (LoadCase) GetID() string {
+	return "motion.load_case"
+}
+
+// GetLabel returns the command label "Part Load Case".
+func (LoadCase) GetLabel() string {
+	return "Part Load Case"
+}
+
 // Play is the input for "motion.play".
 type Play struct {
 	// True: only show the step, as a joint drag shows its frames: the design, its history and its file stay as they are, so the step adds no undo step and is not autosaved, and `positions` is empty. For playing a study live, step after step. A play without `preview` applies its step and ends the preview. Studies that key configurations or parameters can't be previewed. Default: false.
@@ -102,6 +152,16 @@ type Play struct {
 	Step any `json:"step"`
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study"`
+}
+
+// GetID returns the command id "motion.play".
+func (Play) GetID() string {
+	return "motion.play"
+}
+
+// GetLabel returns the command label "Play Motion Study".
+func (Play) GetLabel() string {
+	return "Play Motion Study"
 }
 
 // Plot is the input for "motion.plot".
@@ -118,6 +178,16 @@ type Plot struct {
 	Samples any `json:"samples,omitempty"`
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study"`
+}
+
+// GetID returns the command id "motion.plot".
+func (Plot) GetID() string {
+	return "motion.plot"
+}
+
+// GetLabel returns the command label "Plot Motion Study".
+func (Plot) GetLabel() string {
+	return "Plot Motion Study"
 }
 
 // Simulate is the input for "motion.simulate".
@@ -152,6 +222,16 @@ type Simulate struct {
 	UseJointDynamics bool `json:"use_joint_dynamics,omitempty"`
 }
 
+// GetID returns the command id "motion.simulate".
+func (Simulate) GetID() string {
+	return "motion.simulate"
+}
+
+// GetLabel returns the command label "Simulate Motion".
+func (Simulate) GetLabel() string {
+	return "Simulate Motion"
+}
+
 // Study is the input for "motion.study".
 type Study struct {
 	// Step-keyed configuration row switches `[{step, config}]`, replacing any the study has.
@@ -166,6 +246,16 @@ type Study struct {
 	Steps any `json:"steps,omitempty"`
 	// A study to change, by id (a number) or name; left out, a new one is made.
 	Study any `json:"study,omitempty"`
+}
+
+// GetID returns the command id "motion.study".
+func (Study) GetID() string {
+	return "motion.study"
+}
+
+// GetLabel returns the command label "Motion Study".
+func (Study) GetLabel() string {
+	return "Motion Study"
 }
 
 // Trace is the input for "motion.trace".
@@ -188,6 +278,16 @@ type Trace struct {
 	To any `json:"to,omitempty"`
 }
 
+// GetID returns the command id "motion.trace".
+func (Trace) GetID() string {
+	return "motion.trace"
+}
+
+// GetLabel returns the command label "Motion Trace".
+func (Trace) GetLabel() string {
+	return "Motion Trace"
+}
+
 // TraceEdit is the input for "motion.trace.edit".
 type TraceEdit struct {
 	// False: the trace stops following, and its spline stays a fixed curve. Default: true.
@@ -206,6 +306,16 @@ type TraceEdit struct {
 	Study any `json:"study,omitempty"`
 	// With `joint`: the value the motion ends at.
 	To any `json:"to,omitempty"`
+}
+
+// GetID returns the command id "motion.trace.edit".
+func (TraceEdit) GetID() string {
+	return "motion.trace.edit"
+}
+
+// GetLabel returns the command label "Edit Motion Trace".
+func (TraceEdit) GetLabel() string {
+	return "Edit Motion Trace"
 }
 
 // TraceKeep is the input for "motion.trace.keep".
@@ -232,4 +342,14 @@ type TraceKeep struct {
 	Study any `json:"study,omitempty"`
 	// With `joint`: the value the motion ends at.
 	To any `json:"to,omitempty"`
+}
+
+// GetID returns the command id "motion.trace.keep".
+func (TraceKeep) GetID() string {
+	return "motion.trace.keep"
+}
+
+// GetLabel returns the command label "Keep Motion Trace".
+func (TraceKeep) GetLabel() string {
+	return "Keep Motion Trace"
 }

@@ -12,10 +12,30 @@ type Activate struct {
 	Path []any `json:"path,omitempty"`
 }
 
+// GetID returns the command id "component.activate".
+func (Activate) GetID() string {
+	return "component.activate"
+}
+
+// GetLabel returns the command label "Activate Component".
+func (Activate) GetLabel() string {
+	return "Activate Component"
+}
+
 // BreakLink is the input for "component.break_link".
 type BreakLink struct {
 	// The linked component, by id or name.
 	Component any `json:"component"`
+}
+
+// GetID returns the command id "component.break_link".
+func (BreakLink) GetID() string {
+	return "component.break_link"
+}
+
+// GetLabel returns the command label "Break Link".
+func (BreakLink) GetLabel() string {
+	return "Break Link"
 }
 
 // CapturePosition is the input for "component.capture_position".
@@ -28,10 +48,30 @@ type CapturePosition struct {
 	Name string `json:"name,omitempty"`
 }
 
+// GetID returns the command id "component.capture_position".
+func (CapturePosition) GetID() string {
+	return "component.capture_position"
+}
+
+// GetLabel returns the command label "Capture Position".
+func (CapturePosition) GetLabel() string {
+	return "Capture Position"
+}
+
 // Copies is the input for "component.copies".
 type Copies struct {
 	// The linked component, by id or name.
 	Component any `json:"component"`
+}
+
+// GetID returns the command id "component.copies".
+func (Copies) GetID() string {
+	return "component.copies"
+}
+
+// GetLabel returns the command label "Find Identical Copies".
+func (Copies) GetLabel() string {
+	return "Find Identical Copies"
 }
 
 // Create is the input for "component.create".
@@ -52,16 +92,46 @@ type Create struct {
 	Virtual bool `json:"virtual,omitempty"`
 }
 
+// GetID returns the command id "component.create".
+func (Create) GetID() string {
+	return "component.create"
+}
+
+// GetLabel returns the command label "New Component".
+func (Create) GetLabel() string {
+	return "New Component"
+}
+
 // CycleColor is the input for "component.cycle_color".
 type CycleColor struct {
 	// The component, by id or name.
 	Component any `json:"component"`
 }
 
+// GetID returns the command id "component.cycle_color".
+func (CycleColor) GetID() string {
+	return "component.cycle_color"
+}
+
+// GetLabel returns the command label "Cycle Component Color".
+func (CycleColor) GetLabel() string {
+	return "Cycle Component Color"
+}
+
 // Delete is the input for "component.delete".
 type Delete struct {
 	// The component, by id or name.
 	Component any `json:"component"`
+}
+
+// GetID returns the command id "component.delete".
+func (Delete) GetID() string {
+	return "component.delete"
+}
+
+// GetLabel returns the command label "Delete Component".
+func (Delete) GetLabel() string {
+	return "Delete Component"
 }
 
 // EditInPlace is the input for "component.edit_in_place".
@@ -72,6 +142,16 @@ type EditInPlace struct {
 	Path []any `json:"path,omitempty"`
 }
 
+// GetID returns the command id "component.edit_in_place".
+func (EditInPlace) GetID() string {
+	return "component.edit_in_place"
+}
+
+// GetLabel returns the command label "Edit in Place".
+func (EditInPlace) GetLabel() string {
+	return "Edit in Place"
+}
+
 // Extract is the input for "component.extract".
 type Extract struct {
 	// The component to extract, by id or name.
@@ -80,16 +160,46 @@ type Extract struct {
 	Path string `json:"path"`
 }
 
+// GetID returns the command id "component.extract".
+func (Extract) GetID() string {
+	return "component.extract"
+}
+
+// GetLabel returns the command label "Extract to File".
+func (Extract) GetLabel() string {
+	return "Extract to File"
+}
+
 // FromBodies is the input for "component.from_bodies".
 type FromBodies struct {
 	// The bodies, by name.
 	Bodies []any `json:"bodies"`
 }
 
+// GetID returns the command id "component.from_bodies".
+func (FromBodies) GetID() string {
+	return "component.from_bodies"
+}
+
+// GetLabel returns the command label "Create Components from Bodies".
+func (FromBodies) GetLabel() string {
+	return "Create Components from Bodies"
+}
+
 // HideHistory is the input for "component.hide_history".
 type HideHistory struct {
 	// The component, by id or name.
 	Component any `json:"component"`
+}
+
+// GetID returns the command id "component.hide_history".
+func (HideHistory) GetID() string {
+	return "component.hide_history"
+}
+
+// GetLabel returns the command label "Hide Component History".
+func (HideHistory) GetLabel() string {
+	return "Hide Component History"
 }
 
 // InsertDesign is the input for "component.insert_design".
@@ -134,6 +244,16 @@ type InsertDesign struct {
 	Translate any `json:"translate,omitempty"`
 }
 
+// GetID returns the command id "component.insert_design".
+func (InsertDesign) GetID() string {
+	return "component.insert_design"
+}
+
+// GetLabel returns the command label "Insert Design".
+func (InsertDesign) GetLabel() string {
+	return "Insert Design"
+}
+
 // LinkMode is the input for "component.link_mode".
 type LinkMode struct {
 	// The linked component, by id or name.
@@ -146,6 +266,16 @@ type LinkMode struct {
 	Structure bool `json:"structure,omitempty"`
 }
 
+// GetID returns the command id "component.link_mode".
+func (LinkMode) GetID() string {
+	return "component.link_mode"
+}
+
+// GetLabel returns the command label "Change Link Mode".
+func (LinkMode) GetLabel() string {
+	return "Change Link Mode"
+}
+
 // List is the input for "component.list".
 type List struct {
 	// With `compact`: body names, not their count. Read only with `compact: true`. Default: `false`.
@@ -154,10 +284,30 @@ type List struct {
 	Compact bool `json:"compact,omitempty"`
 }
 
+// GetID returns the command id "component.list".
+func (List) GetID() string {
+	return "component.list"
+}
+
+// GetLabel returns the command label "List Components".
+func (List) GetLabel() string {
+	return "List Components"
+}
+
 // Metadata is the input for "component.metadata".
 type Metadata struct {
 	// The component, by id or name (0 or "root": the design itself).
 	Component any `json:"component"`
+}
+
+// GetID returns the command id "component.metadata".
+func (Metadata) GetID() string {
+	return "component.metadata"
+}
+
+// GetLabel returns the command label "Part Properties".
+func (Metadata) GetLabel() string {
+	return "Part Properties"
 }
 
 // MetadataSet is the input for "component.metadata.set".
@@ -190,6 +340,16 @@ type MetadataSet struct {
 	Virtual bool `json:"virtual,omitempty"`
 }
 
+// GetID returns the command id "component.metadata.set".
+func (MetadataSet) GetID() string {
+	return "component.metadata.set"
+}
+
+// GetLabel returns the command label "Change Part Properties".
+func (MetadataSet) GetLabel() string {
+	return "Change Part Properties"
+}
+
 // MirrorAs is the value of "as" for "component.mirror".
 type MirrorAs string
 
@@ -212,6 +372,16 @@ type Mirror struct {
 	Symmetry string `json:"symmetry,omitempty"`
 }
 
+// GetID returns the command id "component.mirror".
+func (Mirror) GetID() string {
+	return "component.mirror"
+}
+
+// GetLabel returns the command label "Mirror Components".
+func (Mirror) GetLabel() string {
+	return "Mirror Components"
+}
+
 // MoveBodies is the input for "component.move_bodies".
 type MoveBodies struct {
 	// The bodies, by name.
@@ -224,12 +394,32 @@ type MoveBodies struct {
 	FromPath []any `json:"from_path,omitempty"`
 }
 
+// GetID returns the command id "component.move_bodies".
+func (MoveBodies) GetID() string {
+	return "component.move_bodies"
+}
+
+// GetLabel returns the command label "Move Bodies to Component".
+func (MoveBodies) GetLabel() string {
+	return "Move Bodies to Component"
+}
+
 // MoveFeatures is the input for "component.move_features".
 type MoveFeatures struct {
 	// The component they go to, by id or name. Default: the active component.
 	Component any `json:"component,omitempty"`
 	// The features to move, by id or name.
 	Features []any `json:"features"`
+}
+
+// GetID returns the command id "component.move_features".
+func (MoveFeatures) GetID() string {
+	return "component.move_features"
+}
+
+// GetLabel returns the command label "Move Features to Component".
+func (MoveFeatures) GetLabel() string {
+	return "Move Features to Component"
 }
 
 // MoveSketches is the input for "component.move_sketches".
@@ -240,10 +430,30 @@ type MoveSketches struct {
 	Sketches any `json:"sketches"`
 }
 
+// GetID returns the command id "component.move_sketches".
+func (MoveSketches) GetID() string {
+	return "component.move_sketches"
+}
+
+// GetLabel returns the command label "Move Sketches to Component".
+func (MoveSketches) GetLabel() string {
+	return "Move Sketches to Component"
+}
+
 // MoveSketchesToParts is the input for "component.move_sketches.to_parts".
 type MoveSketchesToParts struct {
 	// The sketches to look at, by id or name. Default: every sketch in the design.
 	Sketches []any `json:"sketches,omitempty"`
+}
+
+// GetID returns the command id "component.move_sketches.to_parts".
+func (MoveSketchesToParts) GetID() string {
+	return "component.move_sketches.to_parts"
+}
+
+// GetLabel returns the command label "Move Sketches to Their Parts".
+func (MoveSketchesToParts) GetLabel() string {
+	return "Move Sketches to Their Parts"
 }
 
 // PasteNew is the input for "component.paste_new".
@@ -264,6 +474,16 @@ type PasteNew struct {
 	Translate any `json:"translate,omitempty"`
 }
 
+// GetID returns the command id "component.paste_new".
+func (PasteNew) GetID() string {
+	return "component.paste_new"
+}
+
+// GetLabel returns the command label "Paste New".
+func (PasteNew) GetLabel() string {
+	return "Paste New"
+}
+
 // PhysicalOverride is the input for "component.physical_override".
 type PhysicalOverride struct {
 	// Centre of mass in mm, in the component's frame. Default: worked out from its bodies.
@@ -276,6 +496,16 @@ type PhysicalOverride struct {
 	Mass any `json:"mass,omitempty"`
 }
 
+// GetID returns the command id "component.physical_override".
+func (PhysicalOverride) GetID() string {
+	return "component.physical_override"
+}
+
+// GetLabel returns the command label "Mass Override".
+func (PhysicalOverride) GetLabel() string {
+	return "Mass Override"
+}
+
 // Properties is the input for "component.properties".
 type Properties struct {
 	// A point in mm, also given the total inertia about it (`total.inertia_about`).
@@ -284,6 +514,16 @@ type Properties struct {
 	Component any `json:"component,omitempty"`
 	// Include the components and placements inside it. Default: `true`.
 	Descendants bool `json:"descendants,omitempty"`
+}
+
+// GetID returns the command id "component.properties".
+func (Properties) GetID() string {
+	return "component.properties"
+}
+
+// GetLabel returns the command label "Component Physical Properties".
+func (Properties) GetLabel() string {
+	return "Component Physical Properties"
 }
 
 // RelinkNames is the value of "names" for "component.relink".
@@ -316,12 +556,32 @@ type Relink struct {
 	Structure bool `json:"structure,omitempty"`
 }
 
+// GetID returns the command id "component.relink".
+func (Relink) GetID() string {
+	return "component.relink"
+}
+
+// GetLabel returns the command label "Relink Source".
+func (Relink) GetLabel() string {
+	return "Relink Source"
+}
+
 // Rename is the input for "component.rename".
 type Rename struct {
 	// The component, by id or name (0 or `"root"` for the design).
 	Component any `json:"component"`
 	// The new name.
 	Name string `json:"name"`
+}
+
+// GetID returns the command id "component.rename".
+func (Rename) GetID() string {
+	return "component.rename"
+}
+
+// GetLabel returns the command label "Rename Component".
+func (Rename) GetLabel() string {
+	return "Rename Component"
 }
 
 // ReplaceWithLink is the input for "component.replace_with_link".
@@ -336,10 +596,30 @@ type ReplaceWithLink struct {
 	With any `json:"with,omitempty"`
 }
 
+// GetID returns the command id "component.replace_with_link".
+func (ReplaceWithLink) GetID() string {
+	return "component.replace_with_link"
+}
+
+// GetLabel returns the command label "Replace with Link".
+func (ReplaceWithLink) GetLabel() string {
+	return "Replace with Link"
+}
+
 // RevertPosition is the input for "component.revert_position".
 type RevertPosition struct {
 	// The occurrences to put back, by id. Default: every one with a pending move.
 	Occurrences []any `json:"occurrences,omitempty"`
+}
+
+// GetID returns the command id "component.revert_position".
+func (RevertPosition) GetID() string {
+	return "component.revert_position"
+}
+
+// GetLabel returns the command label "Revert Position".
+func (RevertPosition) GetLabel() string {
+	return "Revert Position"
 }
 
 // SavePart is the input for "component.save_part".
@@ -350,12 +630,32 @@ type SavePart struct {
 	Path string `json:"path,omitempty"`
 }
 
+// GetID returns the command id "component.save_part".
+func (SavePart) GetID() string {
+	return "component.save_part"
+}
+
+// GetLabel returns the command label "Save as Part File".
+func (SavePart) GetLabel() string {
+	return "Save as Part File"
+}
+
 // SetColor is the input for "component.set_color".
 type SetColor struct {
 	// The colour of its own, `"#rrggbb"` or `[r, g, b]` (0–255). `null`, or left out, puts the component back to the automatic colour of its place in the palette.
 	Color any `json:"color,omitempty"`
 	// The component, by id or name.
 	Component any `json:"component"`
+}
+
+// GetID returns the command id "component.set_color".
+func (SetColor) GetID() string {
+	return "component.set_color"
+}
+
+// GetLabel returns the command label "Component Color".
+func (SetColor) GetLabel() string {
+	return "Component Color"
 }
 
 // SetLinkParameters is the input for "component.set_link_parameters".
@@ -368,10 +668,30 @@ type SetLinkParameters struct {
 	Parameters map[string]any `json:"parameters"`
 }
 
+// GetID returns the command id "component.set_link_parameters".
+func (SetLinkParameters) GetID() string {
+	return "component.set_link_parameters"
+}
+
+// GetLabel returns the command label "Set Link Parameters".
+func (SetLinkParameters) GetLabel() string {
+	return "Set Link Parameters"
+}
+
 // ShowHistory is the input for "component.show_history".
 type ShowHistory struct {
 	// The component, by id or name.
 	Component any `json:"component"`
+}
+
+// GetID returns the command id "component.show_history".
+func (ShowHistory) GetID() string {
+	return "component.show_history"
+}
+
+// GetLabel returns the command label "Show Component History".
+func (ShowHistory) GetLabel() string {
+	return "Show Component History"
 }
 
 // SplitAll is the input for "component.split_all".
@@ -382,10 +702,30 @@ type SplitAll struct {
 	Overwrite bool `json:"overwrite,omitempty"`
 }
 
+// GetID returns the command id "component.split_all".
+func (SplitAll) GetID() string {
+	return "component.split_all"
+}
+
+// GetLabel returns the command label "Split into Part Files".
+func (SplitAll) GetLabel() string {
+	return "Split into Part Files"
+}
+
 // Unlock is the input for "component.unlock".
 type Unlock struct {
 	// The component, by id or name.
 	Component any `json:"component"`
+}
+
+// GetID returns the command id "component.unlock".
+func (Unlock) GetID() string {
+	return "component.unlock"
+}
+
+// GetLabel returns the command label "Unlock Contents".
+func (Unlock) GetLabel() string {
+	return "Unlock Contents"
 }
 
 // UpdateLinksLinkedBodies is the value of "linked_bodies" for "component.update_links".
@@ -404,4 +744,14 @@ type UpdateLinks struct {
 	Components []any `json:"components,omitempty"`
 	// For a linked design that was itself saved without the bodies of its linked designs: which of those files are read for them. `all` (the default): every file the caller may read. `folder`: only files in this design's folder or the linked design's own; a linked design reaching further is not read, and is named in `failed` or refused.
 	LinkedBodies UpdateLinksLinkedBodies `json:"linked_bodies,omitempty"`
+}
+
+// GetID returns the command id "component.update_links".
+func (UpdateLinks) GetID() string {
+	return "component.update_links"
+}
+
+// GetLabel returns the command label "Update Links".
+func (UpdateLinks) GetLabel() string {
+	return "Update Links"
 }

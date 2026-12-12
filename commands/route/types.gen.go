@@ -8,6 +8,16 @@ type Accept struct {
 	Route any `json:"route"`
 }
 
+// GetID returns the command id "route.accept".
+func (Accept) GetID() string {
+	return "route.accept"
+}
+
+// GetLabel returns the command label "Accept Cable Installation".
+func (Accept) GetLabel() string {
+	return "Accept Cable Installation"
+}
+
 // Body is the input for "route.body".
 type Body struct {
 	// The new body's name.
@@ -20,6 +30,16 @@ type Body struct {
 	Participants any `json:"participants,omitempty"`
 	// A saved route, by id (a number) or name.
 	Route any `json:"route"`
+}
+
+// GetID returns the command id "route.body".
+func (Body) GetID() string {
+	return "route.body"
+}
+
+// GetLabel returns the command label "Cable Body".
+func (Body) GetLabel() string {
+	return "Cable Body"
 }
 
 // Check is the input for "route.check".
@@ -56,6 +76,16 @@ type Check struct {
 	To any `json:"to,omitempty"`
 }
 
+// GetID returns the command id "route.check".
+func (Check) GetID() string {
+	return "route.check"
+}
+
+// GetLabel returns the command label "Route Check".
+func (Check) GetLabel() string {
+	return "Route Check"
+}
+
 // Create is the input for "route.create".
 type Create struct {
 	// The route's anchors, in order along it: 2 to 64, as `route.check` takes them. Each is resolved to the part as shown and kept in that part's local coordinates. A shorthand occurrence with multiple placements requires its full occurrence path.
@@ -70,10 +100,30 @@ type Create struct {
 	Od any `json:"od,omitempty"`
 }
 
+// GetID returns the command id "route.create".
+func (Create) GetID() string {
+	return "route.create"
+}
+
+// GetLabel returns the command label "New Cable Route".
+func (Create) GetLabel() string {
+	return "New Cable Route"
+}
+
 // Delete is the input for "route.delete".
 type Delete struct {
 	// A saved route, by id (a number) or name.
 	Route any `json:"route"`
+}
+
+// GetID returns the command id "route.delete".
+func (Delete) GetID() string {
+	return "route.delete"
+}
+
+// GetLabel returns the command label "Delete Cable Route".
+func (Delete) GetLabel() string {
+	return "Delete Cable Route"
 }
 
 // Edit is the input for "route.edit".
@@ -90,4 +140,14 @@ type Edit struct {
 	Od any `json:"od,omitempty"`
 	// A saved route, by id (a number) or name.
 	Route any `json:"route"`
+}
+
+// GetID returns the command id "route.edit".
+func (Edit) GetID() string {
+	return "route.edit"
+}
+
+// GetLabel returns the command label "Edit Cable Route".
+func (Edit) GetLabel() string {
+	return "Edit Cable Route"
 }

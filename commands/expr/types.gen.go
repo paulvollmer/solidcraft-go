@@ -11,3 +11,13 @@ type Evaluate struct {
 	// The unit the answer is shown in, and what bare numbers mean: a unit expressions know (`mm`, `in`, `deg`, `kg`, `mm³`, `m²`…; each is listed in docs/book/src/guide/parameters.md), `""` (none) or `text` (a text parameter's text). Default: none; bare numbers follow the design's length unit.
 	Unit string `json:"unit,omitempty"`
 }
+
+// GetID returns the command id "expr.evaluate".
+func (Evaluate) GetID() string {
+	return "expr.evaluate"
+}
+
+// GetLabel returns the command label "Evaluate Expression".
+func (Evaluate) GetLabel() string {
+	return "Evaluate Expression"
+}

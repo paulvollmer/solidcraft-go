@@ -8,6 +8,16 @@ type Delete struct {
 	Cloud any `json:"cloud"`
 }
 
+// GetID returns the command id "pointcloud.delete".
+func (Delete) GetID() string {
+	return "pointcloud.delete"
+}
+
+// GetLabel returns the command label "Delete Point Cloud".
+func (Delete) GetLabel() string {
+	return "Delete Point Cloud"
+}
+
 // Deviation is the input for "pointcloud.deviation".
 type Deviation struct {
 	// The body to measure against, by name. A mesh body is refused: its triangles are not exact faces.
@@ -26,6 +36,16 @@ type Deviation struct {
 	Tolerance any `json:"tolerance,omitempty"`
 	// How many of the farthest points to list in `worst`: 0 to 1000 (default 10).
 	Worst any `json:"worst,omitempty"`
+}
+
+// GetID returns the command id "pointcloud.deviation".
+func (Deviation) GetID() string {
+	return "pointcloud.deviation"
+}
+
+// GetLabel returns the command label "Point Cloud Deviation".
+func (Deviation) GetLabel() string {
+	return "Point Cloud Deviation"
 }
 
 // EditUnits is the value of "units" for "pointcloud.edit".
@@ -69,6 +89,16 @@ type Edit struct {
 	Visible bool `json:"visible,omitempty"`
 }
 
+// GetID returns the command id "pointcloud.edit".
+func (Edit) GetID() string {
+	return "pointcloud.edit"
+}
+
+// GetLabel returns the command label "Edit Point Cloud".
+func (Edit) GetLabel() string {
+	return "Edit Point Cloud"
+}
+
 // InsertUnits is the value of "units" for "pointcloud.insert".
 type InsertUnits string
 
@@ -108,8 +138,28 @@ type Insert struct {
 	Up any `json:"up,omitempty"`
 }
 
+// GetID returns the command id "pointcloud.insert".
+func (Insert) GetID() string {
+	return "pointcloud.insert"
+}
+
+// GetLabel returns the command label "Insert Point Cloud".
+func (Insert) GetLabel() string {
+	return "Insert Point Cloud"
+}
+
 // Reload is the input for "pointcloud.reload".
 type Reload struct {
 	// The point cloud, by id or name.
 	Cloud any `json:"cloud"`
+}
+
+// GetID returns the command id "pointcloud.reload".
+func (Reload) GetID() string {
+	return "pointcloud.reload"
+}
+
+// GetLabel returns the command label "Reload Point Cloud".
+func (Reload) GetLabel() string {
+	return "Reload Point Cloud"
 }

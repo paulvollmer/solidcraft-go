@@ -32,6 +32,16 @@ type Bom struct {
 	ShowSuppressedParts bool `json:"show_suppressed_parts,omitempty"`
 }
 
+// GetID returns the command id "assembly.bom".
+func (Bom) GetID() string {
+	return "assembly.bom"
+}
+
+// GetLabel returns the command label "Bill of Materials".
+func (Bom) GetLabel() string {
+	return "Bill of Materials"
+}
+
 // ConstraintCreate is the input for "assembly.constraint.create".
 type ConstraintCreate struct {
 	// Side a's reference: a joint origin as joint.create takes it. Center needs a planar reference on each side and a pair of parallel faces (`faces`) on at least one side.
@@ -50,6 +60,16 @@ type ConstraintCreate struct {
 	Quiet bool `json:"quiet,omitempty"`
 	// The rule.
 	Type string `json:"type"`
+}
+
+// GetID returns the command id "assembly.constraint.create".
+func (ConstraintCreate) GetID() string {
+	return "assembly.constraint.create"
+}
+
+// GetLabel returns the command label "Constrain".
+func (ConstraintCreate) GetLabel() string {
+	return "Constrain"
 }
 
 // ConstraintEdit is the input for "assembly.constraint.edit".
@@ -72,10 +92,30 @@ type ConstraintEdit struct {
 	Type string `json:"type,omitempty"`
 }
 
+// GetID returns the command id "assembly.constraint.edit".
+func (ConstraintEdit) GetID() string {
+	return "assembly.constraint.edit"
+}
+
+// GetLabel returns the command label "Edit Constraint".
+func (ConstraintEdit) GetLabel() string {
+	return "Edit Constraint"
+}
+
 // MassProperties is the input for "assembly.mass_properties".
 type MassProperties struct {
 	// List an occurrence inside a subassembly that is placed more than once at each of its placements, by its `path`, so the subassembly weighs what it holds wherever it is placed. Default: false: such an occurrence is listed at the subassembly's first placement only, and a warning says so.
 	EveryPlacement bool `json:"every_placement,omitempty"`
+}
+
+// GetID returns the command id "assembly.mass_properties".
+func (MassProperties) GetID() string {
+	return "assembly.mass_properties"
+}
+
+// GetLabel returns the command label "Mass Properties".
+func (MassProperties) GetLabel() string {
+	return "Mass Properties"
 }
 
 // Propagate is the input for "assembly.propagate".
@@ -90,6 +130,16 @@ type Propagate struct {
 	Root string `json:"root"`
 }
 
+// GetID returns the command id "assembly.propagate".
+func (Propagate) GetID() string {
+	return "assembly.propagate"
+}
+
+// GetLabel returns the command label "Propagate Changes".
+func (Propagate) GetLabel() string {
+	return "Propagate Changes"
+}
+
 // Stability is the input for "assembly.stability".
 type Stability struct {
 	// Where the assembly touches the ground, 2 to 16 contacts: {occurrence: id|name, point: [x,y,z]} (a point of that occurrence's own frame, moving with it) or {point: [x,y,z]} (world, mm). A wheel's contact is its own frame's [0, 0, −r].
@@ -100,4 +150,14 @@ type Stability struct {
 	Samples any `json:"samples,omitempty"`
 	// A motion study: the margin at every sample of it (default: the pose now).
 	Study any `json:"study,omitempty"`
+}
+
+// GetID returns the command id "assembly.stability".
+func (Stability) GetID() string {
+	return "assembly.stability"
+}
+
+// GetLabel returns the command label "Stability".
+func (Stability) GetLabel() string {
+	return "Stability"
 }

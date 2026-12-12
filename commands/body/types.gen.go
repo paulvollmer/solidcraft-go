@@ -12,6 +12,16 @@ type Collision struct {
 	Shape string `json:"shape"`
 }
 
+// GetID returns the command id "body.collision".
+func (Collision) GetID() string {
+	return "body.collision"
+}
+
+// GetLabel returns the command label "Collision Shape".
+func (Collision) GetLabel() string {
+	return "Collision Shape"
+}
+
 // EdgeLines is the input for "body.edge_lines".
 type EdgeLines struct {
 	// Several bodies, by name. Give this or `body`.
@@ -22,6 +32,16 @@ type EdgeLines struct {
 	Show bool `json:"show,omitempty"`
 }
 
+// GetID returns the command id "body.edge_lines".
+func (EdgeLines) GetID() string {
+	return "body.edge_lines"
+}
+
+// GetLabel returns the command label "Edge Lines".
+func (EdgeLines) GetLabel() string {
+	return "Edge Lines"
+}
+
 // PrintFace is the input for "body.print_face".
 type PrintFace struct {
 	// The body, by name. Solid bodies only: a mesh body can't have a print face yet.
@@ -30,16 +50,46 @@ type PrintFace struct {
 	Point any `json:"point,omitempty"`
 }
 
+// GetID returns the command id "body.print_face".
+func (PrintFace) GetID() string {
+	return "body.print_face"
+}
+
+// GetLabel returns the command label "Print Face".
+func (PrintFace) GetLabel() string {
+	return "Print Face"
+}
+
 // PrintFaces is the input for "body.print_faces".
 type PrintFaces struct {
 	// The bodies to check: a name or a list of names. Default: every body of the design.
 	Bodies any `json:"bodies,omitempty"`
 }
 
+// GetID returns the command id "body.print_faces".
+func (PrintFaces) GetID() string {
+	return "body.print_faces"
+}
+
+// GetLabel returns the command label "Check Print Faces".
+func (PrintFaces) GetLabel() string {
+	return "Check Print Faces"
+}
+
 // RemoveHistory is the input for "body.remove_history".
 type RemoveHistory struct {
 	// The body (its name).
 	Body string `json:"body"`
+}
+
+// GetID returns the command id "body.remove_history".
+func (RemoveHistory) GetID() string {
+	return "body.remove_history"
+}
+
+// GetLabel returns the command label "Remove History".
+func (RemoveHistory) GetLabel() string {
+	return "Remove History"
 }
 
 // Rename is the input for "body.rename".
@@ -49,6 +99,16 @@ type Rename struct {
 	Body   string `json:"body,omitempty"`
 	// The new name, 1 to 128 characters once surrounding spaces are cut; no other body may have it.
 	Name string `json:"name"`
+}
+
+// GetID returns the command id "body.rename".
+func (Rename) GetID() string {
+	return "body.rename"
+}
+
+// GetLabel returns the command label "Rename Body".
+func (Rename) GetLabel() string {
+	return "Rename Body"
 }
 
 // Repair is the input for "body.repair".
@@ -69,6 +129,16 @@ type Repair struct {
 	PatchHoles bool `json:"patch_holes,omitempty"`
 }
 
+// GetID returns the command id "body.repair".
+func (Repair) GetID() string {
+	return "body.repair"
+}
+
+// GetLabel returns the command label "Repair Part".
+func (Repair) GetLabel() string {
+	return "Repair Part"
+}
+
 // TriangleEdges is the input for "body.triangle_edges".
 type TriangleEdges struct {
 	// Several mesh bodies, by name. Give this or `body`.
@@ -77,4 +147,14 @@ type TriangleEdges struct {
 	Body string `json:"body,omitempty"`
 	// `true` (the default) draws each side of the bodies' triangles as a faint line, in every visual style and with their edge lines hidden too; `false` draws only their outlines.
 	Show bool `json:"show,omitempty"`
+}
+
+// GetID returns the command id "body.triangle_edges".
+func (TriangleEdges) GetID() string {
+	return "body.triangle_edges"
+}
+
+// GetLabel returns the command label "Triangle Edges".
+func (TriangleEdges) GetLabel() string {
+	return "Triangle Edges"
 }

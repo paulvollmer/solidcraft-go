@@ -93,3 +93,13 @@ type Insert struct {
 	// The kind of teeth: involute, straight or serration.
 	Type any `json:"type"`
 }
+
+// GetID returns the command id "shaft_spline.insert".
+func (Insert) GetID() string {
+	return "shaft_spline.insert"
+}
+
+// GetLabel returns the command label "Shaft Spline".
+func (Insert) GetLabel() string {
+	return "Shaft Spline"
+}

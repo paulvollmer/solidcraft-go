@@ -9,16 +9,46 @@ type Accessibility struct {
 	Direction any `json:"direction,omitempty"`
 }
 
+// GetID returns the command id "inspect.accessibility".
+func (Accessibility) GetID() string {
+	return "inspect.accessibility"
+}
+
+// GetLabel returns the command label "Accessibility Analysis".
+func (Accessibility) GetLabel() string {
+	return "Accessibility Analysis"
+}
+
 // Analysis is the input for "inspect.analysis".
 type Analysis struct {
 	// Turn the view analysis on now off.
 	Off bool `json:"off,omitempty"`
 }
 
+// GetID returns the command id "inspect.analysis".
+func (Analysis) GetID() string {
+	return "inspect.analysis"
+}
+
+// GetLabel returns the command label "View Analysis".
+func (Analysis) GetLabel() string {
+	return "View Analysis"
+}
+
 // CenterOfMass is the input for "inspect.center_of_mass".
 type CenterOfMass struct {
 	// The bodies, by name (default: all). A body whose volume can't be measured is left out.
 	Bodies any `json:"bodies,omitempty"`
+}
+
+// GetID returns the command id "inspect.center_of_mass".
+func (CenterOfMass) GetID() string {
+	return "inspect.center_of_mass"
+}
+
+// GetLabel returns the command label "Center of Mass".
+func (CenterOfMass) GetLabel() string {
+	return "Center of Mass"
 }
 
 // ClassifyPoints is the input for "inspect.classify_points".
@@ -29,6 +59,16 @@ type ClassifyPoints struct {
 	Face any `json:"face,omitempty"`
 	// One to 256 world-space points in mm. Coordinates must be finite and below 1e9 in size.
 	Points []any `json:"points"`
+}
+
+// GetID returns the command id "inspect.classify_points".
+func (ClassifyPoints) GetID() string {
+	return "inspect.classify_points"
+}
+
+// GetLabel returns the command label "Classify Points".
+func (ClassifyPoints) GetLabel() string {
+	return "Classify Points"
 }
 
 // ClearanceSkipWithin is the value of "skip_within" for "inspect.clearance".
@@ -63,10 +103,30 @@ type Clearance struct {
 	Tolerance any `json:"tolerance,omitempty"`
 }
 
+// GetID returns the command id "inspect.clearance".
+func (Clearance) GetID() string {
+	return "inspect.clearance"
+}
+
+// GetLabel returns the command label "Clearance".
+func (Clearance) GetLabel() string {
+	return "Clearance"
+}
+
 // ColoredComponents is the input for "inspect.colored_components".
 type ColoredComponents struct {
 	// True shows the colours, false hides them; left out, the command toggles them.
 	Enabled bool `json:"enabled,omitempty"`
+}
+
+// GetID returns the command id "inspect.colored_components".
+func (ColoredComponents) GetID() string {
+	return "inspect.colored_components"
+}
+
+// GetLabel returns the command label "Component Colors".
+func (ColoredComponents) GetLabel() string {
+	return "Component Colors"
 }
 
 // Compare is the input for "inspect.compare".
@@ -86,6 +146,16 @@ type Compare struct {
 	Spacing any `json:"spacing,omitempty"`
 	// Surfaces closer than this agree, in mm: 0.001 to 10 (default 0.01).
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "inspect.compare".
+func (Compare) GetID() string {
+	return "inspect.compare"
+}
+
+// GetLabel returns the command label "Compare Bodies".
+func (Compare) GetLabel() string {
+	return "Compare Bodies"
 }
 
 // Continuity is the input for "inspect.continuity".
@@ -111,6 +181,16 @@ type Continuity struct {
 	Samples any `json:"samples,omitempty"`
 }
 
+// GetID returns the command id "inspect.continuity".
+func (Continuity) GetID() string {
+	return "inspect.continuity"
+}
+
+// GetLabel returns the command label "Continuity Analysis".
+func (Continuity) GetLabel() string {
+	return "Continuity Analysis"
+}
+
 // ControlNet is the input for "inspect.control_net".
 type ControlNet struct {
 	// Keep the nets already shown.
@@ -121,6 +201,16 @@ type ControlNet struct {
 	Faces []any `json:"faces,omitempty"`
 	// What is drawn: `points` (a marker at each control point) and `polygon` (the lines joining them), each true unless false.
 	Show map[string]any `json:"show,omitempty"`
+}
+
+// GetID returns the command id "inspect.control_net".
+func (ControlNet) GetID() string {
+	return "inspect.control_net"
+}
+
+// GetLabel returns the command label "Control Net Analysis".
+func (ControlNet) GetLabel() string {
+	return "Control Net Analysis"
 }
 
 // ControlNetCheckPreset is the value of "preset" for "inspect.control_net_check".
@@ -141,6 +231,16 @@ type ControlNetCheck struct {
 	Preset ControlNetCheckPreset `json:"preset,omitempty"`
 	// A typed tolerance in mm, instead of `preset`.
 	ToleranceMm any `json:"tolerance_mm,omitempty"`
+}
+
+// GetID returns the command id "inspect.control_net_check".
+func (ControlNetCheck) GetID() string {
+	return "inspect.control_net_check"
+}
+
+// GetLabel returns the command label "Check Control Net".
+func (ControlNetCheck) GetLabel() string {
+	return "Check Control Net"
 }
 
 // CurvatureComb is the input for "inspect.curvature_comb".
@@ -165,11 +265,31 @@ type CurvatureComb struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "inspect.curvature_comb".
+func (CurvatureComb) GetID() string {
+	return "inspect.curvature_comb"
+}
+
+// GetLabel returns the command label "Curvature Comb Analysis".
+func (CurvatureComb) GetLabel() string {
+	return "Curvature Comb Analysis"
+}
+
 // CurvatureMap is the input for "inspect.curvature_map".
 type CurvatureMap struct {
 	Clear bool `json:"clear,omitempty"`
 	// Radius in mm shown red, greater than 1e-6 and less than 1e9. Default a tenth of the largest model diagonal, or 10 mm for an empty model.
 	Radius any `json:"radius,omitempty"`
+}
+
+// GetID returns the command id "inspect.curvature_map".
+func (CurvatureMap) GetID() string {
+	return "inspect.curvature_map"
+}
+
+// GetLabel returns the command label "Curvature Map Analysis".
+func (CurvatureMap) GetLabel() string {
+	return "Curvature Map Analysis"
 }
 
 // Draft is the input for "inspect.draft".
@@ -181,9 +301,29 @@ type Draft struct {
 	Pull any `json:"pull,omitempty"`
 }
 
+// GetID returns the command id "inspect.draft".
+func (Draft) GetID() string {
+	return "inspect.draft"
+}
+
+// GetLabel returns the command label "Draft Analysis".
+func (Draft) GetLabel() string {
+	return "Draft Analysis"
+}
+
 // EnvironmentMap is the input for "inspect.environment_map".
 type EnvironmentMap struct {
 	Clear bool `json:"clear,omitempty"`
+}
+
+// GetID returns the command id "inspect.environment_map".
+func (EnvironmentMap) GetID() string {
+	return "inspect.environment_map"
+}
+
+// GetLabel returns the command label "Environment Map Analysis".
+func (EnvironmentMap) GetLabel() string {
+	return "Environment Map Analysis"
 }
 
 // FaceKernelInfo is the input for "inspect.face_kernel_info".
@@ -194,6 +334,16 @@ type FaceKernelInfo struct {
 	Face *int `json:"face"`
 }
 
+// GetID returns the command id "inspect.face_kernel_info".
+func (FaceKernelInfo) GetID() string {
+	return "inspect.face_kernel_info"
+}
+
+// GetLabel returns the command label "Face Kernel Info".
+func (FaceKernelInfo) GetLabel() string {
+	return "Face Kernel Info"
+}
+
 // FastenerRationalize is the input for "inspect.fastener_rationalize".
 type FastenerRationalize struct {
 	// The most the common SKU's length may exceed the rare one's, in mm (0 to 1000, default 5).
@@ -202,10 +352,30 @@ type FastenerRationalize struct {
 	MaxOrphanCount *int `json:"max_orphan_count,omitempty"`
 }
 
+// GetID returns the command id "inspect.fastener_rationalize".
+func (FastenerRationalize) GetID() string {
+	return "inspect.fastener_rationalize"
+}
+
+// GetLabel returns the command label "Rationalize Fasteners".
+func (FastenerRationalize) GetLabel() string {
+	return "Rationalize Fasteners"
+}
+
 // FreeOccurrences is the input for "inspect.free_occurrences".
 type FreeOccurrences struct {
 	// Only these occurrences, each an id or a name (default or `null`: every top-level occurrence). A name that is no occurrence is refused.
 	Occurrences []any `json:"occurrences,omitempty"`
+}
+
+// GetID returns the command id "inspect.free_occurrences".
+func (FreeOccurrences) GetID() string {
+	return "inspect.free_occurrences"
+}
+
+// GetLabel returns the command label "Free Occurrences".
+func (FreeOccurrences) GetLabel() string {
+	return "Free Occurrences"
 }
 
 // HoleStacks is the input for "inspect.hole_stacks".
@@ -222,12 +392,32 @@ type HoleStacks struct {
 	Touching any `json:"touching,omitempty"`
 }
 
+// GetID returns the command id "inspect.hole_stacks".
+func (HoleStacks) GetID() string {
+	return "inspect.hole_stacks"
+}
+
+// GetLabel returns the command label "Find Hole Stacks".
+func (HoleStacks) GetLabel() string {
+	return "Find Hole Stacks"
+}
+
 // Holes is the input for "inspect.holes".
 type Holes struct {
 	// How far a hole's axis may lean from its face's normal and still be square to it, in degrees from 0 to 90 (default 0.001).
 	AngleToleranceDeg any `json:"angle_tolerance_deg,omitempty"`
 	// The body to inspect (default: every solid body).
 	Body string `json:"body,omitempty"`
+}
+
+// GetID returns the command id "inspect.holes".
+func (Holes) GetID() string {
+	return "inspect.holes"
+}
+
+// GetLabel returns the command label "Inspect Holes".
+func (Holes) GetLabel() string {
+	return "Inspect Holes"
 }
 
 // InterferenceSkipWithin is the value of "skip_within" for "inspect.interference".
@@ -256,6 +446,16 @@ type Interference struct {
 	SkipWithin InterferenceSkipWithin `json:"skip_within,omitempty"`
 }
 
+// GetID returns the command id "inspect.interference".
+func (Interference) GetID() string {
+	return "inspect.interference"
+}
+
+// GetLabel returns the command label "Interference".
+func (Interference) GetLabel() string {
+	return "Interference"
+}
+
 // Isocurve is the input for "inspect.isocurve".
 type Isocurve struct {
 	// Keep the faces already shown.
@@ -265,6 +465,16 @@ type Isocurve struct {
 	// How many curves each way (default 8; 1 to 100).
 	Count *int  `json:"count,omitempty"`
 	Faces []any `json:"faces,omitempty"`
+}
+
+// GetID returns the command id "inspect.isocurve".
+func (Isocurve) GetID() string {
+	return "inspect.isocurve"
+}
+
+// GetLabel returns the command label "Isocurve Analysis".
+func (Isocurve) GetLabel() string {
+	return "Isocurve Analysis"
 }
 
 // MachinabilityMachine is the value of "machine" for "inspect.machinability".
@@ -296,6 +506,16 @@ type Machinability struct {
 	ToolDiametersMm []any `json:"tool_diameters_mm,omitempty"`
 }
 
+// GetID returns the command id "inspect.machinability".
+func (Machinability) GetID() string {
+	return "inspect.machinability"
+}
+
+// GetLabel returns the command label "Check Machinability".
+func (Machinability) GetLabel() string {
+	return "Check Machinability"
+}
+
 // MeasureMode is the value of "mode" for "inspect.measure".
 type MeasureMode string
 
@@ -318,6 +538,16 @@ type Measure struct {
 	Within map[string]any `json:"within,omitempty"`
 }
 
+// GetID returns the command id "inspect.measure".
+func (Measure) GetID() string {
+	return "inspect.measure"
+}
+
+// GetLabel returns the command label "Measure".
+func (Measure) GetLabel() string {
+	return "Measure"
+}
+
 // MinimumRadius is the input for "inspect.minimum_radius".
 type MinimumRadius struct {
 	// Sketch curve ids (the first 1000 are used).
@@ -326,6 +556,16 @@ type MinimumRadius struct {
 	Faces  []any `json:"faces,omitempty"`
 	// The sketch the curves are in (default: the one being edited). Read only with `curves`.
 	Sketch any `json:"sketch,omitempty"`
+}
+
+// GetID returns the command id "inspect.minimum_radius".
+func (MinimumRadius) GetID() string {
+	return "inspect.minimum_radius"
+}
+
+// GetLabel returns the command label "Minimum Radius Analysis".
+func (MinimumRadius) GetLabel() string {
+	return "Minimum Radius Analysis"
 }
 
 // Overhang is the input for "inspect.overhang".
@@ -340,6 +580,16 @@ type Overhang struct {
 	Direction any `json:"direction,omitempty"`
 }
 
+// GetID returns the command id "inspect.overhang".
+func (Overhang) GetID() string {
+	return "inspect.overhang"
+}
+
+// GetLabel returns the command label "Overhang Analysis".
+func (Overhang) GetLabel() string {
+	return "Overhang Analysis"
+}
+
 // OverhangReport is the input for "inspect.overhang.report".
 type OverhangReport struct {
 	// Overhang limit in degrees from vertical, 0…90 inclusive. Default 45.
@@ -350,6 +600,16 @@ type OverhangReport struct {
 	Body string `json:"body,omitempty"`
 	// Build axis or nonzero build direction. Default +Z.
 	Direction any `json:"direction,omitempty"`
+}
+
+// GetID returns the command id "inspect.overhang.report".
+func (OverhangReport) GetID() string {
+	return "inspect.overhang.report"
+}
+
+// GetLabel returns the command label "Measure Overhangs".
+func (OverhangReport) GetLabel() string {
+	return "Measure Overhangs"
 }
 
 // ParameterSweep is the input for "inspect.parameter_sweep".
@@ -366,10 +626,30 @@ type ParameterSweep struct {
 	Values []any `json:"values,omitempty"`
 }
 
+// GetID returns the command id "inspect.parameter_sweep".
+func (ParameterSweep) GetID() string {
+	return "inspect.parameter_sweep"
+}
+
+// GetLabel returns the command label "Parameter Sweep".
+func (ParameterSweep) GetLabel() string {
+	return "Parameter Sweep"
+}
+
 // ParameterVariants is the input for "inspect.parameter_variants".
 type ParameterVariants struct {
 	// Candidates to evaluate, in order, each starting from the open design.
 	Variants []any `json:"variants"`
+}
+
+// GetID returns the command id "inspect.parameter_variants".
+func (ParameterVariants) GetID() string {
+	return "inspect.parameter_variants"
+}
+
+// GetLabel returns the command label "Compare Parameter Variants".
+func (ParameterVariants) GetLabel() string {
+	return "Compare Parameter Variants"
 }
 
 // Section is the input for "inspect.section".
@@ -401,10 +681,30 @@ type Section struct {
 	Slice any `json:"slice,omitempty"`
 }
 
+// GetID returns the command id "inspect.section".
+func (Section) GetID() string {
+	return "inspect.section"
+}
+
+// GetLabel returns the command label "Section Analysis".
+func (Section) GetLabel() string {
+	return "Section Analysis"
+}
+
 // SectionDelete is the input for "inspect.section.delete".
 type SectionDelete struct {
 	// The saved section, by name.
 	Section string `json:"section"`
+}
+
+// GetID returns the command id "inspect.section.delete".
+func (SectionDelete) GetID() string {
+	return "inspect.section.delete"
+}
+
+// GetLabel returns the command label "Delete Saved Section Analysis".
+func (SectionDelete) GetLabel() string {
+	return "Delete Saved Section Analysis"
 }
 
 // SectionRename is the input for "inspect.section.rename".
@@ -415,6 +715,16 @@ type SectionRename struct {
 	Section string `json:"section"`
 }
 
+// GetID returns the command id "inspect.section.rename".
+func (SectionRename) GetID() string {
+	return "inspect.section.rename"
+}
+
+// GetLabel returns the command label "Rename Saved Section Analysis".
+func (SectionRename) GetLabel() string {
+	return "Rename Saved Section Analysis"
+}
+
 // SectionSave is the input for "inspect.section.save".
 type SectionSave struct {
 	// The name, 1 to 128 characters once surrounding spaces are cut.
@@ -423,12 +733,32 @@ type SectionSave struct {
 	Plane *int `json:"plane,omitempty"`
 }
 
+// GetID returns the command id "inspect.section.save".
+func (SectionSave) GetID() string {
+	return "inspect.section.save"
+}
+
+// GetLabel returns the command label "Save Section Analysis".
+func (SectionSave) GetLabel() string {
+	return "Save Section Analysis"
+}
+
 // SectionShow is the input for "inspect.section.show".
 type SectionShow struct {
 	// Add its planes to the section on show (a plane already there stays as it is) instead of replacing the section.
 	Add bool `json:"add,omitempty"`
 	// The saved section, by name.
 	Section string `json:"section"`
+}
+
+// GetID returns the command id "inspect.section.show".
+func (SectionShow) GetID() string {
+	return "inspect.section.show"
+}
+
+// GetLabel returns the command label "Show Saved Section Analysis".
+func (SectionShow) GetLabel() string {
+	return "Show Saved Section Analysis"
 }
 
 // Silhouette is the input for "inspect.silhouette".
@@ -441,6 +771,16 @@ type Silhouette struct {
 	Rows *int `json:"rows,omitempty"`
 	// A standard view to look from. Not with `camera`. Default: front.
 	View string `json:"view,omitempty"`
+}
+
+// GetID returns the command id "inspect.silhouette".
+func (Silhouette) GetID() string {
+	return "inspect.silhouette"
+}
+
+// GetLabel returns the command label "Silhouette".
+func (Silhouette) GetLabel() string {
+	return "Silhouette"
 }
 
 // SocketReach is the input for "inspect.socket_reach".
@@ -457,10 +797,30 @@ type SocketReach struct {
 	Length any `json:"length"`
 }
 
+// GetID returns the command id "inspect.socket_reach".
+func (SocketReach) GetID() string {
+	return "inspect.socket_reach"
+}
+
+// GetLabel returns the command label "Socket Reach".
+func (SocketReach) GetLabel() string {
+	return "Socket Reach"
+}
+
 // SurfaceTypes is the input for "inspect.surface_types".
 type SurfaceTypes struct {
 	// True colours every face by how the kernel holds it, false shows the model's own looks; left out, the command toggles them.
 	Enabled bool `json:"enabled,omitempty"`
+}
+
+// GetID returns the command id "inspect.surface_types".
+func (SurfaceTypes) GetID() string {
+	return "inspect.surface_types"
+}
+
+// GetLabel returns the command label "Surface Types".
+func (SurfaceTypes) GetLabel() string {
+	return "Surface Types"
 }
 
 // SweepClearance is the input for "inspect.sweep_clearance".
@@ -487,6 +847,16 @@ type SweepClearance struct {
 	To any `json:"to"`
 }
 
+// GetID returns the command id "inspect.sweep_clearance".
+func (SweepClearance) GetID() string {
+	return "inspect.sweep_clearance"
+}
+
+// GetLabel returns the command label "Sweep Clearance".
+func (SweepClearance) GetLabel() string {
+	return "Sweep Clearance"
+}
+
 // Thickness is the input for "inspect.thickness".
 type Thickness struct {
 	Clear bool `json:"clear,omitempty"`
@@ -494,6 +864,16 @@ type Thickness struct {
 	Max any `json:"max,omitempty"`
 	// The thinnest wall wanted: a number in the design's length unit, or an expression. More than 0 and less than 1e6 mm. Default 1 mm.
 	Min any `json:"min,omitempty"`
+}
+
+// GetID returns the command id "inspect.thickness".
+func (Thickness) GetID() string {
+	return "inspect.thickness"
+}
+
+// GetLabel returns the command label "Thickness Analysis".
+func (Thickness) GetLabel() string {
+	return "Thickness Analysis"
 }
 
 // ToleranceStack is the input for "inspect.tolerance_stack".
@@ -510,6 +890,16 @@ type ToleranceStack struct {
 	Trials *int `json:"trials,omitempty"`
 }
 
+// GetID returns the command id "inspect.tolerance_stack".
+func (ToleranceStack) GetID() string {
+	return "inspect.tolerance_stack"
+}
+
+// GetLabel returns the command label "Tolerance Stackup".
+func (ToleranceStack) GetLabel() string {
+	return "Tolerance Stackup"
+}
+
 // WhereUsed is the input for "inspect.where_used".
 type WhereUsed struct {
 	// How many levels of parents to follow: 1 is the designs that link `path` themselves. Default 32.
@@ -520,9 +910,29 @@ type WhereUsed struct {
 	Root string `json:"root"`
 }
 
+// GetID returns the command id "inspect.where_used".
+func (WhereUsed) GetID() string {
+	return "inspect.where_used"
+}
+
+// GetLabel returns the command label "Where Used".
+func (WhereUsed) GetLabel() string {
+	return "Where Used"
+}
+
 // Zebra is the input for "inspect.zebra".
 type Zebra struct {
 	Clear bool `json:"clear,omitempty"`
 	// Stripe frequency across the view, including fractional values. Default 12; 1…200.
 	Stripes any `json:"stripes,omitempty"`
+}
+
+// GetID returns the command id "inspect.zebra".
+func (Zebra) GetID() string {
+	return "inspect.zebra"
+}
+
+// GetLabel returns the command label "Zebra Analysis".
+func (Zebra) GetLabel() string {
+	return "Zebra Analysis"
 }

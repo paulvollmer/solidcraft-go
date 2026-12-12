@@ -13,15 +13,45 @@ type BlendExport struct {
 	Tolerance any    `json:"tolerance,omitempty"`
 }
 
+// GetID returns the command id "form.blend.export".
+func (BlendExport) GetID() string {
+	return "form.blend.export"
+}
+
+// GetLabel returns the command label "Export Blender Forms".
+func (BlendExport) GetLabel() string {
+	return "Export Blender Forms"
+}
+
 // BlendImport is the input for "form.blend.import".
 type BlendImport struct {
 	Objects []any  `json:"objects,omitempty"`
 	Path    string `json:"path"`
 }
 
+// GetID returns the command id "form.blend.import".
+func (BlendImport) GetID() string {
+	return "form.blend.import"
+}
+
+// GetLabel returns the command label "Import Blender Forms".
+func (BlendImport) GetLabel() string {
+	return "Import Blender Forms"
+}
+
 // Edit is the input for "form.edit".
 type Edit struct {
 	Feature *int `json:"feature"`
+}
+
+// GetID returns the command id "form.edit".
+func (Edit) GetID() string {
+	return "form.edit"
+}
+
+// GetLabel returns the command label "Edit Form".
+func (Edit) GetLabel() string {
+	return "Edit Form"
 }
 
 // Pipe is the input for "form.pipe".
@@ -37,6 +67,16 @@ type Pipe struct {
 	Sketch         *int   `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "form.pipe".
+func (Pipe) GetID() string {
+	return "form.pipe"
+}
+
+// GetLabel returns the command label "Form Pipe".
+func (Pipe) GetLabel() string {
+	return "Form Pipe"
+}
+
 // PrototypeCommit is the input for "form.prototype.commit".
 type PrototypeCommit struct {
 	// The name of the component `new_component` makes.
@@ -47,6 +87,16 @@ type PrototypeCommit struct {
 	Operation    string `json:"operation,omitempty"`
 	Targets      []any  `json:"targets,omitempty"`
 	Tolerance    any    `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "form.prototype.commit".
+func (PrototypeCommit) GetID() string {
+	return "form.prototype.commit"
+}
+
+// GetLabel returns the command label "Finish Form".
+func (PrototypeCommit) GetLabel() string {
+	return "Finish Form"
 }
 
 // PrototypeCreate is the input for "form.prototype.create".
@@ -61,6 +111,16 @@ type PrototypeCreate struct {
 	Spans      *int   `json:"spans,omitempty"`
 }
 
+// GetID returns the command id "form.prototype.create".
+func (PrototypeCreate) GetID() string {
+	return "form.prototype.create"
+}
+
+// GetLabel returns the command label "Create Form".
+func (PrototypeCreate) GetLabel() string {
+	return "Create Form"
+}
+
 // PrototypeExtrudeDrag is the input for "form.prototype.extrude_drag".
 type PrototypeExtrudeDrag struct {
 	Checkpoint   bool  `json:"checkpoint,omitempty"`
@@ -71,10 +131,30 @@ type PrototypeExtrudeDrag struct {
 	Surface bool `json:"surface,omitempty"`
 }
 
+// GetID returns the command id "form.prototype.extrude_drag".
+func (PrototypeExtrudeDrag) GetID() string {
+	return "form.prototype.extrude_drag"
+}
+
+// GetLabel returns the command label "Extrude Form by Dragging".
+func (PrototypeExtrudeDrag) GetLabel() string {
+	return "Extrude Form by Dragging"
+}
+
 // PrototypeFinishOptions is the input for "form.prototype.finish_options".
 type PrototypeFinishOptions struct {
 	Operation string `json:"operation,omitempty"`
 	Tolerance string `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "form.prototype.finish_options".
+func (PrototypeFinishOptions) GetID() string {
+	return "form.prototype.finish_options"
+}
+
+// GetLabel returns the command label "Form Finish Options".
+func (PrototypeFinishOptions) GetLabel() string {
+	return "Form Finish Options"
 }
 
 // PrototypeInsertEdge is the input for "form.prototype.insert_edge".
@@ -83,11 +163,31 @@ type PrototypeInsertEdge struct {
 	Face *int `json:"face"`
 }
 
+// GetID returns the command id "form.prototype.insert_edge".
+func (PrototypeInsertEdge) GetID() string {
+	return "form.prototype.insert_edge"
+}
+
+// GetLabel returns the command label "Insert Form Edge".
+func (PrototypeInsertEdge) GetLabel() string {
+	return "Insert Form Edge"
+}
+
 // PrototypeInsertPoints is the input for "form.prototype.insert_points".
 type PrototypeInsertPoints struct {
 	Points []any `json:"points"`
 	// Fitted CAD tolerance in mm; omitted uses the active/saved Finish setting.
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "form.prototype.insert_points".
+func (PrototypeInsertPoints) GetID() string {
+	return "form.prototype.insert_points"
+}
+
+// GetLabel returns the command label "Insert Form Points".
+func (PrototypeInsertPoints) GetLabel() string {
+	return "Insert Form Points"
 }
 
 // PrototypeMatch is the input for "form.prototype.match".
@@ -105,6 +205,16 @@ type PrototypeMatch struct {
 	WireFromFace      bool   `json:"wire_from_face,omitempty"`
 }
 
+// GetID returns the command id "form.prototype.match".
+func (PrototypeMatch) GetID() string {
+	return "form.prototype.match"
+}
+
+// GetLabel returns the command label "Match Form Boundary".
+func (PrototypeMatch) GetLabel() string {
+	return "Match Form Boundary"
+}
+
 // PrototypeParameters is the input for "form.prototype.parameters".
 type PrototypeParameters struct {
 	Dimensions []any `json:"dimensions,omitempty"`
@@ -113,6 +223,16 @@ type PrototypeParameters struct {
 	Segments   []any `json:"segments,omitempty"`
 	// CAD fitting and dimension qualification tolerance, in mm. Defaults to Finish's tolerance.
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "form.prototype.parameters".
+func (PrototypeParameters) GetID() string {
+	return "form.prototype.parameters"
+}
+
+// GetLabel returns the command label "Form Parameters".
+func (PrototypeParameters) GetLabel() string {
+	return "Form Parameters"
 }
 
 // PrototypeProjectPoints is the value of "points" for "form.prototype.project".
@@ -140,15 +260,45 @@ type PrototypeProject struct {
 	Vertices  []any                  `json:"vertices"`
 }
 
+// GetID returns the command id "form.prototype.project".
+func (PrototypeProject) GetID() string {
+	return "form.prototype.project"
+}
+
+// GetLabel returns the command label "Straighten or Flatten Form".
+func (PrototypeProject) GetLabel() string {
+	return "Straighten or Flatten Form"
+}
+
 // PrototypeQuality is the input for "form.prototype.quality".
 type PrototypeQuality struct {
 	Levels *int `json:"levels"`
+}
+
+// GetID returns the command id "form.prototype.quality".
+func (PrototypeQuality) GetID() string {
+	return "form.prototype.quality"
+}
+
+// GetLabel returns the command label "Form Preview Quality".
+func (PrototypeQuality) GetLabel() string {
+	return "Form Preview Quality"
 }
 
 // PrototypeRefine is the input for "form.prototype.refine".
 type PrototypeRefine struct {
 	Counts []any `json:"counts,omitempty"`
 	Faces  []any `json:"faces"`
+}
+
+// GetID returns the command id "form.prototype.refine".
+func (PrototypeRefine) GetID() string {
+	return "form.prototype.refine"
+}
+
+// GetLabel returns the command label "Refine Form Faces".
+func (PrototypeRefine) GetLabel() string {
+	return "Refine Form Faces"
 }
 
 // PrototypeSetSurfaceVertices is the input for "form.prototype.set_surface_vertices".
@@ -158,6 +308,16 @@ type PrototypeSetSurfaceVertices struct {
 	Vertices   []any `json:"vertices"`
 }
 
+// GetID returns the command id "form.prototype.set_surface_vertices".
+func (PrototypeSetSurfaceVertices) GetID() string {
+	return "form.prototype.set_surface_vertices"
+}
+
+// GetLabel returns the command label "Pull Form Surface".
+func (PrototypeSetSurfaceVertices) GetLabel() string {
+	return "Pull Form Surface"
+}
+
 // PrototypeSetVertices is the input for "form.prototype.set_vertices".
 type PrototypeSetVertices struct {
 	Checkpoint bool  `json:"checkpoint,omitempty"`
@@ -165,9 +325,29 @@ type PrototypeSetVertices struct {
 	Vertices   []any `json:"vertices"`
 }
 
+// GetID returns the command id "form.prototype.set_vertices".
+func (PrototypeSetVertices) GetID() string {
+	return "form.prototype.set_vertices"
+}
+
+// GetLabel returns the command label "Pull Form Vertices".
+func (PrototypeSetVertices) GetLabel() string {
+	return "Pull Form Vertices"
+}
+
 // PrototypeSymmetry is the input for "form.prototype.symmetry".
 type PrototypeSymmetry struct {
 	Axis *int `json:"axis,omitempty"`
+}
+
+// GetID returns the command id "form.prototype.symmetry".
+func (PrototypeSymmetry) GetID() string {
+	return "form.prototype.symmetry"
+}
+
+// GetLabel returns the command label "Form Symmetry".
+func (PrototypeSymmetry) GetLabel() string {
+	return "Form Symmetry"
 }
 
 // PrototypeToolPreview is the input for "form.prototype.tool.preview".
@@ -179,6 +359,16 @@ type PrototypeToolPreview struct {
 	Topology map[string]any `json:"topology,omitempty"`
 	Unweld   map[string]any `json:"unweld,omitempty"`
 	Weld     map[string]any `json:"weld,omitempty"`
+}
+
+// GetID returns the command id "form.prototype.tool.preview".
+func (PrototypeToolPreview) GetID() string {
+	return "form.prototype.tool.preview"
+}
+
+// GetLabel returns the command label "Update Form Tool Preview".
+func (PrototypeToolPreview) GetLabel() string {
+	return "Update Form Tool Preview"
 }
 
 // PrototypeTopologyFillMode is the value of "fill_mode" for "form.prototype.topology".
@@ -206,10 +396,30 @@ type PrototypeTopology struct {
 	Vertices  []any  `json:"vertices,omitempty"`
 }
 
+// GetID returns the command id "form.prototype.topology".
+func (PrototypeTopology) GetID() string {
+	return "form.prototype.topology"
+}
+
+// GetLabel returns the command label "Edit Form Topology".
+func (PrototypeTopology) GetLabel() string {
+	return "Edit Form Topology"
+}
+
 // PrototypeTransform is the input for "form.prototype.transform".
 type PrototypeTransform struct {
 	Checkpoint bool  `json:"checkpoint,omitempty"`
 	Matrix     []any `json:"matrix"`
+}
+
+// GetID returns the command id "form.prototype.transform".
+func (PrototypeTransform) GetID() string {
+	return "form.prototype.transform"
+}
+
+// GetLabel returns the command label "Place Form".
+func (PrototypeTransform) GetLabel() string {
+	return "Place Form"
 }
 
 // PrototypeUnweld is the input for "form.prototype.unweld".
@@ -219,9 +429,29 @@ type PrototypeUnweld struct {
 	Separate bool   `json:"separate,omitempty"`
 }
 
+// GetID returns the command id "form.prototype.unweld".
+func (PrototypeUnweld) GetID() string {
+	return "form.prototype.unweld"
+}
+
+// GetLabel returns the command label "Unweld Form".
+func (PrototypeUnweld) GetLabel() string {
+	return "Unweld Form"
+}
+
 // PrototypeValidate is the input for "form.prototype.validate".
 type PrototypeValidate struct {
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "form.prototype.validate".
+func (PrototypeValidate) GetID() string {
+	return "form.prototype.validate"
+}
+
+// GetLabel returns the command label "Check Form CAD".
+func (PrototypeValidate) GetLabel() string {
+	return "Check Form CAD"
 }
 
 // PrototypeWeld is the input for "form.prototype.weld".
@@ -231,6 +461,16 @@ type PrototypeWeld struct {
 	SecondEdge []any `json:"second_edge"`
 }
 
+// GetID returns the command id "form.prototype.weld".
+func (PrototypeWeld) GetID() string {
+	return "form.prototype.weld"
+}
+
+// GetLabel returns the command label "Weld Forms".
+func (PrototypeWeld) GetLabel() string {
+	return "Weld Forms"
+}
+
 // RefinedWeld is the input for "form.refined_weld".
 type RefinedWeld struct {
 	Edges    []any  `json:"edges,omitempty"`
@@ -238,14 +478,44 @@ type RefinedWeld struct {
 	Name     string `json:"name,omitempty"`
 }
 
+// GetID returns the command id "form.refined_weld".
+func (RefinedWeld) GetID() string {
+	return "form.refined_weld"
+}
+
+// GetLabel returns the command label "Weld Refined Forms".
+func (RefinedWeld) GetLabel() string {
+	return "Weld Refined Forms"
+}
+
 // RefinedWeldRemove is the input for "form.refined_weld.remove".
 type RefinedWeldRemove struct {
 	Feature *int `json:"feature"`
 }
 
+// GetID returns the command id "form.refined_weld.remove".
+func (RefinedWeldRemove) GetID() string {
+	return "form.refined_weld.remove"
+}
+
+// GetLabel returns the command label "Remove Refined Form Weld".
+func (RefinedWeldRemove) GetLabel() string {
+	return "Remove Refined Form Weld"
+}
+
 // Repair is the input for "form.repair".
 type Repair struct {
 	Feature *int `json:"feature"`
+}
+
+// GetID returns the command id "form.repair".
+func (Repair) GetID() string {
+	return "form.repair"
+}
+
+// GetLabel returns the command label "Repair Form Support".
+func (Repair) GetLabel() string {
+	return "Repair Form Support"
 }
 
 // Surface is the input for "form.surface".
@@ -257,4 +527,14 @@ type Surface struct {
 	// Required only for retained-source repair; preserves the existing guide counts and sculpt offsets.
 	Reattach map[string]any `json:"reattach,omitempty"`
 	Segments []any          `json:"segments,omitempty"`
+}
+
+// GetID returns the command id "form.surface".
+func (Surface) GetID() string {
+	return "form.surface"
+}
+
+// GetLabel returns the command label "Form Surface".
+func (Surface) GetLabel() string {
+	return "Form Surface"
 }

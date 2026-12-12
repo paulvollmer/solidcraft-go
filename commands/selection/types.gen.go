@@ -33,8 +33,28 @@ type Delete struct {
 	PreserveProjectionLink bool `json:"preserve_projection_link,omitempty"`
 }
 
+// GetID returns the command id "selection.delete".
+func (Delete) GetID() string {
+	return "selection.delete"
+}
+
+// GetLabel returns the command label "Delete".
+func (Delete) GetLabel() string {
+	return "Delete"
+}
+
 // Get is the input for "selection.get".
 type Get struct {
 	// Resolve each item's geometry (default true). Only the first 500 items are resolved; the reply says so in `detail_limit`.
 	Detail bool `json:"detail,omitempty"`
+}
+
+// GetID returns the command id "selection.get".
+func (Get) GetID() string {
+	return "selection.get"
+}
+
+// GetLabel returns the command label "Get Selection".
+func (Get) GetLabel() string {
+	return "Get Selection"
 }

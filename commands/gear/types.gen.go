@@ -38,6 +38,16 @@ type Edit struct {
 	Teeth *int `json:"teeth,omitempty"`
 }
 
+// GetID returns the command id "gear.edit".
+func (Edit) GetID() string {
+	return "gear.edit"
+}
+
+// GetLabel returns the command label "Edit Gear".
+func (Edit) GetLabel() string {
+	return "Edit Gear"
+}
+
 // Insert is the input for "gear.insert".
 type Insert struct {
 	// Backlash in millimetres taken from the tooth thickness on the pitch circle (default 0).
@@ -72,4 +82,14 @@ type Insert struct {
 	RimThickness any `json:"rim_thickness,omitempty"`
 	// Number of teeth, 6 to 1000.
 	Teeth *int `json:"teeth"`
+}
+
+// GetID returns the command id "gear.insert".
+func (Insert) GetID() string {
+	return "gear.insert"
+}
+
+// GetLabel returns the command label "Insert Gear".
+func (Insert) GetLabel() string {
+	return "Insert Gear"
 }

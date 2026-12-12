@@ -35,3 +35,13 @@ type Align struct {
 	// Planarity and degeneracy tolerance in mm. Default: `1e-6`.
 	Tolerance any `json:"tolerance,omitempty"`
 }
+
+// GetID returns the command id "scan.align".
+func (Align) GetID() string {
+	return "scan.align"
+}
+
+// GetLabel returns the command label "Align Scan".
+func (Align) GetLabel() string {
+	return "Align Scan"
+}

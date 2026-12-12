@@ -23,6 +23,16 @@ type CollapseAll struct {
 	Path []any `json:"path,omitempty"`
 }
 
+// GetID returns the command id "browser.collapse_all".
+func (CollapseAll) GetID() string {
+	return "browser.collapse_all"
+}
+
+// GetLabel returns the command label "Collapse All".
+func (CollapseAll) GetLabel() string {
+	return "Collapse All"
+}
+
 // ExpandAllFolder is the value of "folder" for "browser.expand_all".
 type ExpandAllFolder string
 
@@ -44,12 +54,32 @@ type ExpandAll struct {
 	Path []any `json:"path,omitempty"`
 }
 
+// GetID returns the command id "browser.expand_all".
+func (ExpandAll) GetID() string {
+	return "browser.expand_all"
+}
+
+// GetLabel returns the command label "Expand All".
+func (ExpandAll) GetLabel() string {
+	return "Expand All"
+}
+
 // Find is the input for "browser.find".
 type Find struct {
 	// The kinds of thing to list. Default: every kind.
 	Kinds []any `json:"kinds,omitempty"`
 	// What the names hold. Default: every name of the `kinds` given.
 	Text string `json:"text,omitempty"`
+}
+
+// GetID returns the command id "browser.find".
+func (Find) GetID() string {
+	return "browser.find"
+}
+
+// GetLabel returns the command label "Search the Browser".
+func (Find) GetLabel() string {
+	return "Search the Browser"
 }
 
 // GroupFolder is the value of "folder" for "browser.group".
@@ -75,10 +105,30 @@ type Group struct {
 	Parent *int `json:"parent,omitempty"`
 }
 
+// GetID returns the command id "browser.group".
+func (Group) GetID() string {
+	return "browser.group"
+}
+
+// GetLabel returns the command label "New Group".
+func (Group) GetLabel() string {
+	return "New Group"
+}
+
 // Isolate is the input for "browser.isolate".
 type Isolate struct {
 	// End the Isolate in effect, as `browser.unisolate` does.
 	Clear bool `json:"clear,omitempty"`
+}
+
+// GetID returns the command id "browser.isolate".
+func (Isolate) GetID() string {
+	return "browser.isolate"
+}
+
+// GetLabel returns the command label "Isolate".
+func (Isolate) GetLabel() string {
+	return "Isolate"
 }
 
 // MoveFolder is the value of "folder" for "browser.move".
@@ -103,12 +153,32 @@ type Move struct {
 	Items []any `json:"items"`
 }
 
+// GetID returns the command id "browser.move".
+func (Move) GetID() string {
+	return "browser.move"
+}
+
+// GetLabel returns the command label "Move Browser Items".
+func (Move) GetLabel() string {
+	return "Move Browser Items"
+}
+
 // Opacity is the input for "browser.opacity".
 type Opacity struct {
 	Bodies []any `json:"bodies,omitempty"`
 	// Exact placements, each by its occurrence ids: each with everything in it.
 	Paths   []any `json:"paths,omitempty"`
 	Percent *int  `json:"percent"`
+}
+
+// GetID returns the command id "browser.opacity".
+func (Opacity) GetID() string {
+	return "browser.opacity"
+}
+
+// GetLabel returns the command label "Opacity".
+func (Opacity) GetLabel() string {
+	return "Opacity"
 }
 
 // OrderFolder is the value of "folder" for "browser.order".
@@ -130,11 +200,31 @@ type Order struct {
 	Order []any `json:"order,omitempty"`
 }
 
+// GetID returns the command id "browser.order".
+func (Order) GetID() string {
+	return "browser.order"
+}
+
+// GetLabel returns the command label "Order Browser Items".
+func (Order) GetLabel() string {
+	return "Order Browser Items"
+}
+
 // RenameGroup is the input for "browser.rename_group".
 type RenameGroup struct {
 	Group *int `json:"group"`
 	// The new name, 1 to 128 characters once surrounding spaces are cut.
 	Name string `json:"name"`
+}
+
+// GetID returns the command id "browser.rename_group".
+func (RenameGroup) GetID() string {
+	return "browser.rename_group"
+}
+
+// GetLabel returns the command label "Rename Group".
+func (RenameGroup) GetLabel() string {
+	return "Rename Group"
 }
 
 // Reparent is the input for "browser.reparent".
@@ -151,6 +241,16 @@ type Reparent struct {
 	Occurrences []any `json:"occurrences,omitempty"`
 }
 
+// GetID returns the command id "browser.reparent".
+func (Reparent) GetID() string {
+	return "browser.reparent"
+}
+
+// GetLabel returns the command label "Move to Component".
+func (Reparent) GetLabel() string {
+	return "Move to Component"
+}
+
 // ShowHiddenAt is the input for "browser.show_hidden_at".
 type ShowHiddenAt struct {
 	// Which way it runs; any length but zero.
@@ -159,9 +259,29 @@ type ShowHiddenAt struct {
 	Origin []any `json:"origin"`
 }
 
+// GetID returns the command id "browser.show_hidden_at".
+func (ShowHiddenAt) GetID() string {
+	return "browser.show_hidden_at"
+}
+
+// GetLabel returns the command label "Show Hidden Body Under Cursor".
+func (ShowHiddenAt) GetLabel() string {
+	return "Show Hidden Body Under Cursor"
+}
+
 // Ungroup is the input for "browser.ungroup".
 type Ungroup struct {
 	Group *int `json:"group"`
+}
+
+// GetID returns the command id "browser.ungroup".
+func (Ungroup) GetID() string {
+	return "browser.ungroup"
+}
+
+// GetLabel returns the command label "Ungroup".
+func (Ungroup) GetLabel() string {
+	return "Ungroup"
 }
 
 // VisibilityFolder is the value of "folder" for "browser.visibility".
@@ -199,4 +319,14 @@ type Visibility struct {
 	// With `visible: true` and no target: put back what the Isolates since the last Unisolate hid, leaving changes made since alone; with none in effect, show every body and placement (as `folder: bodies`), leaving sketches, construction items and joints as they are. Default: false.
 	Unisolate bool `json:"unisolate,omitempty"`
 	Visible   bool `json:"visible"`
+}
+
+// GetID returns the command id "browser.visibility".
+func (Visibility) GetID() string {
+	return "browser.visibility"
+}
+
+// GetLabel returns the command label "Show/Hide".
+func (Visibility) GetLabel() string {
+	return "Show/Hide"
 }

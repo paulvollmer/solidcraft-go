@@ -28,6 +28,16 @@ type Blend struct {
 	To map[string]any `json:"to"`
 }
 
+// GetID returns the command id "surface.blend".
+func (Blend) GetID() string {
+	return "surface.blend"
+}
+
+// GetLabel returns the command label "Blend Surface".
+func (Blend) GetLabel() string {
+	return "Blend Surface"
+}
+
 // BoundaryOperation is the value of "operation" for "surface.boundary".
 type BoundaryOperation string
 
@@ -72,6 +82,16 @@ type Boundary struct {
 	V      []any `json:"v,omitempty"`
 }
 
+// GetID returns the command id "surface.boundary".
+func (Boundary) GetID() string {
+	return "surface.boundary"
+}
+
+// GetLabel returns the command label "Boundary Surface".
+func (Boundary) GetLabel() string {
+	return "Boundary Surface"
+}
+
 // ChamferTrim is the value of "trim" for "surface.chamfer".
 type ChamferTrim string
 
@@ -107,6 +127,16 @@ type Chamfer struct {
 	Participants any `json:"participants,omitempty"`
 	// What is left of the two surfaces, as for `surface.fillet`. Default: both. `first` always means `a`, whichever surface is the reference. With a solid face, `both` and `first` alike cut back only the surface (the solid is never cut).
 	Trim ChamferTrim `json:"trim,omitempty"`
+}
+
+// GetID returns the command id "surface.chamfer".
+func (Chamfer) GetID() string {
+	return "surface.chamfer"
+}
+
+// GetLabel returns the command label "Surface Chamfer".
+func (Chamfer) GetLabel() string {
+	return "Surface Chamfer"
 }
 
 // ExtendMode is the value of "mode" for "surface.extend".
@@ -145,6 +175,16 @@ type Extend struct {
 	StaysSurface bool `json:"stays_surface,omitempty"`
 	// Extend up to this instead of by `distance`: `bounds`, back to the surface's own bounds (natural mode only); a face, its surface extended; a whole body, where the surface first runs into any of its faces (natural or law mode: a law strip stops there); or a plane.
 	UpTo any `json:"up_to,omitempty"`
+}
+
+// GetID returns the command id "surface.extend".
+func (Extend) GetID() string {
+	return "surface.extend"
+}
+
+// GetLabel returns the command label "Extend".
+func (Extend) GetLabel() string {
+	return "Extend"
 }
 
 // ExtrudeConvention is the value of "convention" for "surface.extrude".
@@ -218,6 +258,16 @@ type Extrude struct {
 	WholeCurves bool `json:"whole_curves,omitempty"`
 }
 
+// GetID returns the command id "surface.extrude".
+func (Extrude) GetID() string {
+	return "surface.extrude"
+}
+
+// GetLabel returns the command label "Surface Extrude".
+func (Extrude) GetLabel() string {
+	return "Surface Extrude"
+}
+
 // Fair is the input for "surface.fair".
 type Fair struct {
 	// The surface body, by name.
@@ -240,6 +290,16 @@ type Fair struct {
 	Strength any `json:"strength,omitempty"`
 	// How far a control point may move. Default: a thousandth of the body's size.
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "surface.fair".
+func (Fair) GetID() string {
+	return "surface.fair"
+}
+
+// GetLabel returns the command label "Fair Surface".
+func (Fair) GetLabel() string {
+	return "Fair Surface"
 }
 
 // FilletTrim is the value of "trim" for "surface.fillet".
@@ -271,6 +331,16 @@ type Fillet struct {
 	Radius any `json:"radius"`
 	// What is left of the two surfaces. `both` (the default): each is cut back to the round and sewn to it, one body under `a`'s name (`b`'s body is gone). `first`: only `a` is cut back and sewn to the round; `b` is left as it was. `none`: neither changes, and the round alone is a new surface body. With a solid face, `both` and `first` alike cut back only the surface and sew it to the round, under the surface's name (the solid is never cut).
 	Trim FilletTrim `json:"trim,omitempty"`
+}
+
+// GetID returns the command id "surface.fillet".
+func (Fillet) GetID() string {
+	return "surface.fillet"
+}
+
+// GetLabel returns the command label "Surface Fillet".
+func (Fillet) GetLabel() string {
+	return "Surface Fillet"
 }
 
 // LoftRailFit is the value of "rail_fit" for "surface.loft".
@@ -312,6 +382,16 @@ type Loft struct {
 	StaysSurface bool `json:"stays_surface,omitempty"`
 }
 
+// GetID returns the command id "surface.loft".
+func (Loft) GetID() string {
+	return "surface.loft"
+}
+
+// GetLabel returns the command label "Surface Loft".
+func (Loft) GetLabel() string {
+	return "Surface Loft"
+}
+
 // LoftHandles is the input for "surface.loft.handles".
 type LoftHandles struct {
 	// A point of one section: the reply then proposes a new connector through it, where the loft's skin pairs that point.
@@ -320,6 +400,16 @@ type LoftHandles struct {
 	Feature string `json:"feature,omitempty"`
 	// The loft command's own parameters, as its window's preview has them (instead of `feature`).
 	Params map[string]any `json:"params,omitempty"`
+}
+
+// GetID returns the command id "surface.loft.handles".
+func (LoftHandles) GetID() string {
+	return "surface.loft.handles"
+}
+
+// GetLabel returns the command label "Surface Loft Handles".
+func (LoftHandles) GetLabel() string {
+	return "Surface Loft Handles"
 }
 
 // Match is the input for "surface.match".
@@ -338,6 +428,16 @@ type Match struct {
 	Participants any `json:"participants,omitempty"`
 	// The body the seam must meet, by name.
 	Target string `json:"target"`
+}
+
+// GetID returns the command id "surface.match".
+func (Match) GetID() string {
+	return "surface.match"
+}
+
+// GetLabel returns the command label "Match Surface".
+func (Match) GetLabel() string {
+	return "Match Surface"
 }
 
 // Midsurface is the input for "surface.midsurface".
@@ -374,6 +474,16 @@ type Midsurface struct {
 	SuppressHolesBelow any `json:"suppress_holes_below,omitempty"`
 }
 
+// GetID returns the command id "surface.midsurface".
+func (Midsurface) GetID() string {
+	return "surface.midsurface"
+}
+
+// GetLabel returns the command label "Midsurface".
+func (Midsurface) GetLabel() string {
+	return "Midsurface"
+}
+
 // MidsurfaceAnalyze is the input for "surface.midsurface_analyze".
 type MidsurfaceAnalyze struct {
 	// The solid, by name.
@@ -384,6 +494,16 @@ type MidsurfaceAnalyze struct {
 	MinAspect any `json:"min_aspect,omitempty"`
 	// The thinnest wall to pair across. A wall is taken when its thickness (a drafted wall's thinnest section) is no less than this less the analysis's tolerance. Default: 0.
 	MinThickness any `json:"min_thickness,omitempty"`
+}
+
+// GetID returns the command id "surface.midsurface_analyze".
+func (MidsurfaceAnalyze) GetID() string {
+	return "surface.midsurface_analyze"
+}
+
+// GetLabel returns the command label "Midsurface Analysis".
+func (MidsurfaceAnalyze) GetLabel() string {
+	return "Midsurface Analysis"
 }
 
 // Morph is the input for "surface.morph".
@@ -426,6 +546,16 @@ type Morph struct {
 	Tolerance any `json:"tolerance,omitempty"`
 }
 
+// GetID returns the command id "surface.morph".
+func (Morph) GetID() string {
+	return "surface.morph"
+}
+
+// GetLabel returns the command label "Morph".
+func (Morph) GetLabel() string {
+	return "Morph"
+}
+
 // Offset is the input for "surface.offset".
 type Offset struct {
 	// The body the faces are on, by name. Default: the body at the points.
@@ -450,6 +580,16 @@ type Offset struct {
 	Tolerance any `json:"tolerance,omitempty"`
 }
 
+// GetID returns the command id "surface.offset".
+func (Offset) GetID() string {
+	return "surface.offset"
+}
+
+// GetLabel returns the command label "Offset Surface".
+func (Offset) GetLabel() string {
+	return "Offset Surface"
+}
+
 // OffsetCurve is the input for "surface.offset_curve".
 type OffsetCurve struct {
 	// The face's body, by name. Default: the body nearest the `face` point. A name no body has is read as left out, and so is anything that is not text.
@@ -462,6 +602,16 @@ type OffsetCurve struct {
 	From any `json:"from"`
 	// How far (mm, more than 0) the fitted cubic B-spline may be from the true offset, measured between the points it is made through. Default: 0.01. A straight offset comes out exactly straight; a circular one is a spline within the tolerance.
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "surface.offset_curve".
+func (OffsetCurve) GetID() string {
+	return "surface.offset_curve"
+}
+
+// GetLabel returns the command label "Offset Curve".
+func (OffsetCurve) GetLabel() string {
+	return "Offset Curve"
 }
 
 // Patch is the input for "surface.patch".
@@ -492,6 +642,16 @@ type Patch struct {
 	Sketch any `json:"sketch,omitempty"`
 }
 
+// GetID returns the command id "surface.patch".
+func (Patch) GetID() string {
+	return "surface.patch"
+}
+
+// GetLabel returns the command label "Patch".
+func (Patch) GetLabel() string {
+	return "Patch"
+}
+
 // ReverseNormal is the input for "surface.reverse_normal".
 type ReverseNormal struct {
 	// The surface body, by name.
@@ -506,6 +666,16 @@ type ReverseNormal struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "surface.reverse_normal".
+func (ReverseNormal) GetID() string {
+	return "surface.reverse_normal"
+}
+
+// GetLabel returns the command label "Reverse Normal".
+func (ReverseNormal) GetLabel() string {
+	return "Reverse Normal"
 }
 
 // RevolveDirection is the value of "direction" for "surface.revolve".
@@ -549,6 +719,16 @@ type Revolve struct {
 	Symmetric bool `json:"symmetric,omitempty"`
 	// Default true: each run of spans of one spline or ellipse is one wall, as surface.extrude's are. False: a wall per span, as surface revolves saved before it keep.
 	WholeCurves bool `json:"whole_curves,omitempty"`
+}
+
+// GetID returns the command id "surface.revolve".
+func (Revolve) GetID() string {
+	return "surface.revolve"
+}
+
+// GetLabel returns the command label "Surface Revolve".
+func (Revolve) GetLabel() string {
+	return "Surface Revolve"
 }
 
 // RuledCorners is the value of "corners" for "surface.ruled".
@@ -598,6 +778,16 @@ type Ruled struct {
 	StaysSurface bool `json:"stays_surface,omitempty"`
 }
 
+// GetID returns the command id "surface.ruled".
+func (Ruled) GetID() string {
+	return "surface.ruled"
+}
+
+// GetLabel returns the command label "Ruled Surface".
+func (Ruled) GetLabel() string {
+	return "Ruled Surface"
+}
+
 // Stitch is the input for "surface.stitch".
 type Stitch struct {
 	// Suppress the open-boundary warning when an open sheet is intended. Default: false.
@@ -614,6 +804,16 @@ type Stitch struct {
 	Participants any `json:"participants,omitempty"`
 	// How far apart two edges may be and still be sewn together. Default: 0, edges that meet.
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "surface.stitch".
+func (Stitch) GetID() string {
+	return "surface.stitch"
+}
+
+// GetLabel returns the command label "Stitch".
+func (Stitch) GetLabel() string {
+	return "Stitch"
 }
 
 // SweepRailFit is the value of "rail_fit" for "surface.sweep".
@@ -664,6 +864,16 @@ type Sweep struct {
 	Twist any `json:"twist,omitempty"`
 	// Default true: each run of spans of one spline or ellipse is one wall, as surface.extrude's are (not with a twist, an end scale, rails or an orientation direction). False: a wall per span, as surface sweeps saved before it keep.
 	WholeCurves bool `json:"whole_curves,omitempty"`
+}
+
+// GetID returns the command id "surface.sweep".
+func (Sweep) GetID() string {
+	return "surface.sweep"
+}
+
+// GetLabel returns the command label "Surface Sweep".
+func (Sweep) GetLabel() string {
+	return "Surface Sweep"
 }
 
 // ThickenOperation is the value of "operation" for "surface.thicken".
@@ -725,6 +935,16 @@ type Thicken struct {
 	Touching ThickenTouching `json:"touching,omitempty"`
 }
 
+// GetID returns the command id "surface.thicken".
+func (Thicken) GetID() string {
+	return "surface.thicken"
+}
+
+// GetLabel returns the command label "Thicken".
+func (Thicken) GetLabel() string {
+	return "Thicken"
+}
+
 // Trim is the input for "surface.trim".
 type Trim struct {
 	// The surface body, by name.
@@ -755,6 +975,16 @@ type Trim struct {
 	With string `json:"with,omitempty"`
 }
 
+// GetID returns the command id "surface.trim".
+func (Trim) GetID() string {
+	return "surface.trim"
+}
+
+// GetLabel returns the command label "Trim".
+func (Trim) GetLabel() string {
+	return "Trim"
+}
+
 // Unstitch is the input for "surface.unstitch".
 type Unstitch struct {
 	// The body, by name.
@@ -769,6 +999,16 @@ type Unstitch struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "surface.unstitch".
+func (Unstitch) GetID() string {
+	return "surface.unstitch"
+}
+
+// GetLabel returns the command label "Unstitch".
+func (Unstitch) GetLabel() string {
+	return "Unstitch"
 }
 
 // Untrim is the input for "surface.untrim".
@@ -788,4 +1028,14 @@ type Untrim struct {
 	Outer bool `json:"outer,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "surface.untrim".
+func (Untrim) GetID() string {
+	return "surface.untrim"
+}
+
+// GetLabel returns the command label "Untrim".
+func (Untrim) GetLabel() string {
+	return "Untrim"
 }

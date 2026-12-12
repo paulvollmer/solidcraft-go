@@ -8,6 +8,16 @@ type All struct {
 	Sheet string `json:"sheet,omitempty"`
 }
 
+// GetID returns the command id "select.all".
+func (All) GetID() string {
+	return "select.all"
+}
+
+// GetLabel returns the command label "Select All".
+func (All) GetLabel() string {
+	return "Select All"
+}
+
 // Boundary is the input for "select.boundary".
 type Boundary struct {
 	// Add the edges to the current selection instead of replacing it. Default: false.
@@ -18,6 +28,16 @@ type Boundary struct {
 	Faces []any `json:"faces,omitempty"`
 	// Also select the loops round holes and islands of a face set. Default: false.
 	Holes bool `json:"holes,omitempty"`
+}
+
+// GetID returns the command id "select.boundary".
+func (Boundary) GetID() string {
+	return "select.boundary"
+}
+
+// GetLabel returns the command label "Select Boundary".
+func (Boundary) GetLabel() string {
+	return "Select Boundary"
 }
 
 // EdgeLoop is the input for "select.edge_loop".
@@ -32,10 +52,30 @@ type EdgeLoop struct {
 	Face *int `json:"face,omitempty"`
 }
 
+// GetID returns the command id "select.edge_loop".
+func (EdgeLoop) GetID() string {
+	return "select.edge_loop"
+}
+
+// GetLabel returns the command label "Select Edge Loop".
+func (EdgeLoop) GetLabel() string {
+	return "Select Edge Loop"
+}
+
 // Filter is the input for "select.filter".
 type Filter struct {
 	// How fine a click picks: a whole body, one of its faces, or one placed component.
 	Mode any `json:"mode"`
+}
+
+// GetID returns the command id "select.filter".
+func (Filter) GetID() string {
+	return "select.filter"
+}
+
+// GetLabel returns the command label "Selection filter".
+func (Filter) GetLabel() string {
+	return "Selection filter"
 }
 
 // ModeMode is the value of "mode" for "select.mode".
@@ -56,12 +96,32 @@ type Mode struct {
 	Mode ModeMode `json:"mode"`
 }
 
+// GetID returns the command id "select.mode".
+func (Mode) GetID() string {
+	return "select.mode"
+}
+
+// GetLabel returns the command label "Selection Mode".
+func (Mode) GetLabel() string {
+	return "Selection Mode"
+}
+
 // ParallelEdges is the input for "select.parallel_edges".
 type ParallelEdges struct {
 	// The name of a solid body in the design. Default: the body of the selected edge.
 	Body string `json:"body,omitempty"`
 	// The index of a straight edge of that body. Default: the selected edge.
 	Edge *int `json:"edge,omitempty"`
+}
+
+// GetID returns the command id "select.parallel_edges".
+func (ParallelEdges) GetID() string {
+	return "select.parallel_edges"
+}
+
+// GetLabel returns the command label "Select Parallel Edges".
+func (ParallelEdges) GetLabel() string {
+	return "Select Parallel Edges"
 }
 
 // SameLook is the input for "select.same_look".
@@ -72,12 +132,32 @@ type SameLook struct {
 	Face *int `json:"face,omitempty"`
 }
 
+// GetID returns the command id "select.same_look".
+func (SameLook) GetID() string {
+	return "select.same_look"
+}
+
+// GetLabel returns the command label "Select Same Look".
+func (SameLook) GetLabel() string {
+	return "Select Same Look"
+}
+
 // Set is the input for "select.set".
 type Set struct {
 	// Add to the current selection instead of replacing it. Items already selected are not added twice. Default: false.
 	Add bool `json:"add,omitempty"`
 	// What to select. Default: none (the selection is cleared, or left as it is with `add`). A face or edge may give just an `index` or just a `point`; the engine fills in the other.
 	Items []any `json:"items,omitempty"`
+}
+
+// GetID returns the command id "select.set".
+func (Set) GetID() string {
+	return "select.set"
+}
+
+// GetLabel returns the command label "Select".
+func (Set) GetLabel() string {
+	return "Select"
 }
 
 // SharpEdges is the input for "select.sharp_edges".
@@ -88,4 +168,14 @@ type SharpEdges struct {
 	AngleDeg any `json:"angle_deg,omitempty"`
 	// The name of a solid body in the design. Default: every shown solid body.
 	Body string `json:"body,omitempty"`
+}
+
+// GetID returns the command id "select.sharp_edges".
+func (SharpEdges) GetID() string {
+	return "select.sharp_edges"
+}
+
+// GetLabel returns the command label "Select Sharp Edges".
+func (SharpEdges) GetLabel() string {
+	return "Select Sharp Edges"
 }

@@ -20,3 +20,13 @@ type Delete struct {
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants any `json:"participants,omitempty"`
 }
+
+// GetID returns the command id "face.delete".
+func (Delete) GetID() string {
+	return "face.delete"
+}
+
+// GetLabel returns the command label "Delete Face".
+func (Delete) GetLabel() string {
+	return "Delete Face"
+}

@@ -8,6 +8,16 @@ type BodyFeatures struct {
 	Body string `json:"body,omitempty"`
 }
 
+// GetID returns the command id "model.body_features".
+func (BodyFeatures) GetID() string {
+	return "model.body_features"
+}
+
+// GetLabel returns the command label "List Body Features".
+func (BodyFeatures) GetLabel() string {
+	return "List Body Features"
+}
+
 // ControlNetFrame is the value of "frame" for "model.control_net".
 type ControlNetFrame string
 
@@ -26,10 +36,30 @@ type ControlNet struct {
 	Frame ControlNetFrame `json:"frame,omitempty"`
 }
 
+// GetID returns the command id "model.control_net".
+func (ControlNet) GetID() string {
+	return "model.control_net"
+}
+
+// GetLabel returns the command label "Read Control Net".
+func (ControlNet) GetLabel() string {
+	return "Read Control Net"
+}
+
 // Edges is the input for "model.edges".
 type Edges struct {
 	// The body, by name.
 	Body string `json:"body"`
+}
+
+// GetID returns the command id "model.edges".
+func (Edges) GetID() string {
+	return "model.edges"
+}
+
+// GetLabel returns the command label "List Edges".
+func (Edges) GetLabel() string {
+	return "List Edges"
 }
 
 // Faces is the input for "model.faces".
@@ -38,9 +68,29 @@ type Faces struct {
 	Body string `json:"body"`
 }
 
+// GetID returns the command id "model.faces".
+func (Faces) GetID() string {
+	return "model.faces"
+}
+
+// GetLabel returns the command label "List Faces".
+func (Faces) GetLabel() string {
+	return "List Faces"
+}
+
 // Mesh is the input for "model.mesh".
 type Mesh struct {
 	Body string `json:"body"`
 	// Chord tolerance in mm. Default: 0.05; must be finite and positive.
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "model.mesh".
+func (Mesh) GetID() string {
+	return "model.mesh"
+}
+
+// GetLabel returns the command label "Read Body Mesh".
+func (Mesh) GetLabel() string {
+	return "Read Body Mesh"
 }

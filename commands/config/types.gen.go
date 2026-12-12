@@ -8,6 +8,16 @@ type Activate struct {
 	Row any `json:"row"`
 }
 
+// GetID returns the command id "config.activate".
+func (Activate) GetID() string {
+	return "config.activate"
+}
+
+// GetLabel returns the command label "Activate Configuration".
+func (Activate) GetLabel() string {
+	return "Activate Configuration"
+}
+
 // Column is the input for "config.column".
 type Column struct {
 	// A body, by name: its look in each row.
@@ -30,6 +40,16 @@ type Column struct {
 	Param string `json:"param,omitempty"`
 }
 
+// GetID returns the command id "config.column".
+func (Column) GetID() string {
+	return "config.column"
+}
+
+// GetLabel returns the command label "Configuration Column".
+func (Column) GetLabel() string {
+	return "Configuration Column"
+}
+
 // Configure is the input for "config.configure".
 type Configure struct {
 	// Bodies whose look to configure, by name.
@@ -50,10 +70,30 @@ type Configure struct {
 	Params any `json:"params,omitempty"`
 }
 
+// GetID returns the command id "config.configure".
+func (Configure) GetID() string {
+	return "config.configure"
+}
+
+// GetLabel returns the command label "Configure".
+func (Configure) GetLabel() string {
+	return "Configure"
+}
+
 // Preview is the input for "config.preview".
 type Preview struct {
 	// The row, by name or by id.
 	Row any `json:"row"`
+}
+
+// GetID returns the command id "config.preview".
+func (Preview) GetID() string {
+	return "config.preview"
+}
+
+// GetLabel returns the command label "Preview Configuration".
+func (Preview) GetLabel() string {
+	return "Preview Configuration"
 }
 
 // Row is the input for "config.row".
@@ -74,6 +114,16 @@ type Row struct {
 	Values map[string]any `json:"values,omitempty"`
 }
 
+// GetID returns the command id "config.row".
+func (Row) GetID() string {
+	return "config.row"
+}
+
+// GetLabel returns the command label "Configuration Row".
+func (Row) GetLabel() string {
+	return "Configuration Row"
+}
+
 // Rule is the input for "config.rule".
 type Rule struct {
 	// With `id`: delete the rule. Default: false (move it to `index`).
@@ -88,8 +138,28 @@ type Rule struct {
 	Rules []any `json:"rules,omitempty"`
 }
 
+// GetID returns the command id "config.rule".
+func (Rule) GetID() string {
+	return "config.rule"
+}
+
+// GetLabel returns the command label "Configuration Rule".
+func (Rule) GetLabel() string {
+	return "Configuration Rule"
+}
+
 // UpdateFromDesign is the input for "config.update_from_design".
 type UpdateFromDesign struct {
 	// The row, by name or id; the active row when left out.
 	Row any `json:"row,omitempty"`
+}
+
+// GetID returns the command id "config.update_from_design".
+func (UpdateFromDesign) GetID() string {
+	return "config.update_from_design"
+}
+
+// GetLabel returns the command label "Update Configuration from Design".
+func (UpdateFromDesign) GetLabel() string {
+	return "Update Configuration from Design"
 }

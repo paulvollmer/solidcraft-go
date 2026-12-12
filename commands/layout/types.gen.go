@@ -8,15 +8,45 @@ type Apply struct {
 	Name             string `json:"name"`
 }
 
+// GetID returns the command id "layout.apply".
+func (Apply) GetID() string {
+	return "layout.apply"
+}
+
+// GetLabel returns the command label "Apply Layout".
+func (Apply) GetLabel() string {
+	return "Apply Layout"
+}
+
 // Delete is the input for "layout.delete".
 type Delete struct {
 	ExpectedRevision *int   `json:"expected_revision,omitempty"`
 	Name             string `json:"name"`
 }
 
+// GetID returns the command id "layout.delete".
+func (Delete) GetID() string {
+	return "layout.delete"
+}
+
+// GetLabel returns the command label "Delete Layout".
+func (Delete) GetLabel() string {
+	return "Delete Layout"
+}
+
 // Reset is the input for "layout.reset".
 type Reset struct {
 	ExpectedRevision *int `json:"expected_revision,omitempty"`
+}
+
+// GetID returns the command id "layout.reset".
+func (Reset) GetID() string {
+	return "layout.reset"
+}
+
+// GetLabel returns the command label "Reset Layout".
+func (Reset) GetLabel() string {
+	return "Reset Layout"
 }
 
 // Save is the input for "layout.save".
@@ -28,8 +58,28 @@ type Save struct {
 	Replace   bool `json:"replace,omitempty"`
 }
 
+// GetID returns the command id "layout.save".
+func (Save) GetID() string {
+	return "layout.save"
+}
+
+// GetLabel returns the command label "Save Layout".
+func (Save) GetLabel() string {
+	return "Save Layout"
+}
+
 // WorkspaceSelect is the input for "layout.workspace.select".
 type WorkspaceSelect struct {
 	ExpectedRevision *int   `json:"expected_revision,omitempty"`
 	Workspace        string `json:"workspace"`
+}
+
+// GetID returns the command id "layout.workspace.select".
+func (WorkspaceSelect) GetID() string {
+	return "layout.workspace.select"
+}
+
+// GetLabel returns the command label "Select Layout Workspace".
+func (WorkspaceSelect) GetLabel() string {
+	return "Select Layout Workspace"
 }

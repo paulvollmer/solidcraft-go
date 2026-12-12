@@ -10,6 +10,16 @@ type Copy struct {
 	Path string `json:"path"`
 }
 
+// GetID returns the command id "file.copy".
+func (Copy) GetID() string {
+	return "file.copy"
+}
+
+// GetLabel returns the command label "Copy Design File".
+func (Copy) GetLabel() string {
+	return "Copy Design File"
+}
+
 // Export is the input for "file.export".
 type Export struct {
 	// The bodies to export, by name. Default: every body. Design JSON, URDF and MJCF export the complete design, so they refuse a list.
@@ -74,6 +84,16 @@ type Export struct {
 	Writer any `json:"writer,omitempty"`
 }
 
+// GetID returns the command id "file.export".
+func (Export) GetID() string {
+	return "file.export"
+}
+
+// GetLabel returns the command label "Export".
+func (Export) GetLabel() string {
+	return "Export"
+}
+
 // Export3mf is the input for "file.export_3mf".
 type Export3mf struct {
 	// The bodies to export, by name. Default: every body.
@@ -90,6 +110,16 @@ type Export3mf struct {
 	Quality any `json:"quality,omitempty"`
 }
 
+// GetID returns the command id "file.export_3mf".
+func (Export3mf) GetID() string {
+	return "file.export_3mf"
+}
+
+// GetLabel returns the command label "Export 3MF".
+func (Export3mf) GetLabel() string {
+	return "Export 3MF"
+}
+
 // ExportMjcf is the input for "file.export_mjcf".
 type ExportMjcf struct {
 	// Read the designs linked components name and put their bodies, joints, equality constraints for motion links, joint dynamics and physical overrides into the model, each element named behind its placement path. False keeps every linked component one welded body, as before. Default: false.
@@ -98,6 +128,16 @@ type ExportMjcf struct {
 	Path string `json:"path"`
 	// The joint values the model is written at (its bodies' places and each joint's `ref`): `current`, or `reference` (every joint at its zero, moved into its limits, motion links applied). Default: current.
 	Pose any `json:"pose,omitempty"`
+}
+
+// GetID returns the command id "file.export_mjcf".
+func (ExportMjcf) GetID() string {
+	return "file.export_mjcf"
+}
+
+// GetLabel returns the command label "Export MJCF".
+func (ExportMjcf) GetLabel() string {
+	return "Export MJCF"
 }
 
 // ExportObj is the input for "file.export_obj".
@@ -110,6 +150,16 @@ type ExportObj struct {
 	Path string `json:"path"`
 	// How closely the mesh follows curved faces. Default: standard.
 	Quality any `json:"quality,omitempty"`
+}
+
+// GetID returns the command id "file.export_obj".
+func (ExportObj) GetID() string {
+	return "file.export_obj"
+}
+
+// GetLabel returns the command label "Export OBJ".
+func (ExportObj) GetLabel() string {
+	return "Export OBJ"
 }
 
 // ExportSdf is the input for "file.export_sdf".
@@ -138,6 +188,16 @@ type ExportSdf struct {
 	Static bool `json:"static,omitempty"`
 }
 
+// GetID returns the command id "file.export_sdf".
+func (ExportSdf) GetID() string {
+	return "file.export_sdf"
+}
+
+// GetLabel returns the command label "Export SDF Model".
+func (ExportSdf) GetLabel() string {
+	return "Export SDF Model"
+}
+
 // ExportStep is the input for "file.export_step".
 type ExportStep struct {
 	// The bodies to export, by name. Default: every body.
@@ -150,6 +210,16 @@ type ExportStep struct {
 	Pmi bool `json:"pmi,omitempty"`
 	// Add the design's provenance stamp to the header's FILE_DESCRIPTION, for `file.verify_export`. Default: false, the header as before.
 	Stamp bool `json:"stamp,omitempty"`
+}
+
+// GetID returns the command id "file.export_step".
+func (ExportStep) GetID() string {
+	return "file.export_step"
+}
+
+// GetLabel returns the command label "Export STEP".
+func (ExportStep) GetLabel() string {
+	return "Export STEP"
 }
 
 // ExportStl is the input for "file.export_stl".
@@ -168,6 +238,16 @@ type ExportStl struct {
 	Quality any `json:"quality,omitempty"`
 	// `body` (the default) writes one solid for the file; `face` writes one `solid <name>` block for each B-rep face, named by the face's persistent name, for CFD meshers (docs/formats/stl-face-solids.md). `face` needs `ascii: true`.
 	Solids any `json:"solids,omitempty"`
+}
+
+// GetID returns the command id "file.export_stl".
+func (ExportStl) GetID() string {
+	return "file.export_stl"
+}
+
+// GetLabel returns the command label "Export STL".
+func (ExportStl) GetLabel() string {
+	return "Export STL"
 }
 
 // ExportUrdf is the input for "file.export_urdf".
@@ -196,6 +276,16 @@ type ExportUrdf struct {
 	Velocity any `json:"velocity,omitempty"`
 }
 
+// GetID returns the command id "file.export_urdf".
+func (ExportUrdf) GetID() string {
+	return "file.export_urdf"
+}
+
+// GetLabel returns the command label "Export URDF".
+func (ExportUrdf) GetLabel() string {
+	return "Export URDF"
+}
+
 // ExportUrdfOptions is the input for "file.export_urdf_options".
 type ExportUrdfOptions struct {
 	// Instead of `quality`: one chord tolerance for every body, in mm, from 0.001 to 1000 (the farthest a facet may stand off a curved face; coarser gives fewer triangles). Refused with `quality`. Default: none, `quality` decides.
@@ -220,6 +310,16 @@ type ExportUrdfOptions struct {
 	Quality any `json:"quality,omitempty"`
 	// The velocity limit of joints with none saved (`joint.dynamics`), a positive number. Default: 10.
 	Velocity any `json:"velocity,omitempty"`
+}
+
+// GetID returns the command id "file.export_urdf_options".
+func (ExportUrdfOptions) GetID() string {
+	return "file.export_urdf_options"
+}
+
+// GetLabel returns the command label "Export URDF with Options".
+func (ExportUrdfOptions) GetLabel() string {
+	return "Export URDF with Options"
 }
 
 // ExportViewDxfCurves is the value of "curves" for "file.export_view_dxf".
@@ -264,10 +364,30 @@ type ExportViewDxf struct {
 	Zero ExportViewDxfZero `json:"zero,omitempty"`
 }
 
+// GetID returns the command id "file.export_view_dxf".
+func (ExportViewDxf) GetID() string {
+	return "file.export_view_dxf"
+}
+
+// GetLabel returns the command label "Export Current View as DXF".
+func (ExportViewDxf) GetLabel() string {
+	return "Export Current View as DXF"
+}
+
 // GerberFiles is the input for "file.gerber_files".
 type GerberFiles struct {
 	// A zip, a folder, or any file in the board's folder.
 	Path string `json:"path"`
+}
+
+// GetID returns the command id "file.gerber_files".
+func (GerberFiles) GetID() string {
+	return "file.gerber_files"
+}
+
+// GetLabel returns the command label "PCB Files".
+func (GerberFiles) GetLabel() string {
+	return "PCB Files"
 }
 
 // Import is the input for "file.import".
@@ -280,6 +400,16 @@ type Import struct {
 	Options any `json:"options,omitempty"`
 	// The file to import; subject to the caller's file scope.
 	Path string `json:"path"`
+}
+
+// GetID returns the command id "file.import".
+func (Import) GetID() string {
+	return "file.import"
+}
+
+// GetLabel returns the command label "Import with Plugin".
+func (Import) GetLabel() string {
+	return "Import with Plugin"
 }
 
 // InsertGerberFinish is the value of "finish" for "file.insert_gerber".
@@ -336,6 +466,16 @@ type InsertGerber struct {
 	Thickness any `json:"thickness,omitempty"`
 }
 
+// GetID returns the command id "file.insert_gerber".
+func (InsertGerber) GetID() string {
+	return "file.insert_gerber"
+}
+
+// GetLabel returns the command label "Insert PCB".
+func (InsertGerber) GetLabel() string {
+	return "Insert PCB"
+}
+
 // InsertMesh is the input for "file.insert_mesh".
 type InsertMesh struct {
 	// Shading crease angle in degrees, from 0 through 180. Zero clears imported normals for the previous flat-shading behavior; positive angles regenerate angle-weighted normals across manifold edges below this angle. Omitted or null keeps authored OBJ normals and smoothing groups, or flat shading when absent. Geometry stays unchanged.
@@ -356,6 +496,16 @@ type InsertMesh struct {
 	Units string `json:"units,omitempty"`
 	// For a glTF or OpenUSD file only (any other file is refused it): `y` turns the import's component a quarter turn about X, so Y becomes Z, and the reply gives its occurrence as `stand_up`; `z` keeps the file's axes. Any case. Default: `y` for glTF (glTF has Y up), and for OpenUSD the axis the file says is up (Y when it says nothing).
 	Up string `json:"up,omitempty"`
+}
+
+// GetID returns the command id "file.insert_mesh".
+func (InsertMesh) GetID() string {
+	return "file.insert_mesh"
+}
+
+// GetLabel returns the command label "Insert Mesh".
+func (InsertMesh) GetLabel() string {
+	return "Insert Mesh"
 }
 
 // InsertStepNames is the value of "names" for "file.insert_step".
@@ -438,12 +588,32 @@ type InsertStep struct {
 	Up InsertStepUp `json:"up,omitempty"`
 }
 
+// GetID returns the command id "file.insert_step".
+func (InsertStep) GetID() string {
+	return "file.insert_step"
+}
+
+// GetLabel returns the command label "Insert STEP".
+func (InsertStep) GetLabel() string {
+	return "Insert STEP"
+}
+
 // Locks is the input for "file.locks".
 type Locks struct {
 	// The folder to look in. Only the lock files directly in it are listed, not those of its subfolders. It must be a folder this caller may use.
 	Folder string `json:"folder"`
 	// Delete the stale locks the listing finds. Default: false, which changes nothing.
 	PruneStale bool `json:"prune_stale,omitempty"`
+}
+
+// GetID returns the command id "file.locks".
+func (Locks) GetID() string {
+	return "file.locks"
+}
+
+// GetLabel returns the command label "Design File Locks".
+func (Locks) GetLabel() string {
+	return "Design File Locks"
 }
 
 // Move is the input for "file.move".
@@ -454,12 +624,32 @@ type Move struct {
 	Path string `json:"path"`
 }
 
+// GetID returns the command id "file.move".
+func (Move) GetID() string {
+	return "file.move"
+}
+
+// GetLabel returns the command label "Move Design File".
+func (Move) GetLabel() string {
+	return "Move Design File"
+}
+
 // New is the input for "file.new".
 type New struct {
 	// The design's name. Default: "Untitled". A name other than "Untitled" (and not blank) is the user's own, so Save As offers it as the file name.
 	Name string `json:"name,omitempty"`
 	// true opens the new design in a tab of its own, after the active one, and shows it: the design that was open stays open, as it was, and every command after this one acts on the new design. It always opens a tab, even when the active design is empty. Only a window with design tabs has them: the command line and headless servers refuse it. Default: false.
 	NewTab bool `json:"new_tab,omitempty"`
+}
+
+// GetID returns the command id "file.new".
+func (New) GetID() string {
+	return "file.new"
+}
+
+// GetLabel returns the command label "New Design".
+func (New) GetLabel() string {
+	return "New Design"
 }
 
 // PackageCompression is the value of "compression" for "file.package".
@@ -494,6 +684,16 @@ type Package struct {
 	Path string `json:"path"`
 	// With `as_mesh`: how closely the meshes follow curved faces, as the mesh exports take it. Default: standard.
 	Quality any `json:"quality,omitempty"`
+}
+
+// GetID returns the command id "file.package".
+func (Package) GetID() string {
+	return "file.package"
+}
+
+// GetLabel returns the command label "Package".
+func (Package) GetLabel() string {
+	return "Package"
 }
 
 // SaveCompression is the value of "compression" for "file.save".
@@ -536,6 +736,16 @@ type Save struct {
 	SigningKey string `json:"signing_key,omitempty"`
 }
 
+// GetID returns the command id "file.save".
+func (Save) GetID() string {
+	return "file.save"
+}
+
+// GetLabel returns the command label "Save".
+func (Save) GetLabel() string {
+	return "Save"
+}
+
 // SaveAsCompression is the value of "compression" for "file.save_as".
 type SaveAsCompression string
 
@@ -576,6 +786,16 @@ type SaveAs struct {
 	SigningKey string `json:"signing_key,omitempty"`
 }
 
+// GetID returns the command id "file.save_as".
+func (SaveAs) GetID() string {
+	return "file.save_as"
+}
+
+// GetLabel returns the command label "Save As".
+func (SaveAs) GetLabel() string {
+	return "Save As"
+}
+
 // SaveMeshObjects is the value of "objects" for "file.save_mesh".
 type SaveMeshObjects string
 
@@ -606,6 +826,16 @@ type SaveMesh struct {
 	Slicer string `json:"slicer,omitempty"`
 }
 
+// GetID returns the command id "file.save_mesh".
+func (SaveMesh) GetID() string {
+	return "file.save_mesh"
+}
+
+// GetLabel returns the command label "Save As Mesh".
+func (SaveMesh) GetLabel() string {
+	return "Save As Mesh"
+}
+
 // SendToApp is the input for "file.send_to_app".
 type SendToApp struct {
 	// The bodies to send, by name (not read for `sc`, which sends the whole design). Default: the selected bodies.
@@ -624,10 +854,30 @@ type SendToApp struct {
 	Wait *int `json:"wait,omitempty"`
 }
 
+// GetID returns the command id "file.send_to_app".
+func (SendToApp) GetID() string {
+	return "file.send_to_app"
+}
+
+// GetLabel returns the command label "Send to App".
+func (SendToApp) GetLabel() string {
+	return "Send to App"
+}
+
 // Trash is the input for "file.trash".
 type Trash struct {
 	// The saved design file to move to the system Trash.
 	Path string `json:"path"`
+}
+
+// GetID returns the command id "file.trash".
+func (Trash) GetID() string {
+	return "file.trash"
+}
+
+// GetLabel returns the command label "Move Design File to Trash".
+func (Trash) GetLabel() string {
+	return "Move Design File to Trash"
 }
 
 // Verify is the input for "file.verify".
@@ -636,10 +886,30 @@ type Verify struct {
 	Path string `json:"path,omitempty"`
 }
 
+// GetID returns the command id "file.verify".
+func (Verify) GetID() string {
+	return "file.verify"
+}
+
+// GetLabel returns the command label "Verify Signature".
+func (Verify) GetLabel() string {
+	return "Verify Signature"
+}
+
 // VerifyExport is the input for "file.verify_export".
 type VerifyExport struct {
 	// The design file to check it against. Default: the design's current file.
 	Design string `json:"design,omitempty"`
 	// The exported file: a .pdf, .svg or .step written with a provenance stamp.
 	Path string `json:"path"`
+}
+
+// GetID returns the command id "file.verify_export".
+func (VerifyExport) GetID() string {
+	return "file.verify_export"
+}
+
+// GetLabel returns the command label "Verify Export".
+func (VerifyExport) GetLabel() string {
+	return "Verify Export"
 }

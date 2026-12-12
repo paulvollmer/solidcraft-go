@@ -10,6 +10,16 @@ type Axis struct {
 	With map[string]any `json:"with,omitempty"`
 }
 
+// GetID returns the command id "construct.axis".
+func (Axis) GetID() string {
+	return "construct.axis"
+}
+
+// GetLabel returns the command label "Axis".
+func (Axis) GetLabel() string {
+	return "Axis"
+}
+
 // AxisEdge is the input for "construct.axis.edge".
 type AxisEdge struct {
 	// The line: a straight edge, a sketch line, X, Y, Z or a construction axis (a cylinder, cone or torus face gives its axis).
@@ -18,6 +28,16 @@ type AxisEdge struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "construct.axis.edge".
+func (AxisEdge) GetID() string {
+	return "construct.axis.edge"
+}
+
+// GetLabel returns the command label "Axis Through Edge".
+func (AxisEdge) GetLabel() string {
+	return "Axis Through Edge"
 }
 
 // AxisNormalToFace is the input for "construct.axis.normal_to_face".
@@ -32,6 +52,16 @@ type AxisNormalToFace struct {
 	Point any `json:"point"`
 }
 
+// GetID returns the command id "construct.axis.normal_to_face".
+func (AxisNormalToFace) GetID() string {
+	return "construct.axis.normal_to_face"
+}
+
+// GetLabel returns the command label "Axis Perpendicular To Face or Plane".
+func (AxisNormalToFace) GetLabel() string {
+	return "Axis Perpendicular To Face or Plane"
+}
+
 // AxisThroughCylinder is the input for "construct.axis.through_cylinder".
 type AxisThroughCylinder struct {
 	// The face or circular edge whose axis it is. Any line works: a straight edge or sketch line, X, Y, Z or a construction axis gives itself.
@@ -40,6 +70,16 @@ type AxisThroughCylinder struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "construct.axis.through_cylinder".
+func (AxisThroughCylinder) GetID() string {
+	return "construct.axis.through_cylinder"
+}
+
+// GetLabel returns the command label "Axis Through Cylinder/Cone/Torus".
+func (AxisThroughCylinder) GetLabel() string {
+	return "Axis Through Cylinder/Cone/Torus"
 }
 
 // AxisTwoPlanes is the input for "construct.axis.two_planes".
@@ -54,6 +94,16 @@ type AxisTwoPlanes struct {
 	Participants any `json:"participants,omitempty"`
 }
 
+// GetID returns the command id "construct.axis.two_planes".
+func (AxisTwoPlanes) GetID() string {
+	return "construct.axis.two_planes"
+}
+
+// GetLabel returns the command label "Axis Through Two Planes".
+func (AxisTwoPlanes) GetLabel() string {
+	return "Axis Through Two Planes"
+}
+
 // AxisTwoPoints is the input for "construct.axis.two_points".
 type AxisTwoPoints struct {
 	// The first point: a vertex, a construction point, a sketch point, a fixed point, or the centre of a circular edge, a sketch circle or arc, or a spherical or toroidal face.
@@ -66,12 +116,32 @@ type AxisTwoPoints struct {
 	Participants any `json:"participants,omitempty"`
 }
 
+// GetID returns the command id "construct.axis.two_points".
+func (AxisTwoPoints) GetID() string {
+	return "construct.axis.two_points"
+}
+
+// GetLabel returns the command label "Axis Through Two Points".
+func (AxisTwoPoints) GetLabel() string {
+	return "Axis Through Two Points"
+}
+
 // Plane is the input for "construct.plane".
 type Plane struct {
 	// What to build it from, one to three references in any order.
 	Refs []any `json:"refs"`
 	// The method's other parameters (`offset`, `angle`, `t`, `name`…): only a method that takes them all is used.
 	With map[string]any `json:"with,omitempty"`
+}
+
+// GetID returns the command id "construct.plane".
+func (Plane) GetID() string {
+	return "construct.plane"
+}
+
+// GetLabel returns the command label "Plane".
+func (Plane) GetLabel() string {
+	return "Plane"
 }
 
 // PlaneAlongPath is the input for "construct.plane.along_path".
@@ -87,6 +157,16 @@ type PlaneAlongPath struct {
 	Path any `json:"path"`
 	// How far along the path, as a fraction of its length: 0 at its start, 1 at its end (a value outside is taken as the nearer end). Default: 0.5.
 	T any `json:"t,omitempty"`
+}
+
+// GetID returns the command id "construct.plane.along_path".
+func (PlaneAlongPath) GetID() string {
+	return "construct.plane.along_path"
+}
+
+// GetLabel returns the command label "Plane Along Path".
+func (PlaneAlongPath) GetLabel() string {
+	return "Plane Along Path"
 }
 
 // PlaneAtAngle is the input for "construct.plane.at_angle".
@@ -108,6 +188,16 @@ type PlaneAtAngle struct {
 	ThroughAxis bool `json:"through_axis,omitempty"`
 }
 
+// GetID returns the command id "construct.plane.at_angle".
+func (PlaneAtAngle) GetID() string {
+	return "construct.plane.at_angle"
+}
+
+// GetLabel returns the command label "Plane at Angle".
+func (PlaneAtAngle) GetLabel() string {
+	return "Plane at Angle"
+}
+
 // PlaneAxisPoint is the input for "construct.plane.axis_point".
 type PlaneAxisPoint struct {
 	// An origin axis, construction axis, straight edge or sketch line reference.
@@ -119,6 +209,16 @@ type PlaneAxisPoint struct {
 	Point any `json:"point"`
 }
 
+// GetID returns the command id "construct.plane.axis_point".
+func (PlaneAxisPoint) GetID() string {
+	return "construct.plane.axis_point"
+}
+
+// GetLabel returns the command label "Plane Through Axis And Point".
+func (PlaneAxisPoint) GetLabel() string {
+	return "Plane Through Axis And Point"
+}
+
 // PlaneMidplane is the input for "construct.plane.midplane".
 type PlaneMidplane struct {
 	// The first plane or planar face; between parallel planes, the new plane faces as this one.
@@ -128,6 +228,16 @@ type PlaneMidplane struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "construct.plane.midplane".
+func (PlaneMidplane) GetID() string {
+	return "construct.plane.midplane"
+}
+
+// GetLabel returns the command label "Midplane".
+func (PlaneMidplane) GetLabel() string {
+	return "Midplane"
 }
 
 // PlaneOffset is the input for "construct.plane.offset".
@@ -145,6 +255,16 @@ type PlaneOffset struct {
 	Through any `json:"through,omitempty"`
 }
 
+// GetID returns the command id "construct.plane.offset".
+func (PlaneOffset) GetID() string {
+	return "construct.plane.offset"
+}
+
+// GetLabel returns the command label "Offset Plane".
+func (PlaneOffset) GetLabel() string {
+	return "Offset Plane"
+}
+
 // PlanePerpendicular is the input for "construct.plane.perpendicular".
 type PlanePerpendicular struct {
 	// The line it holds: a straight edge, a sketch line, X, Y, Z or a construction axis (a circular edge or a cylinder, cone or torus face gives its axis), not square to `plane`.
@@ -156,6 +276,16 @@ type PlanePerpendicular struct {
 	Plane any `json:"plane"`
 }
 
+// GetID returns the command id "construct.plane.perpendicular".
+func (PlanePerpendicular) GetID() string {
+	return "construct.plane.perpendicular"
+}
+
+// GetLabel returns the command label "Perpendicular Plane".
+func (PlanePerpendicular) GetLabel() string {
+	return "Perpendicular Plane"
+}
+
 // PlaneSquareToLine is the input for "construct.plane.square_to_line".
 type PlaneSquareToLine struct {
 	// The line the new plane is square to: a straight edge, a sketch line, X, Y, Z or a construction axis (a circular edge or a cylinder, cone or torus face gives its axis).
@@ -165,6 +295,16 @@ type PlaneSquareToLine struct {
 	Participants any `json:"participants,omitempty"`
 	// The point the new plane passes through: a vertex, sketch point, construction point or fixed point, on the line or off it.
 	Point any `json:"point"`
+}
+
+// GetID returns the command id "construct.plane.square_to_line".
+func (PlaneSquareToLine) GetID() string {
+	return "construct.plane.square_to_line"
+}
+
+// GetLabel returns the command label "Plane Through Point, Square To Line".
+func (PlaneSquareToLine) GetLabel() string {
+	return "Plane Through Point, Square To Line"
 }
 
 // PlaneTangent is the input for "construct.plane.tangent".
@@ -182,6 +322,16 @@ type PlaneTangent struct {
 	Reference any `json:"reference,omitempty"`
 }
 
+// GetID returns the command id "construct.plane.tangent".
+func (PlaneTangent) GetID() string {
+	return "construct.plane.tangent"
+}
+
+// GetLabel returns the command label "Tangent Plane".
+func (PlaneTangent) GetLabel() string {
+	return "Tangent Plane"
+}
+
 // PlaneThreePoints is the input for "construct.plane.three_points".
 type PlaneThreePoints struct {
 	// The first point (the plane's origin): a vertex, a construction point, a sketch point, a fixed point, or the centre of a circular edge, a sketch circle or arc, or a spherical or toroidal face.
@@ -195,6 +345,16 @@ type PlaneThreePoints struct {
 	Participants any `json:"participants,omitempty"`
 }
 
+// GetID returns the command id "construct.plane.three_points".
+func (PlaneThreePoints) GetID() string {
+	return "construct.plane.three_points"
+}
+
+// GetLabel returns the command label "Plane Through Three Points".
+func (PlaneThreePoints) GetLabel() string {
+	return "Plane Through Three Points"
+}
+
 // PlaneTwoEdges is the input for "construct.plane.two_edges".
 type PlaneTwoEdges struct {
 	// The first line: a straight edge, a sketch line, X, Y, Z or a construction axis (a circular edge or a cylinder, cone or torus face gives its axis).
@@ -206,12 +366,32 @@ type PlaneTwoEdges struct {
 	Participants any `json:"participants,omitempty"`
 }
 
+// GetID returns the command id "construct.plane.two_edges".
+func (PlaneTwoEdges) GetID() string {
+	return "construct.plane.two_edges"
+}
+
+// GetLabel returns the command label "Plane Through Two Edges".
+func (PlaneTwoEdges) GetLabel() string {
+	return "Plane Through Two Edges"
+}
+
 // Point is the input for "construct.point".
 type Point struct {
 	// What to build it from, one to three references in any order.
 	Refs []any `json:"refs"`
 	// The method's other parameters (`offset`, `angle`, `t`, `name`…): only a method that takes them all is used.
 	With map[string]any `json:"with,omitempty"`
+}
+
+// GetID returns the command id "construct.point".
+func (Point) GetID() string {
+	return "construct.point"
+}
+
+// GetLabel returns the command label "Point".
+func (Point) GetLabel() string {
+	return "Point"
 }
 
 // PointAlongPath is the input for "construct.point.along_path".
@@ -228,6 +408,16 @@ type PointAlongPath struct {
 	T any `json:"t,omitempty"`
 }
 
+// GetID returns the command id "construct.point.along_path".
+func (PointAlongPath) GetID() string {
+	return "construct.point.along_path"
+}
+
+// GetLabel returns the command label "Point Along Path".
+func (PointAlongPath) GetLabel() string {
+	return "Point Along Path"
+}
+
 // PointAverage is the input for "construct.point.average".
 type PointAverage struct {
 	// The feature's name in the timeline.
@@ -236,6 +426,16 @@ type PointAverage struct {
 	Participants any `json:"participants,omitempty"`
 	// The points, in any order: vertices, construction points, sketch points, fixed points, or the centres of circular edges, sketch circles or arcs, or spherical or toroidal faces. The new point stays at their average as they move.
 	Points []any `json:"points"`
+}
+
+// GetID returns the command id "construct.point.average".
+func (PointAverage) GetID() string {
+	return "construct.point.average"
+}
+
+// GetLabel returns the command label "Point at Average of Points".
+func (PointAverage) GetLabel() string {
+	return "Point at Average of Points"
 }
 
 // PointCenter is the input for "construct.point.center".
@@ -248,6 +448,16 @@ type PointCenter struct {
 	Participants any `json:"participants,omitempty"`
 }
 
+// GetID returns the command id "construct.point.center".
+func (PointCenter) GetID() string {
+	return "construct.point.center"
+}
+
+// GetLabel returns the command label "Point At Center Of Circle/Sphere/Torus".
+func (PointCenter) GetLabel() string {
+	return "Point At Center Of Circle/Sphere/Torus"
+}
+
 // PointEdgePlane is the input for "construct.point.edge_plane".
 type PointEdgePlane struct {
 	// The line: a straight edge, a sketch line, X, Y, Z or a construction axis (a circular edge or a cylinder, cone or torus face gives its axis), not parallel to the plane. Or a curve (a sketch arc, circle or spline, or another curved model edge) that meets the plane at one point.
@@ -258,6 +468,16 @@ type PointEdgePlane struct {
 	Participants any `json:"participants,omitempty"`
 	// The plane or planar face.
 	Plane any `json:"plane"`
+}
+
+// GetID returns the command id "construct.point.edge_plane".
+func (PointEdgePlane) GetID() string {
+	return "construct.point.edge_plane"
+}
+
+// GetLabel returns the command label "Point At Edge And Plane".
+func (PointEdgePlane) GetLabel() string {
+	return "Point At Edge And Plane"
 }
 
 // PointThreePlanes is the input for "construct.point.three_planes".
@@ -274,6 +494,16 @@ type PointThreePlanes struct {
 	Participants any `json:"participants,omitempty"`
 }
 
+// GetID returns the command id "construct.point.three_planes".
+func (PointThreePlanes) GetID() string {
+	return "construct.point.three_planes"
+}
+
+// GetLabel returns the command label "Point Through Three Planes".
+func (PointThreePlanes) GetLabel() string {
+	return "Point Through Three Planes"
+}
+
 // PointTwoEdges is the input for "construct.point.two_edges".
 type PointTwoEdges struct {
 	// The first line: a straight edge, a sketch line, X, Y, Z or a construction axis (a circular edge or a cylinder, cone or torus face gives its axis).
@@ -286,6 +516,16 @@ type PointTwoEdges struct {
 	Participants any `json:"participants,omitempty"`
 }
 
+// GetID returns the command id "construct.point.two_edges".
+func (PointTwoEdges) GetID() string {
+	return "construct.point.two_edges"
+}
+
+// GetLabel returns the command label "Point Through Two Edges".
+func (PointTwoEdges) GetLabel() string {
+	return "Point Through Two Edges"
+}
+
 // PointVertex is the input for "construct.point.vertex".
 type PointVertex struct {
 	// The feature's name in the timeline.
@@ -294,4 +534,14 @@ type PointVertex struct {
 	Participants any `json:"participants,omitempty"`
 	// The point: a vertex, a construction point, a sketch point, a fixed point, or the centre of a circular edge, a sketch circle or arc, or a spherical or toroidal face.
 	Point any `json:"point"`
+}
+
+// GetID returns the command id "construct.point.vertex".
+func (PointVertex) GetID() string {
+	return "construct.point.vertex"
+}
+
+// GetLabel returns the command label "Point At Vertex".
+func (PointVertex) GetLabel() string {
+	return "Point At Vertex"
 }

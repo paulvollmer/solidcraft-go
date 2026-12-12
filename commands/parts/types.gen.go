@@ -63,6 +63,16 @@ type Fastener struct {
 	WasherThicknessMm any `json:"washer_thickness_mm,omitempty"`
 }
 
+// GetID returns the command id "parts.fastener".
+func (Fastener) GetID() string {
+	return "parts.fastener"
+}
+
+// GetLabel returns the command label "Insert Fastener".
+func (Fastener) GetLabel() string {
+	return "Insert Fastener"
+}
+
 // InsertHardnessClass is the value of "hardness_class" for "parts.insert".
 type InsertHardnessClass string
 
@@ -124,10 +134,30 @@ type Insert struct {
 	WasherThicknessMm any `json:"washer_thickness_mm,omitempty"`
 }
 
+// GetID returns the command id "parts.insert".
+func (Insert) GetID() string {
+	return "parts.insert"
+}
+
+// GetLabel returns the command label "Insert Part".
+func (Insert) GetLabel() string {
+	return "Insert Part"
+}
+
 // Library is the input for "parts.library".
 type Library struct {
 	// One family, as the list names it (default: every family).
 	Family string `json:"family,omitempty"`
+}
+
+// GetID returns the command id "parts.library".
+func (Library) GetID() string {
+	return "parts.library"
+}
+
+// GetLabel returns the command label "Standard Parts".
+func (Library) GetLabel() string {
+	return "Standard Parts"
 }
 
 // Resize is the input for "parts.resize".
@@ -142,9 +172,29 @@ type Resize struct {
 	Thread string `json:"thread,omitempty"`
 }
 
+// GetID returns the command id "parts.resize".
+func (Resize) GetID() string {
+	return "parts.resize"
+}
+
+// GetLabel returns the command label "Change Part Size".
+func (Resize) GetLabel() string {
+	return "Change Part Size"
+}
+
 // Seats is the input for "parts.seats".
 type Seats struct {
 	// Major shank diameter in mm for a 90-degree countersunk head.
 	CountersunkShankDiameter any   `json:"countersunk_shank_diameter,omitempty"`
 	Picks                    []any `json:"picks"`
+}
+
+// GetID returns the command id "parts.seats".
+func (Seats) GetID() string {
+	return "parts.seats"
+}
+
+// GetLabel returns the command label "Resolve Fastener Seats".
+func (Seats) GetLabel() string {
+	return "Resolve Fastener Seats"
 }

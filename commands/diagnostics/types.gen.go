@@ -8,10 +8,30 @@ type CrashReport struct {
 	ID string `json:"id"`
 }
 
+// GetID returns the command id "diagnostics.crash_report".
+func (CrashReport) GetID() string {
+	return "diagnostics.crash_report"
+}
+
+// GetLabel returns the command label "Crash Report".
+func (CrashReport) GetLabel() string {
+	return "Crash Report"
+}
+
 // CrashReports is the input for "diagnostics.crash_reports".
 type CrashReports struct {
 	// How many reports to list, newest first. Default: 20; at most 1000 are listed, whatever the limit.
 	Limit *int `json:"limit,omitempty"`
+}
+
+// GetID returns the command id "diagnostics.crash_reports".
+func (CrashReports) GetID() string {
+	return "diagnostics.crash_reports"
+}
+
+// GetLabel returns the command label "Crash Reports".
+func (CrashReports) GetLabel() string {
+	return "Crash Reports"
 }
 
 // CrashReportsClear is the input for "diagnostics.crash_reports.clear".
@@ -20,10 +40,30 @@ type CrashReportsClear struct {
 	ID string `json:"id,omitempty"`
 }
 
+// GetID returns the command id "diagnostics.crash_reports.clear".
+func (CrashReportsClear) GetID() string {
+	return "diagnostics.crash_reports.clear"
+}
+
+// GetLabel returns the command label "Delete Crash Reports".
+func (CrashReportsClear) GetLabel() string {
+	return "Delete Crash Reports"
+}
+
 // CrashTest is the input for "diagnostics.crash_test".
 type CrashTest struct {
 	// What to break.
 	Mode any `json:"mode"`
+}
+
+// GetID returns the command id "diagnostics.crash_test".
+func (CrashTest) GetID() string {
+	return "diagnostics.crash_test"
+}
+
+// GetLabel returns the command label "Crash Test".
+func (CrashTest) GetLabel() string {
+	return "Crash Test"
 }
 
 // Profile is the input for "diagnostics.profile".
@@ -36,6 +76,16 @@ type Profile struct {
 	Top *int `json:"top,omitempty"`
 	// Write the recorded spans here as a Chrome trace-event file (chrome://tracing, Perfetto).
 	Trace string `json:"trace,omitempty"`
+}
+
+// GetID returns the command id "diagnostics.profile".
+func (Profile) GetID() string {
+	return "diagnostics.profile"
+}
+
+// GetLabel returns the command label "Profile".
+func (Profile) GetLabel() string {
+	return "Profile"
 }
 
 // ReportIssueType is the value of "type" for "diagnostics.report_issue".
@@ -71,10 +121,30 @@ type ReportIssue struct {
 	Type ReportIssueType `json:"type,omitempty"`
 }
 
+// GetID returns the command id "diagnostics.report_issue".
+func (ReportIssue) GetID() string {
+	return "diagnostics.report_issue"
+}
+
+// GetLabel returns the command label "Report an Issue".
+func (ReportIssue) GetLabel() string {
+	return "Report an Issue"
+}
+
 // ReportIssueStatus is the input for "diagnostics.report_issue_status".
 type ReportIssueStatus struct {
 	// The report's id, as `diagnostics.report_issue` returned it.
 	Report string `json:"report"`
+}
+
+// GetID returns the command id "diagnostics.report_issue_status".
+func (ReportIssueStatus) GetID() string {
+	return "diagnostics.report_issue_status"
+}
+
+// GetLabel returns the command label "Report Status".
+func (ReportIssueStatus) GetLabel() string {
+	return "Report Status"
 }
 
 // Validation is the input for "diagnostics.validation".
@@ -83,4 +153,14 @@ type Validation struct {
 	Mode any `json:"mode,omitempty"`
 	// Check the bodies now: the faces built with Certify Geometry off are proved first, and the reply says what the proofs gave (`proved`). Default false.
 	Prove bool `json:"prove,omitempty"`
+}
+
+// GetID returns the command id "diagnostics.validation".
+func (Validation) GetID() string {
+	return "diagnostics.validation"
+}
+
+// GetLabel returns the command label "Validation".
+func (Validation) GetLabel() string {
+	return "Validation"
 }

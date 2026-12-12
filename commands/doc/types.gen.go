@@ -121,6 +121,16 @@ type Open struct {
 	Verify bool `json:"verify,omitempty"`
 }
 
+// GetID returns the command id "doc.open".
+func (Open) GetID() string {
+	return "doc.open"
+}
+
+// GetLabel returns the command label "Open".
+func (Open) GetLabel() string {
+	return "Open"
+}
+
 // RecoverLinkedBodies is the value of "linked_bodies" for "doc.recover".
 type RecoverLinkedBodies string
 
@@ -141,6 +151,16 @@ type Recover struct {
 	LinkedBodies RecoverLinkedBodies `json:"linked_bodies,omitempty"`
 }
 
+// GetID returns the command id "doc.recover".
+func (Recover) GetID() string {
+	return "doc.recover"
+}
+
+// GetLabel returns the command label "Recover Design".
+func (Recover) GetLabel() string {
+	return "Recover Design"
+}
+
 // RecoveryDiscard is the input for "doc.recovery_discard".
 type RecoveryDiscard struct {
 	// Delete every entry left by an app that is no longer running. Default: false.
@@ -151,8 +171,28 @@ type RecoveryDiscard struct {
 	ID string `json:"id,omitempty"`
 }
 
+// GetID returns the command id "doc.recovery_discard".
+func (RecoveryDiscard) GetID() string {
+	return "doc.recovery_discard"
+}
+
+// GetLabel returns the command label "Discard Recovered Design".
+func (RecoveryDiscard) GetLabel() string {
+	return "Discard Recovered Design"
+}
+
 // RecoveryList is the input for "doc.recovery_list".
 type RecoveryList struct {
 	// The recovery folder. Default: the app's own; a blank value, or one of 4096 bytes or more, counts as no value.
 	Dir string `json:"dir,omitempty"`
+}
+
+// GetID returns the command id "doc.recovery_list".
+func (RecoveryList) GetID() string {
+	return "doc.recovery_list"
+}
+
+// GetLabel returns the command label "Recoverable Designs".
+func (RecoveryList) GetLabel() string {
+	return "Recoverable Designs"
 }

@@ -10,6 +10,16 @@ type AssignRule struct {
 	Rule string `json:"rule,omitempty"`
 }
 
+// GetID returns the command id "plastic.assign_rule".
+func (AssignRule) GetID() string {
+	return "plastic.assign_rule"
+}
+
+// GetLabel returns the command label "Assign Plastic Rule".
+func (AssignRule) GetLabel() string {
+	return "Assign Plastic Rule"
+}
+
 // BossTouching is the value of "touching" for "plastic.boss".
 type BossTouching string
 
@@ -56,6 +66,16 @@ type Boss struct {
 	Ribs any `json:"ribs,omitempty"`
 	// What a join makes of pieces that share no face. Default: separate.
 	Touching BossTouching `json:"touching,omitempty"`
+}
+
+// GetID returns the command id "plastic.boss".
+func (Boss) GetID() string {
+	return "plastic.boss"
+}
+
+// GetLabel returns the command label "Boss".
+func (Boss) GetLabel() string {
+	return "Boss"
 }
 
 // LipSide is the value of "side" for "plastic.lip".
@@ -110,6 +130,16 @@ type Lip struct {
 	Width any `json:"width"`
 }
 
+// GetID returns the command id "plastic.lip".
+func (Lip) GetID() string {
+	return "plastic.lip"
+}
+
+// GetLabel returns the command label "Lip".
+func (Lip) GetLabel() string {
+	return "Lip"
+}
+
 // ManageRules is the input for "plastic.manage_rules".
 type ManageRules struct {
 	// True makes this the active rule; false stops it being the active rule.
@@ -140,6 +170,16 @@ type ManageRules struct {
 	Thickness any `json:"thickness,omitempty"`
 	// How much a wall's thickness may vary.
 	ThicknessVariation any `json:"thickness_variation,omitempty"`
+}
+
+// GetID returns the command id "plastic.manage_rules".
+func (ManageRules) GetID() string {
+	return "plastic.manage_rules"
+}
+
+// GetLabel returns the command label "Manage Plastic Rules".
+func (ManageRules) GetLabel() string {
+	return "Manage Plastic Rules"
 }
 
 // RestTouching is the value of "touching" for "plastic.rest".
@@ -180,6 +220,16 @@ type Rest struct {
 	Touching RestTouching `json:"touching,omitempty"`
 	// The pad's width at the face: a round rest's diameter.
 	Width any `json:"width"`
+}
+
+// GetID returns the command id "plastic.rest".
+func (Rest) GetID() string {
+	return "plastic.rest"
+}
+
+// GetLabel returns the command label "Rest".
+func (Rest) GetLabel() string {
+	return "Rest"
 }
 
 // SnapFitTouching is the value of "touching" for "plastic.snap_fit".
@@ -224,4 +274,14 @@ type SnapFit struct {
 	Touching SnapFitTouching `json:"touching,omitempty"`
 	// The arm's width, across `hook`, at least 0.01 mm.
 	Width any `json:"width"`
+}
+
+// GetID returns the command id "plastic.snap_fit".
+func (SnapFit) GetID() string {
+	return "plastic.snap_fit"
+}
+
+// GetLabel returns the command label "Snap Fit".
+func (SnapFit) GetLabel() string {
+	return "Snap Fit"
 }

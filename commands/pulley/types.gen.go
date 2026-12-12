@@ -18,3 +18,13 @@ type Insert struct {
 	// The number of grooves.
 	Teeth *int `json:"teeth"`
 }
+
+// GetID returns the command id "pulley.insert".
+func (Insert) GetID() string {
+	return "pulley.insert"
+}
+
+// GetLabel returns the command label "Insert Pulley".
+func (Insert) GetLabel() string {
+	return "Insert Pulley"
+}

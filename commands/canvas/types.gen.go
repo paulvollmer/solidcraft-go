@@ -14,6 +14,16 @@ type Calibrate struct {
 	Distance any `json:"distance"`
 }
 
+// GetID returns the command id "canvas.calibrate".
+func (Calibrate) GetID() string {
+	return "canvas.calibrate"
+}
+
+// GetLabel returns the command label "Calibrate Canvas".
+func (Calibrate) GetLabel() string {
+	return "Calibrate Canvas"
+}
+
 // Decal is the input for "canvas.decal".
 type Decal struct {
 	// Its rotation on the plane, in degrees (a number of 1e9 or more is ignored). Default: 0.
@@ -42,10 +52,30 @@ type Decal struct {
 	Width any `json:"width,omitempty"`
 }
 
+// GetID returns the command id "canvas.decal".
+func (Decal) GetID() string {
+	return "canvas.decal"
+}
+
+// GetLabel returns the command label "Decal".
+func (Decal) GetLabel() string {
+	return "Decal"
+}
+
 // Delete is the input for "canvas.delete".
 type Delete struct {
 	// The canvas, by id or name.
 	Canvas any `json:"canvas"`
+}
+
+// GetID returns the command id "canvas.delete".
+func (Delete) GetID() string {
+	return "canvas.delete"
+}
+
+// GetLabel returns the command label "Delete Canvas".
+func (Delete) GetLabel() string {
+	return "Delete Canvas"
 }
 
 // Edit is the input for "canvas.edit".
@@ -72,12 +102,32 @@ type Edit struct {
 	Width any `json:"width,omitempty"`
 }
 
+// GetID returns the command id "canvas.edit".
+func (Edit) GetID() string {
+	return "canvas.edit"
+}
+
+// GetLabel returns the command label "Edit Canvas".
+func (Edit) GetLabel() string {
+	return "Edit Canvas"
+}
+
 // FrameSketch is the input for "canvas.frame_sketch".
 type FrameSketch struct {
 	// The canvas, by id or name.
 	Canvas any `json:"canvas"`
 	// The new sketch's name, when no sketch is being edited. Default: `<the canvas's name> frame`.
 	Name string `json:"name,omitempty"`
+}
+
+// GetID returns the command id "canvas.frame_sketch".
+func (FrameSketch) GetID() string {
+	return "canvas.frame_sketch"
+}
+
+// GetLabel returns the command label "Frame Sketch".
+func (FrameSketch) GetLabel() string {
+	return "Frame Sketch"
 }
 
 // Insert is the input for "canvas.insert".
@@ -108,6 +158,16 @@ type Insert struct {
 	Width any `json:"width,omitempty"`
 }
 
+// GetID returns the command id "canvas.insert".
+func (Insert) GetID() string {
+	return "canvas.insert"
+}
+
+// GetLabel returns the command label "Canvas".
+func (Insert) GetLabel() string {
+	return "Canvas"
+}
+
 // Straighten is the input for "canvas.straighten".
 type Straighten struct {
 	// A point on the canvas's plane, in mm, [x, y], on the line: the one the image turns about.
@@ -118,6 +178,16 @@ type Straighten struct {
 	B any `json:"b"`
 	// The canvas, by id or name.
 	Canvas any `json:"canvas"`
+}
+
+// GetID returns the command id "canvas.straighten".
+func (Straighten) GetID() string {
+	return "canvas.straighten"
+}
+
+// GetLabel returns the command label "Straighten Canvas".
+func (Straighten) GetLabel() string {
+	return "Straighten Canvas"
 }
 
 // ToSketch is the input for "canvas.to_sketch".
@@ -136,4 +206,14 @@ type ToSketch struct {
 	Resolution *int `json:"resolution,omitempty"`
 	// With `at`: how far a pixel's colour may differ from the colour at `at` and still be part of the region, from 0 (the same colour only) to 100 (any colour). Default: 20.
 	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "canvas.to_sketch".
+func (ToSketch) GetID() string {
+	return "canvas.to_sketch"
+}
+
+// GetLabel returns the command label "Canvas to Sketch".
+func (ToSketch) GetLabel() string {
+	return "Canvas to Sketch"
 }

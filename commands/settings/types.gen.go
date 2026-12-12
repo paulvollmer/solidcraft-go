@@ -8,10 +8,30 @@ type ProfileApply struct {
 	Name string `json:"name"`
 }
 
+// GetID returns the command id "settings.profile.apply".
+func (ProfileApply) GetID() string {
+	return "settings.profile.apply"
+}
+
+// GetLabel returns the command label "Apply Settings Profile".
+func (ProfileApply) GetLabel() string {
+	return "Apply Settings Profile"
+}
+
 // ProfileDelete is the input for "settings.profile.delete".
 type ProfileDelete struct {
 	// The profile to remove.
 	Name string `json:"name"`
+}
+
+// GetID returns the command id "settings.profile.delete".
+func (ProfileDelete) GetID() string {
+	return "settings.profile.delete"
+}
+
+// GetLabel returns the command label "Delete Settings Profile".
+func (ProfileDelete) GetLabel() string {
+	return "Delete Settings Profile"
 }
 
 // ProfileExport is the input for "settings.profile.export".
@@ -20,6 +40,16 @@ type ProfileExport struct {
 	Name string `json:"name"`
 	// Where to write it. Left out, nothing is written; the app answers with the document itself.
 	Path string `json:"path,omitempty"`
+}
+
+// GetID returns the command id "settings.profile.export".
+func (ProfileExport) GetID() string {
+	return "settings.profile.export"
+}
+
+// GetLabel returns the command label "Export Settings Profile".
+func (ProfileExport) GetLabel() string {
+	return "Export Settings Profile"
 }
 
 // ProfileImport is the input for "settings.profile.import".
@@ -32,6 +62,16 @@ type ProfileImport struct {
 	Profile map[string]any `json:"profile,omitempty"`
 }
 
+// GetID returns the command id "settings.profile.import".
+func (ProfileImport) GetID() string {
+	return "settings.profile.import"
+}
+
+// GetLabel returns the command label "Import Settings Profile".
+func (ProfileImport) GetLabel() string {
+	return "Import Settings Profile"
+}
+
 // ProfileRename is the input for "settings.profile.rename".
 type ProfileRename struct {
 	// The profile to rename.
@@ -40,8 +80,28 @@ type ProfileRename struct {
 	To string `json:"to"`
 }
 
+// GetID returns the command id "settings.profile.rename".
+func (ProfileRename) GetID() string {
+	return "settings.profile.rename"
+}
+
+// GetLabel returns the command label "Rename Settings Profile".
+func (ProfileRename) GetLabel() string {
+	return "Rename Settings Profile"
+}
+
 // ProfileSave is the input for "settings.profile.save".
 type ProfileSave struct {
 	// The profile to save under, replacing one of that name.
 	Name string `json:"name"`
+}
+
+// GetID returns the command id "settings.profile.save".
+func (ProfileSave) GetID() string {
+	return "settings.profile.save"
+}
+
+// GetLabel returns the command label "Save Settings Profile".
+func (ProfileSave) GetLabel() string {
+	return "Save Settings Profile"
 }

@@ -8,6 +8,16 @@ type Delete struct {
 	ID *int `json:"id"`
 }
 
+// GetID returns the command id "bend_note.delete".
+func (Delete) GetID() string {
+	return "bend_note.delete"
+}
+
+// GetLabel returns the command label "Delete Bend Note".
+func (Delete) GetLabel() string {
+	return "Delete Bend Note"
+}
+
 // Place is the input for "bend_note.place".
 type Place struct {
 	// The label's offset from the bend, `[x, y, z]` mm in the design's frame.
@@ -16,4 +26,14 @@ type Place struct {
 	ID *int `json:"id"`
 	// True: back to the default place first.
 	Reset bool `json:"reset,omitempty"`
+}
+
+// GetID returns the command id "bend_note.place".
+func (Place) GetID() string {
+	return "bend_note.place"
+}
+
+// GetLabel returns the command label "Move Bend Note".
+func (Place) GetLabel() string {
+	return "Move Bend Note"
 }

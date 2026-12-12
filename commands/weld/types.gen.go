@@ -90,10 +90,30 @@ type Create struct {
 	WrapCorners bool `json:"wrap_corners,omitempty"`
 }
 
+// GetID returns the command id "weld.create".
+func (Create) GetID() string {
+	return "weld.create"
+}
+
+// GetLabel returns the command label "Weld".
+func (Create) GetLabel() string {
+	return "Weld"
+}
+
 // Delete is the input for "weld.delete".
 type Delete struct {
 	// Weld identity returned by weld.create.
 	ID *int `json:"id"`
+}
+
+// GetID returns the command id "weld.delete".
+func (Delete) GetID() string {
+	return "weld.delete"
+}
+
+// GetLabel returns the command label "Delete Weld".
+func (Delete) GetLabel() string {
+	return "Delete Weld"
 }
 
 // ExecutionClass is the input for "weld.execution_class".
@@ -102,6 +122,16 @@ type ExecutionClass struct {
 	Class string `json:"class,omitempty"`
 	// True: remove the class. Without class or clear the class is only read.
 	Clear bool `json:"clear,omitempty"`
+}
+
+// GetID returns the command id "weld.execution_class".
+func (ExecutionClass) GetID() string {
+	return "weld.execution_class"
+}
+
+// GetLabel returns the command label "Execution Class".
+func (ExecutionClass) GetLabel() string {
+	return "Execution Class"
 }
 
 // ExportFormat is the value of "format" for "weld.export".
@@ -134,6 +164,16 @@ type Export struct {
 	WithStatus bool `json:"with_status,omitempty"`
 }
 
+// GetID returns the command id "weld.export".
+func (Export) GetID() string {
+	return "weld.export"
+}
+
+// GetLabel returns the command label "Export Welds".
+func (Export) GetLabel() string {
+	return "Export Welds"
+}
+
 // ImportPoints is the input for "weld.import_points".
 type ImportPoints struct {
 	// Where the file's points lie. Required: a file's convention is never guessed.
@@ -150,6 +190,16 @@ type ImportPoints struct {
 	Text string `json:"text,omitempty"`
 }
 
+// GetID returns the command id "weld.import_points".
+func (ImportPoints) GetID() string {
+	return "weld.import_points"
+}
+
+// GetLabel returns the command label "Import Weld Points".
+func (ImportPoints) GetLabel() string {
+	return "Import Weld Points"
+}
+
 // SizeUpTo is the input for "weld.size_up_to".
 type SizeUpTo struct {
 	// The size measured: z, a, z1 or z2 (fillet welds).
@@ -160,10 +210,30 @@ type SizeUpTo struct {
 	Weld map[string]any `json:"weld"`
 }
 
+// GetID returns the command id "weld.size_up_to".
+func (SizeUpTo) GetID() string {
+	return "weld.size_up_to"
+}
+
+// GetLabel returns the command label "Size Up To".
+func (SizeUpTo) GetLabel() string {
+	return "Size Up To"
+}
+
 // Status is the input for "weld.status".
 type Status struct {
 	// One weld, by the identity weld.create returned; left out: every weld.
 	ID *int `json:"id,omitempty"`
+}
+
+// GetID returns the command id "weld.status".
+func (Status) GetID() string {
+	return "weld.status"
+}
+
+// GetLabel returns the command label "Weld Status".
+func (Status) GetLabel() string {
+	return "Weld Status"
 }
 
 // SymbolPlace is the input for "weld.symbol.place".
@@ -176,4 +246,14 @@ type SymbolPlace struct {
 	Offset []any `json:"offset,omitempty"`
 	// True: back to the default place (the arrow mid-run, the symbol beside it) before applying `offset` and `along`.
 	Reset bool `json:"reset,omitempty"`
+}
+
+// GetID returns the command id "weld.symbol.place".
+func (SymbolPlace) GetID() string {
+	return "weld.symbol.place"
+}
+
+// GetLabel returns the command label "Move Weld Symbol".
+func (SymbolPlace) GetLabel() string {
+	return "Move Weld Symbol"
 }

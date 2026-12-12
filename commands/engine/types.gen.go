@@ -7,3 +7,13 @@ type Describe struct {
 	// The command's id, such as `solid.extrude`.
 	Command string `json:"command"`
 }
+
+// GetID returns the command id "engine.describe".
+func (Describe) GetID() string {
+	return "engine.describe"
+}
+
+// GetLabel returns the command label "Describe Command".
+func (Describe) GetLabel() string {
+	return "Describe Command"
+}

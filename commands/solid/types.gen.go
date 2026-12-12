@@ -38,6 +38,16 @@ type Align struct {
 	ToPlane any `json:"to_plane,omitempty"`
 }
 
+// GetID returns the command id "solid.align".
+func (Align) GetID() string {
+	return "solid.align"
+}
+
+// GetLabel returns the command label "Align".
+func (Align) GetLabel() string {
+	return "Align"
+}
+
 // BoundaryFillOperation is the value of "operation" for "solid.boundary_fill".
 type BoundaryFillOperation string
 
@@ -93,6 +103,16 @@ type BoundaryFill struct {
 	Touching BoundaryFillTouching `json:"touching,omitempty"`
 }
 
+// GetID returns the command id "solid.boundary_fill".
+func (BoundaryFill) GetID() string {
+	return "solid.boundary_fill"
+}
+
+// GetLabel returns the command label "Boundary Fill".
+func (BoundaryFill) GetLabel() string {
+	return "Boundary Fill"
+}
+
 // BoundingSolid is the input for "solid.bounding_solid".
 type BoundingSolid struct {
 	// The bodies to enclose (`participants` doesn't change which). Default: all of them.
@@ -111,6 +131,16 @@ type BoundingSolid struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "solid.bounding_solid".
+func (BoundingSolid) GetID() string {
+	return "solid.bounding_solid"
+}
+
+// GetLabel returns the command label "Bounding Solid".
+func (BoundingSolid) GetLabel() string {
+	return "Bounding Solid"
 }
 
 // BoxOperation is the value of "operation" for "solid.box".
@@ -176,6 +206,16 @@ type Box struct {
 	Width any `json:"width"`
 }
 
+// GetID returns the command id "solid.box".
+func (Box) GetID() string {
+	return "solid.box"
+}
+
+// GetLabel returns the command label "Box".
+func (Box) GetLabel() string {
+	return "Box"
+}
+
 // Cam is the input for "solid.cam".
 type Cam struct {
 	// Base circle radius `R0` of the cam surface at zero lift (mm, `> 0`, `<= 10000`).
@@ -198,6 +238,16 @@ type Cam struct {
 	Stages []any `json:"stages"`
 	// Optional extrusion thickness in mm (`> 0`). When provided, extrudes the closed cam sketch into a solid body; when omitted, creates the closed cam profile sketch only.
 	Thickness any `json:"thickness,omitempty"`
+}
+
+// GetID returns the command id "solid.cam".
+func (Cam) GetID() string {
+	return "solid.cam"
+}
+
+// GetLabel returns the command label "Lift Cam".
+func (Cam) GetLabel() string {
+	return "Lift Cam"
 }
 
 // CellGridDirection is the value of "direction" for "solid.cell_grid".
@@ -280,6 +330,16 @@ type CellGrid struct {
 	Web any `json:"web"`
 }
 
+// GetID returns the command id "solid.cell_grid".
+func (CellGrid) GetID() string {
+	return "solid.cell_grid"
+}
+
+// GetLabel returns the command label "Cell Grid".
+func (CellGrid) GetLabel() string {
+	return "Cell Grid"
+}
+
 // Chamfer is the input for "solid.chamfer".
 type Chamfer struct {
 	// The bevel's angle from the first face. Not with `distance2`.
@@ -304,6 +364,16 @@ type Chamfer struct {
 	Participants any `json:"participants,omitempty"`
 	// Cut each picked edge's tangent chain with it. Default: true; false cuts exactly the picked edges.
 	TangentChain bool `json:"tangent_chain,omitempty"`
+}
+
+// GetID returns the command id "solid.chamfer".
+func (Chamfer) GetID() string {
+	return "solid.chamfer"
+}
+
+// GetLabel returns the command label "Chamfer".
+func (Chamfer) GetLabel() string {
+	return "Chamfer"
 }
 
 // CoilEndCut is the value of "end_cut" for "solid.coil".
@@ -422,6 +492,16 @@ type Coil struct {
 	Turns any `json:"turns,omitempty"`
 }
 
+// GetID returns the command id "solid.coil".
+func (Coil) GetID() string {
+	return "solid.coil"
+}
+
+// GetLabel returns the command label "Coil".
+func (Coil) GetLabel() string {
+	return "Coil"
+}
+
 // CombineOffsetEdges is the value of "offset_edges" for "solid.combine".
 type CombineOffsetEdges string
 
@@ -488,6 +568,16 @@ type Combine struct {
 	Touching CombineTouching `json:"touching,omitempty"`
 }
 
+// GetID returns the command id "solid.combine".
+func (Combine) GetID() string {
+	return "solid.combine"
+}
+
+// GetLabel returns the command label "Combine".
+func (Combine) GetLabel() string {
+	return "Combine"
+}
+
 // ConeOperation is the value of "operation" for "solid.cone".
 type ConeOperation string
 
@@ -547,6 +637,16 @@ type Cone struct {
 	TopRadius any `json:"top_radius,omitempty"`
 }
 
+// GetID returns the command id "solid.cone".
+func (Cone) GetID() string {
+	return "solid.cone"
+}
+
+// GetLabel returns the command label "Cone".
+func (Cone) GetLabel() string {
+	return "Cone"
+}
+
 // CylinderOperation is the value of "operation" for "solid.cylinder".
 type CylinderOperation string
 
@@ -602,6 +702,16 @@ type Cylinder struct {
 	Targets any `json:"targets,omitempty"`
 }
 
+// GetID returns the command id "solid.cylinder".
+func (Cylinder) GetID() string {
+	return "solid.cylinder"
+}
+
+// GetLabel returns the command label "Cylinder".
+func (Cylinder) GetLabel() string {
+	return "Cylinder"
+}
+
 // DogboneSide is the value of "side" for "solid.dogbone".
 type DogboneSide string
 
@@ -652,6 +762,16 @@ type Dogbone struct {
 	Style DogboneStyle `json:"style,omitempty"`
 }
 
+// GetID returns the command id "solid.dogbone".
+func (Dogbone) GetID() string {
+	return "solid.dogbone"
+}
+
+// GetLabel returns the command label "Dogbone".
+func (Dogbone) GetLabel() string {
+	return "Dogbone"
+}
+
 // DomeShape is the value of "shape" for "solid.dome".
 type DomeShape string
 
@@ -682,6 +802,16 @@ type Dome struct {
 	Shape DomeShape `json:"shape,omitempty"`
 }
 
+// GetID returns the command id "solid.dome".
+func (Dome) GetID() string {
+	return "solid.dome"
+}
+
+// GetLabel returns the command label "Dome".
+func (Dome) GetLabel() string {
+	return "Dome"
+}
+
 // Draft is the input for "solid.draft".
 type Draft struct {
 	// The draft angle.
@@ -701,6 +831,16 @@ type Draft struct {
 	Participants any `json:"participants,omitempty"`
 	// The pull direction, [x, y, z]. Default: the neutral plane's normal.
 	Pull any `json:"pull,omitempty"`
+}
+
+// GetID returns the command id "solid.draft".
+func (Draft) GetID() string {
+	return "solid.draft"
+}
+
+// GetLabel returns the command label "Draft".
+func (Draft) GetLabel() string {
+	return "Draft"
 }
 
 // EmbossMode is the value of "mode" for "solid.emboss".
@@ -738,6 +878,16 @@ type Emboss struct {
 	Sketch any `json:"sketch,omitempty"`
 	// The bodies to emboss, by name. With `face`, only these are searched for it.
 	Targets any `json:"targets,omitempty"`
+}
+
+// GetID returns the command id "solid.emboss".
+func (Emboss) GetID() string {
+	return "solid.emboss"
+}
+
+// GetLabel returns the command label "Emboss".
+func (Emboss) GetLabel() string {
+	return "Emboss"
 }
 
 // ExtrudeConvention is the value of "convention" for "solid.extrude".
@@ -907,6 +1057,16 @@ type Extrude struct {
 	WholeCurves bool `json:"whole_curves,omitempty"`
 }
 
+// GetID returns the command id "solid.extrude".
+func (Extrude) GetID() string {
+	return "solid.extrude"
+}
+
+// GetLabel returns the command label "Extrude".
+func (Extrude) GetLabel() string {
+	return "Extrude"
+}
+
 // FilletCorner is the value of "corner" for "solid.fillet".
 type FilletCorner string
 
@@ -997,6 +1157,16 @@ type Fillet struct {
 	Type         FilletType `json:"type,omitempty"`
 }
 
+// GetID returns the command id "solid.fillet".
+func (Fillet) GetID() string {
+	return "solid.fillet"
+}
+
+// GetLabel returns the command label "Fillet".
+func (Fillet) GetLabel() string {
+	return "Fillet"
+}
+
 // FingerJoint is the input for "solid.finger_joint".
 type FingerJoint struct {
 	// Two to 32 distinct body names in processing order. Default: the selected bodies.
@@ -1013,6 +1183,16 @@ type FingerJoint struct {
 	Name string `json:"name,omitempty"`
 }
 
+// GetID returns the command id "solid.finger_joint".
+func (FingerJoint) GetID() string {
+	return "solid.finger_joint"
+}
+
+// GetLabel returns the command label "Finger Joint".
+func (FingerJoint) GetLabel() string {
+	return "Finger Joint"
+}
+
 // LoftHandles is the input for "solid.loft.handles".
 type LoftHandles struct {
 	// A point of one section: the reply then proposes a new connector through it, where the loft's skin pairs that point.
@@ -1021,6 +1201,16 @@ type LoftHandles struct {
 	Feature string `json:"feature,omitempty"`
 	// The loft command's own parameters, as its window's preview has them (instead of `feature`).
 	Params map[string]any `json:"params,omitempty"`
+}
+
+// GetID returns the command id "solid.loft.handles".
+func (LoftHandles) GetID() string {
+	return "solid.loft.handles"
+}
+
+// GetLabel returns the command label "Loft Handles".
+func (LoftHandles) GetLabel() string {
+	return "Loft Handles"
 }
 
 // MirrorAs is the value of "as" for "solid.mirror".
@@ -1071,6 +1261,16 @@ type Mirror struct {
 	Touching MirrorTouching `json:"touching,omitempty"`
 }
 
+// GetID returns the command id "solid.mirror".
+func (Mirror) GetID() string {
+	return "solid.mirror"
+}
+
+// GetLabel returns the command label "Mirror".
+func (Mirror) GetLabel() string {
+	return "Mirror"
+}
+
 // Move is the input for "solid.move".
 type Move struct {
 	// The edge or round face of the model the turn was picked on, `{edge|face: [x,y,z], body?}`: the move keeps turning about it where it is, when an earlier step moves the body (#17974). `axis` gives the turn's sense, and with `origin` the line used when the edge is not found.
@@ -1107,6 +1307,16 @@ type Move struct {
 	Translate any `json:"translate,omitempty"`
 }
 
+// GetID returns the command id "solid.move".
+func (Move) GetID() string {
+	return "solid.move"
+}
+
+// GetLabel returns the command label "Move/Copy".
+func (Move) GetLabel() string {
+	return "Move/Copy"
+}
+
 // OffsetFace is the input for "solid.offset_face".
 type OffsetFace struct {
 	// The body the faces are on, by name. Default: the body at each point.
@@ -1122,6 +1332,16 @@ type OffsetFace struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "solid.offset_face".
+func (OffsetFace) GetID() string {
+	return "solid.offset_face"
+}
+
+// GetLabel returns the command label "Offset Face".
+func (OffsetFace) GetLabel() string {
+	return "Offset Face"
 }
 
 // PatternCircularAlignment is the value of "alignment" for "solid.pattern.circular".
@@ -1171,6 +1391,16 @@ type PatternCircular struct {
 	Skip []any `json:"skip,omitempty"`
 	// Individually omitted copies as [instance, source feature name or ID, zero-based member]. The original is 1 and cannot be skipped; the first copy is 2. For bodies the source is 0. Saved placement steps and stable member identities can be sent back unchanged.
 	SkipMembers []any `json:"skip_members,omitempty"`
+}
+
+// GetID returns the command id "solid.pattern.circular".
+func (PatternCircular) GetID() string {
+	return "solid.pattern.circular"
+}
+
+// GetLabel returns the command label "Circular Pattern".
+func (PatternCircular) GetLabel() string {
+	return "Circular Pattern"
 }
 
 // PatternPathOrientation is the value of "orientation" for "solid.pattern.path".
@@ -1233,6 +1463,16 @@ type PatternPath struct {
 	Start any `json:"start,omitempty"`
 	// The start point as a fraction, 0 to 1, of the path's length, kept as the path changes.
 	StartFraction any `json:"start_fraction,omitempty"`
+}
+
+// GetID returns the command id "solid.pattern.path".
+func (PatternPath) GetID() string {
+	return "solid.pattern.path"
+}
+
+// GetLabel returns the command label "Pattern on Path".
+func (PatternPath) GetLabel() string {
+	return "Pattern on Path"
 }
 
 // PatternRectangularAlignment is the value of "alignment" for "solid.pattern.rectangular".
@@ -1347,6 +1587,16 @@ type PatternRectangular struct {
 	SpacingList2 []any `json:"spacing_list2,omitempty"`
 }
 
+// GetID returns the command id "solid.pattern.rectangular".
+func (PatternRectangular) GetID() string {
+	return "solid.pattern.rectangular"
+}
+
+// GetLabel returns the command label "Rectangular Pattern".
+func (PatternRectangular) GetLabel() string {
+	return "Rectangular Pattern"
+}
+
 // PipeOperation is the value of "operation" for "solid.pipe".
 type PipeOperation string
 
@@ -1402,6 +1652,16 @@ type Pipe struct {
 	Wall any `json:"wall,omitempty"`
 }
 
+// GetID returns the command id "solid.pipe".
+func (Pipe) GetID() string {
+	return "solid.pipe"
+}
+
+// GetLabel returns the command label "Pipe".
+func (Pipe) GetLabel() string {
+	return "Pipe"
+}
+
 // PressPull is the input for "solid.press_pull".
 type PressPull struct {
 	// The body the face or edges are on. Default: found from the points.
@@ -1416,6 +1676,16 @@ type PressPull struct {
 	FaceBody string `json:"face_body,omitempty"`
 }
 
+// GetID returns the command id "solid.press_pull".
+func (PressPull) GetID() string {
+	return "solid.press_pull"
+}
+
+// GetLabel returns the command label "Press Pull".
+func (PressPull) GetLabel() string {
+	return "Press Pull"
+}
+
 // Remove is the input for "solid.remove".
 type Remove struct {
 	// The bodies, by name: one, or a list of 1 to 10 000.
@@ -1428,6 +1698,16 @@ type Remove struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "solid.remove".
+func (Remove) GetID() string {
+	return "solid.remove"
+}
+
+// GetLabel returns the command label "Remove".
+func (Remove) GetLabel() string {
+	return "Remove"
 }
 
 // ReplaceFace is the input for "solid.replace_face".
@@ -1447,6 +1727,16 @@ type ReplaceFace struct {
 	Target any `json:"target,omitempty"`
 	// A point on a planar face, whose plane the faces move onto.
 	TargetFace any `json:"target_face,omitempty"`
+}
+
+// GetID returns the command id "solid.replace_face".
+func (ReplaceFace) GetID() string {
+	return "solid.replace_face"
+}
+
+// GetLabel returns the command label "Replace Face".
+func (ReplaceFace) GetLabel() string {
+	return "Replace Face"
 }
 
 // RevolveConvention is the value of "convention" for "solid.revolve".
@@ -1549,6 +1839,16 @@ type Revolve struct {
 	Touching RevolveTouching `json:"touching,omitempty"`
 }
 
+// GetID returns the command id "solid.revolve".
+func (Revolve) GetID() string {
+	return "solid.revolve"
+}
+
+// GetLabel returns the command label "Revolve".
+func (Revolve) GetLabel() string {
+	return "Revolve"
+}
+
 // RibDirection is the value of "direction" for "solid.rib".
 type RibDirection string
 
@@ -1597,6 +1897,16 @@ type Rib struct {
 	WholeCurves bool `json:"whole_curves,omitempty"`
 }
 
+// GetID returns the command id "solid.rib".
+func (Rib) GetID() string {
+	return "solid.rib"
+}
+
+// GetLabel returns the command label "Rib".
+func (Rib) GetLabel() string {
+	return "Rib"
+}
+
 // Scale is the input for "solid.scale".
 type Scale struct {
 	// What stays where it is, found again each time the design updates: `"centre"` (the centre of the bodies' box as the features before the Scale leave them) or a reference (a vertex, a sketch or construction point, a circular edge's centre, a flat face's middle or a round face's end), which follows the model. Not with `origin`.
@@ -1613,6 +1923,16 @@ type Scale struct {
 	Origin any `json:"origin,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A scale changes only `bodies`, whatever this lists.
 	Participants any `json:"participants,omitempty"`
+}
+
+// GetID returns the command id "solid.scale".
+func (Scale) GetID() string {
+	return "solid.scale"
+}
+
+// GetLabel returns the command label "Scale".
+func (Scale) GetLabel() string {
+	return "Scale"
 }
 
 // ShellDirection is the value of "direction" for "solid.shell".
@@ -1645,6 +1965,16 @@ type Shell struct {
 	TangentChain bool `json:"tangent_chain,omitempty"`
 	// The walls' thickness.
 	Thickness any `json:"thickness"`
+}
+
+// GetID returns the command id "solid.shell".
+func (Shell) GetID() string {
+	return "solid.shell"
+}
+
+// GetLabel returns the command label "Shell".
+func (Shell) GetLabel() string {
+	return "Shell"
 }
 
 // SphereOperation is the value of "operation" for "solid.sphere".
@@ -1696,6 +2026,16 @@ type Sphere struct {
 	Targets any `json:"targets,omitempty"`
 }
 
+// GetID returns the command id "solid.sphere".
+func (Sphere) GetID() string {
+	return "solid.sphere"
+}
+
+// GetLabel returns the command label "Sphere".
+func (Sphere) GetLabel() string {
+	return "Sphere"
+}
+
 // SplitBody is the input for "solid.split_body".
 type SplitBody struct {
 	// The body to split, by name.
@@ -1732,6 +2072,16 @@ type SplitBody struct {
 	WholeCurves bool `json:"whole_curves,omitempty"`
 }
 
+// GetID returns the command id "solid.split_body".
+func (SplitBody) GetID() string {
+	return "solid.split_body"
+}
+
+// GetLabel returns the command label "Split Body".
+func (SplitBody) GetLabel() string {
+	return "Split Body"
+}
+
 // SplitFace is the input for "solid.split_face".
 type SplitFace struct {
 	// The body the faces are on, by name: where faces of several bodies meet at a point, whose face it is. Default: the body each point or name finds.
@@ -1758,6 +2108,16 @@ type SplitFace struct {
 	Tool map[string]any `json:"tool,omitempty"`
 	// With `sketch`: ids of its 3D curves (drawn lines, arcs and splines, included edges, intersection curves) that split instead of its planar curves, each on its own, an open one extended past its ends along its end tangents. Default: the planar curves, or every 3D curve of a sketch that has no planar curves.
 	Wires any `json:"wires,omitempty"`
+}
+
+// GetID returns the command id "solid.split_face".
+func (SplitFace) GetID() string {
+	return "solid.split_face"
+}
+
+// GetLabel returns the command label "Split Face".
+func (SplitFace) GetLabel() string {
+	return "Split Face"
 }
 
 // SweepOperation is the value of "operation" for "solid.sweep".
@@ -1855,6 +2215,16 @@ type Sweep struct {
 	WholeCurves bool `json:"whole_curves,omitempty"`
 }
 
+// GetID returns the command id "solid.sweep".
+func (Sweep) GetID() string {
+	return "solid.sweep"
+}
+
+// GetLabel returns the command label "Sweep".
+func (Sweep) GetLabel() string {
+	return "Sweep"
+}
+
 // TabSlotRelief is the value of "relief" for "solid.tab_slot".
 type TabSlotRelief string
 
@@ -1917,6 +2287,16 @@ type TabSlot struct {
 	TipChamfer any `json:"tip_chamfer,omitempty"`
 	// Vary each tab's width by up to this much either way, 0 or more. Default: 0 (off). A tab is never under a tenth of the tab width and the layout keeps its end distances and spaces; the slots follow the tabs, so both plates carry the same layout.
 	WidthJitter any `json:"width_jitter,omitempty"`
+}
+
+// GetID returns the command id "solid.tab_slot".
+func (TabSlot) GetID() string {
+	return "solid.tab_slot"
+}
+
+// GetLabel returns the command label "Tab and Slot".
+func (TabSlot) GetLabel() string {
+	return "Tab and Slot"
 }
 
 // ThreadExtent is the value of "extent" for "solid.thread".
@@ -2006,6 +2386,16 @@ type Thread struct {
 	UpTo any       `json:"up_to,omitempty"`
 }
 
+// GetID returns the command id "solid.thread".
+func (Thread) GetID() string {
+	return "solid.thread"
+}
+
+// GetLabel returns the command label "Thread".
+func (Thread) GetLabel() string {
+	return "Thread"
+}
+
 // TorusOperation is the value of "operation" for "solid.torus".
 type TorusOperation string
 
@@ -2055,6 +2445,16 @@ type Torus struct {
 	Targets any `json:"targets,omitempty"`
 }
 
+// GetID returns the command id "solid.torus".
+func (Torus) GetID() string {
+	return "solid.torus"
+}
+
+// GetLabel returns the command label "Torus".
+func (Torus) GetLabel() string {
+	return "Torus"
+}
+
 // TransformFace is the input for "solid.transform_face".
 type TransformFace struct {
 	// The rotation about the axis, in degrees or as an angle expression. Default: zero.
@@ -2079,6 +2479,16 @@ type TransformFace struct {
 	Translate any `json:"translate,omitempty"`
 }
 
+// GetID returns the command id "solid.transform_face".
+func (TransformFace) GetID() string {
+	return "solid.transform_face"
+}
+
+// GetLabel returns the command label "Transform Face".
+func (TransformFace) GetLabel() string {
+	return "Transform Face"
+}
+
 // VertexChamfer is the input for "solid.vertex_chamfer".
 type VertexChamfer struct {
 	// The body the vertices are on. Default: the one nearest the first point.
@@ -2099,6 +2509,16 @@ type VertexChamfer struct {
 	Participants any `json:"participants,omitempty"`
 	// The vertices whose corners to cut off: a point at each. The corners are kept as points, not as the edges that meet there: when a change of size moves a corner, pick it again.
 	Vertices []any `json:"vertices"`
+}
+
+// GetID returns the command id "solid.vertex_chamfer".
+func (VertexChamfer) GetID() string {
+	return "solid.vertex_chamfer"
+}
+
+// GetLabel returns the command label "Vertex Chamfer".
+func (VertexChamfer) GetLabel() string {
+	return "Vertex Chamfer"
 }
 
 // WebDirection is the value of "direction" for "solid.web".
@@ -2147,6 +2567,16 @@ type Web struct {
 	Touching WebTouching `json:"touching,omitempty"`
 	// Default true: across the plane, the wall's side along its curves follows them exactly, one face per spline or ellipse (and the far side too with a depth the part does not cut short). False: both sides follow samples of the curves, as ribs saved before it keep.
 	WholeCurves bool `json:"whole_curves,omitempty"`
+}
+
+// GetID returns the command id "solid.web".
+func (Web) GetID() string {
+	return "solid.web"
+}
+
+// GetLabel returns the command label "Web".
+func (Web) GetLabel() string {
+	return "Web"
 }
 
 // WedgeOperation is the value of "operation" for "solid.wedge".
@@ -2216,4 +2646,14 @@ type Wedge struct {
 	Touching WedgeTouching `json:"touching,omitempty"`
 	// Size along the component's Y axis: the face over the spans is at this distance from the corner.
 	Width any `json:"width"`
+}
+
+// GetID returns the command id "solid.wedge".
+func (Wedge) GetID() string {
+	return "solid.wedge"
+}
+
+// GetLabel returns the command label "Wedge".
+func (Wedge) GetLabel() string {
+	return "Wedge"
 }
