@@ -84,6 +84,9 @@ func TestGenerateGroupsStructsByIDPrefix(t *testing.T) {
 	if !strings.Contains(methods, "func (d *Design) ParametersAdd(p parameters.Add) *Design") {
 		t.Fatalf("parameters methods:\n%s", methods)
 	}
+	if !strings.Contains(methods, "return d.AddStruct(p.GetID(), p)") {
+		t.Fatalf("struct method should use GetID:\n%s", methods)
+	}
 	if !strings.Contains(methods, `"github.com/paulvollmer/solidcraft-go/commands/parameters"`) {
 		t.Fatalf("parameters import:\n%s", methods)
 	}

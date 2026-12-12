@@ -223,7 +223,7 @@ func writeMethod(b *strings.Builder, pkg string, it genItem) {
 		b.WriteString("}\n\n")
 	default:
 		fmt.Fprintf(b, "func (d *Design) %s(p %s.%s) *Design {\n", it.method, pkg, it.structName)
-		fmt.Fprintf(b, "\treturn d.AddStruct(%q, p)\n", it.cmd.ID)
+		fmt.Fprintf(b, "\treturn d.AddStruct(p.GetID(), p)\n")
 		b.WriteString("}\n\n")
 	}
 }
