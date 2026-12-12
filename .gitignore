@@ -1,7 +1,8 @@
 .DS_Store
 
+*.sc
+*.sc.bak
+*.sc.lock
+*.step
 commands.json
-examples/**/*.sc
-examples/**/*.sc.lock
-examples/**/*.step
 examples/simple/simple
