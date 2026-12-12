@@ -30,7 +30,7 @@ func main() {
 		log.Fatal(errImportBase)
 	}
 
-	files, errGenerate := generate(commands, *prefix, importBase)
+	files, errGenerate := generate(commands, *prefix, *modulePath, importBase)
 	if errGenerate != nil {
 		log.Fatal(errGenerate)
 	}

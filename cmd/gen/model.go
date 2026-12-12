@@ -30,6 +30,10 @@ type genParam struct {
 	Slice  bool
 	// Alias is set when a named $ref does not reduce to one struct or enum.
 	Alias *genAlias
+	// Expr is set when the field is a number or an expression string.
+	// The emitted type is expr.Expr, or []expr.Expr when Slice is set.
+	// A null schema default does not make it a pointer: a nil Expr is omitted.
+	Expr bool
 }
 
 // genStruct is a named object built from a $defs entry.

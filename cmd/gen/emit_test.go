@@ -23,7 +23,7 @@ func TestGenerateGroupsStructsByIDPrefix(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	files, err := generate(cmds, "", "github.com/paulvollmer/solidcraft-go/commands")
+	files, err := generate(cmds, "", "github.com/paulvollmer/solidcraft-go", "github.com/paulvollmer/solidcraft-go/commands")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +107,7 @@ func TestGenerateLegacyParamsUseAny(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, err := generate(cmds, "", "example.com/mod/commands")
+	files, err := generate(cmds, "", "example.com/mod", "example.com/mod/commands")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -125,7 +125,7 @@ func TestGeneratePascalCollision(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = generate(cmds, "", "example.com/mod/commands")
+	_, err = generate(cmds, "", "example.com/mod", "example.com/mod/commands")
 	if err == nil {
 		t.Fatal("expected collision error")
 	}
@@ -141,7 +141,7 @@ func TestGenerateKeywordPackage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, err := generate(cmds, "", "example.com/mod/commands")
+	files, err := generate(cmds, "", "example.com/mod", "example.com/mod/commands")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,7 +160,7 @@ func TestGenerateRejectsBadGroup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = generate(cmds, "", "example.com/mod/commands")
+	_, err = generate(cmds, "", "example.com/mod", "example.com/mod/commands")
 	if err == nil || !strings.Contains(err.Error(), "foo-bar.baz") {
 		t.Fatalf("got %v", err)
 	}
@@ -174,7 +174,7 @@ func TestRemoveStale(t *testing.T) {
 	first, err := generate(mustParse(t, `[
 		{"id":"parameters.add","label":"Add","input":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}},
 		{"id":"sketch.line","label":"Line","input":{"type":"object","properties":{"start":{"type":"string"}}}}
-	]`), "", "example.com/mod/commands")
+	]`), "", "example.com/mod", "example.com/mod/commands")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -192,7 +192,7 @@ func TestRemoveStale(t *testing.T) {
 
 	second, err := generate(mustParse(t, `[
 		{"id":"parameters.add","label":"Add","input":{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}}
-	]`), "", "example.com/mod/commands")
+	]`), "", "example.com/mod", "example.com/mod/commands")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -249,7 +249,7 @@ func TestRefObjectBecomesStruct(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, err := generate(cmds, "", "example.com/mod/commands")
+	files, err := generate(cmds, "", "example.com/mod", "example.com/mod/commands")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -307,7 +307,7 @@ func TestRecursiveRefDefs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, err := generate(cmds, "", "example.com/mod/commands")
+	files, err := generate(cmds, "", "example.com/mod", "example.com/mod/commands")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -343,7 +343,7 @@ func TestNullDefaultIsPointer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, err := generate(cmds, "", "example.com/mod/commands")
+	files, err := generate(cmds, "", "example.com/mod", "example.com/mod/commands")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -389,7 +389,7 @@ func TestGenerateEnums(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, err := generate(cmds, "", "example.com/mod/commands")
+	files, err := generate(cmds, "", "example.com/mod", "example.com/mod/commands")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -452,13 +452,80 @@ func TestGenerateEnumSuffixCollision(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = generate(cmds, "", "example.com/mod/commands")
+	_, err = generate(cmds, "", "example.com/mod", "example.com/mod/commands")
 	if err == nil {
 		t.Fatal("expected suffix collision")
 	}
 	msg := err.Error()
 	if !strings.Contains(msg, "g1") || !strings.Contains(msg, "G1") {
 		t.Fatal(msg)
+	}
+}
+
+func TestExpressionFieldIsExpr(t *testing.T) {
+	raw := []byte(`[
+		{"id":"sketch.circle.center","label":"Circle","input":{
+			"type":"object",
+			"$defs":{
+				"LengthExpr":{"description":"A length: a number or an expression such as \"w / 2\".","anyOf":[{"type":"number"},{"type":"string"}]},
+				"IdOrName":{"description":"A feature's id (a number) or its name.","type":["number","string"]},
+				"MarkerPosition":{"description":"The number of features to keep active, as a number or as text, or \"end\".","anyOf":[{"type":"number"},{"type":"string"}]},
+				"JointValue":{"description":"A number or an expression.","anyOf":[{"type":"number"},{"type":"string"}]}
+			},
+			"properties":{
+				"diameter":{"description":"The diameter, in mm.","default":null,"anyOf":[{"$ref":"#/$defs/LengthExpr"},{"type":"null"}]},
+				"joint":{"$ref":"#/$defs/IdOrName"},
+				"marker":{"$ref":"#/$defs/MarkerPosition"},
+				"values":{"type":"array","items":{"$ref":"#/$defs/JointValue"}},
+				"canvas":{"description":"The canvas, by id or name.","type":["number","string"]}
+			},
+			"required":["joint"]
+		}},
+		{"id":"expr.eval","label":"Eval","input":{
+			"type":"object",
+			"$defs":{"ExpressionText":{"description":"An expression as text, or a number.","type":["number","string"]}},
+			"properties":{"text":{"$ref":"#/$defs/ExpressionText"}},
+			"required":["text"]
+		}}
+	]`)
+	cmds, err := parseCommands(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := generate(cmds, "", "example.com/mod", "example.com/mod/commands")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	src := files.Types["sketch"]
+	if !strings.Contains(src, "\"example.com/mod/expr\"\n") {
+		t.Fatalf("expr import:\n%s", src)
+	}
+	if !strings.Contains(src, "Diameter expr.Expr `json:\"diameter,omitempty\"`") {
+		t.Fatalf("expression field:\n%s", src)
+	}
+	if strings.Contains(src, "*expr.Expr") || strings.Contains(src, "type LengthExpr any") {
+		t.Fatalf("expression became a pointer or a named any:\n%s", src)
+	}
+	if !strings.Contains(src, "Joint IdOrName `json:\"joint\"`") || !strings.Contains(src, "type IdOrName any\n") {
+		t.Fatalf("id or name stays a named any:\n%s", src)
+	}
+	if !strings.Contains(src, "type MarkerPosition any\n") || !strings.Contains(src, "Marker MarkerPosition ") {
+		t.Fatalf("marker stays a named any:\n%s", src)
+	}
+	if !strings.Contains(src, "Values []expr.Expr `json:\"values,omitempty\"`") {
+		t.Fatalf("expression slice:\n%s", src)
+	}
+	if !strings.Contains(src, "Canvas any `json:\"canvas,omitempty\"`") {
+		t.Fatalf("inline id stays any:\n%s", src)
+	}
+
+	eval := files.Types["expr"]
+	if !strings.Contains(eval, "scxexpr \"example.com/mod/expr\"") || !strings.Contains(eval, "Text scxexpr.Expr `json:\"text\"`") {
+		t.Fatalf("package expr aliases the leaf import:\n%s", eval)
+	}
+	if strings.Contains(eval, "type ExpressionText any") {
+		t.Fatalf("expression text stayed a named any:\n%s", eval)
 	}
 }
 

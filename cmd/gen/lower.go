@@ -107,14 +107,38 @@ func lowerProp(cmdID, name string, raw json.RawMessage, defs map[string]json.Raw
 			param.Struct = nil
 		}
 	}
+	markExpression(&param, raw, defs)
 	attachAlias(&param, raw, defs)
 	return param, true
+}
+
+// markExpression types a number-or-string expression as expr.Expr.
+// The call is before attachAlias so LengthExpr is not also a named any.
+func markExpression(param *genParam, raw json.RawMessage, defs map[string]json.RawMessage) {
+	target := raw
+	slice := false
+	if elem, ok := arrayItems(raw); ok {
+		target = elem
+		slice = true
+	}
+	if !expressionSchema(target, defs, 0) {
+		return
+	}
+	param.Expr = true
+	param.Slice = slice
+	param.Struct = nil
+	param.Enum = nil
+	param.Alias = nil
+	param.GoType = "expr.Expr"
+	if slice {
+		param.GoType = "[]expr.Expr"
+	}
 }
 
 // attachAlias names a $ref that is still any, a map, or a slice of those.
 // A number-or-string id such as IdOrName stays a named any instead of a bare any.
 func attachAlias(param *genParam, raw json.RawMessage, defs map[string]json.RawMessage) {
-	if param.Struct != nil || param.Enum != nil || !untypedGo(param.GoType) {
+	if param.Expr || param.Struct != nil || param.Enum != nil || !untypedGo(param.GoType) {
 		return
 	}
 
@@ -214,7 +238,7 @@ func lowerRefStruct(cmdID string, raw json.RawMessage, defs map[string]json.RawM
 func structKey(fields []genParam) string {
 	var b strings.Builder
 	for _, f := range fields {
-		fmt.Fprintf(&b, "%s req=%v null=%v slice=%v go=%s enum=%s", f.JSONName, f.Required, f.NullDefault, f.Slice, f.GoType, enumKey(f.Enum))
+		fmt.Fprintf(&b, "%s req=%v null=%v slice=%v expr=%v go=%s enum=%s", f.JSONName, f.Required, f.NullDefault, f.Slice, f.Expr, f.GoType, enumKey(f.Enum))
 		if f.Struct != nil {
 			b.WriteString("{")
 			b.WriteString(f.Struct.Key)

@@ -360,11 +360,123 @@ func pointerType(goType string) string {
 	return "*" + goType
 }
 
+// expressionSchema reports whether raw is a number-or-string expression
+// after $ref and a single non-null anyOf/oneOf are followed.
+// An id-or-name union stays a named any. The decision uses the $def's
+// own description when the property only refers to that definition.
+func expressionSchema(raw json.RawMessage, defs map[string]json.RawMessage, depth int) bool {
+	return expressionAt(raw, defs, "", depth)
+}
+
+func expressionAt(raw json.RawMessage, defs map[string]json.RawMessage, name string, depth int) bool {
+	if depth > 8 {
+		return false
+	}
+	var p struct {
+		Ref         string            `json:"$ref"`
+		Description string            `json:"description"`
+		Type        any               `json:"type"`
+		AnyOf       []json.RawMessage `json:"anyOf"`
+		OneOf       []json.RawMessage `json:"oneOf"`
+	}
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return false
+	}
+	if p.Ref != "" {
+		def, refName, ok := resolveRef(p.Ref, defs, 0)
+		if !ok {
+			return false
+		}
+		if name == "" {
+			name = refName
+		}
+		return expressionAt(def, defs, name, depth+1)
+	}
+
+	alts := p.AnyOf
+	if len(alts) == 0 {
+		alts = p.OneOf
+	}
+	if len(alts) > 0 {
+		kept := make([]json.RawMessage, 0, len(alts))
+		for _, alt := range alts {
+			if isNullSchema(alt) {
+				continue
+			}
+			kept = append(kept, alt)
+		}
+		if len(kept) == 1 {
+			return expressionAt(kept[0], defs, name, depth+1)
+		}
+		if len(kept) == 2 && numberAndStringBranches(kept[0], kept[1]) {
+			return isExpressionName(name, p.Description)
+		}
+		return false
+	}
+
+	if numberAndStringTypes(withoutNull(schemaTypes(p.Type))) {
+		return isExpressionName(name, p.Description)
+	}
+	return false
+}
+
+func numberAndStringBranches(a, b json.RawMessage) bool {
+	return (isSoloType(a, "number") && isSoloType(b, "string")) ||
+		(isSoloType(a, "string") && isSoloType(b, "number"))
+}
+
+func isSoloType(raw json.RawMessage, want string) bool {
+	var p struct {
+		Type  any               `json:"type"`
+		Ref   string            `json:"$ref"`
+		AnyOf []json.RawMessage `json:"anyOf"`
+		OneOf []json.RawMessage `json:"oneOf"`
+	}
+	if err := json.Unmarshal(raw, &p); err != nil || p.Ref != "" || len(p.AnyOf) > 0 || len(p.OneOf) > 0 {
+		return false
+	}
+	types := withoutNull(schemaTypes(p.Type))
+	return len(types) == 1 && strings.EqualFold(types[0], want)
+}
+
+func numberAndStringTypes(types []string) bool {
+	if len(types) != 2 {
+		return false
+	}
+	a, b := strings.ToLower(types[0]), strings.ToLower(types[1])
+	return (a == "number" && b == "string") || (a == "string" && b == "number")
+}
+
+func isExpressionName(name, desc string) bool {
+	if isIDName(name, desc) {
+		return false
+	}
+	if strings.Contains(strings.ToLower(desc), "expression") {
+		return true
+	}
+	if strings.HasSuffix(name, "Expr") {
+		return true
+	}
+	switch name {
+	case "Formula", "JointValue", "MoveAngle", "MinorRadius", "SeamAngle", "ExpressionText":
+		return true
+	default:
+		return false
+	}
+}
+
+func isIDName(name, desc string) bool {
+	if name == "IdOrName" || strings.HasSuffix(name, "Ref") || strings.HasSuffix(name, "Key") {
+		return true
+	}
+	d := strings.ToLower(desc)
+	return strings.Contains(d, "id or name") || strings.Contains(d, "by id") || strings.Contains(d, "id (a number) or")
+}
+
 func mapGoType(p ParamDef) string {
 	switch t := p.Type.(type) {
 	case []any:
-		// Unions (including number|string expressions) stay any so the
-		// generated package does not import solidcraft.
+		// Legacy unions stay any. Schema expressions are expr.Expr instead.
 		return "any"
 
 	case string:
@@ -376,7 +488,7 @@ func mapGoType(p ParamDef) string {
 		case "integer", "int":
 			return "*int"
 		case "number", "float", "length", "angle", "expression":
-			// any, so a command package does not import solidcraft.Expr.
+			// Legacy numbers stay any. JSON Schema expressions are expr.Expr.
 			return "any"
 		case "point2d":
 			return "[2]float64"
