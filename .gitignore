@@ -1,3 +1,5 @@
+.DS_Store
+
 commands.json
 examples/**/*.sc
 examples/**/*.sc.lock
