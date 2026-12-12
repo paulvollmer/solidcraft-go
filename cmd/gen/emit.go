@@ -308,4 +308,18 @@ func writeStruct(b *strings.Builder, structName string, c genCommand) {
 	}
 
 	b.WriteString("}\n\n")
+
+	b.WriteString("// GetID returns the command id ")
+	b.WriteString(strconv.Quote(c.ID))
+	b.WriteString(".\n")
+	fmt.Fprintf(b, "func (%s) GetID() string {\n", structName)
+	fmt.Fprintf(b, "\treturn %q\n", c.ID)
+	b.WriteString("}\n\n")
+
+	b.WriteString("// GetLabel returns the command label ")
+	b.WriteString(strconv.Quote(cleanComment(c.Label)))
+	b.WriteString(".\n")
+	fmt.Fprintf(b, "func (%s) GetLabel() string {\n", structName)
+	fmt.Fprintf(b, "\treturn %q\n", c.Label)
+	b.WriteString("}\n\n")
 }

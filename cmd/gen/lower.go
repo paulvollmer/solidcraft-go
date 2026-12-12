@@ -17,7 +17,7 @@ func parseCommands(raw []byte) ([]genCommand, error) {
 }
 
 func lowerCommand(doc registryCommand) genCommand {
-	g := genCommand{ID: doc.ID, Desc: cleanComment(doc.Label)}
+	g := genCommand{ID: doc.ID, Label: doc.Label, Desc: cleanComment(doc.Label)}
 
 	if doc.Input != nil {
 		return lowerSchema(g, *doc.Input)

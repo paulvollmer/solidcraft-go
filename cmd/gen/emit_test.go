@@ -35,6 +35,18 @@ func TestGenerateGroupsStructsByIDPrefix(t *testing.T) {
 	if !strings.Contains(params, "type Add struct {") || !strings.Contains(params, "type Change struct {") {
 		t.Fatalf("parameters structs:\n%s", params)
 	}
+	if !strings.Contains(params, "func (Add) GetID() string {\n\treturn \"parameters.add\"\n}") {
+		t.Fatalf("parameters GetID:\n%s", params)
+	}
+	if !strings.Contains(params, "func (Add) GetLabel() string {\n\treturn \"Add a parameter\"\n}") {
+		t.Fatalf("parameters GetLabel:\n%s", params)
+	}
+	if !strings.Contains(files.Types["sketch"], "func (Line) GetID() string {\n\treturn \"sketch.line\"\n}") {
+		t.Fatalf("sketch GetID:\n%s", files.Types["sketch"])
+	}
+	if !strings.Contains(files.Types["sketch"], "func (Line) GetLabel() string {\n\treturn \"Line\"\n}") {
+		t.Fatalf("sketch GetLabel:\n%s", files.Types["sketch"])
+	}
 	if strings.Contains(params, "ParametersAdd") || strings.Contains(params, "solidcraft") {
 		t.Fatalf("parameters package should only hold structs:\n%s", params)
 	}

@@ -4,6 +4,7 @@ package main
 // Emitters read only this model.
 type genCommand struct {
 	ID     string
+	Label  string
 	Desc   string
 	Params []genParam
 	// MapParams is set when this build has no schema for the command.
