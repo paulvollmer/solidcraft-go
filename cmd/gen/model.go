@@ -19,6 +19,9 @@ type genParam struct {
 	GoType   string
 	Desc     string
 	Required bool
+	// NullDefault is set when the schema default is JSON null.
+	// The emitted Go type is then a pointer.
+	NullDefault bool
 	// Enum is set when the field is a string or integer enum.
 	Enum *genEnum
 }

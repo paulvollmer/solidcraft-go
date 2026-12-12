@@ -119,6 +119,7 @@ func generate(cmds []genCommand, prefix, importBase string) (generated, error) {
 		if err := bindEnums(pkg, items, seenStruct); err != nil {
 			return generated{}, err
 		}
+		applyNullDefaults(items)
 
 		out.Methods[pkg] = renderMethods(pkg, importBase, items)
 		if len(seenStruct) > 0 {
@@ -218,6 +219,19 @@ func writeMethod(b *strings.Builder, pkg string, it genItem) {
 		fmt.Fprintf(b, "func (d *Design) %s(p %s.%s) *Design {\n", it.method, pkg, it.structName)
 		fmt.Fprintf(b, "\treturn d.AddStruct(%q, p)\n", it.cmd.ID)
 		b.WriteString("}\n\n")
+	}
+}
+
+// applyNullDefaults turns a field into a pointer when its schema default is null.
+// A type that is already a pointer, such as *int, is left as it is.
+func applyNullDefaults(items []genItem) {
+	for i := range items {
+		for j := range items[i].cmd.Params {
+			p := &items[i].cmd.Params[j]
+			if p.NullDefault {
+				p.GoType = pointerType(p.GoType)
+			}
+		}
 	}
 }
 

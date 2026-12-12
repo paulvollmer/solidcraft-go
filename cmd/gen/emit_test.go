@@ -220,6 +220,42 @@ func TestRemoveStale(t *testing.T) {
 	}
 }
 
+func TestNullDefaultIsPointer(t *testing.T) {
+	raw := []byte(`[
+		{"id":"sketch.line","label":"Line","input":{"type":"object","properties":{
+			"closed":{"type":["boolean","null"],"default":null},
+			"start":{"type":["string","null"]},
+			"view":{"type":["integer","null"],"default":null},
+			"note":{"type":"string","default":""},
+			"mode":{"type":"string","enum":["open","closed"],"default":null}
+		}}}
+	]`)
+	cmds, err := parseCommands(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := generate(cmds, "", "example.com/mod/commands")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := files.Types["sketch"]
+	if !strings.Contains(src, "Closed *bool `json:\"closed,omitempty\"`") {
+		t.Fatalf("null default bool:\n%s", src)
+	}
+	if !strings.Contains(src, "Start string `json:\"start,omitempty\"`") {
+		t.Fatalf("nullable type without a null default stays a value:\n%s", src)
+	}
+	if !strings.Contains(src, "View *int `json:\"view,omitempty\"`") || strings.Contains(src, "**int") {
+		t.Fatalf("null default integer stays one pointer:\n%s", src)
+	}
+	if !strings.Contains(src, "Note string `json:\"note,omitempty\"`") {
+		t.Fatalf("non-null default:\n%s", src)
+	}
+	if !strings.Contains(src, "Mode *LineMode `json:\"mode,omitempty\"`") {
+		t.Fatalf("null default enum:\n%s", src)
+	}
+}
+
 func TestGenerateEnums(t *testing.T) {
 	raw := []byte(`[
 		{"id":"solid.extrude","label":"Extrude","input":{"type":"object","properties":{

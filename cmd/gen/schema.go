@@ -190,6 +190,26 @@ func allStrings(values []any) bool {
 	return true
 }
 
+// nullDefault reports whether the property schema sets "default" to JSON null.
+// A missing default is not null.
+func nullDefault(raw json.RawMessage) bool {
+	var probe struct {
+		Default json.RawMessage `json:"default"`
+	}
+	if err := json.Unmarshal(raw, &probe); err != nil || len(probe.Default) == 0 {
+		return false
+	}
+	return bytes.Equal(bytes.TrimSpace(probe.Default), []byte("null"))
+}
+
+// pointerType makes goType a pointer unless it already is one.
+func pointerType(goType string) string {
+	if goType == "" || strings.HasPrefix(goType, "*") {
+		return goType
+	}
+	return "*" + goType
+}
+
 func mapGoType(p ParamDef) string {
 	switch t := p.Type.(type) {
 	case []any:

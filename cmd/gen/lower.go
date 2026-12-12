@@ -59,11 +59,12 @@ func lowerSchema(g genCommand, schema schemaDoc) genCommand {
 		}
 		rawProp := schema.Properties[name]
 		param := genParam{
-			Name:     field,
-			JSONName: name,
-			GoType:   goTypeFromSchema(rawProp, schema.Defs, 0),
-			Desc:     propDescription(rawProp),
-			Required: required[name],
+			Name:        field,
+			JSONName:    name,
+			GoType:      goTypeFromSchema(rawProp, schema.Defs, 0),
+			Desc:        propDescription(rawProp),
+			Required:    required[name],
+			NullDefault: nullDefault(rawProp),
 		}
 		if spec, ok := enumFromSchema(rawProp, schema.Defs); ok {
 			param.Enum = &spec
