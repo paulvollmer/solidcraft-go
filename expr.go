@@ -1,91 +1,39 @@
 package solidcraft
 
-import (
-	"encoding/json"
-	"fmt"
-)
+import "github.com/paulvollmer/solidcraft-go/expr"
 
-// Expr represents a compile-time checked SolidCraft numeric value, unit literal, or formula.
-type Expr interface {
-	// unexported marker prevents arbitrary types from implementing Expr
-	isExpr()
+// Expr is a SolidCraft number or expression string.
+type Expr = expr.Expr
 
-	json.Marshaler
-}
+// MM creates a millimeter dimension (for example, sc.MM(20) is 20).
+func MM(v float64) Expr { return expr.MM(v) }
 
-type numExpr float64
+// CM creates a centimeter dimension string (for example, sc.CM(2.5) is "2.5 cm").
+func CM(v float64) Expr { return expr.CM(v) }
 
-func (n numExpr) isExpr() {}
+// M creates a meter dimension string (for example, sc.M(0.5) is "0.5 m").
+func M(v float64) Expr { return expr.M(v) }
 
-func (n numExpr) MarshalJSON() ([]byte, error) {
-	return json.Marshal(float64(n))
-}
+// In creates an inch dimension string (for example, sc.In(1.25) is "1.25 in").
+func In(v float64) Expr { return expr.In(v) }
 
-type strExpr string
+// Deg creates an angle in degrees (for example, sc.Deg(45) is "45 deg").
+func Deg(v float64) Expr { return expr.Deg(v) }
 
-func (s strExpr) isExpr() {}
+// Rad creates an angle in radians (for example, sc.Rad(3.14159) is "3.14159 rad").
+func Rad(v float64) Expr { return expr.Rad(v) }
 
-func (s strExpr) MarshalJSON() ([]byte, error) {
-	return json.Marshal(string(s))
-}
+// Param references a named parameter defined via AddParam (for example, sc.Param("plate_w")).
+func Param(name string) Expr { return expr.Param(name) }
 
-// --- Length Constructors ---
+// Formula creates a parametric math expression (for example, sc.Formula("plate_w / 2 - 5 mm")).
+func Formula(text string) Expr { return expr.Formula(text) }
 
-// MM creates a millimeter dimension (e.g., sc.MM(20) -> 20.0).
-func MM(v float64) Expr {
-	return numExpr(v)
-}
+// Point2 is a 2D sketch point whose coordinates are numbers or expressions.
+type Point2 = expr.Point2
 
-// CM creates a centimeter dimension string (e.g., sc.CM(2.5) -> "2.5 cm").
-func CM(v float64) Expr {
-	return strExpr(fmt.Sprintf("%g cm", v))
-}
+// Pt2 creates a 2D point from two expressions (for example, sc.Pt2(sc.MM(0), sc.Param("y_offset"))).
+func Pt2(x, y Expr) Point2 { return expr.Pt2(x, y) }
 
-// M creates a meter dimension string (e.g., sc.M(0.5) -> "0.5 m").
-func M(v float64) Expr {
-	return strExpr(fmt.Sprintf("%g m", v))
-}
-
-// In creates an inch dimension string (e.g., sc.In(1.25) -> "1.25 in").
-func In(v float64) Expr {
-	return strExpr(fmt.Sprintf("%g in", v))
-}
-
-// --- Angle Constructors ---
-
-// Deg creates an angle in degrees (e.g., sc.Deg(45) -> "45 deg").
-func Deg(v float64) Expr {
-	return strExpr(fmt.Sprintf("%g deg", v))
-}
-
-// Rad creates an angle in radians (e.g., sc.Rad(3.14159) -> "3.14159 rad").
-func Rad(v float64) Expr {
-	return strExpr(fmt.Sprintf("%g rad", v))
-}
-
-// --- Parametric & Formula Constructors ---
-
-// Param references a named parameter defined via AddParam (e.g., sc.Param("plate_w")).
-func Param(name string) Expr {
-	return strExpr(name)
-}
-
-// Formula creates a parametric math expression (e.g., sc.Formula("plate_w / 2 - 5 mm")).
-func Formula(expr string) Expr {
-	return strExpr(expr)
-}
-
-// --- Typed 2D/3D Points ---
-
-// Point2 represents a 2D sketch point whose coordinates can be numbers or expressions.
-type Point2 [2]Expr
-
-// Pt2 creates a 2D point from two expressions (e.g., sc.Pt2(sc.MM(0), sc.Param("y_offset"))).
-func Pt2(x, y Expr) Point2 {
-	return Point2{x, y}
-}
-
-// Pt2MM is a shorthand for a 2D point in millimeters.
-func Pt2MM(x, y float64) Point2 {
-	return Point2{MM(x), MM(y)}
-}
+// Point2inMM is a shorthand for a 2D point in millimeters.
+func Point2inMM(x, y float64) Point2 { return expr.Pt2MM(x, y) }

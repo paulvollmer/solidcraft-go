@@ -51,32 +51,38 @@ func (d *Design) Add(cmd string, params map[string]any) *Design {
 }
 
 // AddStruct appends a command whose parameters are a generated struct.
-// Encoding uses the struct's json tags, so omitted optional fields stay out of the script.
+// Encoding uses the struct's json tags. A nil Expr is omitted.
+// A value that implements expr.Expr contributes Wire instead of its struct fields,
+// so a *parameters.Add stored in an expression field is sent as its name.
 func (d *Design) AddStruct(cmd string, params any) *Design {
 	if params == nil {
 		return d.Add(cmd, nil)
 	}
 
-	raw, err := json.Marshal(params)
+	encoded, err := encodeParams(params)
 	if err != nil {
 		panic(fmt.Errorf("solidcraft: marshal %s params: %w", cmd, err))
 	}
-
-	if bytes.Equal(raw, []byte("null")) {
+	if encoded == nil {
 		return d.Add(cmd, nil)
 	}
-
-	var m map[string]any
-	if err := json.Unmarshal(raw, &m); err != nil {
-		panic(fmt.Errorf("solidcraft: %s params must encode as a JSON object: %w", cmd, err))
+	m, ok := encoded.(map[string]any)
+	if !ok {
+		panic(fmt.Errorf("solidcraft: %s params must encode as a JSON object: got %T", cmd, encoded))
 	}
-
 	return d.Add(cmd, m)
 }
 
 // AddParam defines a parametric variable (e.g., "width", "50 mm").
 func (d *Design) AddParam(p parameters.Add) *Design {
 	return d.ParametersAdd(p)
+}
+
+func (d *Design) AddParams(p ...parameters.Add) *Design {
+	for _, param := range p {
+		d.ParametersAdd(param)
+	}
+	return d
 }
 
 // CreateSketch opens a new sketch on XY, XZ, or YZ (or a custom plane map).
