@@ -11,7 +11,7 @@ import (
 )
 
 func enumFromSchema(raw json.RawMessage, defs map[string]json.RawMessage) (genEnum, bool) {
-	leaf, ok := enumLeaf(raw, defs, 0)
+	leaf, name, ok := enumLeaf(raw, defs, 0)
 	if !ok {
 		return genEnum{}, false
 	}
@@ -19,7 +19,14 @@ func enumFromSchema(raw json.RawMessage, defs map[string]json.RawMessage) (genEn
 	if err := json.Unmarshal(leaf, &p); err != nil {
 		return genEnum{}, false
 	}
-	return enumFromList(p.Enum, integerSchema(p))
+	spec, ok := enumFromList(p.Enum, integerSchema(p))
+	if !ok {
+		return genEnum{}, false
+	}
+	if name != "" {
+		spec.Name = toPascalCase(name)
+	}
+	return spec, true
 }
 
 func enumFromLegacy(p ParamDef) (genEnum, bool) {
@@ -67,24 +74,31 @@ func enumFromList(values []any, integer bool) (genEnum, bool) {
 	return genEnum{}, false
 }
 
-func enumLeaf(raw json.RawMessage, defs map[string]json.RawMessage, depth int) (json.RawMessage, bool) {
+func enumLeaf(raw json.RawMessage, defs map[string]json.RawMessage, depth int) (json.RawMessage, string, bool) {
 	if depth > 8 {
-		return nil, false
+		return nil, "", false
 	}
 	raw = bytes.TrimSpace(raw)
 	if len(raw) == 0 || bytes.Equal(raw, []byte("true")) || bytes.Equal(raw, []byte("false")) {
-		return nil, false
+		return nil, "", false
 	}
 	var p propSchema
 	if err := json.Unmarshal(raw, &p); err != nil {
-		return nil, false
+		return nil, "", false
 	}
 	if p.Ref != "" {
 		def, ok := defs[refName(p.Ref)]
 		if !ok {
-			return nil, false
+			return nil, "", false
 		}
-		return enumLeaf(def, defs, depth+1)
+		leaf, name, ok := enumLeaf(def, defs, depth+1)
+		if !ok {
+			return nil, "", false
+		}
+		if name == "" {
+			name = refName(p.Ref)
+		}
+		return leaf, name, true
 	}
 	alts := p.AnyOf
 	if len(alts) == 0 {
@@ -98,12 +112,67 @@ func enumLeaf(raw json.RawMessage, defs map[string]json.RawMessage, depth int) (
 			}
 			kept = append(kept, alt)
 		}
-		if len(kept) != 1 {
-			return nil, false
+		if len(kept) == 1 {
+			return enumLeaf(kept[0], defs, depth+1)
 		}
-		return enumLeaf(kept[0], defs, depth+1)
+		consts := make([]any, 0, len(kept))
+		for _, alt := range kept {
+			value, ok := branchConst(alt)
+			if !ok {
+				return nil, "", false
+			}
+			consts = append(consts, value)
+		}
+		synthetic, ok := constEnumSchema(consts)
+		if !ok {
+			return nil, "", false
+		}
+		return synthetic, "", true
 	}
 	if len(p.Enum) == 0 {
+		return nil, "", false
+	}
+	return raw, "", true
+}
+
+// branchConst reads a oneOf/anyOf branch that is a single const or a one-value enum.
+func branchConst(raw json.RawMessage) (any, bool) {
+	var p struct {
+		Const json.RawMessage `json:"const"`
+		Enum  []any           `json:"enum"`
+	}
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return nil, false
+	}
+	if len(bytes.TrimSpace(p.Const)) > 0 && !bytes.Equal(bytes.TrimSpace(p.Const), []byte("null")) {
+		var value any
+		if err := json.Unmarshal(p.Const, &value); err != nil || value == nil {
+			return nil, false
+		}
+		return value, true
+	}
+	if len(p.Enum) == 1 && p.Enum[0] != nil {
+		return p.Enum[0], true
+	}
+	return nil, false
+}
+
+func constEnumSchema(consts []any) (json.RawMessage, bool) {
+	if len(consts) == 0 {
+		return nil, false
+	}
+	kind := "string"
+	if !allStrings(consts) {
+		if _, ok := wholeIntWires(consts); !ok {
+			return nil, false
+		}
+		kind = "integer"
+	}
+	raw, err := json.Marshal(struct {
+		Type string `json:"type"`
+		Enum []any  `json:"enum"`
+	}{Type: kind, Enum: consts})
+	if err != nil {
 		return nil, false
 	}
 	return raw, true

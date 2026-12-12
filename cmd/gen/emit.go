@@ -116,6 +116,9 @@ func generate(cmds []genCommand, prefix, importBase string) (generated, error) {
 			seenStruct[it.structName] = it.cmd.ID
 		}
 
+		if err := bindStructs(pkg, items, seenStruct); err != nil {
+			return generated{}, err
+		}
 		if err := bindEnums(pkg, items, seenStruct); err != nil {
 			return generated{}, err
 		}
@@ -157,11 +160,14 @@ func renderTypes(pkg string, items []genItem) string {
 	b.WriteString(pkg)
 	b.WriteString("\n\n")
 
+	written := map[string]bool{}
 	for _, it := range items {
 		if it.structName == "" {
 			continue
 		}
-		writeStruct(&b, it.structName, it.cmd)
+		writeAliases(&b, it.cmd.Params, written)
+		writeRefStructs(&b, it.cmd.Params, written)
+		writeStruct(&b, it.structName, it.cmd, written)
 	}
 
 	return b.String()
@@ -226,13 +232,134 @@ func writeMethod(b *strings.Builder, pkg string, it genItem) {
 // A type that is already a pointer, such as *int, is left as it is.
 func applyNullDefaults(items []genItem) {
 	for i := range items {
-		for j := range items[i].cmd.Params {
-			p := &items[i].cmd.Params[j]
-			if p.NullDefault {
-				p.GoType = pointerType(p.GoType)
-			}
+		applyNullFields(items[i].cmd.Params)
+	}
+}
+
+func applyNullFields(params []genParam) {
+	for j := range params {
+		p := &params[j]
+		if p.Struct != nil {
+			applyNullFields(p.Struct.Fields)
+		}
+		if p.NullDefault {
+			p.GoType = pointerType(p.GoType)
 		}
 	}
+}
+
+// bindStructs names object types built from $defs and points each field at that name.
+func bindStructs(pkg string, items []genItem, structNames map[string]string) error {
+	used := map[string]string{}
+	for name, id := range structNames {
+		used[name] = "command:" + id
+	}
+	for i := range items {
+		it := items[i]
+		if it.structName == "" {
+			continue
+		}
+		if err := bindStructFields(pkg, it.structName, it.cmd.Params, used); err != nil {
+			return err
+		}
+	}
+	return bindAliases(pkg, items, used)
+}
+
+func bindStructFields(pkg, parent string, params []genParam, used map[string]string) error {
+	for i := range params {
+		p := &params[i]
+		if p.Struct == nil {
+			continue
+		}
+		st := p.Struct
+		name, err := pickStructName(pkg, parent, p.Name, st, used)
+		if err != nil {
+			return err
+		}
+		st.Name = name
+		used[name] = st.Key
+		if err := bindStructFields(pkg, name, st.Fields, used); err != nil {
+			return err
+		}
+		p.GoType = st.Name
+		if p.Slice {
+			p.GoType = "[]" + st.Name
+		}
+	}
+	return nil
+}
+
+func bindAliases(pkg string, items []genItem, used map[string]string) error {
+	for i := range items {
+		it := items[i]
+		if it.structName == "" {
+			continue
+		}
+		if err := bindAliasFields(pkg, it.structName, it.cmd.Params, used); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func bindAliasFields(pkg, parent string, params []genParam, used map[string]string) error {
+	for i := range params {
+		p := &params[i]
+		if p.Struct != nil {
+			if err := bindAliasFields(pkg, p.Struct.Name, p.Struct.Fields, used); err != nil {
+				return err
+			}
+		}
+		if p.Alias == nil {
+			continue
+		}
+		name := p.Alias.Name
+		if !validIdent(name) {
+			name = parent + p.Name
+		}
+		if prev, ok := used[name]; ok && prev != p.Alias.Key {
+			alt := parent + p.Name
+			if alt == name {
+				alt = name + "Value"
+			}
+			if prev, ok := used[alt]; ok && prev != p.Alias.Key {
+				return fmt.Errorf("type %s.%s clashes for alias %q and %s", pkg, alt, p.Alias.Name, prev)
+			}
+			name = alt
+		}
+		if !validIdent(name) {
+			return fmt.Errorf("alias %q has no Go type name", p.Alias.Name)
+		}
+		p.Alias.Name = name
+		used[name] = p.Alias.Key
+		p.GoType = name
+		if p.Slice {
+			p.GoType = "[]" + name
+		}
+	}
+	return nil
+}
+
+func pickStructName(pkg, parent, field string, st *genStruct, used map[string]string) (string, error) {
+	name := st.Name
+	if !validIdent(name) {
+		name = parent + field
+	}
+	if prev, ok := used[name]; ok && prev != st.Key {
+		alt := parent + field
+		if alt == name {
+			alt = parent + field + "Object"
+		}
+		if prev, ok := used[alt]; ok && prev != st.Key {
+			return "", fmt.Errorf("type %s.%s clashes for object %q and %s", pkg, alt, st.ForID, prev)
+		}
+		name = alt
+	}
+	if !validIdent(name) {
+		return "", fmt.Errorf("object %q has no Go type name", st.ForID)
+	}
+	return name, nil
 }
 
 func bindEnums(pkg string, items []genItem, structNames map[string]string) error {
@@ -240,37 +367,95 @@ func bindEnums(pkg string, items []genItem, structNames map[string]string) error
 	for name, id := range structNames {
 		used[name] = fmt.Sprintf("struct %q", id)
 	}
-
 	for i := range items {
 		it := &items[i]
 		if it.structName == "" {
 			continue
 		}
-		for j := range it.cmd.Params {
-			p := &it.cmd.Params[j]
-			if p.Enum == nil {
-				continue
-			}
+		noteStructNames(it.cmd.Params, used)
+		noteAliasNames(it.cmd.Params, used)
+		if err := bindEnumFields(pkg, it.structName, it.cmd.ID, it.cmd.Params, used); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
-			typeName := it.structName + p.Name
-			if prev, ok := used[typeName]; ok {
-				return fmt.Errorf("type %s.%s clashes for %s and enum %q field %q", pkg, typeName, prev, it.cmd.ID, p.JSONName)
-			}
-			used[typeName] = fmt.Sprintf("enum %q field %q", it.cmd.ID, p.JSONName)
+func noteStructNames(params []genParam, used map[string]string) {
+	for i := range params {
+		p := &params[i]
+		if p.Struct == nil {
+			continue
+		}
+		if _, ok := used[p.Struct.Name]; !ok {
+			used[p.Struct.Name] = fmt.Sprintf("object %q", p.Struct.ForID)
+		}
+		noteStructNames(p.Struct.Fields, used)
+	}
+}
 
-			consts, err := enumConsts(p.Enum.Wires)
-			if err != nil {
-				return fmt.Errorf("enum %q field %q: %w", it.cmd.ID, p.JSONName, err)
-			}
-
-			p.Enum.Consts = consts
-			p.GoType = typeName
-			if !p.Required && (p.Enum.Underlying == "int" || p.Enum.HasEmpty) {
-				p.GoType = "*" + typeName
+func noteAliasNames(params []genParam, used map[string]string) {
+	for i := range params {
+		p := &params[i]
+		if p.Struct != nil {
+			noteAliasNames(p.Struct.Fields, used)
+		}
+		if p.Alias != nil {
+			if _, ok := used[p.Alias.Name]; !ok {
+				used[p.Alias.Name] = "alias:" + p.Alias.Key
 			}
 		}
 	}
+}
 
+func bindEnumFields(pkg, parent, id string, params []genParam, used map[string]string) error {
+	for j := range params {
+		p := &params[j]
+		if p.Struct != nil {
+			enumID := p.Struct.ForID
+			if enumID == "" {
+				enumID = id
+			}
+			if err := bindEnumFields(pkg, p.Struct.Name, enumID, p.Struct.Fields, used); err != nil {
+				return err
+			}
+		}
+		if p.Enum == nil {
+			continue
+		}
+
+		typeName := parent + p.Name
+		if p.Enum.Name != "" && validIdent(p.Enum.Name) {
+			typeName = p.Enum.Name
+		}
+		enumMark := "enum:" + p.Enum.Underlying + ":" + strings.Join(p.Enum.Wires, ",")
+		if prev, ok := used[typeName]; ok && prev != enumMark {
+			alt := parent + p.Name
+			if alt == typeName {
+				alt = typeName + "Value"
+			}
+			if prev, ok := used[alt]; ok && prev != enumMark {
+				return fmt.Errorf("type %s.%s clashes for %s and enum %q field %q", pkg, alt, prev, id, p.JSONName)
+			}
+			typeName = alt
+		}
+		used[typeName] = enumMark
+
+		consts, err := enumConsts(p.Enum.Wires)
+		if err != nil {
+			return fmt.Errorf("enum %q field %q: %w", id, p.JSONName, err)
+		}
+
+		p.Enum.Consts = consts
+		base := typeName
+		if !p.Required && (p.Enum.Underlying == "int" || p.Enum.HasEmpty) {
+			base = "*" + typeName
+		}
+		p.GoType = base
+		if p.Slice {
+			p.GoType = "[]" + base
+		}
+	}
 	return nil
 }
 
@@ -294,21 +479,75 @@ func writeEnum(b *strings.Builder, typeName, id string, p genParam) {
 	b.WriteString(")\n\n")
 }
 
-func writeStruct(b *strings.Builder, structName string, c genCommand) {
-	for _, p := range c.Params {
-		if p.Enum == nil {
+func writeAliases(b *strings.Builder, params []genParam, written map[string]bool) {
+	for i := range params {
+		p := &params[i]
+		if p.Struct != nil {
+			writeAliases(b, p.Struct.Fields, written)
+		}
+		if p.Alias == nil || written[p.Alias.Name] {
 			continue
 		}
-		writeEnum(b, strings.TrimPrefix(p.GoType, "*"), c.ID, p)
+		written[p.Alias.Name] = true
+		b.WriteString("// ")
+		b.WriteString(p.Alias.Name)
+		if p.Alias.Desc != "" {
+			b.WriteString(". ")
+			b.WriteString(p.Alias.Desc)
+			if !strings.HasSuffix(p.Alias.Desc, ".") {
+				b.WriteString(".")
+			}
+			b.WriteString("\n")
+		} else {
+			b.WriteString(" is a command input value.\n")
+		}
+		fmt.Fprintf(b, "type %s %s\n\n", p.Alias.Name, p.Alias.Underlying)
 	}
+}
+
+func writeRefStructs(b *strings.Builder, params []genParam, written map[string]bool) {
+	for i := range params {
+		p := &params[i]
+		if p.Struct == nil {
+			continue
+		}
+		writeAliases(b, p.Struct.Fields, written)
+		writeRefStructs(b, p.Struct.Fields, written)
+		if written[p.Struct.Name] {
+			continue
+		}
+		written[p.Struct.Name] = true
+		writeObjectStruct(b, p.Struct, written)
+	}
+}
+
+func writeObjectStruct(b *strings.Builder, st *genStruct, written map[string]bool) {
+	id := st.ForID
+	if id == "" {
+		id = st.Name
+	}
+	writeFieldEnums(b, st.Fields, id, written)
 
 	b.WriteString("// ")
-	b.WriteString(structName)
-	b.WriteString(" is the input for ")
-	b.WriteString(strconv.Quote(c.ID))
-	b.WriteString(".\n")
-	fmt.Fprintf(b, "type %s struct {\n", structName)
-	for _, p := range c.Params {
+	b.WriteString(st.Name)
+	b.WriteString(" is a command input object")
+	if st.Desc != "" {
+		b.WriteString(". ")
+		b.WriteString(st.Desc)
+		if !strings.HasSuffix(st.Desc, ".") {
+			b.WriteString(".")
+		}
+		b.WriteString("\n")
+	} else {
+		b.WriteString(".\n")
+	}
+	fmt.Fprintf(b, "type %s struct {\n", st.Name)
+	writeFields(b, st.Fields)
+	b.WriteString("}\n\n")
+}
+
+func writeFields(b *strings.Builder, params []genParam) {
+	for _, p := range params {
 		if p.Desc != "" {
 			b.WriteString("\t// ")
 			b.WriteString(cleanComment(p.Desc))
@@ -320,7 +559,45 @@ func writeStruct(b *strings.Builder, structName string, c genCommand) {
 		}
 		fmt.Fprintf(b, "\t%s %s `json:\"%s%s\"`\n", p.Name, p.GoType, p.JSONName, omit)
 	}
+}
 
+func writeFieldEnums(b *strings.Builder, params []genParam, id string, written map[string]bool) {
+	for _, p := range params {
+		if p.Enum == nil {
+			continue
+		}
+		typeName := baseTypeName(p.GoType)
+		if typeName == "" || written[typeName] {
+			continue
+		}
+		written[typeName] = true
+		writeEnum(b, typeName, id, p)
+	}
+}
+
+func baseTypeName(goType string) string {
+	for {
+		switch {
+		case strings.HasPrefix(goType, "[]"):
+			goType = strings.TrimPrefix(goType, "[]")
+		case strings.HasPrefix(goType, "*"):
+			goType = strings.TrimPrefix(goType, "*")
+		default:
+			return goType
+		}
+	}
+}
+
+func writeStruct(b *strings.Builder, structName string, c genCommand, written map[string]bool) {
+	writeFieldEnums(b, c.Params, c.ID, written)
+
+	b.WriteString("// ")
+	b.WriteString(structName)
+	b.WriteString(" is the input for ")
+	b.WriteString(strconv.Quote(c.ID))
+	b.WriteString(".\n")
+	fmt.Fprintf(b, "type %s struct {\n", structName)
+	writeFields(b, c.Params)
 	b.WriteString("}\n\n")
 
 	b.WriteString("// GetID returns the command id ")

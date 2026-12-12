@@ -168,6 +168,156 @@ func scalarGoType(t string) string {
 	}
 }
 
+// refObjectRaw follows $ref and a single non-null anyOf/oneOf branch until it
+// finds a schema with properties. The name is the $defs entry that owns it.
+func refObjectRaw(raw json.RawMessage, defs map[string]json.RawMessage) (json.RawMessage, string, bool) {
+	return findObject(raw, defs, "", 0)
+}
+
+func findObject(raw json.RawMessage, defs map[string]json.RawMessage, name string, depth int) (json.RawMessage, string, bool) {
+	if depth > 8 {
+		return nil, "", false
+	}
+	var p struct {
+		Ref        string                     `json:"$ref"`
+		Properties map[string]json.RawMessage `json:"properties"`
+		AnyOf      []json.RawMessage          `json:"anyOf"`
+		OneOf      []json.RawMessage          `json:"oneOf"`
+	}
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return nil, "", false
+	}
+	if p.Ref != "" && len(p.Properties) == 0 {
+		def, refName, ok := resolveRef(p.Ref, defs, 0)
+		if !ok {
+			return nil, "", false
+		}
+		if name == "" {
+			name = refName
+		}
+		return findObject(def, defs, name, depth+1)
+	}
+	if len(p.Properties) > 0 {
+		return raw, name, true
+	}
+
+	alts := p.AnyOf
+	if len(alts) == 0 {
+		alts = p.OneOf
+	}
+	if len(alts) > 0 {
+		kept := make([]json.RawMessage, 0, len(alts))
+		for _, alt := range alts {
+			if isNullSchema(alt) {
+				continue
+			}
+			kept = append(kept, alt)
+		}
+		if len(kept) == 1 {
+			return findObject(kept[0], defs, name, depth+1)
+		}
+	}
+	return nil, "", false
+}
+
+// schemaDefName returns the $defs name of a ref, or of the single non-null
+// branch of anyOf/oneOf. A definition that is only a scalar or a union still
+// has a name; an inline schema does not.
+func schemaDefName(raw json.RawMessage, defs map[string]json.RawMessage, depth int) (string, string, bool) {
+	if depth > 8 {
+		return "", "", false
+	}
+	var p struct {
+		Ref         string            `json:"$ref"`
+		Description string            `json:"description"`
+		AnyOf       []json.RawMessage `json:"anyOf"`
+		OneOf       []json.RawMessage `json:"oneOf"`
+	}
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return "", "", false
+	}
+	if p.Ref != "" {
+		def, name, ok := resolveRef(p.Ref, defs, 0)
+		if !ok {
+			return "", "", false
+		}
+		if inner, desc, ok := schemaDefName(def, defs, depth+1); ok {
+			return inner, desc, true
+		}
+		var documented struct {
+			Description string `json:"description"`
+		}
+		_ = json.Unmarshal(def, &documented)
+		desc := documented.Description
+		if desc == "" {
+			desc = p.Description
+		}
+		return name, desc, true
+	}
+
+	alts := p.AnyOf
+	if len(alts) == 0 {
+		alts = p.OneOf
+	}
+	if len(alts) == 0 {
+		return "", "", false
+	}
+	kept := make([]json.RawMessage, 0, len(alts))
+	for _, alt := range alts {
+		if isNullSchema(alt) {
+			continue
+		}
+		kept = append(kept, alt)
+	}
+	if len(kept) == 1 {
+		return schemaDefName(kept[0], defs, depth+1)
+	}
+	return "", "", false
+}
+
+// arrayItems returns the items schema of an array property.
+func arrayItems(raw json.RawMessage) (json.RawMessage, bool) {
+	var p struct {
+		Type  any             `json:"type"`
+		Items json.RawMessage `json:"items"`
+	}
+	if err := json.Unmarshal(raw, &p); err != nil || len(bytes.TrimSpace(p.Items)) == 0 {
+		return nil, false
+	}
+	types := withoutNull(schemaTypes(p.Type))
+	if len(types) != 1 || !strings.EqualFold(types[0], "array") {
+		return nil, false
+	}
+	return p.Items, true
+}
+
+// resolveRef loads a $ref from $defs and follows a bare alias.
+func resolveRef(ref string, defs map[string]json.RawMessage, depth int) (json.RawMessage, string, bool) {
+	name := refName(ref)
+	if depth > 8 || name == "" || defs == nil {
+		return nil, "", false
+	}
+	raw, ok := defs[name]
+	if !ok {
+		return nil, "", false
+	}
+
+	var p struct {
+		Type       any                        `json:"type"`
+		Ref        string                     `json:"$ref"`
+		Properties map[string]json.RawMessage `json:"properties"`
+		AnyOf      []json.RawMessage          `json:"anyOf"`
+		OneOf      []json.RawMessage          `json:"oneOf"`
+	}
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return nil, "", false
+	}
+	if p.Ref != "" && len(schemaTypes(p.Type)) == 0 && len(p.Properties) == 0 && len(p.AnyOf) == 0 && len(p.OneOf) == 0 {
+		return resolveRef(p.Ref, defs, depth+1)
+	}
+	return raw, name, true
+}
+
 func refName(ref string) string {
 	if i := strings.LastIndex(ref, "/"); i >= 0 {
 		return ref[i+1:]

@@ -1,6 +1,11 @@
 package main
 
-import "sort"
+import (
+	"encoding/json"
+	"fmt"
+	"sort"
+	"strings"
+)
 
 // parseCommands reads the registry JSON and lowers every command.
 func parseCommands(raw []byte) ([]genCommand, error) {
@@ -52,22 +57,11 @@ func lowerSchema(g genCommand, schema schemaDoc) genCommand {
 	}
 
 	sort.Strings(names)
+	seen := map[string]bool{}
 	for _, name := range names {
-		field := toPascalCase(name)
-		if field == "" {
+		param, ok := lowerProp(g.ID, name, schema.Properties[name], schema.Defs, required[name], seen)
+		if !ok {
 			continue
-		}
-		rawProp := schema.Properties[name]
-		param := genParam{
-			Name:        field,
-			JSONName:    name,
-			GoType:      goTypeFromSchema(rawProp, schema.Defs, 0),
-			Desc:        propDescription(rawProp),
-			Required:    required[name],
-			NullDefault: nullDefault(rawProp),
-		}
-		if spec, ok := enumFromSchema(rawProp, schema.Defs); ok {
-			param.Enum = &spec
 		}
 		g.Params = append(g.Params, param)
 	}
@@ -76,6 +70,170 @@ func lowerSchema(g genCommand, schema schemaDoc) genCommand {
 		g.NoParams = true
 	}
 	return g
+}
+
+func lowerProp(cmdID, name string, raw json.RawMessage, defs map[string]json.RawMessage, required bool, seen map[string]bool) (genParam, bool) {
+	field := toPascalCase(name)
+	if field == "" {
+		return genParam{}, false
+	}
+
+	param := genParam{
+		Name:        field,
+		JSONName:    name,
+		GoType:      goTypeFromSchema(raw, defs, 0),
+		Desc:        propDescription(raw),
+		Required:    required,
+		NullDefault: nullDefault(raw),
+	}
+	if spec, ok := enumFromSchema(raw, defs); ok {
+		param.Enum = &spec
+	}
+	if st, ok := lowerRefStruct(cmdID, raw, defs, seen); ok {
+		param.Struct = st
+		param.Enum = nil
+		if param.Desc == "" {
+			param.Desc = st.Desc
+		}
+	}
+	if elem, ok := arrayItems(raw); ok {
+		if st, ok := lowerRefStruct(cmdID, elem, defs, seen); ok {
+			param.Struct = st
+			param.Slice = true
+			param.Enum = nil
+		} else if spec, ok := enumFromSchema(elem, defs); ok {
+			param.Enum = &spec
+			param.Slice = true
+			param.Struct = nil
+		}
+	}
+	attachAlias(&param, raw, defs)
+	return param, true
+}
+
+// attachAlias names a $ref that is still any, a map, or a slice of those.
+// A number-or-string id such as IdOrName stays a named any instead of a bare any.
+func attachAlias(param *genParam, raw json.RawMessage, defs map[string]json.RawMessage) {
+	if param.Struct != nil || param.Enum != nil || !untypedGo(param.GoType) {
+		return
+	}
+
+	target := raw
+	element := false
+	if elem, ok := arrayItems(raw); ok {
+		if _, _, named := schemaDefName(elem, defs, 0); named {
+			target = elem
+			element = true
+		}
+	}
+	defName, desc, ok := schemaDefName(target, defs, 0)
+	if !ok {
+		return
+	}
+	pascal := toPascalCase(defName)
+	if !validIdent(pascal) {
+		return
+	}
+	underlying := param.GoType
+	if element {
+		underlying = strings.TrimPrefix(param.GoType, "[]")
+		param.Slice = true
+	}
+	param.Alias = &genAlias{
+		Name:       pascal,
+		Desc:       cleanComment(desc),
+		Underlying: underlying,
+		Key:        pascal + "|" + underlying,
+	}
+}
+
+func untypedGo(goType string) bool {
+	switch goType {
+	case "any", "[]any", "map[string]any":
+		return true
+	default:
+		return false
+	}
+}
+
+// lowerRefStruct builds a Go struct when raw has no type and $ref names an
+// object in $defs. seen stops a $ref cycle from recursing.
+func lowerRefStruct(cmdID string, raw json.RawMessage, defs map[string]json.RawMessage, seen map[string]bool) (*genStruct, bool) {
+	def, name, ok := refObjectRaw(raw, defs)
+	if !ok || (name != "" && seen[name]) {
+		return nil, false
+	}
+
+	var obj struct {
+		Description string                     `json:"description"`
+		Properties  map[string]json.RawMessage `json:"properties"`
+		Required    []string                   `json:"required"`
+	}
+	if err := json.Unmarshal(def, &obj); err != nil || len(obj.Properties) == 0 {
+		return nil, false
+	}
+
+	next := map[string]bool{}
+	for k, v := range seen {
+		next[k] = v
+	}
+	if name != "" {
+		next[name] = true
+	}
+
+	required := map[string]bool{}
+	for _, field := range obj.Required {
+		required[field] = true
+	}
+
+	names := make([]string, 0, len(obj.Properties))
+	for field := range obj.Properties {
+		names = append(names, field)
+	}
+	sort.Strings(names)
+
+	st := &genStruct{
+		Name:  toPascalCase(name),
+		Desc:  cleanComment(obj.Description),
+		ForID: cmdID,
+	}
+	for _, field := range names {
+		param, ok := lowerProp(cmdID, field, obj.Properties[field], defs, required[field], next)
+		if !ok {
+			continue
+		}
+		st.Fields = append(st.Fields, param)
+	}
+	if len(st.Fields) == 0 {
+		return nil, false
+	}
+	st.Key = structKey(st.Fields)
+	return st, true
+}
+
+func structKey(fields []genParam) string {
+	var b strings.Builder
+	for _, f := range fields {
+		fmt.Fprintf(&b, "%s req=%v null=%v slice=%v go=%s enum=%s", f.JSONName, f.Required, f.NullDefault, f.Slice, f.GoType, enumKey(f.Enum))
+		if f.Struct != nil {
+			b.WriteString("{")
+			b.WriteString(f.Struct.Key)
+			b.WriteString("}")
+		}
+		if f.Alias != nil {
+			b.WriteString(" alias=")
+			b.WriteString(f.Alias.Key)
+		}
+		b.WriteString(";")
+	}
+	return b.String()
+}
+
+func enumKey(e *genEnum) string {
+	if e == nil {
+		return ""
+	}
+	return e.Underlying + ":" + strings.Join(e.Wires, ",")
 }
 
 func lowerLegacy(g genCommand, params map[string]ParamDef) genCommand {

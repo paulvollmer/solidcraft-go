@@ -220,6 +220,112 @@ func TestRemoveStale(t *testing.T) {
 	}
 }
 
+func TestRefObjectBecomesStruct(t *testing.T) {
+	raw := []byte(`[
+		{"id":"surface.blend","label":"Blend","input":{
+			"type":"object",
+			"$defs":{
+				"BlendSide":{"type":"object","description":"One side of the blend.","properties":{
+					"body":{"type":"string","description":"Body name"},
+					"edges":{"type":"array","items":{"$ref":"#/$defs/Edge"}}
+				},"required":["body"]},
+				"Edge":{"type":"object","properties":{"index":{"type":"integer"}}},
+				"SketchPlane":{"anyOf":[{"type":"string"},{"type":"object","properties":{"name":{"type":"string"}}}]},
+				"DrawId":{"type":"string"}
+			},
+			"properties":{
+				"from":{"$ref":"#/$defs/BlendSide"},
+				"to":{"$ref":"#/$defs/BlendSide"},
+				"plane":{"$ref":"#/$defs/SketchPlane"},
+				"id":{"$ref":"#/$defs/DrawId"}
+			},
+			"required":["from"]
+		}}
+	]`)
+	cmds, err := parseCommands(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := generate(cmds, "", "example.com/mod/commands")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := files.Types["surface"]
+	if strings.Count(src, "type BlendSide struct {") != 1 {
+		t.Fatalf("shared def should be one struct:\n%s", src)
+	}
+	if !strings.Contains(src, "Body string `json:\"body\"`") {
+		t.Fatalf("required object field:\n%s", src)
+	}
+	if !strings.Contains(src, "Edges []Edge `json:\"edges,omitempty\"`") {
+		t.Fatalf("array of ref object:\n%s", src)
+	}
+	if !strings.Contains(src, "Index *int `json:\"index,omitempty\"`") {
+		t.Fatalf("nested integer:\n%s", src)
+	}
+	if !strings.Contains(src, "From BlendSide `json:\"from\"`") || !strings.Contains(src, "To BlendSide `json:\"to,omitempty\"`") {
+		t.Fatalf("ref fields:\n%s", src)
+	}
+	if !strings.Contains(src, "type SketchPlane any\n") || !strings.Contains(src, "Plane SketchPlane `json:\"plane,omitempty\"`") {
+		t.Fatalf("named union ref:\n%s", src)
+	}
+	if !strings.Contains(src, "ID string `json:\"id,omitempty\"`") {
+		t.Fatalf("string ref:\n%s", src)
+	}
+	if strings.Contains(src, "map[string]any") {
+		t.Fatalf("object ref became a map:\n%s", src)
+	}
+}
+
+func TestRecursiveRefDefs(t *testing.T) {
+	raw := []byte(`[
+		{"id":"motion.simulate","label":"Simulate","input":{
+			"type":"object",
+			"$defs":{
+				"DamperParam":{"type":"object","description":"One damper.","properties":{
+					"bound":{"$ref":"#/$defs/LimitBound"},
+					"joint":{"$ref":"#/$defs/IdOrName"},
+					"return_spring":{"anyOf":[{"$ref":"#/$defs/ReturnSpringParam"},{"type":"null"}]}
+				},"required":["bound","joint"]},
+				"LimitBound":{"oneOf":[
+					{"const":"min","type":"string"},
+					{"const":"max","type":"string"}
+				]},
+				"IdOrName":{"description":"A feature's id (a number) or its name.","type":["number","string"]},
+				"ReturnSpringParam":{"type":"object","description":"A return spring.","properties":{
+					"stiffness":{"type":"number"}
+				},"required":["stiffness"]}
+			},
+			"properties":{"dampers":{"type":"array","items":{"$ref":"#/$defs/DamperParam"}}},
+			"required":["dampers"]
+		}}
+	]`)
+	cmds, err := parseCommands(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := generate(cmds, "", "example.com/mod/commands")
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := files.Types["motion"]
+	if !strings.Contains(src, "Dampers []DamperParam `json:\"dampers\"`") {
+		t.Fatalf("array of ref object:\n%s", src)
+	}
+	if !strings.Contains(src, "Bound LimitBound `json:\"bound\"`") || !strings.Contains(src, "LimitBoundMin LimitBound = \"min\"") {
+		t.Fatalf("const oneOf enum:\n%s", src)
+	}
+	if !strings.Contains(src, "Joint IdOrName `json:\"joint\"`") || !strings.Contains(src, "type IdOrName any\n") {
+		t.Fatalf("number-or-string ref:\n%s", src)
+	}
+	if !strings.Contains(src, "ReturnSpring ReturnSpringParam `json:\"return_spring,omitempty\"`") {
+		t.Fatalf("anyOf ref object:\n%s", src)
+	}
+	if strings.Contains(src, "Joint any ") || strings.Contains(src, "Bound any ") || strings.Contains(src, "ReturnSpring map[string]any") {
+		t.Fatalf("ref collapsed:\n%s", src)
+	}
+}
+
 func TestNullDefaultIsPointer(t *testing.T) {
 	raw := []byte(`[
 		{"id":"sketch.line","label":"Line","input":{"type":"object","properties":{
