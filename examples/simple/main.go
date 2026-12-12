@@ -4,6 +4,7 @@ import (
 	"log"
 
 	sc "github.com/paulvollmer/solidcraft-go"
+	"github.com/paulvollmer/solidcraft-go/commands/document"
 	"github.com/paulvollmer/solidcraft-go/design"
 )
 
@@ -13,6 +14,10 @@ func main() {
 	thickness := sc.NewParameter("thickness", "6 mm", "test", false)
 
 	part := design.NewDesign().
+		DocumentMetadataSet(document.MetadataSet{
+			Key:   "author",
+			Value: "Gopher",
+		}).
 		AddParam(*plateWidth).
 		AddParam(*plateHeight).
 		AddParam(*thickness).
@@ -32,10 +37,11 @@ func main() {
 		)
 
 	// Export directly to STEP for manufacturing or .sc to open in the GUI
-	if err := part.Build("mounting_plate.step"); err != nil {
+	if err := design.Build(part, "mounting_plate.step"); err != nil {
 		log.Fatal(err)
 	}
-	if err := part.Build("mounting_plate.sc"); err != nil {
+
+	if err := design.Build(part, "mounting_plate.sc"); err != nil {
 		log.Fatal(err)
 	}
 }

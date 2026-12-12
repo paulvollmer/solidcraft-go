@@ -25,15 +25,12 @@ type Script struct {
 
 // Design builds a sequence of SolidCraft commands.
 type Design struct {
-	CLIBin   string
 	commands []Command
 }
 
 // NewDesign initializes a new SolidCraft design builder.
 func NewDesign() *Design {
-	return &Design{
-		CLIBin: "solidcraft-cli",
-	}
+	return &Design{}
 }
 
 // Commands returns a copy of the queued engine steps.
@@ -133,7 +130,9 @@ func (d *Design) JSON() ([]byte, error) {
 }
 
 // Build executes the script headlessly via solidcraft-cli and writes outPath (.step, .stl, .sc, .3mf).
-func (d *Design) Build(outPath string) error {
+func Build(d *Design, outPath string) error {
+	cliBin := "solidcraft-cli"
+
 	data, err := d.JSON()
 	if err != nil {
 		return fmt.Errorf("marshal script: %w", err)
@@ -150,7 +149,7 @@ func (d *Design) Build(outPath string) error {
 		flag = "--save"
 	}
 
-	cmd := exec.Command(d.CLIBin, "run", tmpFile, flag, outPath, "--param-check", "strict")
+	cmd := exec.Command(cliBin, "run", tmpFile, flag, outPath, "--param-check", "strict")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
