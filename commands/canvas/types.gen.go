@@ -2,16 +2,25 @@
 
 package canvas
 
+// Point2. A sketch point in mm: [x, y] or {"x", "y"}.
+type Point2 any
+
+// CanvasRef. A canvas's id (a number) or its name.
+type CanvasRef any
+
+// Distance. A distance in mm: above 0 (more than 0.000000001) and below 1 000 000 000.
+type Distance any
+
 // Calibrate is the input for "canvas.calibrate".
 type Calibrate struct {
 	// A point on the canvas's plane, in mm, [x, y]: the one the image is scaled about.
-	A any `json:"a"`
+	A Point2 `json:"a"`
 	// Another point on the plane, in mm, [x, y], not the same as `a`.
-	B any `json:"b"`
+	B Point2 `json:"b"`
 	// The canvas, by id or name.
-	Canvas any `json:"canvas"`
+	Canvas CanvasRef `json:"canvas"`
 	// What the distance from `a` to `b` really is, in mm (above 0).
-	Distance any `json:"distance"`
+	Distance Distance `json:"distance"`
 }
 
 // GetID returns the command id "canvas.calibrate".
@@ -24,32 +33,47 @@ func (Calibrate) GetLabel() string {
 	return "Calibrate Canvas"
 }
 
+// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
+type Point3 any
+
+// DecalFace. A point [x, y, z] in mm on a planar face, or a picked face {"face": [x, y, z], "body"?, "index"?, "path"?, "fixed"?}: "body" (the picked body's world name) and "index" (the face's index in it) pick the face exactly and go together; "path" is the occurrence path of the body's placement (at most 64 nonzero ids); "fixed": true keeps the plane where the face is now.
+type DecalFace any
+
+// FrameParam. `frame`: true or false, or `"auto"`.
+type FrameParam any
+
+// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
+type LengthExpr any
+
+// CanvasWidth. A width in mm: more than 0.000001 and below 10 000 000.
+type CanvasWidth any
+
 // Decal is the input for "canvas.decal".
 type Decal struct {
 	// Its rotation on the plane, in degrees (a number of 1e9 or more is ignored). Default: 0.
-	Angle any `json:"angle,omitempty"`
+	Angle *any `json:"angle,omitempty"`
 	// A point [x, y, z] in mm, projected onto the plane, for the centre when `center` is not given. Default: the picked point.
-	At any `json:"at,omitempty"`
+	At Point3 `json:"at,omitempty"`
 	// Where the image's centre is, on the face's plane, in mm. Default: `at`, or the picked point.
-	Center any `json:"center,omitempty"`
+	Center Point2 `json:"center,omitempty"`
 	// The face: a point [x, y, z] in mm on a planar face, where the image is centred, or a picked face as `sketch.create`'s `plane` takes it: `{face: [x, y, z], body?, index?, path?, fixed?}` (`body` and `index` go together).
-	Face any `json:"face"`
+	Face DecalFace `json:"face"`
 	// Mirror it left to right. Default: false.
-	Flip bool `json:"flip,omitempty"`
+	Flip *bool `json:"flip,omitempty"`
 	// Tie the image to a construction rectangle drawn exactly around it, as `canvas.frame_sketch` does: in the sketch being edited (the face must be on its plane), else in a new sketch. `"auto"`: framed in the sketch being edited only when the face is on its plane, else a free image. Default: false.
-	Frame any `json:"frame,omitempty"`
+	Frame FrameParam `json:"frame,omitempty"`
 	// Its name. Default: "Decal" and the first number no canvas's name has.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// Move the face's plane this far along its normal (mm or a length expression).
-	Offset any `json:"offset,omitempty"`
+	Offset LengthExpr `json:"offset,omitempty"`
 	// Its opacity, 0 (clear) to 1 (opaque); a value outside is clamped (a number of 1e9 or more is ignored, as if left out). Default: 1.
-	Opacity any `json:"opacity,omitempty"`
+	Opacity *any `json:"opacity,omitempty"`
 	// The PNG, JPEG or SVG file to read (not blank, under 4096 characters).
-	Path string `json:"path"`
+	Path *string `json:"path"`
 	// For an SVG image: the longest side of the PNG it is drawn into, in pixels, 1 to 4096. Default: 1024. A PNG or JPEG is kept as it is.
-	Resolution any `json:"resolution,omitempty"`
+	Resolution *any `json:"resolution,omitempty"`
 	// The image's width on the plane, in mm (above 0, below 1e7); its height follows the image. Default: 100.
-	Width any `json:"width,omitempty"`
+	Width CanvasWidth `json:"width,omitempty"`
 }
 
 // GetID returns the command id "canvas.decal".
@@ -65,7 +89,7 @@ func (Decal) GetLabel() string {
 // Delete is the input for "canvas.delete".
 type Delete struct {
 	// The canvas, by id or name.
-	Canvas any `json:"canvas"`
+	Canvas CanvasRef `json:"canvas"`
 }
 
 // GetID returns the command id "canvas.delete".
@@ -78,28 +102,40 @@ func (Delete) GetLabel() string {
 	return "Delete Canvas"
 }
 
+// CanvasAnchorParam is a command input object. The sketch points a canvas's corners follow, as `canvas.edit` reads them.
+type CanvasAnchorParam struct {
+	// The point at the image's bottom-left corner (its id in that sketch, at most 256 bytes).
+	BottomLeft string `json:"bottom_left"`
+	// The point at the image's bottom-right corner.
+	BottomRight string `json:"bottom_right"`
+	// The sketch's feature id.
+	Sketch *int `json:"sketch"`
+	// The point at the image's top-left corner. Left out, the image's height follows its shape.
+	TopLeft *string `json:"top_left,omitempty"`
+}
+
 // Edit is the input for "canvas.edit".
 type Edit struct {
 	// The sketch points the image's corners follow, or `null` to let its own centre, width and angle place it again. An anchored canvas refuses a new centre, width or angle, Calibrate and Straighten.
-	Anchor map[string]any `json:"anchor,omitempty"`
+	Anchor CanvasAnchorParam `json:"anchor,omitempty"`
 	// Its new rotation on the plane, in degrees (a number of 1e9 or more is ignored).
-	Angle any `json:"angle,omitempty"`
+	Angle *any `json:"angle,omitempty"`
 	// The canvas, by id or name.
-	Canvas any `json:"canvas"`
+	Canvas CanvasRef `json:"canvas"`
 	// The image's new centre on its plane, in mm.
-	Center any `json:"center,omitempty"`
+	Center Point2 `json:"center,omitempty"`
 	// Mirror it left to right, or not.
-	Flip bool `json:"flip,omitempty"`
+	Flip *bool `json:"flip,omitempty"`
 	// Lock it or unlock it. A locked canvas refuses a new centre, width, angle or flip, Calibrate and Delete until it is unlocked; its opacity, visibility and name can still change.
-	Locked bool `json:"locked,omitempty"`
+	Locked *bool `json:"locked,omitempty"`
 	// Its new name; blank text keeps the name.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// Its new opacity, 0 (clear) to 1 (opaque); a value outside is clamped (a number of 1e9 or more is ignored, as if left out).
-	Opacity any `json:"opacity,omitempty"`
+	Opacity *any `json:"opacity,omitempty"`
 	// Show it or hide it.
-	Visible bool `json:"visible,omitempty"`
+	Visible *bool `json:"visible,omitempty"`
 	// Its new width, in mm (above 0, below 1e7); its height follows the image.
-	Width any `json:"width,omitempty"`
+	Width CanvasWidth `json:"width,omitempty"`
 }
 
 // GetID returns the command id "canvas.edit".
@@ -115,9 +151,9 @@ func (Edit) GetLabel() string {
 // FrameSketch is the input for "canvas.frame_sketch".
 type FrameSketch struct {
 	// The canvas, by id or name.
-	Canvas any `json:"canvas"`
+	Canvas CanvasRef `json:"canvas"`
 	// The new sketch's name, when no sketch is being edited. Default: `<the canvas's name> frame`.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 }
 
 // GetID returns the command id "canvas.frame_sketch".
@@ -130,32 +166,35 @@ func (FrameSketch) GetLabel() string {
 	return "Frame Sketch"
 }
 
+// CanvasPlane. A plane: XY, XZ or YZ (or Top, Front or Right; any case), a construction plane's name or feature id, a picked planar face {"face": [x, y, z], "body"?, "index"?, "path"?, "fixed"?}, or an explicit plane {"origin"?, "x_dir", "y_dir"}: two directions [x, y, z] that aren't parallel and an origin in mm, numbers only (default: the origin).
+type CanvasPlane any
+
 // Insert is the input for "canvas.insert".
 type Insert struct {
 	// Its rotation on the plane, in degrees (a number of 1e9 or more is ignored). Default: 0.
-	Angle any `json:"angle,omitempty"`
+	Angle *any `json:"angle,omitempty"`
 	// A point [x, y, z] in mm, projected onto the plane, for the centre when `center` is not given. Default: the picked point when `plane` is a picked face, else the plane's origin.
-	At any `json:"at,omitempty"`
+	At Point3 `json:"at,omitempty"`
 	// Where the image's centre is, on the plane, in mm. Default: `at`; else the picked point when `plane` is a picked face; else the plane's origin.
-	Center any `json:"center,omitempty"`
+	Center Point2 `json:"center,omitempty"`
 	// Mirror it left to right. Default: false.
-	Flip bool `json:"flip,omitempty"`
+	Flip *bool `json:"flip,omitempty"`
 	// Tie the image to a construction rectangle drawn exactly around it, as `canvas.frame_sketch` does: in the sketch being edited (the image must lie on its plane), else in a new sketch. Dimensions and constraints on that rectangle then place, turn and size the image. `"auto"`: framed in the sketch being edited only when the image lies on its plane, else a free image (as the image tools place it). Default: false.
-	Frame any `json:"frame,omitempty"`
+	Frame FrameParam `json:"frame,omitempty"`
 	// Its name. Default: "Canvas" and the first number no canvas's name has.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// Move the plane this far along its normal (mm or a length expression).
-	Offset any `json:"offset,omitempty"`
+	Offset LengthExpr `json:"offset,omitempty"`
 	// Its opacity, 0 (clear) to 1 (opaque); a value outside is clamped (a number of 1e9 or more is ignored, as if left out). Default: 0.5.
-	Opacity any `json:"opacity,omitempty"`
+	Opacity *any `json:"opacity,omitempty"`
 	// The PNG, JPEG or SVG file to read (not blank, under 4096 characters).
-	Path string `json:"path"`
+	Path *string `json:"path"`
 	// The plane the image lies on. Default: XY. A picked face is read as `sketch.create` reads one.
-	Plane any `json:"plane,omitempty"`
+	Plane CanvasPlane `json:"plane,omitempty"`
 	// For an SVG image: the longest side of the PNG it is drawn into, in pixels, 1 to 4096. Default: 1024. A PNG or JPEG is kept as it is.
-	Resolution any `json:"resolution,omitempty"`
+	Resolution *any `json:"resolution,omitempty"`
 	// The image's width on the plane, in mm (above 0, below 1e7); its height follows the image. Default: 100.
-	Width any `json:"width,omitempty"`
+	Width CanvasWidth `json:"width,omitempty"`
 }
 
 // GetID returns the command id "canvas.insert".
@@ -168,16 +207,19 @@ func (Insert) GetLabel() string {
 	return "Canvas"
 }
 
+// StraightenAngle. A direction in degrees from the plane's x axis, counter-clockwise: 0 horizontal, 90 vertical (below 1 000 000 000 in size).
+type StraightenAngle any
+
 // Straighten is the input for "canvas.straighten".
 type Straighten struct {
 	// A point on the canvas's plane, in mm, [x, y], on the line: the one the image turns about.
-	A any `json:"a"`
+	A Point2 `json:"a"`
 	// The direction the line should have on the plane, in degrees from the plane's x axis, counter-clockwise: 0 horizontal, 90 vertical. Default: 0.
-	Angle any `json:"angle,omitempty"`
+	Angle StraightenAngle `json:"angle,omitempty"`
 	// Another point on the line, in mm, [x, y], not the same as `a`.
-	B any `json:"b"`
+	B Point2 `json:"b"`
 	// The canvas, by id or name.
-	Canvas any `json:"canvas"`
+	Canvas CanvasRef `json:"canvas"`
 }
 
 // GetID returns the command id "canvas.straighten".
@@ -190,22 +232,33 @@ func (Straighten) GetLabel() string {
 	return "Straighten Canvas"
 }
 
+// TracePoints. `at` of `canvas.to_sketch`: one point, or a list of points (1 to 64) whose regions are traced together.
+type TracePoints any
+
+// TraceRegion is a command input object. One connected colour region on the canvas plane.
+type TraceRegion struct {
+	// Seed point on the canvas plane, in mm.
+	At Point2 `json:"at"`
+	// Colour difference from the seed, from 0 to 100.
+	Tolerance any `json:"tolerance"`
+}
+
 // ToSketch is the input for "canvas.to_sketch".
 type ToSketch struct {
 	// A point on the canvas's plane, in mm, [x, y] (as `canvas.calibrate` takes them). Given, only the region of the picture around that point is traced: every pixel joined to it whose colour is within `tolerance` of the colour there, instead of the drawing told from the background. A list of points traces the regions of all of them together, as one sketch (touching regions make one outline). Refused when a point is off the image or the region is none of it or all of it.
-	At any `json:"at,omitempty"`
+	At TracePoints `json:"at,omitempty"`
 	// The canvas, by id or name. Default: the last canvas in the design.
 	Canvas any `json:"canvas,omitempty"`
 	// Keep small contours when tracing explicit regions. Omitted or false keeps existing filtering.
-	KeepSmallContours bool `json:"keep_small_contours,omitempty"`
+	KeepSmallContours *bool `json:"keep_small_contours,omitempty"`
 	// The new sketch's name. Default: `<the canvas's name> sketch`.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// Regions traced together with their own colour tolerances. Takes 1 to 64 regions. Cannot be combined with `at` or `tolerance`.
-	Regions []any `json:"regions,omitempty"`
+	Regions []TraceRegion `json:"regions,omitempty"`
 	// Longest working side in pixels, 1 to 40000000. Default: 512. A smaller source is never enlarged. Larger values preserve finer details but use more time and memory.
 	Resolution *int `json:"resolution,omitempty"`
 	// With `at`: how far a pixel's colour may differ from the colour at `at` and still be part of the region, from 0 (the same colour only) to 100 (any colour). Default: 20.
-	Tolerance any `json:"tolerance,omitempty"`
+	Tolerance *any `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "canvas.to_sketch".

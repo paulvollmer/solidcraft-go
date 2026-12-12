@@ -2,19 +2,28 @@
 
 package pulley
 
+// BeltProfile is the value of "profile" for "pulley.insert".
+type BeltProfile string
+
+const (
+	BeltProfileGt2   BeltProfile = "gt2"
+	BeltProfileHtd3m BeltProfile = "htd3m"
+	BeltProfileHtd5m BeltProfile = "htd5m"
+)
+
 // Insert is the input for "pulley.insert".
 type Insert struct {
 	// The belt's width in mm (default 6 for gt2, 9 for htd3m, 15 for htd5m). The toothed part is 1 mm wider so the belt runs free.
-	BeltWidth any `json:"belt_width,omitempty"`
+	BeltWidth *any `json:"belt_width,omitempty"`
 	// An axle hole's diameter in mm, more than 0 (default: no hole).
-	BoreDiameter any `json:"bore_diameter,omitempty"`
+	BoreDiameter *any `json:"bore_diameter,omitempty"`
 	// The axle hole's centre along +X, in mm (default 0: on the axis). The hole, offset and radius together, must stay at least 0.5 mm inside the grooves' bottoms.
-	BoreOffset any `json:"bore_offset,omitempty"`
+	BoreOffset *any `json:"bore_offset,omitempty"`
 	// A flange at each end to keep the belt on (default true).
-	Flanges bool `json:"flanges,omitempty"`
+	Flanges *bool `json:"flanges,omitempty"`
 	// The component's name (default: the pulley's, such as `GT2 Pulley 20T 6mm`).
-	Name    string `json:"name,omitempty"`
-	Profile any    `json:"profile"`
+	Name    *string     `json:"name,omitempty"`
+	Profile BeltProfile `json:"profile"`
 	// The number of grooves.
 	Teeth *int `json:"teeth"`
 }

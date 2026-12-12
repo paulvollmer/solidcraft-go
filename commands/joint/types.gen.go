@@ -2,26 +2,35 @@
 
 package joint
 
+// OccurrenceKey. An occurrence by id or name (0 or `root`: the root), or the name of a component: its first occurrence.
+type OccurrenceKey any
+
+// JointOriginArg. A joint origin: the name of a joint origin made with joint.origin, or an object that says where it is, in world coordinates. Give one of face, circle, edge, point, sketch (with point or curve), plane or axis (a point [x, y, z]; for face and circle also a face's name; a plane or axis by name or definition object), faces (two points, one on each of two faces of one part: the plane midway between them, with optional `snap` projected onto that midplane), or a frame {origin, z, x?}.
+type JointOriginArg any
+
+// JointLimits. The limits of each value in order: [min, max] (degrees or mm, or expressions), or null for a value without limits. Not more pairs than the joint has values.
+type JointLimits []any
+
 // AsBuilt is the input for "joint.as_built".
 type AsBuilt struct {
 	// Occurrence a, by id or name; it stays where it is.
-	A any `json:"a"`
+	A OccurrenceKey `json:"a"`
 	// The joint's frame: a joint origin, as joint.create takes one. Default: b's origin.
-	At any `json:"at,omitempty"`
+	At JointOriginArg `json:"at,omitempty"`
 	// Occurrence b, by id or name; it stays where it is.
-	B any `json:"b"`
+	B OccurrenceKey `json:"b"`
 	// The limits of each value: [min, max] pairs, with null for a value without limits. Default: none.
-	Limits []any `json:"limits,omitempty"`
+	Limits JointLimits `json:"limits,omitempty"`
 	// The joint's name. Default: its type, `Joint` and the first number no joint's name has. Blank text gives the default.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// The joint's type, as joint.create takes it.
 	Type string `json:"type"`
 	// Like `values`: only whether it is given matters.
-	Value any `json:"value,omitempty"`
+	Value *any `json:"value,omitempty"`
 	// Not a value of this joint, which starts at zero: only whether `values` is given matters. Given, a relation type is not started from where its parts are.
-	Values any `json:"values,omitempty"`
+	Values *any `json:"values,omitempty"`
 }
 
 // GetID returns the command id "joint.as_built".
@@ -34,26 +43,44 @@ func (AsBuilt) GetLabel() string {
 	return "As-Built Joint"
 }
 
+// JointKey. A joint's id (a number) or its name.
+type JointKey any
+
+// CamProfile. The cam's outline, in a plane square to its axis, read again whenever the design changes: {sketch, index?}, a closed profile of a sketch; or {edges, occurrence?}, points on edges of the cam's bodies that form one closed loop. A call with `sketch` is the first form, whatever else it has.
+type CamProfile any
+
+// CouplingSize. A length: a number (mm), an expression (text of at most 1000 bytes, kept as typed so it follows the design's parameters), or {circle: [x, y, z], occurrence?}, the round face there, by its radius, read again whenever the design changes. The circle is a point on the round face (not its centre), or the face's name as model.faces lists it.
+type CouplingSize any
+
+// CamFollower is the value of "follower" for "joint.cam".
+type CamFollower string
+
+const (
+	CamFollowerKnife  CamFollower = "knife"
+	CamFollowerRoller CamFollower = "roller"
+	CamFollowerFlat   CamFollower = "flat"
+)
+
 // Cam is the input for "joint.cam".
 type Cam struct {
 	// The cam's joint, a revolute one, by id or name.
-	A any `json:"a"`
+	A JointKey `json:"a"`
 	// The follower's joint, by id or name: a slider (a translating follower) or a revolute (an oscillating one). Driven by `a`.
-	B any `json:"b"`
+	B JointKey `json:"b"`
 	// Ride the cam from the other side than the one the follower is on now. Default: false.
-	Flip bool `json:"flip,omitempty"`
+	Flip *bool `json:"flip,omitempty"`
 	// The follower's kind: knife, roller or flat (a face square to a slider's line). Default: knife.
-	Follower any `json:"follower,omitempty"`
+	Follower *CamFollower `json:"follower,omitempty"`
 	// Replace that motion link (its index in `joint.list`'s `links`) instead of adding one.
 	Link *int `json:"link,omitempty"`
 	// The cam's outline: {sketch, index?} or {edges, occurrence?}.
-	Profile any `json:"profile"`
+	Profile CamProfile `json:"profile"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// The roller's radius: mm, an expression, or the roller's round face (which is its tip too). Read only for a roller, which needs it.
-	Radius any `json:"radius,omitempty"`
+	Radius CouplingSize `json:"radius,omitempty"`
 	// A joint origin where the follower touches: its knife's point or its roller's centre, such as {circle: [x, y, z]} on the roller. An oscillating follower needs it (unless its roller's `radius` is a round face); a translating follower's line runs through it, by default along its slider's axis.
-	Tip any `json:"tip,omitempty"`
+	Tip JointOriginArg `json:"tip,omitempty"`
 }
 
 // GetID returns the command id "joint.cam".
@@ -66,40 +93,49 @@ func (Cam) GetLabel() string {
 	return "Cam"
 }
 
+// SecondaryAlignment is a command input value.
+type SecondaryAlignment any
+
+// JointValue. A number (degrees for an angle, mm for a distance; below 1e9 in size), or an expression (text) over the design's parameters, such as "width / 2" or "30 deg".
+type JointValue any
+
+// JointValues. A list of values, one for each of the joint's coordinates in order (the angle first for a cylindrical joint). Angles in degrees, distances in mm, or expressions.
+type JointValues []any
+
 // Create is the input for "joint.create".
 type Create struct {
 	// Side a: a joint origin, as an object in world coordinates or a joint origin's name. The two sides must be on different occurrences.
-	A any `json:"a"`
+	A JointOriginArg `json:"a"`
 	// Optional persistent secondary reference on side a.
-	AAlignment any `json:"a_alignment,omitempty"`
+	AAlignment SecondaryAlignment `json:"a_alignment,omitempty"`
 	// The turn about that distance, in degrees or an expression; for an angle relation, its tilt from mated. Default: none, or a half turn where that turns b less, so faces that already meet stay as they are.
-	Angle any `json:"angle,omitempty"`
+	Angle JointValue `json:"angle,omitempty"`
 	// Side b: a joint origin, as `a`.
-	B any `json:"b"`
+	B JointOriginArg `json:"b"`
 	// Optional persistent secondary reference on side b.
-	BAlignment any `json:"b_alignment,omitempty"`
+	BAlignment SecondaryAlignment `json:"b_alignment,omitempty"`
 	// When the joint moves a part, capture the new position at once: a Capture Position marker at the timeline's insertion point records the move, and the timeline before it keeps the parts where they stood, so features made earlier are not moved off them (#26617). Default: false; the Joint tool sends true unless its Capture position option is cleared.
-	Capture bool `json:"capture,omitempty"`
+	Capture *bool `json:"capture,omitempty"`
 	// Whether b's z lies along a's instead of against it. Default: false (the origins are mated, b's z against a's as two faces meet); true keeps two origins given at one point with the same z and x as they are. A point origin without x takes its x from z, so give x on both, or use joint.as_built, to keep a turned part where it is.
-	Flip bool `json:"flip,omitempty"`
+	Flip *bool `json:"flip,omitempty"`
 	// The limits of each value: [min, max] pairs, with null for a value without limits. Default: none.
-	Limits []any `json:"limits,omitempty"`
+	Limits JointLimits `json:"limits,omitempty"`
 	// The joint's name. Default: its type, `Joint` and the first number no joint's name has. Blank text gives the default.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The distance from a's frame to b's along z, in mm or an expression. Default: 0.
-	Offset any `json:"offset,omitempty"`
+	Offset JointValue `json:"offset,omitempty"`
 	// The lateral offset along a's frame x, in mm or an expression the joint follows. Default: 0.
-	OffsetX any `json:"offset_x,omitempty"`
+	OffsetX JointValue `json:"offset_x,omitempty"`
 	// The lateral offset along a's frame y, in mm or an expression the joint follows. Default: 0.
-	OffsetY any `json:"offset_y,omitempty"`
+	OffsetY JointValue `json:"offset_y,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// The joint's type.
 	Type string `json:"type"`
 	// One value, for the joint's first coordinate, when `values` is not a list. Ignored (and not checked) when `values` is a list.
-	Value any `json:"value,omitempty"`
+	Value JointValue `json:"value,omitempty"`
 	// The joint's values to start at: one per coordinate (angles in degrees, distances in mm, or expressions the joint then follows). Default: 0 for each, or for a relation or a joint that closes a loop, where the parts are. Wins over `value`.
-	Values []any `json:"values,omitempty"`
+	Values JointValues `json:"values,omitempty"`
 }
 
 // GetID returns the command id "joint.create".
@@ -115,13 +151,13 @@ func (Create) GetLabel() string {
 // Delete is the input for "joint.delete".
 type Delete struct {
 	// The joint to delete, by id or name. Read only without `origin` and `link`.
-	Joint any `json:"joint,omitempty"`
+	Joint JointKey `json:"joint,omitempty"`
 	// The motion link to delete, by its index in `joint.list`'s `links` (a negative number is 0). Wins over `joint`; not read when `origin` is given.
-	Link any `json:"link,omitempty"`
+	Link *any `json:"link,omitempty"`
 	// The joint origin to delete, by name. Wins over `link` and `joint`.
-	Origin string `json:"origin,omitempty"`
+	Origin *string `json:"origin,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Read only when a joint is deleted. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 }
 
 // GetID returns the command id "joint.delete".
@@ -137,19 +173,19 @@ func (Delete) GetLabel() string {
 // Drive is the input for "joint.drive".
 type Drive struct {
 	// A frame of a drag: the reply says `continuous`, and the app's command line doesn't echo it. Default: false.
-	Continuous bool `json:"continuous,omitempty"`
+	Continuous *bool `json:"continuous,omitempty"`
 	// Drive only this coordinate, counted from zero (0 for a revolute joint's angle); the others follow. Goes with `value`, not `values`.
 	Index *int `json:"index,omitempty"`
 	// The joint, by id or name. A rigid joint does not move.
-	Joint any `json:"joint"`
+	Joint JointKey `json:"joint"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// Where a contact check runs past its sample or work budget: false fails the drive; true stops it at the last placement checked clear (`stopped_by_budget`). Default: false.
-	StopAtBudget bool `json:"stop_at_budget,omitempty"`
+	StopAtBudget *bool `json:"stop_at_budget,omitempty"`
 	// One value: the joint's first coordinate, or with `index` the one that `index` names. Used when `values` is not a list; ignored (and not checked) when it is.
-	Value any `json:"value,omitempty"`
+	Value JointValue `json:"value,omitempty"`
 	// The values to drive to: one per coordinate (angles in degrees, distances in mm, or expressions worked out once). A value not given keeps its own. Not with `index`.
-	Values []any `json:"values,omitempty"`
+	Values JointValues `json:"values,omitempty"`
 }
 
 // GetID returns the command id "joint.drive".
@@ -162,20 +198,23 @@ func (Drive) GetLabel() string {
 	return "Drive Joints"
 }
 
+// IdOrName. A feature's id (a number) or its name.
+type IdOrName any
+
 // Dynamics is the input for "joint.dynamics".
 type Dynamics struct {
 	// Damping, in N s/m or N m s/rad. 0 or more.
-	Damping any `json:"damping,omitempty"`
+	Damping *any `json:"damping,omitempty"`
 	// The most force or torque, in N or N m. Above 0.
-	Effort any `json:"effort,omitempty"`
+	Effort *any `json:"effort,omitempty"`
 	// Friction, in N or N m. 0 or more.
-	Friction any `json:"friction,omitempty"`
+	Friction *any `json:"friction,omitempty"`
 	// Which of the joint's values. Default: 0.
 	Index *int `json:"index,omitempty"`
 	// The joint, by id or name.
-	Joint any `json:"joint"`
+	Joint IdOrName `json:"joint"`
 	// The highest speed, in m/s or rad/s. Above 0.
-	Velocity any `json:"velocity,omitempty"`
+	Velocity *any `json:"velocity,omitempty"`
 }
 
 // GetID returns the command id "joint.dynamics".
@@ -188,40 +227,52 @@ func (Dynamics) GetLabel() string {
 	return "Joint Dynamics"
 }
 
+// JointOrigin. A joint origin, as joint.create takes a side: a joint origin's name, or an object with occurrence and face, circle, edge or point (world coordinates, or a face's name), with path?, z?, x?, end?, on?, corner?, with `faces` (two world points on one occurrence, plus optional `snap` projected onto their midplane), or with a frame {origin, z, x?}.
+type JointOrigin any
+
+// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
+type AngleExpr any
+
+// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
+type LengthExpr any
+
+// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
+type Point3 any
+
 // Edit is the input for "joint.edit".
 type Edit struct {
 	// Side a: a joint origin, as joint.create takes it. Default: a keeps its place.
-	A any `json:"a,omitempty"`
+	A JointOrigin `json:"a,omitempty"`
 	// Secondary reference on side a; null clears it, omission keeps it.
-	AAlignment any `json:"a_alignment,omitempty"`
+	AAlignment *SecondaryAlignment `json:"a_alignment,omitempty"`
 	// The turn about that distance: an angle, or an expression the joint follows.
-	Angle any `json:"angle,omitempty"`
+	Angle AngleExpr `json:"angle,omitempty"`
 	// Side b: a joint origin, as joint.create takes it. Default: b keeps its place.
-	B any `json:"b,omitempty"`
+	B JointOrigin `json:"b,omitempty"`
 	// Secondary reference on side b; null clears it, omission keeps it.
-	BAlignment any `json:"b_alignment,omitempty"`
+	BAlignment *SecondaryAlignment `json:"b_alignment,omitempty"`
 	// Whether b's z lies along a's instead of against it, as joint.create's `flip`.
-	Flip bool `json:"flip,omitempty"`
+	Flip *bool `json:"flip,omitempty"`
 	// The joint, by id or name.
-	Joint any `json:"joint"`
+	Joint IdOrName `json:"joint"`
 	// Keep both occurrences at their current world placements when changing `a`, `b`, alignment or `type` (default false): derives `flip`, `offset`, `offset_x`, `offset_y`, `angle` and relation values from the current poses instead of moving the ungrounded occurrence. Refuses if combined with explicit placement overrides (`offset`, `offset_x`, `offset_y`, `angle`, `flip`, `translate_world`), expression-driven offsets/angle, or origins/constraints that cannot hold the current poses.
 	KeepInPlace bool `json:"keep_in_place,omitempty"`
 	// The joint's new name, at most 128 characters once surrounding spaces are cut (the joint's own name is taken whatever its length). Blank text changes nothing.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The distance from a's frame to b's along z: a length, or an expression the joint follows.
-	Offset any `json:"offset,omitempty"`
+	Offset LengthExpr `json:"offset,omitempty"`
 	// The lateral offset along a's frame x, in mm or an expression the joint follows.
-	OffsetX any `json:"offset_x,omitempty"`
+	OffsetX LengthExpr `json:"offset_x,omitempty"`
 	// The lateral offset along a's frame y, in mm or an expression the joint follows.
-	OffsetY any `json:"offset_y,omitempty"`
+	OffsetY LengthExpr `json:"offset_y,omitempty"`
 	// Leave out the degrees of freedom and the fixed occurrences in the reply.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// Suppress the joint (true) or bring it back (false).
-	Suppressed bool `json:"suppressed,omitempty"`
+	Suppressed *bool `json:"suppressed,omitempty"`
 	// Shift b relative to a by this vector `[dx, dy, dz]`, in mm in WORLD coordinates (#24112), including off the joint's offset axis: the joint's `offset` and `offset_x` / `offset_y` change by the vector's parts along a's frame. A plain rigid joint only; not with `a`, `b`, `type`, `offset`, `offset_x` or `offset_y`. An offset that followed an expression becomes the number.
-	TranslateWorld any `json:"translate_world,omitempty"`
+	TranslateWorld Point3 `json:"translate_world,omitempty"`
 	// The joint's type, as joint.create takes it (rigid, revolute, slider, ...).
-	Type string `json:"type,omitempty"`
+	Type *string `json:"type,omitempty"`
 }
 
 // GetID returns the command id "joint.edit".
@@ -234,23 +285,29 @@ func (Edit) GetLabel() string {
 	return "Edit Joint"
 }
 
+// PartRef. An occurrence's id (a number) or its name.
+type PartRef any
+
+// JointRef. A joint's id (a number) or its name.
+type JointRef any
+
 // FindLimits is the input for "joint.find_limits".
 type FindLimits struct {
 	// The parts that stay: each of `occurrences` is checked only against these.
-	Against []any `json:"against,omitempty"`
+	Against []PartRef `json:"against,omitempty"`
 	// Check the pairs of the design's contact sets instead (not with `occurrences`).
-	ContactSets bool `json:"contact_sets,omitempty"`
+	ContactSets *bool `json:"contact_sets,omitempty"`
 	// Pairs left out: `[a, b]`, each an occurrence's id or name; a pair of bodies is left out when one is under `a` and the other under `b`. Default: none.
 	ExcludePairs []any `json:"exclude_pairs,omitempty"`
 	// Which value (0 for a revolute's angle). Default: every value of the joint.
-	Index *int `json:"index,omitempty"`
-	Joint any  `json:"joint"`
+	Index *int     `json:"index,omitempty"`
+	Joint JointRef `json:"joint"`
 	// The parts checked against each other. Default: every occurrence.
-	Occurrences []any `json:"occurrences,omitempty"`
+	Occurrences []PartRef `json:"occurrences,omitempty"`
 	// mm: each stop is bisected until no part moves more than this between the last clear value and the touching one (above 0, at most 1000). Default: 0.01.
-	Refine any `json:"refine,omitempty"`
+	Refine *any `json:"refine,omitempty"`
 	// Between samples, in the value's unit (degrees for angles, mm for distances; above 0). Default: fine enough that no part passes through another between two.
-	Step any `json:"step,omitempty"`
+	Step *any `json:"step,omitempty"`
 }
 
 // GetID returns the command id "joint.find_limits".
@@ -266,21 +323,21 @@ func (FindLimits) GetLabel() string {
 // Gear is the input for "joint.gear".
 type Gear struct {
 	// The driving joint, a revolute one, by id or name.
-	A any `json:"a"`
+	A JointKey `json:"a"`
 	// The driven joint, a revolute one, by id or name. Not the same joint as `a`.
-	B any `json:"b"`
+	B JointKey `json:"b"`
 	// One is a ring gear: both turn the same way. Default: false (b turns the other way).
-	Internal bool `json:"internal,omitempty"`
+	Internal *bool `json:"internal,omitempty"`
 	// Replace that motion link (its index in `joint.list`'s `links`) instead of adding one.
 	Link *int `json:"link,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// a's gear: its pitch radius (or tooth count), in mm, an expression, or the round face.
-	Ra any `json:"ra"`
+	Ra CouplingSize `json:"ra"`
 	// b's gear, as `ra`.
-	Rb any `json:"rb"`
+	Rb CouplingSize `json:"rb"`
 	// Turn b the other way round. Default: false.
-	Reverse bool `json:"reverse,omitempty"`
+	Reverse *bool `json:"reverse,omitempty"`
 }
 
 // GetID returns the command id "joint.gear".
@@ -293,20 +350,23 @@ func (Gear) GetLabel() string {
 	return "Gear"
 }
 
+// JointType. A joint's type: rigid, revolute (turns), slider (slides), cylindrical (both), pin_slot, planar or ball; or a relation that ties only some directions or points, made where the parts are: parallel, perpendicular, angle, point_on_plane, point_on_line or line_on_plane. Case, spaces, `_` and `-` are ignored, and rotate, slide, square, point_on_face, point_on_axis and line_on_face are also taken.
+type JointType any
+
 // Inspect is the input for "joint.inspect".
 type Inspect struct {
 	// As `joint.list`'s: leave out every rigid joint. Not used with `joint`.
-	ExcludeRigid bool `json:"exclude_rigid,omitempty"`
+	ExcludeRigid *bool `json:"exclude_rigid,omitempty"`
 	// As `joint.list`'s: leave out the rigid joints that hold a component's contents together. Not used with `joint`.
-	ExcludeRigidGroups bool `json:"exclude_rigid_groups,omitempty"`
+	ExcludeRigidGroups *bool `json:"exclude_rigid_groups,omitempty"`
 	// The joint, by id or name. Default: every joint the filters keep.
-	Joint any `json:"joint,omitempty"`
+	Joint JointKey `json:"joint,omitempty"`
 	// As `joint.list`'s: only joints of these types. Not used with `joint`.
-	Kinds []any `json:"kinds,omitempty"`
+	Kinds []JointType `json:"kinds,omitempty"`
 	// As `joint.list`'s: leave out rigid and suppressed joints. Not used with `joint`.
-	MovingOnly bool `json:"moving_only,omitempty"`
+	MovingOnly *bool `json:"moving_only,omitempty"`
 	// As `joint.list`'s: only joints with an end at (or inside) one of these occurrences. Not used with `joint`.
-	Occurrences []any `json:"occurrences,omitempty"`
+	Occurrences []OccurrenceKey `json:"occurrences,omitempty"`
 }
 
 // GetID returns the command id "joint.inspect".
@@ -322,15 +382,15 @@ func (Inspect) GetLabel() string {
 // Limits is the input for "joint.limits".
 type Limits struct {
 	// Which value, counted from zero (0 for a revolute joint's angle); a negative number is 0. Default: 0.
-	Index any `json:"index,omitempty"`
+	Index *any `json:"index,omitempty"`
 	// The joint, by id or name.
-	Joint any `json:"joint"`
+	Joint JointKey `json:"joint"`
 	// The highest the value goes, as `min`.
-	Max any `json:"max,omitempty"`
+	Max JointValue `json:"max,omitempty"`
 	// The lowest the value goes, in degrees or mm, or an expression. With `max`; leave both out to clear the limit.
-	Min any `json:"min,omitempty"`
+	Min JointValue `json:"min,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 }
 
 // GetID returns the command id "joint.limits".
@@ -346,21 +406,21 @@ func (Limits) GetLabel() string {
 // List is the input for "joint.list".
 type List struct {
 	// In `dof`, list only the occurrences that can still move (dof above 0); `omitted.dof` counts the others. Default: false.
-	DofFreeOnly bool `json:"dof_free_only,omitempty"`
+	DofFreeOnly *bool `json:"dof_free_only,omitempty"`
 	// Leave out every rigid joint. Default: false.
-	ExcludeRigid bool `json:"exclude_rigid,omitempty"`
+	ExcludeRigid *bool `json:"exclude_rigid,omitempty"`
 	// Leave out the rigid joints that hold a component's contents together (an imported assembly's placements: both ends inside the same component other than the root, as `component.unlock` removes them). Rigid joints between top-level parts stay. Default: false.
-	ExcludeRigidGroups bool `json:"exclude_rigid_groups,omitempty"`
+	ExcludeRigidGroups *bool `json:"exclude_rigid_groups,omitempty"`
 	// Keep only joints of these types (as the reply's `type` names them). Default: every type.
-	Kinds []any `json:"kinds,omitempty"`
+	Kinds []JointType `json:"kinds,omitempty"`
 	// Keep only joints that let something move: leave out rigid joints and suppressed joints (a suppressed joint places nothing). Default: false.
-	MovingOnly bool `json:"moving_only,omitempty"`
+	MovingOnly *bool `json:"moving_only,omitempty"`
 	// Keep only joints with an end at one of these occurrences (by id or name) or at an occurrence placed inside one, at any depth (a component placed twice shares its contents, so they count for both); `dof` then lists only those occurrences. The root (0) matches only joints on the root itself. Default: every joint.
-	Occurrences []any `json:"occurrences,omitempty"`
+	Occurrences []OccurrenceKey `json:"occurrences,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// Add `summary`: every joint counted by type, the suppressed ones, and the rigid joints that hold components' contents, one row per component. Default: false.
-	Summary bool `json:"summary,omitempty"`
+	Summary *bool `json:"summary,omitempty"`
 }
 
 // GetID returns the command id "joint.list".
@@ -373,24 +433,27 @@ func (List) GetLabel() string {
 	return "List Joints"
 }
 
+// FiniteNumber. A number below 1e9 in size.
+type FiniteNumber any
+
 // MotionLink is the input for "joint.motion_link".
 type MotionLink struct {
 	// The driving joint, by id or name.
-	A any `json:"a"`
+	A JointKey `json:"a"`
 	// The driven joint, by id or name. Not the same joint as `a`.
-	B any `json:"b"`
+	B JointKey `json:"b"`
 	// Which of a's values drives, counted from zero (a negative number is 0). Default: 0.
-	Ia any `json:"ia,omitempty"`
+	Ia *any `json:"ia,omitempty"`
 	// Which of b's values follows, counted from zero (a negative number is 0). Default: 0.
-	Ib any `json:"ib,omitempty"`
+	Ib *any `json:"ib,omitempty"`
 	// Replace that motion link (its index in `joint.list`'s `links`) instead of adding one.
 	Link *int `json:"link,omitempty"`
 	// The offset in b's units (degrees for an angle, mm for a distance), or an expression. Default: 0.
-	Offset any `json:"offset,omitempty"`
+	Offset JointValue `json:"offset,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// b's units per a's, per degree for an angle (mm per degree for an angle driving a distance, degrees per mm the other way round).
-	Ratio any `json:"ratio"`
+	Ratio FiniteNumber `json:"ratio"`
 }
 
 // GetID returns the command id "joint.motion_link".
@@ -403,50 +466,84 @@ func (MotionLink) GetLabel() string {
 	return "Motion Link"
 }
 
+// OriginAxis. An axis to sit on: "X", "Y" or "Z", "o:<ids>/origin/<item>" (a placement's origin axis), a construction axis's name, or an axis definition object.
+type OriginAxis any
+
+// OriginFace. A point in world coordinates, or a face's name as model.faces lists it (1 to 16384 characters).
+type OriginFace any
+
+// WorldPoint. A point [x, y, z] in mm, or {x, y, z}, each number below 1e9 in size.
+type WorldPoint any
+
+// WorldDirection. A direction [x, y, z] or {x, y, z} of numbers below 1e9 in size, not the zero vector.
+type WorldDirection any
+
+// OccurrencePath. An exact placement path: 1 to 64 occurrence ids from the root down.
+type OccurrencePath []any
+
+// OriginPlane. A plane to sit on: "XY", "XZ" or "YZ" (the design's own), "o:<ids>/origin/<item>" (a placement's origin plane), a construction plane's name, or a plane definition object.
+type OriginPlane any
+
+// BetweenFacesSnap. A snap reference on the same occurrence whose resolved point is projected onto the midplane between `faces`: a named joint origin or an origin object (face, circle, edge, point, sketch, plane, axis or frame), not another `faces`.
+type BetweenFacesSnap any
+
+// OriginX. A world direction, a face's name or {face}, or {reference: {type: construction, feature: id}} for a secondary construction axis on the origin's component. A two-point axis keeps the direction from its first point to its second. Point origins take only a direction.
+type OriginX any
+
+// OriginFrameObject is a command input object. An explicit frame in world coordinates.
+type OriginFrameObject struct {
+	// The frame's origin.
+	Origin WorldPoint `json:"origin"`
+	// The frame's x axis. Default: chosen from z.
+	X WorldDirection `json:"x,omitempty"`
+	// The frame's z axis.
+	Z WorldDirection `json:"z"`
+}
+
 // Origin is the input for "joint.origin".
 type Origin struct {
 	// The axis to sit on: `X`, `Y` or `Z`, `o:<ids>/origin/<item>` (a placement's origin axis), a construction axis's name, or an axis definition object. Read when no `edge` or `point` is given, after `plane`.
-	Axis any `json:"axis,omitempty"`
+	Axis OriginAxis `json:"axis,omitempty"`
 	// With a face or circle given by its name: the body the face is on.
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// The centre of a round end: a point on its wall or rim, the end's centre, or the round face's name.
-	Circle any `json:"circle,omitempty"`
+	Circle OriginFace `json:"circle,omitempty"`
 	// With `edge`: a point near one end of the edge, for the corner there (x and y along its two edges into the face), found again by name.
-	Corner any `json:"corner,omitempty"`
+	Corner WorldPoint `json:"corner,omitempty"`
 	// With `sketch`: a circle, arc or ellipse curve id whose centre the origin snaps to.
 	Curve string `json:"curve,omitempty"`
 	// A point on an edge of a planar face: the edge's middle, z out of the face, y into it.
-	Edge any `json:"edge,omitempty"`
+	Edge WorldPoint `json:"edge,omitempty"`
 	// With `circle`: the end, by the name of the face across its rim there. Default: the end nearer the pick. Refused for any other origin; for a circle given as a point with `z` it is not checked.
 	End string `json:"end,omitempty"`
 	// Robot exports write the origin as a frame of its own: an empty link on a fixed joint. Default false.
 	ExportFrame bool `json:"export_frame,omitempty"`
 	// The centre of a planar face, or a round end of a round face: a point on it, or its name. The first of `face` and `circle` given by name wins; then the first given as a point of `face`, `circle`, `edge` and `point`.
-	Face any `json:"face,omitempty"`
+	Face OriginFace `json:"face,omitempty"`
 	// Two distinct parallel planar faces of one occurrence, a world point on each. Defines the midplane, independent of their order. Do not also give another reference, `x` or `z`.
-	Faces []any `json:"faces,omitempty"`
+	Faces []WorldPoint `json:"faces,omitempty"`
 	// An explicit frame, read only when no point is given in `face`, `circle`, `edge` or `point`.
-	Frame map[string]any `json:"frame,omitempty"`
+	Frame OriginFrameObject `json:"frame,omitempty"`
 	// The origin's name. Default: `Joint Origin` and the first number no origin's name has. Blank text gives the default. A name already taken is refused.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The occurrence the origin is on, by id or name. Default: found from the point, or the named face's component.
-	Occurrence any `json:"occurrence,omitempty"`
+	Occurrence OccurrenceKey `json:"occurrence,omitempty"`
 	// With `edge`: a point on the face to use. Default: the larger planar face beside the edge.
-	On any `json:"on,omitempty"`
+	On WorldPoint `json:"on,omitempty"`
 	// The placement picked on: occurrence ids from the top of the assembly down, ending at `occurrence`, so a part in a sub-assembly placed more than once is on that copy. Default: the occurrence's first placement, or with no occurrence the placement nearest the pick.
-	Path []any `json:"path,omitempty"`
+	Path OccurrencePath `json:"path,omitempty"`
 	// The plane to sit on: `XY`, `XZ` or `YZ` (the design's own), `o:<ids>/origin/<item>` (a placement's origin plane), a construction plane's name, or a plane definition object. Read before the other keys: an origin with `plane` sits on the plane.
-	Plane any `json:"plane,omitempty"`
+	Plane OriginPlane `json:"plane,omitempty"`
 	// A point: the frame's origin there, z along `z` (default: the world's z), x along `x`; or with `sketch`, a sketch point id (e.g. `c1.center`, `p1`, `origin`).
-	Point any `json:"point,omitempty"`
+	Point OriginFace `json:"point,omitempty"`
 	// A sketch on the component, by id or name, paired with `point` (a point id or `<curve>.center`) or `curve` (a circle, arc or ellipse id).
-	Sketch any `json:"sketch,omitempty"`
+	Sketch IdOrName `json:"sketch,omitempty"`
 	// With `faces`: an optional snap reference on the same occurrence whose resolved point is projected onto the midplane between the two faces (a hole circle, face, edge, point, sketch point, plane, axis, frame, or named origin — not another `faces`).
-	Snap any `json:"snap,omitempty"`
+	Snap BetweenFacesSnap `json:"snap,omitempty"`
 	// The frame's x, its turn about z: a direction, a face's name or {face}. Read for a `face`, a `circle` and a `point` (a direction there). Default: chosen from z alone, or the x the face's frame has now.
-	X any `json:"x,omitempty"`
+	X OriginX `json:"x,omitempty"`
 	// The frame's z, a direction in world coordinates, instead of the face's normal. Read for an `edge` (then along the edge when it runs that way), a `circle` given as a point (the way out of its end) and a `point`.
-	Z any `json:"z,omitempty"`
+	Z WorldDirection `json:"z,omitempty"`
 }
 
 // GetID returns the command id "joint.origin".
@@ -480,17 +577,17 @@ func (OriginFrame) GetLabel() string {
 // RackPinion is the input for "joint.rack_pinion".
 type RackPinion struct {
 	// The driving joint by id or name: a revolute one (the pinion) or a slider (the rack).
-	A any `json:"a"`
+	A JointKey `json:"a"`
 	// The driven joint, the other kind from `a`, by id or name.
-	B any `json:"b"`
+	B JointKey `json:"b"`
 	// Replace that motion link (its index in `joint.list`'s `links`) instead of adding one.
 	Link *int `json:"link,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// The pinion's pitch radius: mm, an expression, or the round face.
-	Radius any `json:"radius"`
+	Radius CouplingSize `json:"radius"`
 	// Move the rack the other way round. Default: false.
-	Reverse bool `json:"reverse,omitempty"`
+	Reverse *bool `json:"reverse,omitempty"`
 }
 
 // GetID returns the command id "joint.rack_pinion".
@@ -503,28 +600,34 @@ func (RackPinion) GetLabel() string {
 	return "Rack and Pinion"
 }
 
+// ReachStarts. Joints and the values each starts from, as joint.list gives them (degrees and mm), one value for each of the joint's coordinates.
+type ReachStarts []any
+
+// JointKeyList. A list of joints, each by id or name.
+type JointKeyList []any
+
 // Reach is the input for "joint.reach".
 type Reach struct {
 	// The occurrence's point, in the world where it is now (mm). Default: the centre of the box around its bodies.
-	At any `json:"at,omitempty"`
+	At WorldPoint `json:"at,omitempty"`
 	// The occurrence's axis, a direction in the world now, that `z` is the way it points. Default: its own z. Goes with `z`: refused without it.
-	Axis any `json:"axis,omitempty"`
+	Axis WorldDirection `json:"axis,omitempty"`
 	// A frame of a drag: the reply says `continuous`, and the app's command line doesn't echo it. Default: false.
-	Continuous bool `json:"continuous,omitempty"`
+	Continuous *bool `json:"continuous,omitempty"`
 	// The values some joints start from instead of the design's (at most 1000): the pose the last frame of a drag showed, so the one reach that applies the drag ends where the view showed it. With contact sets on, refused unless every value is already the design's, as the move to it would not be checked for contact. Default: every joint starts where the design has it.
-	From []any `json:"from,omitempty"`
+	From ReachStarts `json:"from,omitempty"`
 	// Only these joints move toward the point, each by id or name (at most 1000); the other joints of a closed loop they are in follow. Default: every joint on its chain.
-	Joints []any `json:"joints,omitempty"`
+	Joints JointKeyList `json:"joints,omitempty"`
 	// The occurrence to move, by id or name.
-	Occurrence any `json:"occurrence"`
+	Occurrence OccurrenceKey `json:"occurrence"`
 	// The copy of the occurrence to move: occurrence ids from the top of the assembly down, ending at `occurrence`. For an occurrence inside a sub-assembly placed more than once: each occurrence of a linked subassembly has its own copy of what is inside it. Default: the occurrence's first placement.
-	Path []any `json:"path,omitempty"`
+	Path OccurrencePath `json:"path,omitempty"`
 	// Where its point goes, in world coordinates (mm).
-	Point any `json:"point"`
+	Point WorldPoint `json:"point"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// The way the occurrence's axis then points, a direction in the world. Without `z` the occurrence is not turned, only moved.
-	Z any `json:"z,omitempty"`
+	Z WorldDirection `json:"z,omitempty"`
 }
 
 // GetID returns the command id "joint.reach".
@@ -537,10 +640,13 @@ func (Reach) GetLabel() string {
 	return "Reach Point"
 }
 
+// OccurrenceList. 2 to 1000 occurrences, each by id or name.
+type OccurrenceList []any
+
 // RigidGroup is the input for "joint.rigid_group".
 type RigidGroup struct {
 	// The occurrences, each by id or name: 2 to 1000. The first is the one the others are joined to.
-	Occurrences []any `json:"occurrences"`
+	Occurrences OccurrenceList `json:"occurrences"`
 }
 
 // GetID returns the command id "joint.rigid_group".
@@ -556,19 +662,19 @@ func (RigidGroup) GetLabel() string {
 // Screw is the input for "joint.screw".
 type Screw struct {
 	// The driving joint, by id or name: one that turns or one that slides. Read without `joint`.
-	A any `json:"a,omitempty"`
+	A JointKey `json:"a,omitempty"`
 	// The driven joint, the other kind from `a`. Read without `joint`.
-	B any `json:"b,omitempty"`
+	B JointKey `json:"b,omitempty"`
 	// A cylindrical joint, by id or name, whose turn drives its travel. When given, `a` and `b` are not read.
-	Joint any `json:"joint,omitempty"`
+	Joint JointKey `json:"joint,omitempty"`
 	// Replace that motion link (its index in `joint.list`'s `links`) instead of adding one.
 	Link *int `json:"link,omitempty"`
 	// The travel for each turn: mm, or an expression, or the round face (its radius).
-	Pitch any `json:"pitch"`
+	Pitch CouplingSize `json:"pitch"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// A left-hand thread. Default: false.
-	Reverse bool `json:"reverse,omitempty"`
+	Reverse *bool `json:"reverse,omitempty"`
 }
 
 // GetID returns the command id "joint.screw".
@@ -584,9 +690,9 @@ func (Screw) GetLabel() string {
 // Solve is the input for "joint.solve".
 type Solve struct {
 	// In `dof`, list only the occurrences that can still move (dof above 0); `omitted.dof` counts the others. Default: false.
-	DofFreeOnly bool `json:"dof_free_only,omitempty"`
+	DofFreeOnly *bool `json:"dof_free_only,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 }
 
 // GetID returns the command id "joint.solve".
@@ -602,30 +708,30 @@ func (Solve) GetLabel() string {
 // Sweep is the input for "joint.sweep".
 type Sweep struct {
 	// The parts that stay: each of `occurrences` is checked only against these.
-	Against []any `json:"against,omitempty"`
+	Against []PartRef `json:"against,omitempty"`
 	// Leave the design where the sweep stopped, in one undo step. Default: false: the design is not changed.
-	Apply bool `json:"apply,omitempty"`
+	Apply *bool `json:"apply,omitempty"`
 	// Seconds the sweep may take (above 0, at most 86400): past them it stops and returns what it found, `stopped_by` `budget`, and its work is then not capped. Default: no time budget; the work caps (4096 samples, 64 bisection steps, 500 million triangle tests) stop it the same way.
-	BudgetS any `json:"budget_s,omitempty"`
+	BudgetS *any `json:"budget_s,omitempty"`
 	// Check the pairs of the design's contact sets instead (not with `occurrences`).
-	ContactSets bool `json:"contact_sets,omitempty"`
+	ContactSets *bool `json:"contact_sets,omitempty"`
 	// Pairs left out, such as a pin in its hole: `[a, b]`, each an occurrence's id or name; a pair of bodies is left out when one is under `a` and the other under `b`. Default: none.
 	ExcludePairs []any `json:"exclude_pairs,omitempty"`
 	// Where the sweep starts.
-	From any `json:"from"`
+	From JointValue `json:"from"`
 	// Which value (0 for a revolute's angle). Default: 0.
-	Index *int `json:"index,omitempty"`
-	Joint any  `json:"joint"`
+	Index *int     `json:"index,omitempty"`
+	Joint JointRef `json:"joint"`
 	// The parts checked against each other. Default: every occurrence.
-	Occurrences []any `json:"occurrences,omitempty"`
+	Occurrences []PartRef `json:"occurrences,omitempty"`
 	// mm: the first contact is bisected until no part moves more than this between the last clear value and the touching one (above 0, at most 1000). Default: 0.01.
-	Refine any `json:"refine,omitempty"`
+	Refine *any `json:"refine,omitempty"`
 	// Report the nearest gap at every sample, and the nearest each part came to another (`min_gap`). Default: false.
-	ReportGaps bool `json:"report_gaps,omitempty"`
+	ReportGaps *bool `json:"report_gaps,omitempty"`
 	// Between samples, in the value's unit (degrees for angles, mm for distances; above 0, at most 1e9). Default: fine enough that no part passes through another between two.
-	Step any `json:"step,omitempty"`
+	Step *any `json:"step,omitempty"`
 	// Where the sweep heads.
-	To any `json:"to"`
+	To JointValue `json:"to"`
 }
 
 // GetID returns the command id "joint.sweep".

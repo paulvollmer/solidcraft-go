@@ -2,6 +2,24 @@
 
 package library
 
+// LibraryFace is a command input object. A face, by its body and a point on it.
+type LibraryFace struct {
+	// The body's name.
+	Body string `json:"body"`
+	// A point on the face.
+	Point []any `json:"point"`
+}
+
+// LibraryTargets is a command input object. What a library entry is copied onto: at most 1024 targets in all.
+type LibraryTargets struct {
+	// Bodies, by name.
+	Bodies []any `json:"bodies,omitempty"`
+	// Components, by name.
+	Components []any `json:"components,omitempty"`
+	// Faces, each by its body and a point on it (each coordinate finite and under 1e9 in size).
+	Faces []LibraryFace `json:"faces,omitempty"`
+}
+
 // Apply is the input for "library.apply".
 type Apply struct {
 	// The entry's qualified id, as `library.inspect` lists it (at most 129 bytes).
@@ -13,7 +31,7 @@ type Apply struct {
 	// The entry's revision, as `library.inspect` lists it: the SHA-256 of its content, 64 hex digits. An entry whose content has changed since is refused.
 	Revision string `json:"revision"`
 	// What to copy it onto. An appearance needs at least one target; a physical material takes bodies only, and with none it is only added to the design.
-	Targets map[string]any `json:"targets,omitempty"`
+	Targets LibraryTargets `json:"targets,omitempty"`
 }
 
 // GetID returns the command id "library.apply".
@@ -24,6 +42,16 @@ func (Apply) GetID() string {
 // GetLabel returns the command label "Apply Local Library Entry".
 func (Apply) GetLabel() string {
 	return "Apply Local Library Entry"
+}
+
+// ExportProvenance is a command input object. Where the entries come from, saved with each entry.
+type ExportProvenance struct {
+	// Who made it: 1 to 256 bytes, without surrounding spaces or control characters.
+	Author string `json:"author,omitempty"`
+	// Its licence, such as an SPDX expression: 1 to 128 bytes, without surrounding spaces or control characters.
+	License string `json:"license"`
+	// Where it was published: 1 to 2048 bytes, without surrounding spaces or control characters.
+	SourceUrl string `json:"source_url,omitempty"`
 }
 
 // ExportFormat is the value of "format" for "library.export".
@@ -47,7 +75,7 @@ type Export struct {
 	// Where to write it: a `.json` file.
 	Path string `json:"path"`
 	// Where the entries come from, saved with each entry.
-	Provenance map[string]any `json:"provenance,omitempty"`
+	Provenance ExportProvenance `json:"provenance,omitempty"`
 }
 
 // GetID returns the command id "library.export".

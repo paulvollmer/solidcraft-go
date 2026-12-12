@@ -2,30 +2,42 @@
 
 package surface
 
+// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
+type Point3 any
+
+// StringList. A name, or a list of names.
+type StringList any
+
+// BlendSide is a command input object. One end of a blend: a body and points on the edges of one chain of it (two picks on the same edge is that one edge, more chain up).
+type BlendSide struct {
+	Body  string   `json:"body"`
+	Edges []Point3 `json:"edges"`
+}
+
 // Blend is the input for "surface.blend".
 type Blend struct {
 	// A point each end leaves towards, when the faces at the picks do not say.
-	Align []any `json:"align,omitempty"`
+	Align []Point3 `json:"align,omitempty"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// One number per end (default 0): how full it leaves, -0.9 flattest to 3 fullest.
 	Bulge []any `json:"bulge,omitempty"`
 	// One word per end (default g1): how much of the surface at the picked edges the blend repeats.
 	Continuity []any `json:"continuity,omitempty"`
 	// The edge chain the blend starts from.
-	From map[string]any `json:"from"`
+	From BlendSide `json:"from"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// A point on each chain its stations start from.
-	Seam []any `json:"seam,omitempty"`
+	Seam []Point3 `json:"seam,omitempty"`
 	// Sew the blend onto its two bodies where the boundaries meet, replacing them.
-	Stitch bool `json:"stitch,omitempty"`
+	Stitch *bool `json:"stitch,omitempty"`
 	// The edge chain the blend ends on.
-	To map[string]any `json:"to"`
+	To BlendSide `json:"to"`
 }
 
 // GetID returns the command id "surface.blend".
@@ -38,48 +50,51 @@ func (Blend) GetLabel() string {
 	return "Blend Surface"
 }
 
-// BoundaryOperation is the value of "operation" for "surface.boundary".
-type BoundaryOperation string
+// IdOrName. A feature's id (a number) or its name.
+type IdOrName any
+
+// Operation is the value of "operation" for "surface.boundary".
+type Operation string
 
 const (
-	BoundaryOperationNew          BoundaryOperation = "new"
-	BoundaryOperationJoin         BoundaryOperation = "join"
-	BoundaryOperationCut          BoundaryOperation = "cut"
-	BoundaryOperationIntersect    BoundaryOperation = "intersect"
-	BoundaryOperationNewBody      BoundaryOperation = "new_body"
-	BoundaryOperationNewbody      BoundaryOperation = "newbody"
-	BoundaryOperationNewComponent BoundaryOperation = "new_component"
-	BoundaryOperationNewcomponent BoundaryOperation = "newcomponent"
-	BoundaryOperationUnion        BoundaryOperation = "union"
-	BoundaryOperationAdd          BoundaryOperation = "add"
-	BoundaryOperationSubtract     BoundaryOperation = "subtract"
-	BoundaryOperationDifference   BoundaryOperation = "difference"
-	BoundaryOperationIntersection BoundaryOperation = "intersection"
+	OperationNew          Operation = "new"
+	OperationJoin         Operation = "join"
+	OperationCut          Operation = "cut"
+	OperationIntersect    Operation = "intersect"
+	OperationNewBody      Operation = "new_body"
+	OperationNewbody      Operation = "newbody"
+	OperationNewComponent Operation = "new_component"
+	OperationNewcomponent Operation = "newcomponent"
+	OperationUnion        Operation = "union"
+	OperationAdd          Operation = "add"
+	OperationSubtract     Operation = "subtract"
+	OperationDifference   Operation = "difference"
+	OperationIntersection Operation = "intersection"
 )
 
 // Boundary is the input for "surface.boundary".
 type Boundary struct {
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames  any `json:"body_names,omitempty"`
-	Continuity any `json:"continuity,omitempty"`
+	BodyNames  StringList `json:"body_names,omitempty"`
+	Continuity any        `json:"continuity,omitempty"`
 	// With two curves: how full the middle is, without touching a boundary, -0.9 to 3 (default 0).
-	Crown any `json:"crown,omitempty"`
+	Crown *any `json:"crown,omitempty"`
 	// The loop: 2 to 4 sketch curve ids in loop order, each ending where the next begins and the last where the first does. Two: the patch spans between them, leaving each along the tangent across it. Three or four: the flat patch of the loop, three collapsing the side opposite the first curve to the corner there.
-	Curves any `json:"curves,omitempty"`
+	Curves *any `json:"curves,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// A network's: `new` (the default) or `join`, which sews the surface into the body of its first edge curve, a solid when it closes the gap.
-	Operation BoundaryOperation `json:"operation,omitempty"`
+	Operation Operation `json:"operation,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// Stations per boundary: a whole number from 8 to 512 (default 25).
-	Samples any `json:"samples,omitempty"`
+	Samples *any `json:"samples,omitempty"`
 	// The sketch the loop's curves, or a network's bare curve ids, are in (default: the one being edited).
-	Sketch any   `json:"sketch,omitempty"`
-	U      []any `json:"u,omitempty"`
-	V      []any `json:"v,omitempty"`
+	Sketch IdOrName `json:"sketch,omitempty"`
+	U      []any    `json:"u,omitempty"`
+	V      []any    `json:"v,omitempty"`
 }
 
 // GetID returns the command id "surface.boundary".
@@ -92,41 +107,55 @@ func (Boundary) GetLabel() string {
 	return "Boundary Surface"
 }
 
-// ChamferTrim is the value of "trim" for "surface.chamfer".
-type ChamferTrim string
+// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
+type AngleExpr any
+
+// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
+type LengthExpr any
+
+// FilletFace is a command input object. One of the two faces to round between: a surface body (of one face) or a solid body, and a point on the face. At most one of the two may be a solid.
+type FilletFace struct {
+	// The body, by name: a surface body of one face, or a solid body (the other of the two must then be a surface body). A solid is never changed: the blend rolls on its picked face and is sewn to the surface, not joined to the solid.
+	Body string `json:"body"`
+	// A point [x, y, z] in mm on the face; on a solid it picks which of its faces the blend rolls on. It also picks the side of the other surface or face that is kept: the side the rolling ball (or the bevel) stays on. Pick it farther from the seam than the round or bevel reaches: a point the round or bevel would cut away is refused.
+	Point Point3 `json:"point"`
+}
+
+// FilletTrimParam is the value of "trim" for "surface.chamfer".
+type FilletTrimParam string
 
 const (
-	ChamferTrimBoth  ChamferTrim = "both"
-	ChamferTrimFirst ChamferTrim = "first"
-	ChamferTrimNone  ChamferTrim = "none"
+	FilletTrimParamBoth  FilletTrimParam = "both"
+	FilletTrimParamFirst FilletTrimParam = "first"
+	FilletTrimParamNone  FilletTrimParam = "none"
 )
 
 // Chamfer is the input for "surface.chamfer".
 type Chamfer struct {
 	// One of the two faces (not necessarily the reference surface: see `flip`). Its body keeps the result with `trim` both or first.
-	A map[string]any `json:"a"`
+	A FilletFace `json:"a"`
 	// The angle the bevel makes with the reference surface; `distance` is along the reference surface and the reach along the other follows from the angle. Strictly between 0 and 180 degrees (checked when the bevel is built). Not with `distance2`.
-	Angle any `json:"angle,omitempty"`
+	Angle AngleExpr `json:"angle,omitempty"`
 	// The other of the two faces.
-	B map[string]any `json:"b"`
+	B FilletFace `json:"b"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// A length (> 0). Alone: how far back along each of the two surfaces the bevel reaches. With `distance2` or `angle`: how far back along the reference surface (the one facing most upward, +Z; most downward with `flip`).
-	Distance any `json:"distance"`
+	Distance LengthExpr `json:"distance"`
 	// A length (> 0): how far back along the other surface (not the reference surface) the bevel reaches. Not with `angle`.
-	Distance2 any `json:"distance2,omitempty"`
+	Distance2 LengthExpr `json:"distance2,omitempty"`
 	// Default false. True extends a surface that stops short of the other so that they meet; with false such surfaces are refused.
-	Extend bool `json:"extend,omitempty"`
+	Extend *bool `json:"extend,omitempty"`
 	// Default false: the reference surface (for `distance` with `distance2` or `angle`) is the face whose normal at the middle of the seam points most upward (+Z). True: the face pointing most downward (-Z). Where both lean alike, either way takes the same face. No effect on an equal bevel (`distance` alone). It does not change what `a`, `b` or `trim` first mean.
-	Flip bool `json:"flip,omitempty"`
+	Flip *bool `json:"flip,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// What is left of the two surfaces, as for `surface.fillet`. Default: both. `first` always means `a`, whichever surface is the reference. With a solid face, `both` and `first` alike cut back only the surface (the solid is never cut).
-	Trim ChamferTrim `json:"trim,omitempty"`
+	Trim FilletTrimParam `json:"trim,omitempty"`
 }
 
 // GetID returns the command id "surface.chamfer".
@@ -152,27 +181,27 @@ const (
 // Extend is the input for "surface.extend".
 type Extend struct {
 	// Law mode only: the strip's angle to the surface at the edge, strictly between -90 and 90 deg; 0 is tangent to the surface, positive turns toward the side the face's normal points to. Default: 0 deg.
-	Angle any `json:"angle,omitempty"`
+	Angle AngleExpr `json:"angle,omitempty"`
 	// The surface body, by name.
 	Body string `json:"body"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// How far the edges move.
-	Distance any `json:"distance,omitempty"`
+	Distance LengthExpr `json:"distance,omitempty"`
 	// Points on the boundary edges to push out: 1 to 10 000.
-	Edges []any `json:"edges"`
+	Edges []Point3 `json:"edges"`
 	// How the surface continues: natural, the surface itself continued; tangent, tangent to it across the edge (G1); curvature, keeping its curvature across the edge too (G2); law, a ruled strip built from the picked edges themselves (one chain; trimmed edges too) leaving them at `angle` to the surface. Default: natural.
 	Mode ExtendMode `json:"mode,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// True: the edges next to an extended edge are lengthened to meet it. False: the extension's sides run square to the edge. Default: true.
-	Neighbours bool `json:"neighbours,omitempty"`
+	Neighbours *bool `json:"neighbours,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// A result whose shells close stays a surface body, which Stitch makes a solid. Default: true. False makes a solid of it, as features saved before it keep.
-	StaysSurface bool `json:"stays_surface,omitempty"`
+	StaysSurface *bool `json:"stays_surface,omitempty"`
 	// Extend up to this instead of by `distance`: `bounds`, back to the surface's own bounds (natural mode only); a face, its surface extended; a whole body, where the surface first runs into any of its faces (natural or law mode: a law strip stops there); or a plane.
 	UpTo any `json:"up_to,omitempty"`
 }
@@ -187,6 +216,12 @@ func (Extend) GetLabel() string {
 	return "Extend"
 }
 
+// NameList. A name, or a list of names (at most 10000).
+type NameList any
+
+// Profiles. Which sketch profiles to use: "all" (the default, any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile.
+type Profiles any
+
 // ExtrudeConvention is the value of "convention" for "surface.extrude".
 type ExtrudeConvention string
 
@@ -195,67 +230,67 @@ const (
 	ExtrudeConventionLegacyPerSide ExtrudeConvention = "legacy_per_side"
 )
 
-// ExtrudeCorner is the value of "corner" for "surface.extrude".
-type ExtrudeCorner string
+// DraftCorner is the value of "corner" for "surface.extrude".
+type DraftCorner string
 
 const (
-	ExtrudeCornerPreserveCurvature ExtrudeCorner = "preserve_curvature"
-	ExtrudeCornerTangent           ExtrudeCorner = "tangent"
-	ExtrudeCornerRound             ExtrudeCorner = "round"
+	DraftCornerPreserveCurvature DraftCorner = "preserve_curvature"
+	DraftCornerTangent           DraftCorner = "tangent"
+	DraftCornerRound             DraftCorner = "round"
 )
 
-// ExtrudeDirection is the value of "direction" for "surface.extrude".
-type ExtrudeDirection string
+// Direction is the value of "direction" for "surface.extrude".
+type Direction string
 
 const (
-	ExtrudeDirectionPositive  ExtrudeDirection = "positive"
-	ExtrudeDirectionNegative  ExtrudeDirection = "negative"
-	ExtrudeDirectionSymmetric ExtrudeDirection = "symmetric"
-	ExtrudeDirectionOneSide   ExtrudeDirection = "one_side"
-	ExtrudeDirectionReverse   ExtrudeDirection = "reverse"
-	ExtrudeDirectionFlip      ExtrudeDirection = "flip"
+	DirectionPositive  Direction = "positive"
+	DirectionNegative  Direction = "negative"
+	DirectionSymmetric Direction = "symmetric"
+	DirectionOneSide   Direction = "one_side"
+	DirectionReverse   Direction = "reverse"
+	DirectionFlip      Direction = "flip"
 )
 
 // Extrude is the input for "surface.extrude".
 type Extrude struct {
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// How a symmetric distance is read. Default: total_distance.
 	Convention ExtrudeConvention `json:"convention,omitempty"`
 	// How the taper closes a sharp corner of the profile.
-	Corner ExtrudeCorner `json:"corner,omitempty"`
+	Corner DraftCorner `json:"corner,omitempty"`
 	// The curves to extrude, by id: open or closed chains of curves meeting end to end.
-	Curves any `json:"curves,omitempty"`
+	Curves NameList `json:"curves,omitempty"`
 	// Which way to extrude. Default: positive.
-	Direction ExtrudeDirection `json:"direction,omitempty"`
+	Direction Direction `json:"direction,omitempty"`
 	// How far: the length one way; with `direction: symmetric`, the total (per side with `convention: legacy_per_side`); with `distance2`, the first side's length. Required unless `to` or `to_next` is given.
-	Distance any `json:"distance,omitempty"`
+	Distance LengthExpr `json:"distance,omitempty"`
 	// Two Sides: a second distance on the side `direction` leaves free. With `direction: negative` the first side goes against the normal and `distance2` along it.
-	Distance2 any `json:"distance2,omitempty"`
+	Distance2 LengthExpr `json:"distance2,omitempty"`
 	// Each index or point pick is exactly the region it names. Without it, a pick on a drawn profile that reference geometry (a face's projected outline) cuts into regions takes the whole drawn profile.
-	ExactRegions bool `json:"exact_regions,omitempty"`
+	ExactRegions *bool `json:"exact_regions,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// The profiles whose boundaries to extrude, as `solid.extrude` picks them. Default: every profile when no `curves` are given; none when they are.
-	Profiles any `json:"profiles,omitempty"`
+	Profiles Profiles `json:"profiles,omitempty"`
 	// The sketch, by id or name. Default: the active sketch, else the last one.
-	Sketch any `json:"sketch,omitempty"`
+	Sketch IdOrName `json:"sketch,omitempty"`
 	// Start this far from the sketch plane, along its normal.
-	StartOffset any `json:"start_offset,omitempty"`
+	StartOffset LengthExpr `json:"start_offset,omitempty"`
 	// Draft angle of the walls, the profile being the section at the start (positive: outward, so the far end is larger; negative: inward). Closed profiles and closed loops of curves only; a profile's holes lean the other way, as on `solid.extrude`'s solid, whose side walls these are. One side only, and not with `to` or `to_next`.
-	Taper any `json:"taper,omitempty"`
+	Taper AngleExpr `json:"taper,omitempty"`
 	// End at this face, vertex or point (To Object). A curved or slanted face trims the walls where they meet its surface.
-	To any `json:"to,omitempty"`
+	To Point3 `json:"to,omitempty"`
 	// To Next: each wall runs on, one way as `direction` says, until it first meets a solid or surface body (its faces as they are). Takes no `distance`, `distance2`, `to` or `to_offset`.
-	ToNext bool `json:"to_next,omitempty"`
+	ToNext *bool `json:"to_next,omitempty"`
 	// How far past `to` to go: to a point or a flat face square to the extrusion only.
-	ToOffset any `json:"to_offset,omitempty"`
+	ToOffset LengthExpr `json:"to_offset,omitempty"`
 	// Default true: each run of spans of one spline or ellipse is one wall, as solid.extrude's walls are. False: a wall per span, as surface extrudes saved before it keep.
-	WholeCurves bool `json:"whole_curves,omitempty"`
+	WholeCurves *bool `json:"whole_curves,omitempty"`
 }
 
 // GetID returns the command id "surface.extrude".
@@ -273,23 +308,23 @@ type Fair struct {
 	// The surface body, by name.
 	Body string `json:"body"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// Points on the faces to fair. Default: every face.
-	Faces []any `json:"faces,omitempty"`
+	Faces []Point3 `json:"faces,omitempty"`
 	// How many fairing steps: 1 to 1000. Default: 1.
-	Iterations any `json:"iterations,omitempty"`
+	Iterations *any `json:"iterations,omitempty"`
 	// True: hold each face's boundary row of control points and the row next to it, so the face keeps meeting its neighbours in position and tangent. Default: true.
-	KeepEdges bool `json:"keep_edges,omitempty"`
+	KeepEdges *bool `json:"keep_edges,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// How much of the full fairing step each iteration takes: above 0, at most 1. Default: 1.
-	Strength any `json:"strength,omitempty"`
+	Strength *any `json:"strength,omitempty"`
 	// How far a control point may move. Default: a thousandth of the body's size.
-	Tolerance any `json:"tolerance,omitempty"`
+	Tolerance LengthExpr `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "surface.fair".
@@ -302,35 +337,26 @@ func (Fair) GetLabel() string {
 	return "Fair Surface"
 }
 
-// FilletTrim is the value of "trim" for "surface.fillet".
-type FilletTrim string
-
-const (
-	FilletTrimBoth  FilletTrim = "both"
-	FilletTrimFirst FilletTrim = "first"
-	FilletTrimNone  FilletTrim = "none"
-)
-
 // Fillet is the input for "surface.fillet".
 type Fillet struct {
 	// One of the two faces. Its body keeps the result with `trim` both or first (when it is a surface; with a solid here, the surface `b` keeps it).
-	A map[string]any `json:"a"`
+	A FilletFace `json:"a"`
 	// The other of the two faces.
-	B map[string]any `json:"b"`
+	B FilletFace `json:"b"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// Default false. True extends a surface that stops short of the other so that they meet; with false such surfaces are refused.
-	Extend bool `json:"extend,omitempty"`
+	Extend *bool `json:"extend,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// The radius of the rolling ball, a length (> 0).
-	Radius any `json:"radius"`
+	Radius LengthExpr `json:"radius"`
 	// What is left of the two surfaces. `both` (the default): each is cut back to the round and sewn to it, one body under `a`'s name (`b`'s body is gone). `first`: only `a` is cut back and sewn to the round; `b` is left as it was. `none`: neither changes, and the round alone is a new surface body. With a solid face, `both` and `first` alike cut back only the surface and sew it to the round, under the surface's name (the solid is never cut).
-	Trim FilletTrim `json:"trim,omitempty"`
+	Trim FilletTrimParam `json:"trim,omitempty"`
 }
 
 // GetID returns the command id "surface.fillet".
@@ -343,20 +369,31 @@ func (Fillet) GetLabel() string {
 	return "Surface Fillet"
 }
 
-// LoftRailFit is the value of "rail_fit" for "surface.loft".
-type LoftRailFit string
+// LoftRails. Guide rails (the command checks how many a loft takes), each {"sketch": the sketch its curves are in, "curves": its curve ids in order, 1 to 1000 (one id may be given as text)}. A piece of the rail drawn in another sketch is given as {"sketch": <sketch>, "curve": <id>}; the pieces must meet end to end. Sketch sections only, both ends g0.
+type LoftRails []any
+
+// LoftLeave is a command input object.
+type LoftLeave struct {
+	// Degrees the direction the loft leaves the section in turns, positive outwards. Default 0.
+	Angle any `json:"angle,omitempty"`
+	// How strongly the loft holds that direction against the loft without it, above 0 and below 3. Default 1.
+	Strength any `json:"strength,omitempty"`
+}
+
+// RailFit is the value of "rail_fit" for "surface.loft".
+type RailFit string
 
 const (
-	LoftRailFitScale   LoftRailFit = "scale"
-	LoftRailFitStretch LoftRailFit = "stretch"
+	RailFitScale   RailFit = "scale"
+	RailFitStretch RailFit = "stretch"
 )
 
 // Loft is the input for "surface.loft".
 type Loft struct {
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// Points the walls join (at most 64): each connector one point on every section, in the sections' order. The vertices between two connectors pair as the loft pairs them without connectors. Planar sketch sections, both ends g0.
 	Connectors []any `json:"connectors,omitempty"`
 	// How much of the surface at the first and at the last section the loft repeats: g0 (the default), g1 the tangent plane, g2 also the curvature, g3 also how that curvature changes.
@@ -364,22 +401,22 @@ type Loft struct {
 	// How full each end leaves, -0.9 flattest to 3 fullest. Default: 0 at both.
 	Crown []any `json:"crown,omitempty"`
 	// Through planar sketch sections, the walls face out of the region closed sections bound, as `solid.loft`'s faces do, and along an open section's direction crossed with its sketch normal, as `surface.extrude`'s. Default: true. False keeps each wall along its skinned surface's normal, as surface lofts saved before it build.
-	Faced bool `json:"faced,omitempty"`
+	Faced *bool `json:"faced,omitempty"`
 	// How the loft leaves its first section and arrives at its last: two entries, each null (as without it) or {angle, strength}. Planar sketch sections, both ends g0, no rails.
-	Leave []any `json:"leave,omitempty"`
+	Leave []LoftLeave `json:"leave,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// How the rails reshape the sections. Default: scale. Used only with `rails`. A side whose edge lies in one plane in every section (within 1e-9 of the loft's size) stays in that plane when one of one or two rails lies in it: the sections are sized along and across the plane instead of turned. With one rail `rail_fit` still decides both ways (scale: the rail's size both ways; stretch: each way its share of the stretch toward the rail); with two rails each way is sized by the rails and `rail_fit` only decides a way they do not set. Where that sizing cannot keep every such plane and follow the rails, the sections turn as without the plane: a rail crossing a kept plane, two rails almost level (under 1/1000 of their distance) along a way they move apart, or two kept planes almost parallel (within 1e-6 rad) that the rails size differently across and along (stretch).
-	RailFit LoftRailFit `json:"rail_fit,omitempty"`
-	Rails   []any       `json:"rails,omitempty"`
+	RailFit RailFit   `json:"rail_fit,omitempty"`
+	Rails   LoftRails `json:"rails,omitempty"`
 	// Ends above g0 through planar sketch sections leave towards the next section's centre, sampled, as surface lofts saved before #20545 build them. Default: false, each such end square to its section's plane, meeting the straight extrusion of the section with the continuity asked, exactly, as `solid.loft`'s.
-	SampledEnds bool `json:"sampled_ends,omitempty"`
+	SampledEnds *bool `json:"sampled_ends,omitempty"`
 	// The sections in order, 2 to 50, all open or all closed. Each is one chain: {"sketch", "curves"?, "profiles"?} (a profile without holes, or curves meeting end to end) or {"body", "edges"} (points on a chain of a body's edges; the face the chain bounds is the surface that end repeats).
 	Sections []any `json:"sections"`
 	// A result whose shells close stays a surface body, which Stitch makes a solid. Default: true. False makes a solid of it, as features saved before it keep.
-	StaysSurface bool `json:"stays_surface,omitempty"`
+	StaysSurface *bool `json:"stays_surface,omitempty"`
 }
 
 // GetID returns the command id "surface.loft".
@@ -392,14 +429,21 @@ func (Loft) GetLabel() string {
 	return "Surface Loft"
 }
 
+// LoftHandlesAt is a command input object. A point of one section: the reply then proposes a new connector through it, where the loft's skin pairs that point.
+type LoftHandlesAt struct {
+	Curve    string `json:"curve"`
+	Fraction any    `json:"fraction"`
+	Section  *int   `json:"section"`
+}
+
 // LoftHandles is the input for "surface.loft.handles".
 type LoftHandles struct {
 	// A point of one section: the reply then proposes a new connector through it, where the loft's skin pairs that point.
-	At map[string]any `json:"at,omitempty"`
+	At *LoftHandlesAt `json:"at,omitempty"`
 	// An existing loft of the query's kind, by name (instead of `params`).
-	Feature string `json:"feature,omitempty"`
+	Feature *string `json:"feature,omitempty"`
 	// The loft command's own parameters, as its window's preview has them (instead of `feature`).
-	Params map[string]any `json:"params,omitempty"`
+	Params *map[string]any `json:"params,omitempty"`
 }
 
 // GetID returns the command id "surface.loft.handles".
@@ -417,15 +461,15 @@ type Match struct {
 	// The surface body whose face is rebuilt, by name.
 	Body string `json:"body"`
 	// Points on one edge chain of the target: the rebuilt boundary takes its place.
-	Edges []any `json:"edges"`
+	Edges []Point3 `json:"edges"`
 	// Points on the face to rebuild, at most 64 (default: the body's first face).
-	Faces []any `json:"faces,omitempty"`
+	Faces []Point3 `json:"faces,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// How closely the seam follows the target: `g1` (tangent), `g2` (curvature, the default) or `g3`, in any case.
 	Order string `json:"order,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A match changes only `body`, whatever this lists.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// The body the seam must meet, by name.
 	Target string `json:"target"`
 }
@@ -445,33 +489,33 @@ type Midsurface struct {
 	// The solid, by name.
 	Body string `json:"body"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// Carry holes through both faces into the sheets. Default: true. A round wall's holes cannot be filled yet: false with a built round pair that has holes refuses the build, whatever their size; keep the holes, or leave that pair out (`exclude`).
-	CarryHoles bool `json:"carry_holes,omitempty"`
+	CarryHoles *bool `json:"carry_holes,omitempty"`
 	// Points on faces whose pairs are not built, 10,000 at most. Default: none.
-	Exclude []any `json:"exclude,omitempty"`
+	Exclude []Point3 `json:"exclude,omitempty"`
 	// Also build the pairs that need a decision (chunky, partial, competing, blocked). A round wall whose two faces do not cover the same part of the wall (partial, or an opening in one face only) is not built even then: the reply's `warning` names its faces. Default: false. Ignored with `pairs`.
-	IncludeReviewPairs bool `json:"include_review_pairs,omitempty"`
+	IncludeReviewPairs *bool `json:"include_review_pairs,omitempty"`
 	// Keep the solid. Default: true.
-	KeepOriginal bool `json:"keep_original,omitempty"`
+	KeepOriginal *bool `json:"keep_original,omitempty"`
 	// The thickest wall to pair across. A wall is taken when its thickness (a drafted wall's thickest section, two faces tilted apart) is no more than this plus the analysis's tolerance (about a millionth of the body's size), so a wall reported a hair over it can still be taken. Default: the analysis's suggestion (the thickest confident wall thickness found, half as much again, below the next one).
-	MaxThickness any `json:"max_thickness,omitempty"`
+	MaxThickness LengthExpr `json:"max_thickness,omitempty"`
 	// Walls whose span is less than this many times their thickness (a drafted wall's thickest) need a decision (chunky, not shell-like). Default: 5. With `pairs`, it only decides which of the pairs not chosen the `warning` says need a decision.
-	MinAspect any `json:"min_aspect,omitempty"`
+	MinAspect *any `json:"min_aspect,omitempty"`
 	// The thinnest wall to pair across. A wall is taken when its thickness (a drafted wall's thinnest section) is no less than this less the analysis's tolerance. Default: 0.
-	MinThickness any `json:"min_thickness,omitempty"`
+	MinThickness LengthExpr `json:"min_thickness,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The pairs to build, each two points `[[x,y,z], [x,y,z]]`, one on each face (as `surface.midsurface_analyze` lists them), 1 to 10,000 of them. Default: the confident pairs.
 	Pairs []any `json:"pairs,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// Sew the sheets where they meet into one body (edges where three sheets meet stay open): a solid where the sewn sheets close up, as a sealed hollow box's six walls do, otherwise a surface body. False: a surface body per sheet, and one per piece of a sheet that a joint cut in pieces across a carried hole. Default: true.
-	Stitch bool `json:"stitch,omitempty"`
+	Stitch *bool `json:"stitch,omitempty"`
 	// Fill holes no wider than this. Default: 0 (keep all). Any size above 0 with a built round pair that has holes refuses the build, even when every hole is wider: keep all holes, or leave that pair out (`exclude`).
-	SuppressHolesBelow any `json:"suppress_holes_below,omitempty"`
+	SuppressHolesBelow LengthExpr `json:"suppress_holes_below,omitempty"`
 }
 
 // GetID returns the command id "surface.midsurface".
@@ -489,11 +533,11 @@ type MidsurfaceAnalyze struct {
 	// The solid, by name.
 	Body string `json:"body"`
 	// The thickest wall to pair across. A wall is taken when its thickness (a drafted wall's thickest section, two faces tilted apart) is no more than this plus the analysis's tolerance (about a millionth of the body's size), so a wall reported a hair over it can still be taken. Default: the suggestion from a first look at the body.
-	MaxThickness any `json:"max_thickness,omitempty"`
+	MaxThickness LengthExpr `json:"max_thickness,omitempty"`
 	// Walls whose span is less than this many times their thickness (a drafted wall's thickest) need a decision. Default: 5.
-	MinAspect any `json:"min_aspect,omitempty"`
+	MinAspect *any `json:"min_aspect,omitempty"`
 	// The thinnest wall to pair across. A wall is taken when its thickness (a drafted wall's thinnest section) is no less than this less the analysis's tolerance. Default: 0.
-	MinThickness any `json:"min_thickness,omitempty"`
+	MinThickness LengthExpr `json:"min_thickness,omitempty"`
 }
 
 // GetID returns the command id "surface.midsurface_analyze".
@@ -506,44 +550,50 @@ func (MidsurfaceAnalyze) GetLabel() string {
 	return "Midsurface Analysis"
 }
 
+// Direction3. A direction: [x, y, z] or {"x", "y", "z"}. Only which way it points counts, so it has no unit.
+type Direction3 any
+
+// NumberExpr. A number with no unit, or an expression such as "k / 2".
+type NumberExpr any
+
 // Morph is the input for "surface.morph".
 type Morph struct {
 	// The body carrying the base reference surface, by name.
 	Base string `json:"base"`
 	// Optional point picking a specific face of `base` (default: its first face).
-	BaseFace any `json:"base_face,omitempty"`
+	BaseFace Point3 `json:"base_face,omitempty"`
 	// The solid or sheet body to morph, by name.
 	Body string `json:"body"`
 	// Output body name when `keep_original` is true.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// The body carrying the target (control) reference surface, by name.
 	Control string `json:"control"`
 	// Optional point picking a specific face of `control` (default: its first face).
-	ControlFace any `json:"control_face,omitempty"`
+	ControlFace Point3 `json:"control_face,omitempty"`
 	// Direction vector `[dx, dy, dz]` when `projection` is `"direction"`.
-	Direction any `json:"direction,omitempty"`
+	Direction Direction3 `json:"direction,omitempty"`
 	// Optional points on specific faces of `body` to morph. Omit or leave empty to morph the whole body.
-	Faces []any `json:"faces,omitempty"`
+	Faces []Point3 `json:"faces,omitempty"`
 	// Reverse the normalized U parameter between base and target surfaces.
-	FlipU bool `json:"flip_u,omitempty"`
+	FlipU *bool `json:"flip_u,omitempty"`
 	// Reverse the normalized V parameter between base and target surfaces.
-	FlipV bool `json:"flip_v,omitempty"`
+	FlipV *bool `json:"flip_v,omitempty"`
 	// Keep the original body and create a new morphed body instead of replacing in place.
-	KeepOriginal bool `json:"keep_original,omitempty"`
+	KeepOriginal *bool `json:"keep_original,omitempty"`
 	// Offset mapping mode: `"normal_to_normal"` (default) or `"translate"`.
-	MapMode string `json:"map_mode,omitempty"`
+	MapMode *string `json:"map_mode,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// Bodies taking part, recorded on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// Projection onto the base surface: `"normal"` (default, closest point) or `"direction"`.
-	Projection string `json:"projection,omitempty"`
+	Projection *string `json:"projection,omitempty"`
 	// Deformation scale factor (default `1`; `0` is identity, `> 1` over-crowns).
-	Scale any `json:"scale,omitempty"`
+	Scale NumberExpr `json:"scale,omitempty"`
 	// Swap normalized (U, V) between base and target surfaces.
-	SwapUv bool `json:"swap_uv,omitempty"`
+	SwapUv *bool `json:"swap_uv,omitempty"`
 	// Surface/curve refitting tolerance (length, default `0.01 mm`).
-	Tolerance any `json:"tolerance,omitempty"`
+	Tolerance LengthExpr `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "surface.morph".
@@ -559,25 +609,25 @@ func (Morph) GetLabel() string {
 // Offset is the input for "surface.offset".
 type Offset struct {
 	// The body the faces are on, by name. Default: the body at the points.
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// True: each point picks its face's whole chain of smoothly joined faces. Default: false.
-	Chain bool `json:"chain,omitempty"`
+	Chain *bool `json:"chain,omitempty"`
 	// How far, along the faces' normals; negative: against them; 0 copies the faces.
-	Distance any `json:"distance"`
+	Distance LengthExpr `json:"distance"`
 	// Points on the faces to offset: 1 to 10 000.
-	Faces []any `json:"faces"`
+	Faces []Point3 `json:"faces"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// A result whose shells close stays a surface body, which Stitch makes a solid. Default: true. False makes a solid of it, as features saved before it keep.
-	StaysSurface bool `json:"stays_surface,omitempty"`
+	StaysSurface *bool `json:"stays_surface,omitempty"`
 	// How far a fitted face may stray from the true offset. Default: 0.01 mm.
-	Tolerance any `json:"tolerance,omitempty"`
+	Tolerance LengthExpr `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "surface.offset".
@@ -590,18 +640,21 @@ func (Offset) GetLabel() string {
 	return "Offset Surface"
 }
 
+// OffsetCurveFrom. What to offset: {edge: [x, y, z], body?} (the edge of the face nearest that point [x, y, z] in mm; refused when no edge of the face is near it) or {sketch: id or name, curve: id} (a curve or 3D curve of another sketch, earlier in the timeline than the active sketch, lying on the face).
+type OffsetCurveFrom any
+
 // OffsetCurve is the input for "surface.offset_curve".
 type OffsetCurve struct {
 	// The face's body, by name. Default: the body nearest the `face` point. A name no body has is read as left out, and so is anything that is not text.
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// How far along the face, in mm (more than 0).
 	Distance any `json:"distance"`
 	// A point [x, y, z] in mm on the face: it picks the face (the body's face nearest it). From a sketch curve it also picks the side: the offset goes toward the side of the curve that the point is on, and a point on the curve itself is refused. From an edge the point does not pick the side: the offset always goes into the face.
-	Face any `json:"face"`
+	Face Point3 `json:"face"`
 	// What to offset.
-	From any `json:"from"`
+	From OffsetCurveFrom `json:"from"`
 	// How far (mm, more than 0) the fitted cubic B-spline may be from the true offset, measured between the points it is made through. Default: 0.01. A straight offset comes out exactly straight; a circular one is a spline within the tolerance.
-	Tolerance any `json:"tolerance,omitempty"`
+	Tolerance *any `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "surface.offset_curve".
@@ -617,11 +670,11 @@ func (OffsetCurve) GetLabel() string {
 // Patch is the input for "surface.patch".
 type Patch struct {
 	// The body whose edges `edges` picks. Default: the only body, else the last one.
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// How the patch meets the faces beside the loop (a patch on a loop of edges only): one word for every edge — g0 (the default), g1 their tangent planes, g2 also their curvature, g3 also its rate of change, g4 the change of that rate —, a list of {"edge": a point on it, "g": the word} for those edges (the rest g0), or {"all": the word, "edges": that list}.
 	Continuity any `json:"continuity,omitempty"`
 	// How much fuller a fitted patch's middle is made, -0.9 flattest to 3 fullest (a patch on a loop of edges only). The bump vanishes on the loop. Default: 0.
@@ -629,17 +682,17 @@ type Patch struct {
 	// Points on a closed loop of a body's edges: one face on them, planar when the loop is, else a smooth B-spline surface. Up to 10 000. With `edges`, `sketch`, `profiles` and `profiles_3d` do nothing.
 	Edges []any `json:"edges,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// Points the patch passes through: at most 64 (a patch on a loop of edges only).
-	Points []any `json:"points,omitempty"`
+	Points []Point3 `json:"points,omitempty"`
 	// Which of the sketch's planar regions to patch. Default: all of them — unless `profiles_3d` is given without `profiles`, which leaves the sketch's own-plane profiles untouched.
-	Profiles any `json:"profiles,omitempty"`
+	Profiles Profiles `json:"profiles,omitempty"`
 	// Indices of the sketch's planar 3D-sketch loops to patch, each in its own plane, as `sketch.inspect` lists them under `profiles_3d`: 1 to 128. Without `profiles`, the sketch's own-plane profiles stay untouched.
 	Profiles3D []any `json:"profiles_3d,omitempty"`
 	// The sketch to patch, by id or name. Default: the active sketch, else the last sketch. Ignored when `edges` is given.
-	Sketch any `json:"sketch,omitempty"`
+	Sketch IdOrName `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "surface.patch".
@@ -657,15 +710,15 @@ type ReverseNormal struct {
 	// The surface body, by name.
 	Body string `json:"body"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// Points on the faces to turn over. Default: every face.
-	Faces []any `json:"faces,omitempty"`
+	Faces []Point3 `json:"faces,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "surface.reverse_normal".
@@ -678,6 +731,9 @@ func (ReverseNormal) GetLabel() string {
 	return "Reverse Normal"
 }
 
+// RevolveAxis. The axis to turn about: a sketch line's id or name (a line of the profile's sketch wins over a construction axis of the same name); {"sketch"?: an id or name, "curve": an id} — a line of that sketch, which the revolve follows when that sketch is edited; x or y, the sketch's own axes; X, Y or Z, the world axes (any other case is a name); a construction axis's name, which the revolve follows when it is edited; {"type": "world", "axis": X, Y or Z}, as timeline.inspect gives one back; {"origin"?: [x, y, z] (numbers or length expressions; default: the world origin), "dir": [x, y, z]}, which the revolve follows when parameters change; or an edge or face of a body ({"edge": [x, y, z]} or {"face": [x, y, z]}, a point on a straight or circular edge, or on a cylinder, cone or torus face, or as saved: {"type": "edge" or "face", "at", "name"?}), about whose axis it turns, followed as the model changes.
+type RevolveAxis any
+
 // RevolveDirection is the value of "direction" for "surface.revolve".
 type RevolveDirection string
 
@@ -688,37 +744,37 @@ const (
 // Revolve is the input for "surface.revolve".
 type Revolve struct {
 	// How far to turn. Default: 360 deg.
-	Angle any `json:"angle,omitempty"`
+	Angle AngleExpr `json:"angle,omitempty"`
 	// Two Sides: how far to turn the other way.
-	Angle2 any `json:"angle2,omitempty"`
+	Angle2 AngleExpr `json:"angle2,omitempty"`
 	// The axis to turn about.
-	Axis any `json:"axis"`
+	Axis RevolveAxis `json:"axis"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// The curves to revolve, by id: open or closed chains of curves meeting end to end.
-	Curves any `json:"curves,omitempty"`
+	Curves NameList `json:"curves,omitempty"`
 	// `symmetric` is the same as `symmetric: true`.
 	Direction RevolveDirection `json:"direction,omitempty"`
 	// Each index or point pick is exactly the region it names. Without it, a pick on a drawn profile that reference geometry (a face's projected outline) cuts into regions takes the whole drawn profile.
-	ExactRegions bool `json:"exact_regions,omitempty"`
+	ExactRegions *bool `json:"exact_regions,omitempty"`
 	// Each face faces the side Surface Extrude's would: the curve's direction crossed with the sketch normal, so out of a profile. Default: true. False builds each face along its surface's own normal, as surface revolves saved before it keep.
-	Faced bool `json:"faced,omitempty"`
+	Faced *bool `json:"faced,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// The profiles whose boundaries to revolve, as `solid.extrude` picks them. Default: every profile when no `curves` are given; none when they are.
-	Profiles any `json:"profiles,omitempty"`
+	Profiles Profiles `json:"profiles,omitempty"`
 	// The sketch, by id or name. Default: the active sketch, else the last one. A bare curve id in `axis` is a line of this sketch.
-	Sketch any `json:"sketch,omitempty"`
+	Sketch IdOrName `json:"sketch,omitempty"`
 	// A full turn that closes the walls stays a closed surface body, which Stitch makes a solid. Default: true. False makes a solid of it, as surface revolves saved before it keep.
-	StaysSurface bool `json:"stays_surface,omitempty"`
+	StaysSurface *bool `json:"stays_surface,omitempty"`
 	// Split `angle` evenly either side of the sketch. Default: false.
-	Symmetric bool `json:"symmetric,omitempty"`
+	Symmetric *bool `json:"symmetric,omitempty"`
 	// Default true: each run of spans of one spline or ellipse is one wall, as surface.extrude's are. False: a wall per span, as surface revolves saved before it keep.
-	WholeCurves bool `json:"whole_curves,omitempty"`
+	WholeCurves *bool `json:"whole_curves,omitempty"`
 }
 
 // GetID returns the command id "surface.revolve".
@@ -731,51 +787,57 @@ func (Revolve) GetLabel() string {
 	return "Surface Revolve"
 }
 
-// RuledCorners is the value of "corners" for "surface.ruled".
-type RuledCorners string
+// RuledEdges. Points in mm on a chain of the body's edges, open or closed: 1 to 10,000.
+type RuledEdges []any
+
+// RuledFar. A free strip's far-curve handles, per chain edge in order: null for the default curve, or the interior control points in mm, as the default curve's handles list them.
+type RuledFar []any
+
+// RuledCornersParam is the value of "corners" for "surface.ruled".
+type RuledCornersParam string
 
 const (
-	RuledCornersMitre RuledCorners = "mitre"
-	RuledCornersMiter RuledCorners = "miter"
-	RuledCornersRound RuledCorners = "round"
+	RuledCornersParamMitre RuledCornersParam = "mitre"
+	RuledCornersParamMiter RuledCornersParam = "miter"
+	RuledCornersParamRound RuledCornersParam = "round"
 )
 
-// RuledMode is the value of "mode" for "surface.ruled".
-type RuledMode string
+// RuledModeParam is the value of "mode" for "surface.ruled".
+type RuledModeParam string
 
 const (
-	RuledModeNormal    RuledMode = "normal"
-	RuledModeTangent   RuledMode = "tangent"
-	RuledModeAngle     RuledMode = "angle"
-	RuledModeDirection RuledMode = "direction"
+	RuledModeParamNormal    RuledModeParam = "normal"
+	RuledModeParamTangent   RuledModeParam = "tangent"
+	RuledModeParamAngle     RuledModeParam = "angle"
+	RuledModeParamDirection RuledModeParam = "direction"
 )
 
 // Ruled is the input for "surface.ruled".
 type Ruled struct {
 	// Angle mode: the rulings' angle from `direction`, else from the face's normal, turned away from the face (90 deg from the normal is tangent). Required in angle mode; read in no other.
-	Angle any `json:"angle,omitempty"`
+	Angle AngleExpr `json:"angle,omitempty"`
 	// The body whose edges the strip starts from, by name.
 	Body string `json:"body"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any          `json:"body_names,omitempty"`
-	Corners   RuledCorners `json:"corners,omitempty"`
-	Direction any          `json:"direction,omitempty"`
+	BodyNames StringList        `json:"body_names,omitempty"`
+	Corners   RuledCornersParam `json:"corners,omitempty"`
+	Direction Direction3        `json:"direction,omitempty"`
 	// How far the strip reaches from the edges.
-	Distance any   `json:"distance"`
-	Edges    []any `json:"edges"`
-	Face     any   `json:"face,omitempty"`
-	Far      []any `json:"far,omitempty"`
+	Distance LengthExpr `json:"distance"`
+	Edges    RuledEdges `json:"edges"`
+	Face     Point3     `json:"face,omitempty"`
+	Far      RuledFar   `json:"far,omitempty"`
 	// Make the strip on the other side. Default: false.
-	Flip bool      `json:"flip,omitempty"`
-	Mode RuledMode `json:"mode,omitempty"`
+	Flip *bool          `json:"flip,omitempty"`
+	Mode RuledModeParam `json:"mode,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// A result whose shells close stays a surface body, which Stitch makes a solid. Default: true. False makes a solid of it, as features saved before it keep.
-	StaysSurface bool `json:"stays_surface,omitempty"`
+	StaysSurface *bool `json:"stays_surface,omitempty"`
 }
 
 // GetID returns the command id "surface.ruled".
@@ -795,15 +857,15 @@ type Stitch struct {
 	// The surface bodies, by name: one, or a list of 1 to 10 000.
 	Bodies any `json:"bodies"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// How far apart two edges may be and still be sewn together. Default: 0, edges that meet.
-	Tolerance any `json:"tolerance,omitempty"`
+	Tolerance LengthExpr `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "surface.stitch".
@@ -816,54 +878,58 @@ func (Stitch) GetLabel() string {
 	return "Stitch"
 }
 
-// SweepRailFit is the value of "rail_fit" for "surface.sweep".
-type SweepRailFit string
+// SweepOrientation. How the profile turns as it follows the path: perpendicular (the default), square to the path and turning with it; parallel, as drawn, moving without turning (the path must keep crossing the profile's plane); or a direction, [x, y, z], {"x", "y", "z"} or {"direction": [x, y, z]}, not zero: square to the path, its turn about the path fixed so that the direction's projection onto the profile stays where it was at the start. Matching ignores case.
+type SweepOrientation any
 
-const (
-	SweepRailFitScale   SweepRailFit = "scale"
-	SweepRailFitStretch SweepRailFit = "stretch"
-)
+// PathEdgePoints. The points on the body's edges that are the path, one on each edge of the chain: 1 to 1000.
+type PathEdgePoints []any
+
+// SketchRef. A sketch's feature id (a number) or its name.
+type SketchRef any
+
+// SweepRails. One or two guide rails, each {"sketch"?: the sketch its curves are in (default: the path's sketch), "curves": its curve ids in order, 1 to 1000 (one id may be given as text)}. A piece of the rail drawn in another sketch is given as {"sketch": <sketch>, "curve": <id>}; the pieces must meet end to end.
+type SweepRails []any
 
 // Sweep is the input for "surface.sweep".
 type Sweep struct {
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// Curve ids to sweep, at most 1000: open or closed chains of curves meeting end to end.
-	Curves any `json:"curves,omitempty"`
+	Curves StringList `json:"curves,omitempty"`
 	// Each index or point pick is exactly the region it names. Without it, a pick on a drawn profile that reference geometry (a face's projected outline) cuts into regions takes the whole drawn profile. The dialogs send `true`: they highlight the regions they pick.
-	ExactRegions bool `json:"exact_regions,omitempty"`
+	ExactRegions *bool `json:"exact_regions,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// How the profile turns as it follows the path. Default: perpendicular.
-	Orientation any `json:"orientation,omitempty"`
+	Orientation SweepOrientation `json:"orientation,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// The path's curve ids, in order along the path: 1 to 1000. Not needed when the path is a body's edges.
-	Path any `json:"path,omitempty"`
+	Path StringList `json:"path,omitempty"`
 	// The name of the body whose edges are the path, instead of a sketch's curves.
 	PathBody string `json:"path_body,omitempty"`
 	// The points on that body's edges that are the path, 1 to 1000.
-	PathEdges []any `json:"path_edges,omitempty"`
+	PathEdges PathEdgePoints `json:"path_edges,omitempty"`
 	// The sketch holding the path, by id or name. Not needed when the path is a body's edges.
-	PathSketch any `json:"path_sketch,omitempty"`
+	PathSketch SketchRef `json:"path_sketch,omitempty"`
 	// Which of the sketch's profiles to sweep the boundaries of. Default: all of them when no `curves` are given, else none.
-	Profiles any `json:"profiles,omitempty"`
+	Profiles Profiles `json:"profiles,omitempty"`
 	// How the rails reshape the profile. Default: scale. Used only with `rails`.
-	RailFit SweepRailFit `json:"rail_fit,omitempty"`
+	RailFit RailFit `json:"rail_fit,omitempty"`
 	// Guide rails, each meeting every plane square to the path once along it, followed from the end nearest the path's start. One rail turns the profile so that its point where the rail starts stays on the rail, and scales it with the rail's distance from the path; two rails carry it between them, its points where they start staying on both. The path must have no sharp corners.
-	Rails []any `json:"rails,omitempty"`
+	Rails SweepRails `json:"rails,omitempty"`
 	// The profile's scale at the end of the path, changing linearly along it from 1 at the start: 0.01 to 100. Default: 1.
-	Scale any `json:"scale,omitempty"`
+	Scale NumberExpr `json:"scale,omitempty"`
 	// The sketch holding the curves or profiles, by id or name. Default: the active sketch, else the last one.
-	Sketch any `json:"sketch,omitempty"`
+	Sketch IdOrName `json:"sketch,omitempty"`
 	// A result whose shells close stays a surface body, which Stitch makes a solid. Default: true. False makes a solid of it, as features saved before it keep.
-	StaysSurface bool `json:"stays_surface,omitempty"`
+	StaysSurface *bool `json:"stays_surface,omitempty"`
 	// How far the profile turns about the path over its length, from none at the start: within four turns (1440 deg) either way. Default: none.
-	Twist any `json:"twist,omitempty"`
+	Twist AngleExpr `json:"twist,omitempty"`
 	// Default true: each run of spans of one spline or ellipse is one wall, as surface.extrude's are (not with a twist, an end scale, rails or an orientation direction). False: a wall per span, as surface sweeps saved before it keep.
-	WholeCurves bool `json:"whole_curves,omitempty"`
+	WholeCurves *bool `json:"whole_curves,omitempty"`
 }
 
 // GetID returns the command id "surface.sweep".
@@ -876,31 +942,12 @@ func (Sweep) GetLabel() string {
 	return "Surface Sweep"
 }
 
-// ThickenOperation is the value of "operation" for "surface.thicken".
-type ThickenOperation string
+// Touching is the value of "touching" for "surface.thicken".
+type Touching string
 
 const (
-	ThickenOperationNew          ThickenOperation = "new"
-	ThickenOperationJoin         ThickenOperation = "join"
-	ThickenOperationCut          ThickenOperation = "cut"
-	ThickenOperationIntersect    ThickenOperation = "intersect"
-	ThickenOperationNewBody      ThickenOperation = "new_body"
-	ThickenOperationNewbody      ThickenOperation = "newbody"
-	ThickenOperationNewComponent ThickenOperation = "new_component"
-	ThickenOperationNewcomponent ThickenOperation = "newcomponent"
-	ThickenOperationUnion        ThickenOperation = "union"
-	ThickenOperationAdd          ThickenOperation = "add"
-	ThickenOperationSubtract     ThickenOperation = "subtract"
-	ThickenOperationDifference   ThickenOperation = "difference"
-	ThickenOperationIntersection ThickenOperation = "intersection"
-)
-
-// ThickenTouching is the value of "touching" for "surface.thicken".
-type ThickenTouching string
-
-const (
-	ThickenTouchingSeparate ThickenTouching = "separate"
-	ThickenTouchingOneBody  ThickenTouching = "one_body"
+	TouchingSeparate Touching = "separate"
+	TouchingOneBody  Touching = "one_body"
 )
 
 // Thicken is the input for "surface.thicken".
@@ -910,29 +957,29 @@ type Thicken struct {
 	// The surface bodies, by name: one, or a list of 1 to 10 000.
 	Bodies any `json:"bodies"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// With `new_component`: the component's name. Default: `Component1`, `Component2`…
-	ComponentName string `json:"component_name,omitempty"`
+	ComponentName *string `json:"component_name,omitempty"`
 	// A cut only: each body the cut takes material from also gives a new body of that material, the first named `body_name` where the command takes one. Default: false.
-	KeepRemoved bool `json:"keep_removed,omitempty"`
+	KeepRemoved *bool `json:"keep_removed,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// True: as `operation: new_component`. False, in `timeline.redefine`: take the feature out of the component it started.
-	NewComponent bool `json:"new_component,omitempty"`
+	NewComponent *bool `json:"new_component,omitempty"`
 	// How the thickened bodies combine with existing ones. Default: new.
-	Operation ThickenOperation `json:"operation,omitempty"`
+	Operation Operation `json:"operation,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// True: half the thickness each side of the surface. Default: false.
-	Symmetric bool `json:"symmetric,omitempty"`
+	Symmetric *bool `json:"symmetric,omitempty"`
 	// The bodies a join, cut or intersect works on, by name. Default: every body in the active component.
-	Targets any `json:"targets,omitempty"`
+	Targets NameList `json:"targets,omitempty"`
 	// How thick, along each surface's normal; negative: against it.
-	Thickness any `json:"thickness"`
+	Thickness LengthExpr `json:"thickness"`
 	// What a join makes of pieces that share no face. Default: separate.
-	Touching ThickenTouching `json:"touching,omitempty"`
+	Touching Touching `json:"touching,omitempty"`
 }
 
 // GetID returns the command id "surface.thicken".
@@ -945,32 +992,52 @@ func (Thicken) GetLabel() string {
 	return "Thicken"
 }
 
+// Plane. A plane: XY, XZ or YZ (or Top, Front or Right; any case), a construction plane's name or feature id, or an explicit plane {"origin"?, "x_dir", "y_dir"} or {"origin"?, "normal"}: directions [x, y, z] (two that aren't parallel, or a normal that isn't zero; the two directions win over normal when both are points) and an origin in mm, each coordinate a number or a length expression (default: the origin).
+type Plane any
+
+// TrimCurves is a command input object. Sketch curves to cut with.
+type TrimCurves struct {
+	// Curve ids, chains meeting end to end. Default: every curve.
+	Curves []any `json:"curves,omitempty"`
+	// `normal`, along the sketch's normal (the default), or a direction [x, y, z] to sweep the curves onto the surface along; or `face_normal`, to project them along the surface's own normal (each point of a curve to its nearest point of the surface).
+	Direction any `json:"direction,omitempty"`
+	// The sketch: its id or name.
+	Sketch any `json:"sketch"`
+}
+
+// TrimTool is a command input object. The whole bounded cutting sheet (`body`), or one extended face (`body` and `point`).
+type TrimTool struct {
+	// The body, by name.
+	Body  string `json:"body"`
+	Point Point3 `json:"point,omitempty"`
+}
+
 // Trim is the input for "surface.trim".
 type Trim struct {
 	// The surface body, by name.
 	Body string `json:"body"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// Sketch curves to cut with.
-	Curves map[string]any `json:"curves,omitempty"`
+	Curves TrimCurves `json:"curves,omitempty"`
 	// Mutual trim: a surface that stops short of the other is extended to meet it.
-	Extend bool `json:"extend,omitempty"`
+	Extend *bool `json:"extend,omitempty"`
 	// A point on the side to keep, or points on the regions to keep: the pieces that hang together once cut.
 	Keep any `json:"keep"`
 	// A point on the side to keep, or points on the regions to keep: the pieces that hang together once cut.
 	KeepWith any `json:"keep_with,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// The plane to cut with.
-	Plane any `json:"plane,omitempty"`
+	Plane Plane `json:"plane,omitempty"`
 	// Mutual trim: the kept pieces are sewn into `body`, and `with` is then gone.
-	Stitch bool `json:"stitch,omitempty"`
+	Stitch *bool `json:"stitch,omitempty"`
 	// The whole bounded cutting sheet (`body`), or one extended face (`body` and `point`).
-	Tool map[string]any `json:"tool,omitempty"`
+	Tool TrimTool `json:"tool,omitempty"`
 	// Mutual trim: another surface body, one face each; each is cut where the other's surface (extended) meets it. Leave out `plane`, `tool` and `curves`.
 	With string `json:"with,omitempty"`
 }
@@ -990,15 +1057,15 @@ type Unstitch struct {
 	// The body, by name.
 	Body string `json:"body"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// Points on the faces to take out. Default: every face, each its own surface body.
-	Faces []any `json:"faces,omitempty"`
+	Faces []Point3 `json:"faces,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "surface.unstitch".
@@ -1011,23 +1078,29 @@ func (Unstitch) GetLabel() string {
 	return "Unstitch"
 }
 
+// UntrimFace is a command input object. The face to untrim: `body`, by name, and `point`, a point on the face.
+type UntrimFace struct {
+	Body  string `json:"body"`
+	Point Point3 `json:"point"`
+}
+
 // Untrim is the input for "surface.untrim".
 type Untrim struct {
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// The face to untrim: `body`, by name, and `point`, a point on the face.
-	Face  map[string]any `json:"face"`
-	Holes any            `json:"holes,omitempty"`
+	Face  UntrimFace `json:"face"`
+	Holes any        `json:"holes,omitempty"`
 	// True: untrim a surface body's face where it is, not as a copy. A solid's face is always copied out. Default: false.
-	InPlace bool `json:"in_place,omitempty"`
+	InPlace *bool `json:"in_place,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// True: restore the outer boundary to the surface's natural bounds (a free-form surface's own, an analytic surface's span of the face). Default: false.
-	Outer bool `json:"outer,omitempty"`
+	Outer *bool `json:"outer,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "surface.untrim".

@@ -5,7 +5,7 @@ package model
 // BodyFeatures is the input for "model.body_features".
 type BodyFeatures struct {
 	// One body, by name (a placed copy's name means the body it shows); every body when left out.
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 }
 
 // GetID returns the command id "model.body_features".
@@ -29,11 +29,11 @@ const (
 // ControlNet is the input for "model.control_net".
 type ControlNet struct {
 	// The body (needed with `{"index": k}`; else it narrows a point or a name to its faces).
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// The face: a point [x,y,z] on it, `{"name": face name}` (`model.faces`) or `{"index": k}`, its index in the body's faces.
 	Face any `json:"face"`
 	// The frame the control points are in: `world` (default; where the body is placed) or `component` (the body's own component's frame).
-	Frame ControlNetFrame `json:"frame,omitempty"`
+	Frame *ControlNetFrame `json:"frame,omitempty"`
 }
 
 // GetID returns the command id "model.control_net".

@@ -2,11 +2,14 @@
 
 package contact
 
+// OccurrenceKeys. Two or more occurrences, each by id (a number) or name; not the root.
+type OccurrenceKeys []any
+
 // Create is the input for "contact.create".
 type Create struct {
 	// The set's name. Default: "Contact Set" and the first number no set's name has.
-	Name        string `json:"name,omitempty"`
-	Occurrences []any  `json:"occurrences"`
+	Name        *string        `json:"name,omitempty"`
+	Occurrences OccurrenceKeys `json:"occurrences"`
 }
 
 // GetID returns the command id "contact.create".
@@ -22,15 +25,15 @@ func (Create) GetLabel() string {
 // Edit is the input for "contact.edit".
 type Edit struct {
 	// Delete the set instead; the other keys are then not used. Default: false.
-	Delete bool `json:"delete,omitempty"`
+	Delete *bool `json:"delete,omitempty"`
 	// The set's new name; blank text keeps the name.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The set's new occurrences, replacing them all.
-	Occurrences []any `json:"occurrences,omitempty"`
+	Occurrences OccurrenceKeys `json:"occurrences,omitempty"`
 	// The contact set, by id (a number) or name.
 	Set any `json:"set"`
 	// Suppress the set (it stops nothing) or not.
-	Suppressed bool `json:"suppressed,omitempty"`
+	Suppressed *bool `json:"suppressed,omitempty"`
 }
 
 // GetID returns the command id "contact.edit".
@@ -46,7 +49,7 @@ func (Edit) GetLabel() string {
 // EnableSets is the input for "contact.enable_sets".
 type EnableSets struct {
 	// Whether contact sets are on. Default: true.
-	Enabled bool `json:"enabled,omitempty"`
+	Enabled *bool `json:"enabled,omitempty"`
 }
 
 // GetID returns the command id "contact.enable_sets".

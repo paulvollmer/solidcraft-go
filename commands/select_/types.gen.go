@@ -5,7 +5,7 @@ package select_
 // All is the input for "select.all".
 type All struct {
 	// With a drawing open and the model not focused: the sheet, by its id or its one name. Default: the drawing's first sheet. Refused otherwise.
-	Sheet string `json:"sheet,omitempty"`
+	Sheet *string `json:"sheet,omitempty"`
 }
 
 // GetID returns the command id "select.all".
@@ -62,10 +62,19 @@ func (EdgeLoop) GetLabel() string {
 	return "Select Edge Loop"
 }
 
+// SelectMode is the value of "mode" for "select.filter".
+type SelectMode string
+
+const (
+	SelectModeBody      SelectMode = "body"
+	SelectModeFace      SelectMode = "face"
+	SelectModeComponent SelectMode = "component"
+)
+
 // Filter is the input for "select.filter".
 type Filter struct {
 	// How fine a click picks: a whole body, one of its faces, or one placed component.
-	Mode any `json:"mode"`
+	Mode SelectMode `json:"mode"`
 }
 
 // GetID returns the command id "select.filter".
@@ -109,7 +118,7 @@ func (Mode) GetLabel() string {
 // ParallelEdges is the input for "select.parallel_edges".
 type ParallelEdges struct {
 	// The name of a solid body in the design. Default: the body of the selected edge.
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// The index of a straight edge of that body. Default: the selected edge.
 	Edge *int `json:"edge,omitempty"`
 }
@@ -142,12 +151,15 @@ func (SameLook) GetLabel() string {
 	return "Select Same Look"
 }
 
+// SelectItem. What to select, by `type`. Keys a type doesn't read are ignored. A face or edge needs `body` and an `index` or a `point` (both are accepted); the engine finds the other.
+type SelectItem any
+
 // Set is the input for "select.set".
 type Set struct {
 	// Add to the current selection instead of replacing it. Items already selected are not added twice. Default: false.
-	Add bool `json:"add,omitempty"`
+	Add *bool `json:"add,omitempty"`
 	// What to select. Default: none (the selection is cleared, or left as it is with `add`). A face or edge may give just an `index` or just a `point`; the engine fills in the other.
-	Items []any `json:"items,omitempty"`
+	Items []SelectItem `json:"items,omitempty"`
 }
 
 // GetID returns the command id "select.set".
@@ -163,11 +175,11 @@ func (Set) GetLabel() string {
 // SharpEdges is the input for "select.sharp_edges".
 type SharpEdges struct {
 	// Add to the current selection instead of replacing it. Default: false.
-	Add bool `json:"add,omitempty"`
+	Add *bool `json:"add,omitempty"`
 	// The threshold in degrees, 1 to 179: an edge is selected where its faces' normals turn by more than this. Default: 30.
-	AngleDeg any `json:"angle_deg,omitempty"`
+	AngleDeg *any `json:"angle_deg,omitempty"`
 	// The name of a solid body in the design. Default: every shown solid body.
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 }
 
 // GetID returns the command id "select.sharp_edges".

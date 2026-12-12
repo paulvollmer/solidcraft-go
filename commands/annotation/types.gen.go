@@ -34,39 +34,39 @@ func (Check) GetLabel() string {
 	return "Check Annotations"
 }
 
-// ChoicesCharacteristic is the value of "characteristic" for "annotation.choices".
-type ChoicesCharacteristic string
+// GdtCharacteristic is the value of "characteristic" for "annotation.choices".
+type GdtCharacteristic string
 
 const (
-	ChoicesCharacteristicStraightness     ChoicesCharacteristic = "straightness"
-	ChoicesCharacteristicFlatness         ChoicesCharacteristic = "flatness"
-	ChoicesCharacteristicRoundness        ChoicesCharacteristic = "roundness"
-	ChoicesCharacteristicCylindricity     ChoicesCharacteristic = "cylindricity"
-	ChoicesCharacteristicLineProfile      ChoicesCharacteristic = "line_profile"
-	ChoicesCharacteristicSurfaceProfile   ChoicesCharacteristic = "surface_profile"
-	ChoicesCharacteristicParallelism      ChoicesCharacteristic = "parallelism"
-	ChoicesCharacteristicPerpendicularity ChoicesCharacteristic = "perpendicularity"
-	ChoicesCharacteristicAngularity       ChoicesCharacteristic = "angularity"
-	ChoicesCharacteristicPosition         ChoicesCharacteristic = "position"
-	ChoicesCharacteristicConcentricity    ChoicesCharacteristic = "concentricity"
-	ChoicesCharacteristicSymmetry         ChoicesCharacteristic = "symmetry"
-	ChoicesCharacteristicCircularRunout   ChoicesCharacteristic = "circular_runout"
-	ChoicesCharacteristicTotalRunout      ChoicesCharacteristic = "total_runout"
+	GdtCharacteristicStraightness     GdtCharacteristic = "straightness"
+	GdtCharacteristicFlatness         GdtCharacteristic = "flatness"
+	GdtCharacteristicRoundness        GdtCharacteristic = "roundness"
+	GdtCharacteristicCylindricity     GdtCharacteristic = "cylindricity"
+	GdtCharacteristicLineProfile      GdtCharacteristic = "line_profile"
+	GdtCharacteristicSurfaceProfile   GdtCharacteristic = "surface_profile"
+	GdtCharacteristicParallelism      GdtCharacteristic = "parallelism"
+	GdtCharacteristicPerpendicularity GdtCharacteristic = "perpendicularity"
+	GdtCharacteristicAngularity       GdtCharacteristic = "angularity"
+	GdtCharacteristicPosition         GdtCharacteristic = "position"
+	GdtCharacteristicConcentricity    GdtCharacteristic = "concentricity"
+	GdtCharacteristicSymmetry         GdtCharacteristic = "symmetry"
+	GdtCharacteristicCircularRunout   GdtCharacteristic = "circular_runout"
+	GdtCharacteristicTotalRunout      GdtCharacteristic = "total_runout"
 )
 
-// ChoicesPick is the value of "pick" for "annotation.choices".
-type ChoicesPick string
+// PickKind is the value of "pick" for "annotation.choices".
+type PickKind string
 
 const (
-	ChoicesPickSurface ChoicesPick = "surface"
-	ChoicesPickSize    ChoicesPick = "size"
+	PickKindSurface PickKind = "surface"
+	PickKindSize    PickKind = "size"
 )
 
 // Choices is the input for "annotation.choices".
 type Choices struct {
-	Characteristic ChoicesCharacteristic `json:"characteristic"`
-	Component      *int                  `json:"component,omitempty"`
-	Pick           ChoicesPick           `json:"pick"`
+	Characteristic GdtCharacteristic `json:"characteristic"`
+	Component      *int              `json:"component,omitempty"`
+	Pick           PickKind          `json:"pick"`
 }
 
 // GetID returns the command id "annotation.choices".
@@ -79,15 +79,18 @@ func (Choices) GetLabel() string {
 	return "Annotation Choices"
 }
 
+// ModelControlsParam. What a frame controls, or what a datum feature is, on the model: `{face}` a face (the leader ends where it is picked), `{edge, along?}` an edge (the leader ends `along` it, 0 to 1 from its start; default its middle), or `{dimension}` a size dimension on the same plane (its constraint id).
+type ModelControlsParam any
+
 // DatumAdd is the input for "annotation.datum.add".
 type DatumAdd struct {
 	// The middle of the box's lower side, in mm on the plane.
-	At       []any `json:"at"`
-	Controls any   `json:"controls"`
-	DryRun   bool  `json:"dry_run,omitempty"`
+	At       []any              `json:"at"`
+	Controls ModelControlsParam `json:"controls"`
+	DryRun   bool               `json:"dry_run,omitempty"`
 	// One or two capitals without I, O and Q, not used in the component (default: the next free).
-	Letters string `json:"letters,omitempty"`
-	Plane   *int   `json:"plane"`
+	Letters *string `json:"letters,omitempty"`
+	Plane   *int    `json:"plane"`
 }
 
 // GetID returns the command id "annotation.datum.add".
@@ -115,11 +118,19 @@ func (DatumDelete) GetLabel() string {
 	return "Delete Model Datum Feature"
 }
 
+// DatumSet is a command input object. A datum's changes.
+type DatumSet struct {
+	At       []any              `json:"at,omitempty"`
+	Controls ModelControlsParam `json:"controls,omitempty"`
+	Letters  string             `json:"letters,omitempty"`
+}
+
 // DatumEdit is the input for "annotation.datum.edit".
 type DatumEdit struct {
-	Datum  *int           `json:"datum"`
-	DryRun bool           `json:"dry_run,omitempty"`
-	Set    map[string]any `json:"set"`
+	Datum  *int `json:"datum"`
+	DryRun bool `json:"dry_run,omitempty"`
+	// A datum's changes.
+	Set DatumSet `json:"set"`
 }
 
 // GetID returns the command id "annotation.datum.edit".
@@ -147,43 +158,38 @@ func (DatumInspect) GetLabel() string {
 	return "Inspect Model Datum Feature"
 }
 
-// FrameAddCharacteristic is the value of "characteristic" for "annotation.frame.add".
-type FrameAddCharacteristic string
+// MaterialParam is the value of "material" for "annotation.frame.add".
+type MaterialParam string
 
 const (
-	FrameAddCharacteristicStraightness     FrameAddCharacteristic = "straightness"
-	FrameAddCharacteristicFlatness         FrameAddCharacteristic = "flatness"
-	FrameAddCharacteristicRoundness        FrameAddCharacteristic = "roundness"
-	FrameAddCharacteristicCylindricity     FrameAddCharacteristic = "cylindricity"
-	FrameAddCharacteristicLineProfile      FrameAddCharacteristic = "line_profile"
-	FrameAddCharacteristicSurfaceProfile   FrameAddCharacteristic = "surface_profile"
-	FrameAddCharacteristicParallelism      FrameAddCharacteristic = "parallelism"
-	FrameAddCharacteristicPerpendicularity FrameAddCharacteristic = "perpendicularity"
-	FrameAddCharacteristicAngularity       FrameAddCharacteristic = "angularity"
-	FrameAddCharacteristicPosition         FrameAddCharacteristic = "position"
-	FrameAddCharacteristicConcentricity    FrameAddCharacteristic = "concentricity"
-	FrameAddCharacteristicSymmetry         FrameAddCharacteristic = "symmetry"
-	FrameAddCharacteristicCircularRunout   FrameAddCharacteristic = "circular_runout"
-	FrameAddCharacteristicTotalRunout      FrameAddCharacteristic = "total_runout"
+	MaterialParamNone    MaterialParam = "none"
+	MaterialParamMaximum MaterialParam = "maximum"
+	MaterialParamLeast   MaterialParam = "least"
 )
+
+// DatumRefParam is a command input object. One datum compartment: its letters and an optional modifier on the datum.
+type DatumRefParam struct {
+	Letters  string        `json:"letters"`
+	Material MaterialParam `json:"material,omitempty"`
+}
 
 // FrameAdd is the input for "annotation.frame.add".
 type FrameAdd struct {
 	// The frame's lower-left corner, in mm on the plane.
-	At             []any                  `json:"at"`
-	Characteristic FrameAddCharacteristic `json:"characteristic"`
-	Controls       any                    `json:"controls"`
+	At             []any              `json:"at"`
+	Characteristic GdtCharacteristic  `json:"characteristic"`
+	Controls       ModelControlsParam `json:"controls"`
 	// Primary, secondary and tertiary, as many as it has: letters of datum features of the plane's component.
-	Datums []any `json:"datums,omitempty"`
+	Datums []DatumRefParam `json:"datums,omitempty"`
 	// A diameter (⌀) zone.
 	Diameter bool `json:"diameter,omitempty"`
 	// Check and answer without adding.
-	DryRun   bool `json:"dry_run,omitempty"`
-	Material any  `json:"material,omitempty"`
-	Plane    *int `json:"plane"`
+	DryRun   bool          `json:"dry_run,omitempty"`
+	Material MaterialParam `json:"material,omitempty"`
+	Plane    *int          `json:"plane"`
 	// A projected tolerance zone's height (Ⓟ).
-	ProjectedHeightMm any `json:"projected_height_mm,omitempty"`
-	ToleranceMm       any `json:"tolerance_mm"`
+	ProjectedHeightMm *any `json:"projected_height_mm,omitempty"`
+	ToleranceMm       any  `json:"tolerance_mm"`
 }
 
 // GetID returns the command id "annotation.frame.add".
@@ -211,11 +217,25 @@ func (FrameDelete) GetLabel() string {
 	return "Delete Model Feature Control Frame"
 }
 
+// FrameSet is a command input object. A frame's changes: each given field replaces the frame's.
+type FrameSet struct {
+	At             []any              `json:"at,omitempty"`
+	Characteristic GdtCharacteristic  `json:"characteristic,omitempty"`
+	Controls       ModelControlsParam `json:"controls,omitempty"`
+	Datums         []DatumRefParam    `json:"datums,omitempty"`
+	Diameter       bool               `json:"diameter,omitempty"`
+	Material       MaterialParam      `json:"material,omitempty"`
+	// A height, or 0 to take the projected zone away.
+	ProjectedHeightMm any `json:"projected_height_mm,omitempty"`
+	ToleranceMm       any `json:"tolerance_mm,omitempty"`
+}
+
 // FrameEdit is the input for "annotation.frame.edit".
 type FrameEdit struct {
-	DryRun bool           `json:"dry_run,omitempty"`
-	Frame  *int           `json:"frame"`
-	Set    map[string]any `json:"set"`
+	DryRun bool `json:"dry_run,omitempty"`
+	Frame  *int `json:"frame"`
+	// A frame's changes: each given field replaces the frame's.
+	Set FrameSet `json:"set"`
 }
 
 // GetID returns the command id "annotation.frame.edit".
@@ -243,21 +263,21 @@ func (FrameInspect) GetLabel() string {
 	return "Inspect Model Feature Control Frame"
 }
 
-// ListKind is the value of "kind" for "annotation.list".
-type ListKind string
+// KindParam is the value of "kind" for "annotation.list".
+type KindParam string
 
 const (
-	ListKindFrame     ListKind = "frame"
-	ListKindDatum     ListKind = "datum"
-	ListKindDimension ListKind = "dimension"
+	KindParamFrame     KindParam = "frame"
+	KindParamDatum     KindParam = "datum"
+	KindParamDimension KindParam = "dimension"
 )
 
 // List is the input for "annotation.list".
 type List struct {
 	Component *int `json:"component,omitempty"`
 	// `frame`, `datum` or `dimension`.
-	Kind  ListKind `json:"kind,omitempty"`
-	Plane *int     `json:"plane,omitempty"`
+	Kind  KindParam `json:"kind,omitempty"`
+	Plane *int      `json:"plane,omitempty"`
 }
 
 // GetID returns the command id "annotation.list".
@@ -270,15 +290,18 @@ func (List) GetLabel() string {
 	return "List Annotations"
 }
 
+// PlaneOnParam. What an annotation plane lies on: `{plane: "XY"}` (an origin plane, XY, XZ or YZ, or a construction plane by name), `{view: "front"}` (a fixed plane square to a standard view: front, back, top, bottom, right or left, through the origin), or `{face}` (a planar face by persistent name, which the plane follows), each moved `offset_mm` along its normal.
+type PlaneOnParam any
+
 // PlaneAdd is the input for "annotation.plane.add".
 type PlaneAdd struct {
 	// The component it belongs to (default 0, the design's root).
 	Component *int `json:"component,omitempty"`
 	// Its name (default: what it lies on, such as "Front" or "XY").
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// How far along its normal from what it lies on, in mm (default 0).
-	OffsetMm any `json:"offset_mm,omitempty"`
-	On       any `json:"on"`
+	OffsetMm any          `json:"offset_mm,omitempty"`
+	On       PlaneOnParam `json:"on"`
 }
 
 // GetID returns the command id "annotation.plane.add".
@@ -306,10 +329,18 @@ func (PlaneDelete) GetLabel() string {
 	return "Delete Annotation Plane"
 }
 
+// PlaneSet is a command input object. An annotation plane's changes.
+type PlaneSet struct {
+	// Kept but not drawn.
+	Hidden bool   `json:"hidden,omitempty"`
+	Name   string `json:"name,omitempty"`
+}
+
 // PlaneEdit is the input for "annotation.plane.edit".
 type PlaneEdit struct {
-	Plane *int           `json:"plane"`
-	Set   map[string]any `json:"set"`
+	Plane *int `json:"plane"`
+	// An annotation plane's changes.
+	Set PlaneSet `json:"set"`
 }
 
 // GetID returns the command id "annotation.plane.edit".
@@ -338,18 +369,18 @@ func (PlaneList) GetLabel() string {
 	return "List Annotation Planes"
 }
 
-// StandardStandard is the value of "standard" for "annotation.standard".
-type StandardStandard string
+// GdtStandard is the value of "standard" for "annotation.standard".
+type GdtStandard string
 
 const (
-	StandardStandardIso  StandardStandard = "iso"
-	StandardStandardAsme StandardStandard = "asme"
+	GdtStandardIso  GdtStandard = "iso"
+	GdtStandardAsme GdtStandard = "asme"
 )
 
 // Standard is the input for "annotation.standard".
 type Standard struct {
-	Component *int             `json:"component,omitempty"`
-	Standard  StandardStandard `json:"standard"`
+	Component *int        `json:"component,omitempty"`
+	Standard  GdtStandard `json:"standard"`
 }
 
 // GetID returns the command id "annotation.standard".

@@ -20,52 +20,70 @@ func (AssignRule) GetLabel() string {
 	return "Assign Plastic Rule"
 }
 
-// BossTouching is the value of "touching" for "plastic.boss".
-type BossTouching string
+// StringList. A name, or a list of names.
+type StringList any
+
+// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
+type LengthExpr any
+
+// Direction3. A direction: [x, y, z] or {"x", "y", "z"}. Only which way it points counts, so it has no unit.
+type Direction3 any
+
+// AngleExpr. An angle: a number of degrees, or an expression such as "30 deg" or "a / 2".
+type AngleExpr any
+
+// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
+type Point3 any
+
+// NumberExpr. A number with no unit, or an expression such as "k / 2".
+type NumberExpr any
+
+// Touching is the value of "touching" for "plastic.boss".
+type Touching string
 
 const (
-	BossTouchingSeparate BossTouching = "separate"
-	BossTouchingOneBody  BossTouching = "one_body"
+	TouchingSeparate Touching = "separate"
+	TouchingOneBody  Touching = "one_body"
 )
 
 // Boss is the input for "plastic.boss".
 type Boss struct {
 	// The body the boss joins, by name. Default: the body at `position`.
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// The post's diameter at the face, at least 0.01 mm.
-	Diameter any `json:"diameter"`
+	Diameter LengthExpr `json:"diameter"`
 	// The direction the feature stands out of the face, not zero. Default: square out of the face at `position`, which must then be planar.
-	Direction any `json:"direction,omitempty"`
+	Direction Direction3 `json:"direction,omitempty"`
 	// The post's draft: it narrows towards its top by this angle. Default: the body's plastic rule's draft, or none.
-	Draft any `json:"draft,omitempty"`
+	Draft AngleExpr `json:"draft,omitempty"`
 	// The radius of the round where the post meets the face. Default: none.
-	Fillet any `json:"fillet,omitempty"`
+	Fillet LengthExpr `json:"fillet,omitempty"`
 	// How far the post stands out of the face, at least 0.01 mm.
-	Height any `json:"height"`
+	Height LengthExpr `json:"height"`
 	// How deep the hole goes from the post's top. Default: down to the face (the post's height).
-	HoleDepth any `json:"hole_depth,omitempty"`
+	HoleDepth LengthExpr `json:"hole_depth,omitempty"`
 	// The screw hole's diameter, down from the post's top. Default: no hole.
-	HoleDiameter any `json:"hole_diameter,omitempty"`
+	HoleDiameter LengthExpr `json:"hole_diameter,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// A point in mm on the face the feature stands on: [x, y, z] or {"x", "y", "z"}.
-	Position any `json:"position"`
+	Position Point3 `json:"position"`
 	// How far each rib reaches out from the post's wall. Default: the post's radius.
-	RibLength any `json:"rib_length,omitempty"`
+	RibLength LengthExpr `json:"rib_length,omitempty"`
 	// How far below the post's top the ribs stop. Default: 0, the ribs reach the top.
-	RibOffset any `json:"rib_offset,omitempty"`
+	RibOffset LengthExpr `json:"rib_offset,omitempty"`
 	// Each rib's thickness. Default: 0.3 times the post's radius.
-	RibThickness any `json:"rib_thickness,omitempty"`
+	RibThickness LengthExpr `json:"rib_thickness,omitempty"`
 	// How many ribs brace the post, evenly round it: 0 to 64. Default: none.
-	Ribs any `json:"ribs,omitempty"`
+	Ribs NumberExpr `json:"ribs,omitempty"`
 	// What a join makes of pieces that share no face. Default: separate.
-	Touching BossTouching `json:"touching,omitempty"`
+	Touching Touching `json:"touching,omitempty"`
 }
 
 // GetID returns the command id "plastic.boss".
@@ -78,56 +96,48 @@ func (Boss) GetLabel() string {
 	return "Boss"
 }
 
-// LipSide is the value of "side" for "plastic.lip".
-type LipSide string
+// LipSideParam is the value of "side" for "plastic.lip".
+type LipSideParam string
 
 const (
-	LipSideInside  LipSide = "inside"
-	LipSideOutside LipSide = "outside"
+	LipSideParamInside  LipSideParam = "inside"
+	LipSideParamOutside LipSideParam = "outside"
 )
 
-// LipTouching is the value of "touching" for "plastic.lip".
-type LipTouching string
+// LipTypeParam is the value of "type" for "plastic.lip".
+type LipTypeParam string
 
 const (
-	LipTouchingSeparate LipTouching = "separate"
-	LipTouchingOneBody  LipTouching = "one_body"
-)
-
-// LipType is the value of "type" for "plastic.lip".
-type LipType string
-
-const (
-	LipTypeLip    LipType = "lip"
-	LipTypeGroove LipType = "groove"
+	LipTypeParamLip    LipTypeParam = "lip"
+	LipTypeParamGroove LipTypeParam = "groove"
 )
 
 // Lip is the input for "plastic.lip".
 type Lip struct {
 	// The shelled body, by name. Default: the body at `face`.
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// A point in mm on the planar rim face of a shelled body, round its opening: [x, y, z] or {"x", "y", "z"}.
-	Face any `json:"face"`
+	Face Point3 `json:"face"`
 	// A groove's clearance: it is this much wider than `width`, at least 0. Default: the body's plastic rule's clearance, or none. A lip doesn't use it.
-	Gap any `json:"gap,omitempty"`
+	Gap LengthExpr `json:"gap,omitempty"`
 	// A lip's height above the rim, or a groove's depth into it.
-	Height any `json:"height"`
+	Height LengthExpr `json:"height"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// True: the band runs along the outside edge, as `side: outside` does. Default: false.
-	Outside bool `json:"outside,omitempty"`
+	Outside *bool `json:"outside,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any     `json:"participants,omitempty"`
-	Side         LipSide `json:"side,omitempty"`
+	Participants StringList   `json:"participants,omitempty"`
+	Side         LipSideParam `json:"side,omitempty"`
 	// What a lip's join makes of pieces that share no face. Default: separate.
-	Touching LipTouching `json:"touching,omitempty"`
-	Type     LipType     `json:"type,omitempty"`
+	Touching Touching     `json:"touching,omitempty"`
+	Type     LipTypeParam `json:"type,omitempty"`
 	// The band's width across the rim.
-	Width any `json:"width"`
+	Width LengthExpr `json:"width"`
 }
 
 // GetID returns the command id "plastic.lip".
@@ -145,31 +155,31 @@ type ManageRules struct {
 	// True makes this the active rule; false stops it being the active rule.
 	Active bool `json:"active,omitempty"`
 	// The clearance between mating parts: a groove's gap when it gives none.
-	Clearance any `json:"clearance,omitempty"`
+	Clearance LengthExpr `json:"clearance,omitempty"`
 	// True deletes the rule from the design (a library rule goes back to the library's values). Default: false.
 	Delete bool `json:"delete,omitempty"`
 	// The draft of plastic features when they give none.
-	Draft any `json:"draft,omitempty"`
+	Draft AngleExpr `json:"draft,omitempty"`
 	// For a new rule: the rule it starts from. Default: "ABS (1.5mm)".
-	From      string `json:"from,omitempty"`
-	KnifeEdge any    `json:"knife_edge,omitempty"`
+	From      string     `json:"from,omitempty"`
+	KnifeEdge LengthExpr `json:"knife_edge,omitempty"`
 	// The material the rule is for, as a note (at most 128 characters are kept).
 	Material string `json:"material,omitempty"`
 	// The thickest wall allowed.
-	MaxThickness any `json:"max_thickness,omitempty"`
+	MaxThickness LengthExpr `json:"max_thickness,omitempty"`
 	// The least draft allowed.
-	MinDraft any `json:"min_draft,omitempty"`
+	MinDraft AngleExpr `json:"min_draft,omitempty"`
 	// The thinnest wall allowed.
-	MinThickness any `json:"min_thickness,omitempty"`
+	MinThickness LengthExpr `json:"min_thickness,omitempty"`
 	// The rule, by name: a library rule (to edit it in this design) or a new one. Trimmed, 1 to 128 bytes.
 	Name string `json:"name"`
 	// The nominal radius of rounds.
-	NominalRadius any `json:"nominal_radius,omitempty"`
-	RevealHeight  any `json:"reveal_height,omitempty"`
+	NominalRadius LengthExpr `json:"nominal_radius,omitempty"`
+	RevealHeight  LengthExpr `json:"reveal_height,omitempty"`
 	// The nominal wall thickness.
-	Thickness any `json:"thickness,omitempty"`
+	Thickness LengthExpr `json:"thickness,omitempty"`
 	// How much a wall's thickness may vary.
-	ThicknessVariation any `json:"thickness_variation,omitempty"`
+	ThicknessVariation LengthExpr `json:"thickness_variation,omitempty"`
 }
 
 // GetID returns the command id "plastic.manage_rules".
@@ -182,44 +192,36 @@ func (ManageRules) GetLabel() string {
 	return "Manage Plastic Rules"
 }
 
-// RestTouching is the value of "touching" for "plastic.rest".
-type RestTouching string
-
-const (
-	RestTouchingSeparate RestTouching = "separate"
-	RestTouchingOneBody  RestTouching = "one_body"
-)
-
 // Rest is the input for "plastic.rest".
 type Rest struct {
 	// The direction of a rectangular rest's `length`: across `direction`, not zero.
-	Along any `json:"along,omitempty"`
+	Along Direction3 `json:"along,omitempty"`
 	// The body it stands on, by name. Default: the body at `position`.
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// The direction the feature stands out of the face, not zero. Default: square out of the face at `position`, which must then be planar.
-	Direction any `json:"direction,omitempty"`
+	Direction Direction3 `json:"direction,omitempty"`
 	// The pad's draft, under 57°: it narrows towards its top by this angle. Default: the body's plastic rule's draft, or none.
-	Draft any `json:"draft,omitempty"`
+	Draft AngleExpr `json:"draft,omitempty"`
 	// How far the pad stands out of the face, at least 0.01 mm.
-	Height any `json:"height"`
+	Height LengthExpr `json:"height"`
 	// A rectangular rest's length, along `along`. Default: a round rest.
-	Length any `json:"length,omitempty"`
+	Length LengthExpr `json:"length,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// A point in mm on the face the feature stands on: [x, y, z] or {"x", "y", "z"}.
-	Position any `json:"position"`
+	Position Point3 `json:"position"`
 	// A hollow rest's wall thickness. Default: a solid rest.
-	Thickness any `json:"thickness,omitempty"`
+	Thickness LengthExpr `json:"thickness,omitempty"`
 	// What a join makes of pieces that share no face. Default: separate.
-	Touching RestTouching `json:"touching,omitempty"`
+	Touching Touching `json:"touching,omitempty"`
 	// The pad's width at the face: a round rest's diameter.
-	Width any `json:"width"`
+	Width LengthExpr `json:"width"`
 }
 
 // GetID returns the command id "plastic.rest".
@@ -232,48 +234,40 @@ func (Rest) GetLabel() string {
 	return "Rest"
 }
 
-// SnapFitTouching is the value of "touching" for "plastic.snap_fit".
-type SnapFitTouching string
-
-const (
-	SnapFitTouchingSeparate SnapFitTouching = "separate"
-	SnapFitTouchingOneBody  SnapFitTouching = "one_body"
-)
-
 // SnapFit is the input for "plastic.snap_fit".
 type SnapFit struct {
 	// How far the arm's base reaches below the face, into the wall, at least 0.01 mm. Default: none, the arm starts at the face.
-	BaseHeight any `json:"base_height,omitempty"`
+	BaseHeight LengthExpr `json:"base_height,omitempty"`
 	// The body it stands on, by name. Default: the body at `position`.
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// The new body's name.
-	BodyName string `json:"body_name,omitempty"`
+	BodyName *string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames any `json:"body_names,omitempty"`
+	BodyNames StringList `json:"body_names,omitempty"`
 	// How far the catch sticks out of the arm, at least 0.01 mm.
-	CatchDepth any `json:"catch_depth"`
+	CatchDepth LengthExpr `json:"catch_depth"`
 	// The catch's length along the arm, at the arm's tip: at least 0.01 mm and shorter than `length`.
-	CatchLength any `json:"catch_length"`
+	CatchLength LengthExpr `json:"catch_length"`
 	// The direction the feature stands out of the face, not zero. Default: square out of the face at `position`, which must then be planar.
-	Direction any `json:"direction,omitempty"`
+	Direction Direction3 `json:"direction,omitempty"`
 	// The direction the catch sticks out of the arm: across `direction`, not zero.
-	Hook any `json:"hook"`
+	Hook Direction3 `json:"hook"`
 	// The arm's length out of the face, at least 0.01 mm.
-	Length any `json:"length"`
+	Length LengthExpr `json:"length"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// True: the snap fit is a body of its own instead of joining the body. Default: false.
-	NewBody bool `json:"new_body,omitempty"`
+	NewBody *bool `json:"new_body,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants any `json:"participants,omitempty"`
+	Participants StringList `json:"participants,omitempty"`
 	// A point in mm on the face the feature stands on: [x, y, z] or {"x", "y", "z"}.
-	Position any `json:"position"`
+	Position Point3 `json:"position"`
 	// The arm's thickness, along `hook`, at least 0.01 mm.
-	Thickness any `json:"thickness"`
+	Thickness LengthExpr `json:"thickness"`
 	// What a join makes of pieces that share no face. Default: separate.
-	Touching SnapFitTouching `json:"touching,omitempty"`
+	Touching Touching `json:"touching,omitempty"`
 	// The arm's width, across `hook`, at least 0.01 mm.
-	Width any `json:"width"`
+	Width LengthExpr `json:"width"`
 }
 
 // GetID returns the command id "plastic.snap_fit".

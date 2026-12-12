@@ -21,7 +21,7 @@ func (Delete) GetLabel() string {
 // Export is the input for "motion.export".
 type Export struct {
 	// A file to write the samples to: CSV when it ends in `.csv` (one row per occurrence per sample), JSON otherwise. The reply then gives the path and the number of samples. Blank text is read as no path. Default: the reply carries the samples.
-	Path string `json:"path,omitempty"`
+	Path *string `json:"path,omitempty"`
 	// How many samples, evenly spaced from the first step to the last: 2 to 10 000 (a fraction is cut to a whole number). Default: one per step, at most 10 000.
 	Samples any `json:"samples,omitempty"`
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
@@ -38,6 +38,73 @@ func (Export) GetLabel() string {
 	return "Export Motion Study"
 }
 
+// ExportAnimationCameraUp is the value of "up" for "motion.export_animation".
+type ExportAnimationCameraUp string
+
+const (
+	ExportAnimationCameraUpZ ExportAnimationCameraUp = "z"
+	ExportAnimationCameraUpY ExportAnimationCameraUp = "y"
+)
+
+// ExportAnimationCamera is a command input object. The base camera the frames are drawn from: fields of ui.camera's reply. Fields left out keep the default view: view.apply's camera, or the home view framing the model (for an exploded view, both assembled and exploded). Angles in radians.
+type ExportAnimationCamera struct {
+	// From the target to the eye, in mm.
+	Distance any `json:"distance,omitempty"`
+	// Vertical field of view; 0 is orthographic.
+	Fov any `json:"fov,omitempty"`
+	// Elevation of the eye above the ground plane.
+	Pitch any `json:"pitch,omitempty"`
+	// Turn about the viewing direction.
+	Roll any `json:"roll,omitempty"`
+	// The point looked at, [x, y, z] in mm.
+	Target []any `json:"target,omitempty"`
+	// The world's up axis.
+	Up ExportAnimationCameraUp `json:"up,omitempty"`
+	// Turn about the up axis; 0 looks along +Y, from the front.
+	Yaw any `json:"yaw,omitempty"`
+}
+
+// ExportAnimationCameraKeysEasing is the value of "easing" for "motion.export_animation".
+type ExportAnimationCameraKeysEasing string
+
+const (
+	ExportAnimationCameraKeysEasingLinear    ExportAnimationCameraKeysEasing = "linear"
+	ExportAnimationCameraKeysEasingEaseIn    ExportAnimationCameraKeysEasing = "ease_in"
+	ExportAnimationCameraKeysEasingEaseOut   ExportAnimationCameraKeysEasing = "ease_out"
+	ExportAnimationCameraKeysEasingEaseInOut ExportAnimationCameraKeysEasing = "ease_in_out"
+	ExportAnimationCameraKeysEasingStep      ExportAnimationCameraKeysEasing = "step"
+)
+
+// ExportAnimationCameraKeysUp is the value of "up" for "motion.export_animation".
+type ExportAnimationCameraKeysUp string
+
+const (
+	ExportAnimationCameraKeysUpZ ExportAnimationCameraKeysUp = "z"
+	ExportAnimationCameraKeysUpY ExportAnimationCameraKeysUp = "y"
+)
+
+// ExportAnimationCameraKeys is a command input object.
+type ExportAnimationCameraKeys struct {
+	// Normalized position in the clip, 0…1, strictly increasing across keyframes.
+	At any `json:"at"`
+	// From the target to the eye, in mm.
+	Distance any `json:"distance,omitempty"`
+	// Easing curve across the segment starting at this keyframe. Default: `linear`.
+	Easing ExportAnimationCameraKeysEasing `json:"easing,omitempty"`
+	// Vertical field of view; 0 is orthographic.
+	Fov any `json:"fov,omitempty"`
+	// Elevation of the eye above the ground plane.
+	Pitch any `json:"pitch,omitempty"`
+	// Turn about the viewing direction.
+	Roll any `json:"roll,omitempty"`
+	// The point looked at, [x, y, z] in mm.
+	Target []any `json:"target,omitempty"`
+	// The world's up axis.
+	Up ExportAnimationCameraKeysUp `json:"up,omitempty"`
+	// Turn about the up axis; 0 looks along +Y, from the front.
+	Yaw any `json:"yaw,omitempty"`
+}
+
 // ExportAnimation is the input for "motion.export_animation".
 type ExportAnimation struct {
 	// Draw the origin's axes. Default: true.
@@ -47,9 +114,9 @@ type ExportAnimation struct {
 	// Frame backdrop: `"light"` (default), `"dark"`, `"transparent"` (PNG folder or `.apng` only), `[r, g, b]` solid colour (0…255), or `{top, bottom, middle?}` gradient.
 	Background any `json:"background,omitempty"`
 	// The base camera the frames are drawn from: fields of ui.camera's reply. Fields left out keep the default view: view.apply's camera, or the home view framing the model (for an exploded view, both assembled and exploded). Angles in radians.
-	Camera map[string]any `json:"camera,omitempty"`
+	Camera ExportAnimationCamera `json:"camera,omitempty"`
 	// Keyframed camera track across the clip (2…1000 keyframes with strictly increasing `at` in 0…1). Can animate alone or alongside `study`, `joint`, or `view`. `yaw` is interpolated without wrapping mod 2π so full turntable orbits work cleanly. Omitted camera fields fall back to the resolved base camera.
-	CameraKeys []any `json:"camera_keys,omitempty"`
+	CameraKeys []ExportAnimationCameraKeys `json:"camera_keys,omitempty"`
 	// A GIF or APNG's frames per second, 1…50. Both count in hundredths of a second, so the reply's `fps` is the rate it plays at. Default: 20.
 	Fps any `json:"fps,omitempty"`
 	// With `joint`: the value the motion starts at, a number (degrees for an angle, mm for a distance, between -1e9 and 1e9) or an expression such as "width / 2" or "30 deg". Not read without a joint.
@@ -86,18 +153,21 @@ func (ExportAnimation) GetLabel() string {
 	return "Export Motion Animation"
 }
 
+// PartList. Occurrences, each by id (a number) or name; not the root.
+type PartList []any
+
 // Interference is the input for "motion.interference".
 type Interference struct {
 	// The parts that must be missed: each of `occurrences` is checked only against these. Default (or `null`): none.
-	Against []any `json:"against,omitempty"`
+	Against PartList `json:"against,omitempty"`
 	// The seconds the check may take (above 0, at most 86400), looked at between samples, for a mechanism that needs longer than the fixed work budget. Default (or `null`): that budget.
-	BudgetS any `json:"budget_s,omitempty"`
+	BudgetS *any `json:"budget_s,omitempty"`
 	// Check the pairs of the design's contact sets instead (not with `occurrences`).
-	ContactSets bool `json:"contact_sets,omitempty"`
+	ContactSets *bool `json:"contact_sets,omitempty"`
 	// Pairs left out, such as a pin in its hole: `[a, b]`, each an occurrence's id or name; a pair of bodies is left out when one is under `a` and the other under `b`. Default: none.
 	ExcludePairs []any `json:"exclude_pairs,omitempty"`
 	// The parts checked against each other (two or more, or one with `against`). A body whose shape follows the joints (a cable's, `route.body`) is rebuilt at every sample. Default: every occurrence.
-	Occurrences []any `json:"occurrences,omitempty"`
+	Occurrences PartList `json:"occurrences,omitempty"`
 	// How many samples, from 2 to 1000 (rounded). Default: the study's steps + 1.
 	Samples any `json:"samples,omitempty"`
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
@@ -114,22 +184,161 @@ func (Interference) GetLabel() string {
 	return "Motion Interference"
 }
 
+// IdOrName. A feature's id (a number) or its name.
+type IdOrName any
+
+// DriveParam. A drive: a joint value on a profile, or a motion study.
+type DriveParam any
+
+// ForceParam. A force element.
+type ForceParam any
+
+// IntegratorParam. "rk4", or an adaptive integrator.
+type IntegratorParam any
+
+// BoltGroupParam is a command input object. A group of bolts at an interface. The interface wrench is distributed over the bolts as over a rigid group of fasteners clamping two rigid plates: the plates stay rigid and plane, each bolt has the same stiffness and no preload or prying is modelled. Axial: N/n plus bending, the moment about the group's centroid shared as `M·y/Σy²` (the 2 × 2 form with the product term when the group is not symmetric). Shear: in-plane force/n plus torsion, `T·r/Σr²` along the perpendicular of each bolt's radius.
+type BoltGroupParam struct {
+	// The interface: a joint (id or name) that is one of the interfaces of the result (a rigid cut or a moving joint). The bolts are in the plane through the joint's frame, normal to its z.
+	Interface IdOrName `json:"interface"`
+	// A name for the group in the result (default "bolts N").
+	Name string `json:"name,omitempty"`
+	// Bolt parts seated at the interface (occurrence ids or names): the origin of each part's frame at the start is its position. A bolt farther than `seat_tolerance` from the interface plane is used all the same, with a warning.
+	Occurrences []IdOrName `json:"occurrences,omitempty"`
+	// Bolt positions, world mm at the start of the run; each is projected onto the interface plane.
+	Positions []any `json:"positions,omitempty"`
+	// How far from the interface plane a seated bolt's origin may be, mm (default 1).
+	SeatTolerance any `json:"seat_tolerance,omitempty"`
+}
+
+// ReturnSpringParam is a command input object. A damper's internal return spring: it pushes the value back out by `stiffness·x + preload` (x the compression) whatever the speed.
+type ReturnSpringParam struct {
+	// Its force at the start of the stroke, N or N·m (default 0).
+	Preload any `json:"preload,omitempty"`
+	// N/mm on a length, N·m/rad on an angle (≥ 0).
+	Stiffness any `json:"stiffness"`
+}
+
+// LimitBound is the value of "bound" for "motion.load_case".
+type LimitBound string
+
+const (
+	LimitBoundMin LimitBound = "min"
+	LimitBoundMax LimitBound = "max"
+)
+
+// DamperModelParam is the value of "model" for "motion.load_case".
+type DamperModelParam string
+
+const (
+	DamperModelParamLinear    DamperModelParam = "linear"
+	DamperModelParamQuadratic DamperModelParam = "quadratic"
+	DamperModelParamTable     DamperModelParam = "table"
+)
+
+// DamperParam is a command input object. An end-of-stroke damper at one limit of a joint value. It is a force element that starts `stroke` before the limit and is compressed as the value goes on toward it: while the compression grows it resists with a force of the compression speed (`c·v`, `c·v²`) or of the compression (`table`), and its return spring pushes back. The joint's end-stop behind it takes over where the stroke is used up (the damper has bottomed out, and the run says so).
+type DamperParam struct {
+	// Which limit the damper is at.
+	Bound LimitBound `json:"bound"`
+	// The coefficient of "linear" and "quadratic" (≥ 0).
+	C any `json:"c,omitempty"`
+	// Which of its values (default 0).
+	Index *int `json:"index,omitempty"`
+	// The joint (id or name); it must be simulated and have a limit at `bound`.
+	Joint IdOrName `json:"joint"`
+	// What it can absorb in an hour, J: the run warns when the energy it absorbed, over the simulated time and extrapolated to an hour, is more.
+	MaxEnergyPerHourJ any `json:"max_energy_per_hour_j,omitempty"`
+	// What the damper can absorb in one impact, J: the run warns of an impact that absorbs more.
+	MaxEnergyPerImpactJ any `json:"max_energy_per_impact_j,omitempty"`
+	// How its force follows the compression and speed (default "linear" with `c`, or "table" with `table`).
+	Model DamperModelParam `json:"model,omitempty"`
+	// The internal return spring (default none).
+	ReturnSpring ReturnSpringParam `json:"return_spring,omitempty"`
+	// How far it can be compressed, mm (degrees on an angle); at most the width of the limits (less the other damper's stroke, if the joint has one at the other limit too).
+	Stroke any `json:"stroke"`
+	// The points [stroke, force] of "table" (stroke in mm or degrees, from 0, increasing; force in N or N·m, ≥ 0): linear in between, held outside; the force ramps up with the speed over the first mm/s (deg/s), lengthened with a long fixed step on a light mass.
+	Table []any `json:"table,omitempty"`
+}
+
+// EndStopOverride is a command input object. One limit (or both limits) of a joint value that stops differently from the rest.
+type EndStopOverride struct {
+	// Which limit (default both).
+	Bound LimitBound `json:"bound,omitempty"`
+	// Its damping (needs a stiffness, here or in `end_stops`).
+	Damping any `json:"damping,omitempty"`
+	// Which of its values (default 0).
+	Index *int `json:"index,omitempty"`
+	// The joint (id or name); it must be simulated and have the limit.
+	Joint IdOrName `json:"joint"`
+	// A compliant end-stop with this stiffness (> 0).
+	Stiffness any `json:"stiffness,omitempty"`
+}
+
+// EndStopsParam is a command input object. How the joints' motion limits stop the motion. Each saved limit of a simulated joint is a rigid stop by default (a hard stop with no bounce: the value that reaches it loses its speed toward it, and the impact is reported); a `stiffness` makes them compliant, one-sided spring-dampers that only push back, both limits of a value alike. A compliant end-stop a value starts past pushes it back at once. A value that a drive or a motion link imposes keeps its rigid stops (the run says so).
+type EndStopsParam struct {
+	// Damping of the compliant end-stops (default 0), N·s/mm or N·m·s/rad; needs `stiffness`.
+	Damping any `json:"damping,omitempty"`
+	// End-stops that differ from the others, each {joint, index?, bound?, stiffness?, damping?}.
+	Limits []EndStopOverride `json:"limits,omitempty"`
+	// Makes every end-stop compliant: its stiffness, N/mm on a length, N·m/rad on an angle (> 0).
+	Stiffness any `json:"stiffness,omitempty"`
+}
+
+// SimulateParams is a command input object. Simulate the assembly's moving rigid groups as rigid bodies under gravity, through its joints and motion links, from where they are now and at rest. Read-only: the design does not move.
+type SimulateParams struct {
+	// End-of-stroke dampers at joint limits, each {joint, index?, bound, stroke, model?, c?, table?, return_spring?, max_energy_per_impact_j?, max_energy_per_hour_j?}; the run reports every impact and warns when one exceeds a damper's energy capacity.
+	Dampers []DamperParam `json:"dampers,omitempty"`
+	// Imposed motions: joint values made to follow a profile (the run reports what they take), each {joint, index?, profile} or {study, duration?}. Units: degrees for angular values and mm for linear ones (rates per second); the profile should start at the joint's own value.
+	Drives []DriveParam `json:"drives,omitempty"`
+	// Simulated time, s (> 0, at most 3600).
+	Duration any `json:"duration"`
+	// How the joints' motion limits stop the motion (a rigid stop by default, or a compliant end-stop with a stiffness and damping): {stiffness?, damping?, limits?: [{joint, index?, bound?, stiffness?, damping?}]}.
+	EndStops EndStopsParam `json:"end_stops,omitempty"`
+	// Force elements: motors, joint springs, springs between two parts and loads. Units: N, N·m, mm, degrees, N/mm, N·m/rad (see each).
+	Forces []ForceParam `json:"forces,omitempty"`
+	// Gravity, mm/s² (default [0, 0, −9806.65]: standard gravity along −Z).
+	Gravity []any `json:"gravity,omitempty"`
+	// Return the force and torque each joint puts on its B side at every sample (default false).
+	IncludeReactions bool `json:"include_reactions,omitempty"`
+	// How the equations are stepped: "rk4" (default: fixed steps of `step`) or an adaptive Dormand–Prince 5(4) with error control, {"type": "adaptive", "rel_tol"?, "abs_tol"?, "min_step"?, "max_step"?} (tolerances default 1e-6, steps 1e-9 s to the output interval; `step` is then unused).
+	Integrator IntegratorParam `json:"integrator,omitempty"`
+	// Time between the samples returned, s (default: duration / 100; at least the step with "rk4").
+	OutputInterval any `json:"output_interval,omitempty"`
+	// Also write the whole result, samples included, to this JSON file.
+	OutputPath string `json:"output_path,omitempty"`
+	// Integration step, s (default 0.001).
+	Step any `json:"step,omitempty"`
+	// A motion study followed as drives over the simulated duration (as `drives: [{study}]`).
+	Study IdOrName `json:"study,omitempty"`
+	// Return the `summary` only, no samples (default false).
+	SummaryOnly bool `json:"summary_only,omitempty"`
+	// Apply the damping of `joint.dynamics` as a damper on each joint value (default false: joint dynamics are ignored; friction is not simulated).
+	UseJointDynamics bool `json:"use_joint_dynamics,omitempty"`
+}
+
+// ExportFormat is the value of "format" for "motion.load_case".
+type ExportFormat string
+
+const (
+	ExportFormatJson ExportFormat = "json"
+	ExportFormatCsv  ExportFormat = "csv"
+)
+
 // LoadCase is the input for "motion.load_case".
 type LoadCase struct {
 	// Bolt groups: how the wrench of an interface splits over bolts (see `BoltGroupParam`).
-	Bolts []any `json:"bolts,omitempty"`
+	Bolts []BoltGroupParam `json:"bolts,omitempty"`
 	// "json" or "csv" (default: "csv" for a path ending in .csv, otherwise "json").
-	Format any `json:"format,omitempty"`
+	Format ExportFormat `json:"format,omitempty"`
 	// Return the wrench of every interface at every output instant (default false: the peaks and the envelope only). A file written with `output_path` always holds every instant.
 	IncludeSamples bool `json:"include_samples,omitempty"`
 	// The part (occurrence id or name) whose loads are wanted. It must be in a moving rigid group.
-	Occurrence any `json:"occurrence"`
+	Occurrence IdOrName `json:"occurrence"`
 	// Also write the load case to this file (the files an agent may write only): JSON, the whole result with every instant, or CSV, one row per instant and interface (see `format`).
 	OutputPath string `json:"output_path,omitempty"`
 	// The rigid joints to cut (ids or names, as `joint.list` gives them; a rigid group's joints are named after the group). Each must touch the part: another is refused, and a repeat is cut once. Default: every rigid joint that ties the part to a neighbour in its rigid group. An empty list cuts none. Each cut gives the wrench the far side of the joint puts on the part, found by Newton-Euler equilibrium of the far side alone; a joint on a closed loop of rigid joints is statically indeterminate and is left out with a warning. A part tied to its group by nesting rather than a joint has that interface unreported: `balance.complete` is false, with a warning.
-	RigidJoints []any `json:"rigid_joints,omitempty"`
+	RigidJoints []IdOrName `json:"rigid_joints,omitempty"`
 	// The run, with the inputs `motion.simulate` takes ({duration, step?, output_interval?, gravity?, integrator?, drives?, study?, forces?, use_joint_dynamics?, end_stops?, dampers?}). Its `output_path`, `summary_only` and `include_reactions` are not accepted here.
-	Simulation map[string]any `json:"simulation"`
+	Simulation SimulateParams `json:"simulation"`
 }
 
 // GetID returns the command id "motion.load_case".
@@ -145,9 +354,9 @@ func (LoadCase) GetLabel() string {
 // Play is the input for "motion.play".
 type Play struct {
 	// True: only show the step, as a joint drag shows its frames: the design, its history and its file stay as they are, so the step adds no undo step and is not autosaved, and `positions` is empty. For playing a study live, step after step. A play without `preview` applies its step and ends the preview. Studies that key configurations or parameters can't be previewed. Default: false.
-	Preview bool `json:"preview,omitempty"`
+	Preview *bool `json:"preview,omitempty"`
 	// True: `positions` lists only the occurrences that moved. Default: false, every occurrence.
-	Quiet bool `json:"quiet,omitempty"`
+	Quiet *bool `json:"quiet,omitempty"`
 	// The step to play to: 0 to the study's `steps` (a number outside is taken to the nearer end; a fraction falls between two steps).
 	Step any `json:"step"`
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
@@ -167,7 +376,7 @@ func (Play) GetLabel() string {
 // Plot is the input for "motion.plot".
 type Plot struct {
 	// The seconds the whole study takes, 0.001 or more: velocities and accelerations are then per second, and the reply has `time`. Default (or `null`): per step.
-	Duration any `json:"duration,omitempty"`
+	Duration *any `json:"duration,omitempty"`
 	// The joints to plot, each by id or name: every value of each. Default (or `null`): every joint that isn't suppressed.
 	Joints []any `json:"joints,omitempty"`
 	// The part whose point to follow: an occurrence by id or name, or a path of occurrence ids. Given with `point`.
@@ -193,21 +402,21 @@ func (Plot) GetLabel() string {
 // Simulate is the input for "motion.simulate".
 type Simulate struct {
 	// End-of-stroke dampers at joint limits, each {joint, index?, bound, stroke, model?, c?, table?, return_spring?, max_energy_per_impact_j?, max_energy_per_hour_j?}; the run reports every impact and warns when one exceeds a damper's energy capacity.
-	Dampers []any `json:"dampers,omitempty"`
+	Dampers []DamperParam `json:"dampers,omitempty"`
 	// Imposed motions: joint values made to follow a profile (the run reports what they take), each {joint, index?, profile} or {study, duration?}. Units: degrees for angular values and mm for linear ones (rates per second); the profile should start at the joint's own value.
-	Drives []any `json:"drives,omitempty"`
+	Drives []DriveParam `json:"drives,omitempty"`
 	// Simulated time, s (> 0, at most 3600).
 	Duration any `json:"duration"`
 	// How the joints' motion limits stop the motion (a rigid stop by default, or a compliant end-stop with a stiffness and damping): {stiffness?, damping?, limits?: [{joint, index?, bound?, stiffness?, damping?}]}.
-	EndStops map[string]any `json:"end_stops,omitempty"`
+	EndStops EndStopsParam `json:"end_stops,omitempty"`
 	// Force elements: motors, joint springs, springs between two parts and loads. Units: N, N·m, mm, degrees, N/mm, N·m/rad (see each).
-	Forces []any `json:"forces,omitempty"`
+	Forces []ForceParam `json:"forces,omitempty"`
 	// Gravity, mm/s² (default [0, 0, −9806.65]: standard gravity along −Z).
 	Gravity []any `json:"gravity,omitempty"`
 	// Return the force and torque each joint puts on its B side at every sample (default false).
 	IncludeReactions bool `json:"include_reactions,omitempty"`
 	// How the equations are stepped: "rk4" (default: fixed steps of `step`) or an adaptive Dormand–Prince 5(4) with error control, {"type": "adaptive", "rel_tol"?, "abs_tol"?, "min_step"?, "max_step"?} (tolerances default 1e-6, steps 1e-9 s to the output interval; `step` is then unused).
-	Integrator any `json:"integrator,omitempty"`
+	Integrator IntegratorParam `json:"integrator,omitempty"`
 	// Time between the samples returned, s (default: duration / 100; at least the step with "rk4").
 	OutputInterval any `json:"output_interval,omitempty"`
 	// Also write the whole result, samples included, to this JSON file.
@@ -215,7 +424,7 @@ type Simulate struct {
 	// Integration step, s (default 0.001).
 	Step any `json:"step,omitempty"`
 	// A motion study followed as drives over the simulated duration (as `drives: [{study}]`).
-	Study any `json:"study,omitempty"`
+	Study IdOrName `json:"study,omitempty"`
 	// Return the `summary` only, no samples (default false).
 	SummaryOnly bool `json:"summary_only,omitempty"`
 	// Apply the damping of `joint.dynamics` as a damper on each joint value (default false: joint dynamics are ignored; friction is not simulated).
@@ -232,16 +441,53 @@ func (Simulate) GetLabel() string {
 	return "Simulate Motion"
 }
 
+// StudyConfigs is a command input object.
+type StudyConfigs struct {
+	Config string `json:"config"`
+	Step   *int   `json:"step"`
+}
+
+// StudyKeysEasings is the value of "easings" for "motion.study".
+type StudyKeysEasings string
+
+const (
+	StudyKeysEasingsLinear    StudyKeysEasings = "linear"
+	StudyKeysEasingsEaseIn    StudyKeysEasings = "ease_in"
+	StudyKeysEasingsEaseOut   StudyKeysEasings = "ease_out"
+	StudyKeysEasingsEaseInOut StudyKeysEasings = "ease_in_out"
+	StudyKeysEasingsStep      StudyKeysEasings = "step"
+)
+
+// StudyKeys is a command input object.
+type StudyKeys struct {
+	// Per-segment formula expressions evaluated with local `step` and normalized `t` (`0..=1`) plus design parameters, or null to use the segment's easing. Requires `points` in strictly increasing step order when non-empty.
+	Curves []any `json:"curves,omitempty"`
+	// Per-segment easing curves parallel to consecutive point intervals: `linear` (default), `ease_in`, `ease_out`, `ease_in_out`, or `step`. Requires `points` in strictly increasing step order when non-empty.
+	Easings []StudyKeysEasings `json:"easings,omitempty"`
+	// Optional expressions parallel to `points` (`null` for a plain number), matching `motion.list` so listed keys round-trip unchanged.
+	Expressions []any `json:"expressions,omitempty"`
+	Index       *int  `json:"index,omitempty"`
+	Joint       any   `json:"joint"`
+	Points      []any `json:"points"`
+}
+
+// StudyParams is a command input object.
+type StudyParams struct {
+	Name  string `json:"name"`
+	Step  *int   `json:"step"`
+	Value any    `json:"value"`
+}
+
 // Study is the input for "motion.study".
 type Study struct {
 	// Step-keyed configuration row switches `[{step, config}]`, replacing any the study has.
-	Configs []any `json:"configs,omitempty"`
+	Configs []StudyConfigs `json:"configs,omitempty"`
 	// The study's keys, replacing any it has (at most 1000). Each drives one value of one joint: `joint` by id or name, `index` the value (0 for a revolute's angle; default 0), `points` as [step, value] pairs (1 to 10 000), a value being degrees for an angle and mm for a distance, or an expression (parameter expressions are stored and re-evaluated on parameter and configuration changes), and optional parallel `expressions` (`null` for plain numbers) so `motion.list` keys round-trip unchanged.
-	Keys []any `json:"keys,omitempty"`
+	Keys []StudyKeys `json:"keys,omitempty"`
 	// The study's name; blank text keeps it. Default for a new one: "Motion Study" and the first number no study's name has.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// Step-keyed parameter overrides `[{step, name, value}]`, replacing any the study has.
-	Params []any `json:"params,omitempty"`
+	Params []StudyParams `json:"params,omitempty"`
 	// How many steps the timeline has: 1 to 100 000 (a fraction rounds). Default for a new one: 100.
 	Steps any `json:"steps,omitempty"`
 	// A study to change, by id (a number) or name; left out, a new one is made.
@@ -258,14 +504,20 @@ func (Study) GetLabel() string {
 	return "Motion Study"
 }
 
+// JointValue. A number (degrees for an angle, mm for a distance; below 1e9 in size), or an expression (text) over the design's parameters, such as "width / 2" or "30 deg".
+type JointValue any
+
+// JointRef. A joint's id (a number) or its name.
+type JointRef any
+
 // Trace is the input for "motion.trace".
 type Trace struct {
 	// With `joint`: the value the motion starts at.
-	From any `json:"from,omitempty"`
+	From JointValue `json:"from,omitempty"`
 	// With `joint`: which of its values is driven (0 for a revolute's angle), below the joint's value count. Default: 0.
 	Index *int `json:"index,omitempty"`
 	// The joint to drive, with `from` and `to`.
-	Joint any `json:"joint,omitempty"`
+	Joint JointRef `json:"joint,omitempty"`
 	// The part the point is on: an occurrence's id (a number) or name (0 or "root": the root), at its first placement, or an occurrence path of ids (one instance inside sub-assemblies, at most 64).
 	Occurrence any `json:"occurrence"`
 	// The traced point, in world coordinates (mm) where the parts are placed now: [x, y, z] or {x, y, z}, smaller than 1e7 mm from the origin.
@@ -275,7 +527,7 @@ type Trace struct {
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study,omitempty"`
 	// With `joint`: the value the motion ends at.
-	To any `json:"to,omitempty"`
+	To JointValue `json:"to,omitempty"`
 }
 
 // GetID returns the command id "motion.trace".
@@ -291,13 +543,13 @@ func (Trace) GetLabel() string {
 // TraceEdit is the input for "motion.trace.edit".
 type TraceEdit struct {
 	// False: the trace stops following, and its spline stays a fixed curve. Default: true.
-	AutoUpdate bool `json:"auto_update,omitempty"`
+	AutoUpdate *bool `json:"auto_update,omitempty"`
 	// With `joint`: the value the motion starts at.
-	From any `json:"from,omitempty"`
+	From JointValue `json:"from,omitempty"`
 	// With `joint`: which of its values is driven (0 for a revolute's angle), below the joint's value count. Default: 0.
 	Index *int `json:"index,omitempty"`
 	// The joint to drive, with `from` and `to`.
-	Joint any `json:"joint,omitempty"`
+	Joint JointRef `json:"joint,omitempty"`
 	// How many points the motion is sampled at: 2 to 500 (a fraction rounds). Default: the study's steps + 1, or 100 for a joint.
 	Samples any `json:"samples,omitempty"`
 	// The sketch Keep Motion Trace made, by id (a number) or name, which must still have its associative trace.
@@ -305,7 +557,7 @@ type TraceEdit struct {
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study,omitempty"`
 	// With `joint`: the value the motion ends at.
-	To any `json:"to,omitempty"`
+	To JointValue `json:"to,omitempty"`
 }
 
 // GetID returns the command id "motion.trace.edit".
@@ -318,30 +570,33 @@ func (TraceEdit) GetLabel() string {
 	return "Edit Motion Trace"
 }
 
+// JointOrigin. A joint origin, as joint.create takes a side: a joint origin's name, or an object with occurrence and face, circle, edge or point (world coordinates, or a face's name), with path?, z?, x?, end?, on?, corner?, with `faces` (two world points on one occurrence, plus optional `snap` projected onto their midplane), or with a frame {origin, z, x?}.
+type JointOrigin any
+
 // TraceKeep is the input for "motion.trace.keep".
 type TraceKeep struct {
 	// True: the spline follows later edits of the mechanism and of the motion. False: a fixed curve. Default: true.
-	AutoUpdate bool `json:"auto_update,omitempty"`
+	AutoUpdate *bool `json:"auto_update,omitempty"`
 	// With `joint`: the value the motion starts at.
-	From any `json:"from,omitempty"`
+	From JointValue `json:"from,omitempty"`
 	// With `joint`: which of its values is driven (0 for a revolute's angle), below the joint's value count. Default: 0.
 	Index *int `json:"index,omitempty"`
 	// The joint to drive, with `from` and `to`.
-	Joint any `json:"joint,omitempty"`
+	Joint JointRef `json:"joint,omitempty"`
 	// The new sketch's name; blank text is read as no name. Default: "Motion Trace" and the first number no feature's name has.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The part the point is on: an occurrence's id (a number) or name (0 or "root": the root), at its first placement, or an occurrence path of ids (one instance inside sub-assemblies, at most 64).
 	Occurrence any `json:"occurrence"`
 	// The traced point, in world coordinates (mm) where the parts are placed now: [x, y, z] or {x, y, z}, smaller than 1e7 mm from the origin.
 	Point any `json:"point"`
 	// With `auto_update`: the traced point as a joint origin snap on the traced occurrence, kept in place of `point` (it must resolve to `point`). Default: `point` in the occurrence's coordinates.
-	PointRef any `json:"point_ref,omitempty"`
+	PointRef JointOrigin `json:"point_ref,omitempty"`
 	// How many points the motion is sampled at: 2 to 500 (a fraction rounds). Default: the study's steps + 1, or 100 for a joint.
 	Samples any `json:"samples,omitempty"`
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study,omitempty"`
 	// With `joint`: the value the motion ends at.
-	To any `json:"to,omitempty"`
+	To JointValue `json:"to,omitempty"`
 }
 
 // GetID returns the command id "motion.trace.keep".

@@ -55,9 +55,9 @@ func (Rename) GetLabel() string {
 // Save is the input for "named_selection.save".
 type Save struct {
 	// The items, as `select.set` takes them. Default: the current selection.
-	Items []any `json:"items,omitempty"`
+	Items *[]any `json:"items,omitempty"`
 	// The name, at most 128 characters once surrounding spaces are cut; no other named selection may have it. Default: "Selection", the next number, and what it holds ("Selection1 – 3 components, 2 bodies").
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 }
 
 // GetID returns the command id "named_selection.save".
@@ -73,7 +73,7 @@ func (Save) GetLabel() string {
 // Update is the input for "named_selection.update".
 type Update struct {
 	// The items, as `select.set` takes them. Default: the current selection.
-	Items []any `json:"items,omitempty"`
+	Items *[]any `json:"items,omitempty"`
 	// The named selection, by name.
 	Selection string `json:"selection"`
 }

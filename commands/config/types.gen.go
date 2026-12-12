@@ -2,10 +2,13 @@
 
 package config
 
+// RowRef. A configuration row: its name, or its id as `config.table` lists it.
+type RowRef any
+
 // Activate is the input for "config.activate".
 type Activate struct {
 	// The row, by name or by id.
-	Row any `json:"row"`
+	Row RowRef `json:"row"`
 }
 
 // GetID returns the command id "config.activate".
@@ -18,22 +21,34 @@ func (Activate) GetLabel() string {
 	return "Activate Configuration"
 }
 
+// ComponentKey. A component's name or id, or an occurrence's name (its component).
+type ComponentKey any
+
+// FeatureKey. A feature's name or id.
+type FeatureKey any
+
+// FolderKey. A timeline folder's id or unique name.
+type FolderKey any
+
+// JointKey. A joint's name or id.
+type JointKey any
+
 // Column is the input for "config.column".
 type Column struct {
 	// A body, by name: its look in each row.
 	Appearance string `json:"appearance,omitempty"`
 	// A component, by name or id, or an occurrence by name (its component): its look in each row.
-	ComponentAppearance any `json:"component_appearance,omitempty"`
+	ComponentAppearance ComponentKey `json:"component_appearance,omitempty"`
 	// Delete the column instead of adding it. Default: false.
-	Delete bool `json:"delete,omitempty"`
+	Delete *bool `json:"delete,omitempty"`
 	// A face, whose look each row sets; to delete its column (with `delete`), the column's key as `config.table` lists it.
 	FaceAppearance any `json:"face_appearance,omitempty"`
 	// A feature, by name or id (a name two features share is refused): whether each row suppresses it.
-	Feature any `json:"feature,omitempty"`
+	Feature FeatureKey `json:"feature,omitempty"`
 	// A timeline folder, by id or unique name: whether each row suppresses its features and joints.
-	Folder any `json:"folder,omitempty"`
+	Folder FolderKey `json:"folder,omitempty"`
 	// A joint, by id or name: whether each row suppresses it.
-	Joint any `json:"joint,omitempty"`
+	Joint JointKey `json:"joint,omitempty"`
 	// A body, by name: its material in each row.
 	Material string `json:"material,omitempty"`
 	// A parameter, by name: its value in each row.
@@ -50,24 +65,34 @@ func (Column) GetLabel() string {
 	return "Configuration Column"
 }
 
+// NameList. A name, or a list of names (at most 10000).
+type NameList any
+
+// ConfigureFaceAppearances is a command input object. A face: `{body, point}` picks the face of the body (by name) at the point [x, y, z] (world, mm), which must be on a solid's face; or `{target}` gives a face column's target as `config.table` lists it.
+type ConfigureFaceAppearances struct {
+	Body   string         `json:"body,omitempty"`
+	Point  []any          `json:"point,omitempty"`
+	Target map[string]any `json:"target,omitempty"`
+}
+
 // Configure is the input for "config.configure".
 type Configure struct {
 	// Bodies whose look to configure, by name.
-	Appearances any `json:"appearances,omitempty"`
+	Appearances NameList `json:"appearances,omitempty"`
 	// Components whose look to configure: each a component's name or id, or an occurrence's name (its component). At most 500.
-	ComponentAppearances []any `json:"component_appearances,omitempty"`
+	ComponentAppearances []ComponentKey `json:"component_appearances,omitempty"`
 	// Faces whose look to configure, each picked as `face_appearance` is for `config.column` (not by a column key). At most 500.
-	FaceAppearances []any `json:"face_appearances,omitempty"`
+	FaceAppearances []ConfigureFaceAppearances `json:"face_appearances,omitempty"`
 	// Features whose suppression to configure, each by name or id (a name two features share is refused).
 	Features any `json:"features,omitempty"`
 	// Timeline folders whose suppression to configure: each a folder's id or unique name. At most 500.
-	Folders []any `json:"folders,omitempty"`
+	Folders []FolderKey `json:"folders,omitempty"`
 	// Joints whose suppression to configure, each by id or name. At most 500.
-	Joints []any `json:"joints,omitempty"`
+	Joints []JointKey `json:"joints,omitempty"`
 	// Bodies whose material to configure, by name.
-	Materials any `json:"materials,omitempty"`
+	Materials NameList `json:"materials,omitempty"`
 	// Parameters to configure, by name, as `parameters.list` gives them.
-	Params any `json:"params,omitempty"`
+	Params NameList `json:"params,omitempty"`
 }
 
 // GetID returns the command id "config.configure".
@@ -83,7 +108,7 @@ func (Configure) GetLabel() string {
 // Preview is the input for "config.preview".
 type Preview struct {
 	// The row, by name or by id.
-	Row any `json:"row"`
+	Row RowRef `json:"row"`
 }
 
 // GetID returns the command id "config.preview".
@@ -96,12 +121,20 @@ func (Preview) GetLabel() string {
 	return "Preview Configuration"
 }
 
+// RowReplyKind is the value of "reply" for "config.row".
+type RowReplyKind string
+
+const (
+	RowReplyKindFull  RowReplyKind = "full"
+	RowReplyKindShort RowReplyKind = "short"
+)
+
 // Row is the input for "config.row".
 type Row struct {
 	// Delete the row instead; `from`, `values` and `rename` are then not used. The last row can't be deleted while the table has rules. Default: false.
-	Delete bool `json:"delete,omitempty"`
+	Delete *bool `json:"delete,omitempty"`
 	// A row to copy the cells of, by name or id. Default: the row's own cells, or the design's current values for a new row.
-	From any `json:"from,omitempty"`
+	From RowRef `json:"from,omitempty"`
 	// Move the row, which must exist, to this place in the table (0 is the first row); the other rows keep their order. `from`, `values` and `rename` are then not used. Default: the row stays where it is.
 	Index *int `json:"index,omitempty"`
 	// The row, by name (1 to 128 bytes once spaces at either end are dropped) or by id. A name the table doesn't have adds a row (at most 2000); an id must be one of its rows.
@@ -109,7 +142,7 @@ type Row struct {
 	// A new name for the row, which must exist: 1 to 128 bytes once spaces at either end are dropped, not another row's.
 	Rename string `json:"rename,omitempty"`
 	// What the edit replies with: `full`, the whole table as `config.table` gives it, or `short`, an acknowledgment of the one row whose size doesn't grow with the table (for a script that adds many rows). Default: full.
-	Reply any `json:"reply,omitempty"`
+	Reply RowReplyKind `json:"reply,omitempty"`
 	// Cells to set, by column key as `config.table` lists it (`param:W`, `suppress:Block`, `suppress_joint:Angle1`, `material:Body1`…), or by a parameter's, suppressed feature's, or suppressed joint's name. A cell is an expression for a parameter, true or false (suppressed) for a feature or joint, a material's name for a material column, and a look's name or a look object for a look column; at most 4096 bytes. Each key must be a column the table has.
 	Values map[string]any `json:"values,omitempty"`
 }
@@ -124,18 +157,154 @@ func (Row) GetLabel() string {
 	return "Configuration Row"
 }
 
+// RuleRuleConditionOperator is the value of "operator" for "config.rule".
+type RuleRuleConditionOperator string
+
+const (
+	RuleRuleConditionOperatorEq RuleRuleConditionOperator = "eq"
+	RuleRuleConditionOperatorNe RuleRuleConditionOperator = "ne"
+	RuleRuleConditionOperatorLt RuleRuleConditionOperator = "lt"
+	RuleRuleConditionOperatorLe RuleRuleConditionOperator = "le"
+	RuleRuleConditionOperatorGt RuleRuleConditionOperator = "gt"
+	RuleRuleConditionOperatorGe RuleRuleConditionOperator = "ge"
+)
+
+// RuleRuleConditionType is the value of "type" for "config.rule".
+type RuleRuleConditionType string
+
+const (
+	RuleRuleConditionTypeAlways      RuleRuleConditionType = "always"
+	RuleRuleConditionTypeAll         RuleRuleConditionType = "all"
+	RuleRuleConditionTypeAny         RuleRuleConditionType = "any"
+	RuleRuleConditionTypeNot         RuleRuleConditionType = "not"
+	RuleRuleConditionTypeParameter   RuleRuleConditionType = "parameter"
+	RuleRuleConditionTypeSuppression RuleRuleConditionType = "suppression"
+)
+
+// RuleRuleCondition is a command input object. When the rule applies, by `type`: `always`; `all` or `any` of `conditions` (1 to 64); `not` (`condition`); `parameter`, a parameter compared (`operator`) with an `expression`; or `suppression`, whether a feature (`feature`, by id) is suppressed (`value`). At most 64 conditions, 8 deep.
+type RuleRuleCondition struct {
+	Condition  map[string]any `json:"condition,omitempty"`
+	Conditions []any          `json:"conditions,omitempty"`
+	// An expression the parameter is compared with.
+	Expression string `json:"expression,omitempty"`
+	// A feature, by id.
+	Feature  *int                      `json:"feature,omitempty"`
+	Operator RuleRuleConditionOperator `json:"operator,omitempty"`
+	// A parameter, by name.
+	Parameter string                `json:"parameter,omitempty"`
+	Type      RuleRuleConditionType `json:"type"`
+	Value     bool                  `json:"value,omitempty"`
+}
+
+// RuleRuleLengthUnit is the value of "length_unit" for "config.rule".
+type RuleRuleLengthUnit string
+
+const (
+	RuleRuleLengthUnitMm RuleRuleLengthUnit = "mm"
+	RuleRuleLengthUnitCm RuleRuleLengthUnit = "cm"
+	RuleRuleLengthUnitM  RuleRuleLengthUnit = "m"
+	RuleRuleLengthUnitIn RuleRuleLengthUnit = "in"
+	RuleRuleLengthUnitFt RuleRuleLengthUnit = "ft"
+)
+
+// RuleRule is a command input object. A rule to add, or to replace the rule with its id.
+type RuleRule struct {
+	// When the rule applies, by `type`: `always`; `all` or `any` of `conditions` (1 to 64); `not` (`condition`); `parameter`, a parameter compared (`operator`) with an `expression`; or `suppression`, whether a feature (`feature`, by id) is suppressed (`value`). At most 64 conditions, 8 deep.
+	Condition RuleRuleCondition `json:"condition"`
+	// What the rule does when its condition holds, by `type`: `drive_parameter` sets a parameter to an `expression`; `drive_suppression` suppresses a feature (`value` true) or not; `parameter_range` keeps a parameter from `minimum` to `maximum`; `allow_parameter_values` allows only the values of `expressions` (1 to 128).
+	Effect any `json:"effect"`
+	// Whether the rule runs. Default: true.
+	Enabled bool `json:"enabled,omitempty"`
+	// Also hold a parameter_range or allow_parameter_values restriction when a parameter is changed by an ordinary edit (parameters.change), refusing the edit and naming the rule. Default: false (checked at activation and preview only). Generators set it on the limits they declare.
+	EnforceOnEdit bool `json:"enforce_on_edit,omitempty"`
+	// The rule's id: 1 to 64 characters, not only spaces. A rule with an id the table has replaces it.
+	ID string `json:"id"`
+	// The unit of plain numbers in the rule's length expressions. Default: the replaced rule's, or the design's unit.
+	LengthUnit RuleRuleLengthUnit `json:"length_unit,omitempty"`
+	// A name to show: 1 to 128 characters, not only spaces.
+	Name string `json:"name"`
+}
+
+// RuleRulesConditionOperator is the value of "operator" for "config.rule".
+type RuleRulesConditionOperator string
+
+const (
+	RuleRulesConditionOperatorEq RuleRulesConditionOperator = "eq"
+	RuleRulesConditionOperatorNe RuleRulesConditionOperator = "ne"
+	RuleRulesConditionOperatorLt RuleRulesConditionOperator = "lt"
+	RuleRulesConditionOperatorLe RuleRulesConditionOperator = "le"
+	RuleRulesConditionOperatorGt RuleRulesConditionOperator = "gt"
+	RuleRulesConditionOperatorGe RuleRulesConditionOperator = "ge"
+)
+
+// RuleRulesConditionType is the value of "type" for "config.rule".
+type RuleRulesConditionType string
+
+const (
+	RuleRulesConditionTypeAlways      RuleRulesConditionType = "always"
+	RuleRulesConditionTypeAll         RuleRulesConditionType = "all"
+	RuleRulesConditionTypeAny         RuleRulesConditionType = "any"
+	RuleRulesConditionTypeNot         RuleRulesConditionType = "not"
+	RuleRulesConditionTypeParameter   RuleRulesConditionType = "parameter"
+	RuleRulesConditionTypeSuppression RuleRulesConditionType = "suppression"
+)
+
+// RuleRulesCondition is a command input object. When the rule applies, by `type`: `always`; `all` or `any` of `conditions` (1 to 64); `not` (`condition`); `parameter`, a parameter compared (`operator`) with an `expression`; or `suppression`, whether a feature (`feature`, by id) is suppressed (`value`). At most 64 conditions, 8 deep.
+type RuleRulesCondition struct {
+	Condition  map[string]any `json:"condition,omitempty"`
+	Conditions []any          `json:"conditions,omitempty"`
+	// An expression the parameter is compared with.
+	Expression string `json:"expression,omitempty"`
+	// A feature, by id.
+	Feature  *int                       `json:"feature,omitempty"`
+	Operator RuleRulesConditionOperator `json:"operator,omitempty"`
+	// A parameter, by name.
+	Parameter string                 `json:"parameter,omitempty"`
+	Type      RuleRulesConditionType `json:"type"`
+	Value     bool                   `json:"value,omitempty"`
+}
+
+// RuleRulesLengthUnit is the value of "length_unit" for "config.rule".
+type RuleRulesLengthUnit string
+
+const (
+	RuleRulesLengthUnitMm RuleRulesLengthUnit = "mm"
+	RuleRulesLengthUnitCm RuleRulesLengthUnit = "cm"
+	RuleRulesLengthUnitM  RuleRulesLengthUnit = "m"
+	RuleRulesLengthUnitIn RuleRulesLengthUnit = "in"
+	RuleRulesLengthUnitFt RuleRulesLengthUnit = "ft"
+)
+
+// RuleRules is a command input object.
+type RuleRules struct {
+	// When the rule applies, by `type`: `always`; `all` or `any` of `conditions` (1 to 64); `not` (`condition`); `parameter`, a parameter compared (`operator`) with an `expression`; or `suppression`, whether a feature (`feature`, by id) is suppressed (`value`). At most 64 conditions, 8 deep.
+	Condition RuleRulesCondition `json:"condition"`
+	// What the rule does when its condition holds, by `type`: `drive_parameter` sets a parameter to an `expression`; `drive_suppression` suppresses a feature (`value` true) or not; `parameter_range` keeps a parameter from `minimum` to `maximum`; `allow_parameter_values` allows only the values of `expressions` (1 to 128).
+	Effect any `json:"effect"`
+	// Whether the rule runs. Default: true.
+	Enabled bool `json:"enabled,omitempty"`
+	// Also hold a parameter_range or allow_parameter_values restriction when a parameter is changed by an ordinary edit (parameters.change), refusing the edit and naming the rule. Default: false (checked at activation and preview only). Generators set it on the limits they declare.
+	EnforceOnEdit bool `json:"enforce_on_edit,omitempty"`
+	// The rule's id: 1 to 64 characters, not only spaces. A rule with an id the table has replaces it.
+	ID string `json:"id"`
+	// The unit of plain numbers in the rule's length expressions. Default: the replaced rule's, or the design's unit.
+	LengthUnit RuleRulesLengthUnit `json:"length_unit,omitempty"`
+	// A name to show: 1 to 128 characters, not only spaces.
+	Name string `json:"name"`
+}
+
 // Rule is the input for "config.rule".
 type Rule struct {
 	// With `id`: delete the rule. Default: false (move it to `index`).
-	Delete bool `json:"delete,omitempty"`
+	Delete *bool `json:"delete,omitempty"`
 	// Without `rule` or `rules`: the rule to delete or move, by id.
-	ID string `json:"id,omitempty"`
+	ID *string `json:"id,omitempty"`
 	// With `id` and without `delete`: where to move the rule, from 0 (it runs first); less than the number of rules.
 	Index *int `json:"index,omitempty"`
 	// A rule to add, or to replace the rule with its id.
-	Rule map[string]any `json:"rule,omitempty"`
+	Rule RuleRule `json:"rule,omitempty"`
 	// Without `rule`: rules to add or replace together, the rows then checked once with all of them in place (rules that only hold together can be added). At most 2048.
-	Rules []any `json:"rules,omitempty"`
+	Rules []RuleRules `json:"rules,omitempty"`
 }
 
 // GetID returns the command id "config.rule".
@@ -151,7 +320,7 @@ func (Rule) GetLabel() string {
 // UpdateFromDesign is the input for "config.update_from_design".
 type UpdateFromDesign struct {
 	// The row, by name or id; the active row when left out.
-	Row any `json:"row,omitempty"`
+	Row RowRef `json:"row,omitempty"`
 }
 
 // GetID returns the command id "config.update_from_design".

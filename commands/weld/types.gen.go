@@ -2,92 +2,168 @@
 
 package weld
 
+// NumberExpr. A number with no unit, or an expression such as "k / 2".
+type NumberExpr any
+
+// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
+type LengthExpr any
+
+// SymbolSize is a command input value.
+type SymbolSize any
+
+// WeldNdtParams is a command input object. Non-destructive testing of one weld.
+type WeldNdtParams struct {
+	// Method (VT, PT, MT, UT, RT) -> extent in per cent of the weld, above 0 and at most 100.
+	Methods map[string]any `json:"methods,omitempty"`
+	// One plain line of at most 256 bytes.
+	Note *string `json:"note,omitempty"`
+}
+
+// WeldSpansParams is a command input object. Intermittent elements; dimensions accept length expressions in mm.
+type WeldSpansParams struct {
+	Count    *int       `json:"count"`
+	LengthMm LengthExpr `json:"length_mm"`
+	PitchMm  LengthExpr `json:"pitch_mm"`
+}
+
+// Intermittent is a command input object.
+type Intermittent struct {
+	Count   *int `json:"count,omitempty"`
+	PitchMm any  `json:"pitch_mm"`
+}
+
+// Contour is the value of "contour" for "weld.create".
+type Contour string
+
+const (
+	ContourFlush   Contour = "flush"
+	ContourConvex  Contour = "convex"
+	ContourConcave Contour = "concave"
+)
+
+// SymbolKind is the value of "kind" for "weld.create".
+type SymbolKind string
+
+const (
+	SymbolKindFillet      SymbolKind = "fillet"
+	SymbolKindSquareButt  SymbolKind = "square_butt"
+	SymbolKindSingleVButt SymbolKind = "single_v_butt"
+)
+
+// SymbolSide is a command input object.
+type SymbolSide struct {
+	Contour      Contour      `json:"contour,omitempty"`
+	Intermittent Intermittent `json:"intermittent,omitempty"`
+	Kind         SymbolKind   `json:"kind"`
+	LengthMm     any          `json:"length_mm,omitempty"`
+	Size         SymbolSize   `json:"size,omitempty"`
+}
+
+// SymbolSchema is a command input object. Optional manufacturing symbol, independent of bead geometry.
+type SymbolSchema struct {
+	AllRound  bool       `json:"all_round"`
+	ArrowSide SymbolSide `json:"arrow_side,omitempty"`
+	Field     bool       `json:"field"`
+	OtherSide SymbolSide `json:"other_side,omitempty"`
+	Tail      string     `json:"tail,omitempty"`
+}
+
+// WeldTreatmentParams is a command input object. A weld's treatment; at least one field set.
+type WeldTreatmentParams struct {
+	// Low-hydrogen consumables and practice required.
+	LowHydrogen bool `json:"low_hydrogen,omitempty"`
+	// Pre-heat, one plain line of at most 64 bytes, e.g. "min 100 °C".
+	Preheat *string `json:"preheat,omitempty"`
+	// Post-weld heat treatment, one plain line of at most 128 bytes.
+	Pwht *string `json:"pwht,omitempty"`
+}
+
 // Create is the input for "weld.create".
 type Create struct {
 	// Add a fillet to the butt weld. Default: false.
 	AddFillet bool `json:"add_fillet,omitempty"`
 	// all around. Default: false.
-	AllAround bool `json:"all_around,omitempty"`
+	AllAround *bool `json:"all_around,omitempty"`
 	// blend toes. Default: false.
-	BlendToes bool `json:"blend_toes,omitempty"`
+	BlendToes *bool `json:"blend_toes,omitempty"`
 	// both sides. Default: false.
-	BothSides bool `json:"both_sides,omitempty"`
+	BothSides *bool `json:"both_sides,omitempty"`
 	// Material density in kg/m³, as a number or unitless expression. Omitted: no mass.
-	Density any `json:"density,omitempty"`
+	Density NumberExpr `json:"density,omitempty"`
 	// different halves. Default: false.
-	DifferentHalves bool `json:"different_halves,omitempty"`
+	DifferentHalves *bool `json:"different_halves,omitempty"`
 	// End treatment: square (default), tapered or rounded.
-	Ends string `json:"ends,omitempty"`
+	Ends *string `json:"ends,omitempty"`
 	// Face: flat, convex or concave. Default: flat for butt/plug, convex otherwise.
-	Face string `json:"face,omitempty"`
+	Face *string `json:"face,omitempty"`
 	// field weld. Default: false.
-	FieldWeld bool `json:"field_weld,omitempty"`
+	FieldWeld *bool `json:"field_weld,omitempty"`
 	// Filler metal designation, one line of at most 128 bytes.
-	Filler string `json:"filler,omitempty"`
+	Filler *string `json:"filler,omitempty"`
 	// Butt groove: square, v (default), bevel, u, j, y, hy, x or k.
 	Groove string `json:"groove,omitempty"`
 	// merge crossing. Default: true.
-	MergeCrossing bool `json:"merge_crossing,omitempty"`
+	MergeCrossing *bool `json:"merge_crossing,omitempty"`
 	// Non-destructive testing: methods VT, PT, MT, UT, RT with their extent in per cent, and a note.
-	Ndt map[string]any `json:"ndt,omitempty"`
+	Ndt WeldNdtParams `json:"ndt,omitempty"`
 	// A seam weld's nugget depth: the fraction, over 0 and under 1, of each sheet it reaches into. Omitted: half. Drawn when spot_look is ball (the nugget alone) or marks_ball.
-	NuggetDepth any `json:"nugget_depth,omitempty"`
+	NuggetDepth *any `json:"nugget_depth,omitempty"`
 	// Optional overlap (mm); omitted follows h.
-	Overlap any `json:"overlap,omitempty"`
+	Overlap LengthExpr `json:"overlap,omitempty"`
 	// passes shown. Default: false.
-	PassesShown bool `json:"passes_shown,omitempty"`
+	PassesShown *bool `json:"passes_shown,omitempty"`
 	// Butt penetration: full (default, no s) or partial (requires s).
 	Penetration string `json:"penetration,omitempty"`
 	// penetration shown. Default: false.
-	PenetrationShown bool `json:"penetration_shown,omitempty"`
+	PenetrationShown *bool `json:"penetration_shown,omitempty"`
 	// Pick groups: line, groove, point, hole, ring, area or backing (the face of a butt weld's backing strip, with a backing root). Default: empty.
 	Picks map[string]any `json:"picks,omitempty"`
 	// ISO 6947 main welding position: PA, PB, PC, PD, PE, PF, PG, PH, PJ or PK.
-	Position string `json:"position,omitempty"`
+	Position *string `json:"position,omitempty"`
 	// Optional ISO 4063 process: 1-3 digits ("135", group "13"), an optional variant ("131-D"), several joined by + for a hybrid ("522+15").
-	Process string `json:"process,omitempty"`
+	Process *string `json:"process,omitempty"`
 	// Quality level: ISO 5817, ISO 10042, ISO 13919-1 or ISO 13919-2, then -B, -C or -D, e.g. "ISO 5817-C".
-	Quality string `json:"quality,omitempty"`
+	Quality *string `json:"quality,omitempty"`
 	// Reference plane: sketch.
-	ReferencePlane string `json:"reference_plane,omitempty"`
+	ReferencePlane *string `json:"reference_plane,omitempty"`
 	// Butt root: as_welded (default), melt_through, backing_run, backing_permanent (backing strip left in place, ISO 2553 M) or backing_removable (taken off after welding, MR).
 	Root string `json:"root,omitempty"`
 	// Optional root gap in mm (zero is allowed).
-	RootGap any `json:"root_gap,omitempty"`
+	RootGap LengthExpr `json:"root_gap,omitempty"`
 	// sharp mitre. Default: false.
-	SharpMitre bool `json:"sharp_mitre,omitempty"`
+	SharpMitre *bool `json:"sharp_mitre,omitempty"`
 	// sheet picked. Default: false.
-	SheetPicked bool `json:"sheet_picked,omitempty"`
+	SheetPicked *bool `json:"sheet_picked,omitempty"`
 	// Semantic side: arrow (default) or other.
-	Side string `json:"side,omitempty"`
+	Side *string `json:"side,omitempty"`
 	// Type-specific positive sizes: a,z,z1,z2,h,s,d,w,t,l,e (length expressions), n (unitless positive integer).
 	Size map[string]any `json:"size,omitempty"`
 	// size by leg. Default: false.
-	SizeByLeg bool `json:"size_by_leg,omitempty"`
+	SizeByLeg *bool `json:"size_by_leg,omitempty"`
 	// Optional intermittent elements: count, length_mm and pitch_mm.
-	Spans map[string]any `json:"spans,omitempty"`
+	Spans WeldSpansParams `json:"spans,omitempty"`
 	// Spot appearance: marks, ball, marks_ball, marks_pin, pin or dent.
-	SpotLook string `json:"spot_look,omitempty"`
+	SpotLook *string `json:"spot_look,omitempty"`
 	// staggered. Default: false.
-	Staggered bool `json:"staggered,omitempty"`
+	Staggered *bool `json:"staggered,omitempty"`
 	// Welding symbol built from the settings; validated using the geometry record's rules.
-	Symbol map[string]any `json:"symbol,omitempty"`
+	Symbol *SymbolSchema `json:"symbol,omitempty"`
 	// Symbol convention: iso2553_2019_a (default), iso2553_2019_b or aws_a2_4_2020.
 	SymbolStandard string `json:"symbol_standard,omitempty"`
 	// Tack placement: pitch (default), count or points. Size n is a positive integer.
 	TackMode string `json:"tack_mode,omitempty"`
 	// Free text for the symbol's tail, one line of at most 256 bytes.
-	TailText string `json:"tail_text,omitempty"`
+	TailText *string `json:"tail_text,omitempty"`
 	// tangent chain. Default: false.
-	TangentChain bool `json:"tangent_chain,omitempty"`
+	TangentChain *bool `json:"tangent_chain,omitempty"`
 	// Pre-heat, post-weld heat treatment and low hydrogen, as the WPS or drawing gives them.
-	Treatment map[string]any `json:"treatment,omitempty"`
+	Treatment WeldTreatmentParams `json:"treatment,omitempty"`
 	// Type id: fillet, butt, edge, plug, spot, seam, stud, surfacing or tack.
 	WeldType string `json:"weld_type"`
 	// Welding procedure specification reference, one line of at most 64 bytes.
-	Wps string `json:"wps,omitempty"`
+	Wps *string `json:"wps,omitempty"`
 	// wrap corners (an edge weld's cap round its path's corners, not following the material). Default: false.
-	WrapCorners bool `json:"wrap_corners,omitempty"`
+	WrapCorners *bool `json:"wrap_corners,omitempty"`
 }
 
 // GetID returns the command id "weld.create".
@@ -119,9 +195,9 @@ func (Delete) GetLabel() string {
 // ExecutionClass is the input for "weld.execution_class".
 type ExecutionClass struct {
 	// EXC1, EXC2, EXC3 or EXC4: the class to set.
-	Class string `json:"class,omitempty"`
+	Class *string `json:"class,omitempty"`
 	// True: remove the class. Without class or clear the class is only read.
-	Clear bool `json:"clear,omitempty"`
+	Clear *bool `json:"clear,omitempty"`
 }
 
 // GetID returns the command id "weld.execution_class".
@@ -134,12 +210,24 @@ func (ExecutionClass) GetLabel() string {
 	return "Execution Class"
 }
 
-// ExportFormat is the value of "format" for "weld.export".
-type ExportFormat string
+// WeldExportFormat is the value of "format" for "weld.export".
+type WeldExportFormat string
 
 const (
-	ExportFormatCsv  ExportFormat = "csv"
-	ExportFormatJson ExportFormat = "json"
+	WeldExportFormatCsv  WeldExportFormat = "csv"
+	WeldExportFormatJson WeldExportFormat = "json"
+)
+
+// WeldStatusKind is the value of "statuses" for "weld.export".
+type WeldStatusKind string
+
+const (
+	WeldStatusKindBuilt        WeldStatusKind = "built"
+	WeldStatusKindNoLongerFits WeldStatusKind = "no_longer_fits"
+	WeldStatusKindLost         WeldStatusKind = "lost"
+	WeldStatusKindAmbiguous    WeldStatusKind = "ambiguous"
+	WeldStatusKindFailed       WeldStatusKind = "failed"
+	WeldStatusKindSuppressed   WeldStatusKind = "suppressed"
 )
 
 // Export is the input for "weld.export".
@@ -147,7 +235,7 @@ type Export struct {
 	// csv only: start the file with a UTF-8 byte order mark, which Excel needs to read it as UTF-8.
 	Bom bool `json:"bom,omitempty"`
 	// csv or json; left out: by the path's ending, else json.
-	Format ExportFormat `json:"format,omitempty"`
+	Format WeldExportFormat `json:"format,omitempty"`
 	// Only these welds, by the identity weld.create returned. One that does not exist is refused.
 	Ids []any `json:"ids,omitempty"`
 	// Only these welds, by their numbers (3 for W3). One that does not exist is refused.
@@ -157,7 +245,7 @@ type Export struct {
 	// Only welds whose process is one of these ISO 4063 texts, exactly as saved (135, 131-D).
 	Process []any `json:"process,omitempty"`
 	// Only welds whose weld.status is one of these (built, no_longer_fits, lost, ambiguous, failed, suppressed); fills the status columns as `with_status` does.
-	Statuses []any `json:"statuses,omitempty"`
+	Statuses []WeldStatusKind `json:"statuses,omitempty"`
 	// Only welds of these types (fillet, butt, edge, plug, spot, seam, stud, surfacing, tack).
 	WeldType []any `json:"weld_type,omitempty"`
 	// Fill each weld's `status` and `status_reason` as weld.status gives them: each weld is found again on its parts as they are now and built on a copy of the design, which takes longer. Left out: those columns stay empty and nothing is built.
@@ -179,15 +267,15 @@ type ImportPoints struct {
 	// Where the file's points lie. Required: a file's convention is never guessed.
 	Coordinates string `json:"coordinates"`
 	// Two spots on the same sheets this near or nearer are one spot twice, mm (default 0.05).
-	DuplicateDistance any `json:"duplicate_distance,omitempty"`
+	DuplicateDistance *any `json:"duplicate_distance,omitempty"`
 	// Import the rows that fit and report the rest (default false: one failing row imports nothing).
-	Partial bool `json:"partial,omitempty"`
+	Partial *bool `json:"partial,omitempty"`
 	// The CSV file to read. Give this or `text`.
-	Path string `json:"path,omitempty"`
+	Path *string `json:"path,omitempty"`
 	// The system or data set the file's ids belong to. An id is there once per system; with none, once among the points without one. Never taken from the file or its path.
-	System string `json:"system,omitempty"`
+	System *string `json:"system,omitempty"`
 	// The CSV itself. Give this or `path`.
-	Text string `json:"text,omitempty"`
+	Text *string `json:"text,omitempty"`
 }
 
 // GetID returns the command id "weld.import_points".
@@ -200,14 +288,129 @@ func (ImportPoints) GetLabel() string {
 	return "Import Weld Points"
 }
 
+// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
+type Point3 any
+
+// WeldPickSource is a command input object. Where a spot weld's point came from. The id is used once in its system, and once among the points with no system; a weld that repeats one is refused.
+type WeldPickSource struct {
+	// The point's id there: 1 to 256 bytes of text.
+	ID string `json:"id"`
+	// The originating program or data set, as the user names it; never a file's path.
+	System *string `json:"system,omitempty"`
+}
+
+// WeldPickParams is a command input object. A fixed point, or an edge/face with a body name and exact topology index.
+type WeldPickParams struct {
+	// Model body name for an edge or face. A body/index pair alone means a face in groove/area/backing groups, otherwise an edge.
+	Body *string `json:"body,omitempty"`
+	// Point on the edge in mm; requires body and index.
+	Edge Point3 `json:"edge,omitempty"`
+	// Point on the face in mm; requires body and index.
+	Face Point3 `json:"face,omitempty"`
+	// Zero-based exact edge/face index.
+	Index *int `json:"index,omitempty"`
+	// Fixed point in mm; cannot have body/index or edge/face.
+	Point Point3 `json:"point,omitempty"`
+	// On a spot weld's fixed point: the id it has in the system it came from, kept with the point.
+	Source WeldPickSource `json:"source,omitempty"`
+}
+
+// WeldToMeasure is a command input object. Save one weld graphic, without adding timeline features or bodies.
+type WeldToMeasure struct {
+	// Add a fillet to the butt weld. Default: false.
+	AddFillet bool `json:"add_fillet,omitempty"`
+	// all around. Default: false.
+	AllAround *bool `json:"all_around,omitempty"`
+	// blend toes. Default: false.
+	BlendToes *bool `json:"blend_toes,omitempty"`
+	// both sides. Default: false.
+	BothSides *bool `json:"both_sides,omitempty"`
+	// Material density in kg/m³, as a number or unitless expression. Omitted: no mass.
+	Density NumberExpr `json:"density,omitempty"`
+	// different halves. Default: false.
+	DifferentHalves *bool `json:"different_halves,omitempty"`
+	// End treatment: square (default), tapered or rounded.
+	Ends *string `json:"ends,omitempty"`
+	// Face: flat, convex or concave. Default: flat for butt/plug, convex otherwise.
+	Face *string `json:"face,omitempty"`
+	// field weld. Default: false.
+	FieldWeld *bool `json:"field_weld,omitempty"`
+	// Filler metal designation, one line of at most 128 bytes.
+	Filler *string `json:"filler,omitempty"`
+	// Butt groove: square, v (default), bevel, u, j, y, hy, x or k.
+	Groove string `json:"groove,omitempty"`
+	// merge crossing. Default: true.
+	MergeCrossing *bool `json:"merge_crossing,omitempty"`
+	// Non-destructive testing: methods VT, PT, MT, UT, RT with their extent in per cent, and a note.
+	Ndt WeldNdtParams `json:"ndt,omitempty"`
+	// A seam weld's nugget depth: the fraction, over 0 and under 1, of each sheet it reaches into. Omitted: half. Drawn when spot_look is ball (the nugget alone) or marks_ball.
+	NuggetDepth *any `json:"nugget_depth,omitempty"`
+	// Optional overlap (mm); omitted follows h.
+	Overlap LengthExpr `json:"overlap,omitempty"`
+	// passes shown. Default: false.
+	PassesShown *bool `json:"passes_shown,omitempty"`
+	// Butt penetration: full (default, no s) or partial (requires s).
+	Penetration string `json:"penetration,omitempty"`
+	// penetration shown. Default: false.
+	PenetrationShown *bool `json:"penetration_shown,omitempty"`
+	// Pick groups: line, groove, point, hole, ring, area or backing (the face of a butt weld's backing strip, with a backing root). Default: empty.
+	Picks map[string]any `json:"picks,omitempty"`
+	// ISO 6947 main welding position: PA, PB, PC, PD, PE, PF, PG, PH, PJ or PK.
+	Position *string `json:"position,omitempty"`
+	// Optional ISO 4063 process: 1-3 digits ("135", group "13"), an optional variant ("131-D"), several joined by + for a hybrid ("522+15").
+	Process *string `json:"process,omitempty"`
+	// Quality level: ISO 5817, ISO 10042, ISO 13919-1 or ISO 13919-2, then -B, -C or -D, e.g. "ISO 5817-C".
+	Quality *string `json:"quality,omitempty"`
+	// Reference plane: sketch.
+	ReferencePlane *string `json:"reference_plane,omitempty"`
+	// Butt root: as_welded (default), melt_through, backing_run, backing_permanent (backing strip left in place, ISO 2553 M) or backing_removable (taken off after welding, MR).
+	Root string `json:"root,omitempty"`
+	// Optional root gap in mm (zero is allowed).
+	RootGap LengthExpr `json:"root_gap,omitempty"`
+	// sharp mitre. Default: false.
+	SharpMitre *bool `json:"sharp_mitre,omitempty"`
+	// sheet picked. Default: false.
+	SheetPicked *bool `json:"sheet_picked,omitempty"`
+	// Semantic side: arrow (default) or other.
+	Side *string `json:"side,omitempty"`
+	// Any value: not read when the size is measured.
+	Size any `json:"size,omitempty"`
+	// size by leg. Default: false.
+	SizeByLeg *bool `json:"size_by_leg,omitempty"`
+	// Optional intermittent elements: count, length_mm and pitch_mm.
+	Spans WeldSpansParams `json:"spans,omitempty"`
+	// Spot appearance: marks, ball, marks_ball, marks_pin, pin or dent.
+	SpotLook *string `json:"spot_look,omitempty"`
+	// staggered. Default: false.
+	Staggered *bool `json:"staggered,omitempty"`
+	// Any value: not read when the size is measured.
+	Symbol any `json:"symbol,omitempty"`
+	// Symbol convention: iso2553_2019_a (default), iso2553_2019_b or aws_a2_4_2020.
+	SymbolStandard string `json:"symbol_standard,omitempty"`
+	// Tack placement: pitch (default), count or points. Size n is a positive integer.
+	TackMode string `json:"tack_mode,omitempty"`
+	// Free text for the symbol's tail, one line of at most 256 bytes.
+	TailText *string `json:"tail_text,omitempty"`
+	// tangent chain. Default: false.
+	TangentChain *bool `json:"tangent_chain,omitempty"`
+	// Pre-heat, post-weld heat treatment and low hydrogen, as the WPS or drawing gives them.
+	Treatment WeldTreatmentParams `json:"treatment,omitempty"`
+	// Type id: fillet, butt, edge, plug, spot, seam, stud, surfacing or tack.
+	WeldType string `json:"weld_type"`
+	// Welding procedure specification reference, one line of at most 64 bytes.
+	Wps *string `json:"wps,omitempty"`
+	// wrap corners (an edge weld's cap round its path's corners, not following the material). Default: false.
+	WrapCorners *bool `json:"wrap_corners,omitempty"`
+}
+
 // SizeUpTo is the input for "weld.size_up_to".
 type SizeUpTo struct {
 	// The size measured: z, a, z1 or z2 (fillet welds).
 	Size string `json:"size"`
 	// The edge, face or fixed point (a vertex) the size goes up to.
-	Target map[string]any `json:"target"`
+	Target WeldPickParams `json:"target"`
 	// The weld as weld.create takes it; its line picks name the joint. Its sizes and symbol are not read.
-	Weld map[string]any `json:"weld"`
+	Weld WeldToMeasure `json:"weld"`
 }
 
 // GetID returns the command id "weld.size_up_to".

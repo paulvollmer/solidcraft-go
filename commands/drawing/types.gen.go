@@ -2,10 +2,13 @@
 
 package drawing
 
+// DrawingDimensionEdge. An edge: a point on it [x, y, z] in the design's frame, or {point} or {body, index} (its index among the body's edges as the model lists them), with path?: the ids of the occurrences its body is placed through, from the top.
+type DrawingDimensionEdge any
+
 // AutoCenterMarkExclude is the input for "drawing.auto_center_mark.exclude".
 type AutoCenterMarkExclude struct {
-	Edge any    `json:"edge"`
-	View string `json:"view"`
+	Edge DrawingDimensionEdge `json:"edge"`
+	View string               `json:"view"`
 }
 
 // GetID returns the command id "drawing.auto_center_mark.exclude".
@@ -65,14 +68,22 @@ func (AutoCenterMarkSet) GetLabel() string {
 	return "Set Automatic Center Marks"
 }
 
+// AtEdge is the value of "at_edge" for "drawing.balloon.add".
+type AtEdge string
+
+const (
+	AtEdgeMiddle AtEdge = "middle"
+	AtEdgePicked AtEdge = "picked"
+)
+
 // BalloonAdd is the input for "drawing.balloon.add".
 type BalloonAdd struct {
 	// The balloon's centre on paper, in millimetres from the view's centre.
 	At []any `json:"at"`
 	// Where its arrow ends on the edge: `middle` (the default) or `picked`, the edge's `point`.
-	AtEdge any `json:"at_edge,omitempty"`
+	AtEdge AtEdge `json:"at_edge,omitempty"`
 	// The edge its arrow points at. `path` is a field of this object, not of the call: the ids of the occurrences its body is placed through, from the top (at least one), which is the part the balloon numbers. Example: `{"point": [40, 0, 0], "path": [3]}`. A design of one part, with no component, has no occurrence to name: place the part as a component first.
-	Edge any `json:"edge"`
+	Edge DrawingDimensionEdge `json:"edge"`
 	// The parts list it reads. Left out, its sheet's only one, else the drawing's only one.
 	PartsList string `json:"parts_list,omitempty"`
 	View      string `json:"view"`
@@ -103,10 +114,22 @@ func (BalloonDelete) GetLabel() string {
 	return "Delete Balloon"
 }
 
+// BalloonSet is a command input object. What `drawing.balloon.edit` changes, each only when given. The part a balloon numbers stays: to number another part, add a new one.
+type BalloonSet struct {
+	// Where its arrow ends along its edge (0 to 1), or `null` for the edge's middle.
+	Along any   `json:"along,omitempty"`
+	At    []any `json:"at,omitempty"`
+	// The parts list it reads, or `null` to read its sheet's only one, else the drawing's.
+	PartsList string `json:"parts_list,omitempty"`
+	// Manual arrow tip position on paper, in millimetres from its view's centre, or `null` to return the arrow tip to its edge.
+	Tip []any `json:"tip,omitempty"`
+}
+
 // BalloonEdit is the input for "drawing.balloon.edit".
 type BalloonEdit struct {
-	Balloon string         `json:"balloon"`
-	Set     map[string]any `json:"set"`
+	Balloon string `json:"balloon"`
+	// What `drawing.balloon.edit` changes, each only when given. The part a balloon numbers stays: to number another part, add a new one.
+	Set BalloonSet `json:"set"`
 }
 
 // GetID returns the command id "drawing.balloon.edit".
@@ -134,10 +157,13 @@ func (BalloonInspect) GetLabel() string {
 	return "Inspect Balloon"
 }
 
+// DrawingReferencePick. What a reference names now: {edge: an edge}, {corner: a corner} or {face: a face}, each as drawing.dimension.add takes it but without path (the reference keeps its own); a candidate inspect lists is one as it stands.
+type DrawingReferencePick map[string]any
+
 // BalloonRepair is the input for "drawing.balloon.repair".
 type BalloonRepair struct {
-	Balloon string         `json:"balloon"`
-	Pick    map[string]any `json:"pick"`
+	Balloon string               `json:"balloon"`
+	Pick    DrawingReferencePick `json:"pick"`
 }
 
 // GetID returns the command id "drawing.balloon.repair".
@@ -150,12 +176,19 @@ func (BalloonRepair) GetLabel() string {
 	return "Repair Balloon"
 }
 
+// BreakBand is a command input object.
+type BreakBand struct {
+	End   any `json:"end"`
+	GapMm any `json:"gap_mm"`
+	Start any `json:"start"`
+}
+
 // BreakPreview is the input for "drawing.break.preview".
 type BreakPreview struct {
 	// Angle of all break lines, anticlockwise in radians.
 	AngleRad any `json:"angle_rad"`
 	// At most 64 disjoint bands along the cut normal; gaps are paper mm along the shortening axis.
-	Breaks []any `json:"breaks,omitempty"`
+	Breaks []BreakBand `json:"breaks,omitempty"`
 	// At most 2,000 original straight segments. Curves must not be silently approximated.
 	Lines []any `json:"lines,omitempty"`
 	// At most 2,000 displayed points to map back for picking; gaps return null.
@@ -176,12 +209,15 @@ func (BreakPreview) GetLabel() string {
 	return "Preview View Breaks"
 }
 
+// DrawingDimensionCorner. A corner: a point [x, y, z] in the design's frame, or {point}, {edges: [2 to 16 edges that meet there]}, {centre: an edge that is a circle or an arc} for its centre (a hole's), or {intersection: {a, b}} for the virtual sharp where two lines meet (each line {edge: an edge} or {axis: a cylinder or cone face}, with its own path?), with path? as an edge's.
+type DrawingDimensionCorner any
+
 // CenterLineAdd is the input for "drawing.center_line.add".
 type CenterLineAdd struct {
-	A           any    `json:"a"`
-	B           any    `json:"b"`
-	OvershootMm any    `json:"overshoot_mm"`
-	View        string `json:"view"`
+	A           DrawingDimensionCorner `json:"a"`
+	B           DrawingDimensionCorner `json:"b"`
+	OvershootMm any                    `json:"overshoot_mm"`
+	View        string                 `json:"view"`
 }
 
 // GetID returns the command id "drawing.center_line.add".
@@ -242,9 +278,9 @@ func (CenterLineRemove) GetLabel() string {
 
 // CenterMarkAdd is the input for "drawing.center_mark.add".
 type CenterMarkAdd struct {
-	Edge        any    `json:"edge"`
-	OvershootMm any    `json:"overshoot_mm"`
-	View        string `json:"view"`
+	Edge        DrawingDimensionEdge `json:"edge"`
+	OvershootMm any                  `json:"overshoot_mm"`
+	View        string               `json:"view"`
 }
 
 // GetID returns the command id "drawing.center_mark.add".
@@ -319,17 +355,32 @@ func (Check) GetLabel() string {
 	return "Check Drawing"
 }
 
-// CreateLineGroup is the value of "line_group" for "drawing.create".
-type CreateLineGroup string
+// SnapshotSheetOrientation is the value of "orientation" for "drawing.create".
+type SnapshotSheetOrientation string
 
 const (
-	CreateLineGroupCmd025 CreateLineGroup = "0.25"
-	CreateLineGroupCmd035 CreateLineGroup = "0.35"
-	CreateLineGroupCmd05  CreateLineGroup = "0.5"
-	CreateLineGroupCmd07  CreateLineGroup = "0.7"
-	CreateLineGroupCmd1   CreateLineGroup = "1"
-	CreateLineGroupCmd14  CreateLineGroup = "1.4"
-	CreateLineGroupCmd2   CreateLineGroup = "2"
+	SnapshotSheetOrientationLandscape SnapshotSheetOrientation = "landscape"
+	SnapshotSheetOrientationPortrait  SnapshotSheetOrientation = "portrait"
+)
+
+// SnapshotSheet is a command input object. The page the view fits and centres on (A3 landscape at 300 dpi when not given).
+type SnapshotSheet struct {
+	Dpi         any                      `json:"dpi,omitempty"`
+	Orientation SnapshotSheetOrientation `json:"orientation,omitempty"`
+	Size        any                      `json:"size,omitempty"`
+}
+
+// LineGroup is the value of "line_group" for "drawing.create".
+type LineGroup string
+
+const (
+	LineGroupCmd025 LineGroup = "0.25"
+	LineGroupCmd035 LineGroup = "0.35"
+	LineGroupCmd05  LineGroup = "0.5"
+	LineGroupCmd07  LineGroup = "0.7"
+	LineGroupCmd1   LineGroup = "1"
+	LineGroupCmd14  LineGroup = "1.4"
+	LineGroupCmd2   LineGroup = "2"
 )
 
 // CreateProjection is the value of "projection" for "drawing.create".
@@ -340,12 +391,12 @@ const (
 	CreateProjectionThird CreateProjection = "third"
 )
 
-// CreateTangentEdges is the value of "tangent_edges" for "drawing.create".
-type CreateTangentEdges string
+// TangentEdges is the value of "tangent_edges" for "drawing.create".
+type TangentEdges string
 
 const (
-	CreateTangentEdgesHide CreateTangentEdges = "hide"
-	CreateTangentEdgesShow CreateTangentEdges = "show"
+	TangentEdgesHide TangentEdges = "hide"
+	TangentEdgesShow TangentEdges = "show"
 )
 
 // Create is the input for "drawing.create".
@@ -353,13 +404,13 @@ type Create struct {
 	// The first sheet's name, overriding the template's name when supplied.
 	FirstSheetName string `json:"first_sheet_name,omitempty"`
 	// The first sheet's paper size, orientation and DPI when supplied.
-	FirstSheetPaper map[string]any `json:"first_sheet_paper,omitempty"`
+	FirstSheetPaper SnapshotSheet `json:"first_sheet_paper,omitempty"`
 	// The font family its text is set in, by name, never a file ("": the built-in font).
 	Font string `json:"font,omitempty"`
 	// Its content language, a BCP 47 tag (the template's when not given).
 	Language string `json:"language,omitempty"`
 	// The ISO 128 line group its lines are drawn in (the template's when not given).
-	LineGroup CreateLineGroup `json:"line_group,omitempty"`
+	LineGroup LineGroup `json:"line_group,omitempty"`
 	// The drawing's name (the design's when not given).
 	Name string `json:"name,omitempty"`
 	// Starts the first sheet without a title block when true.
@@ -371,7 +422,7 @@ type Create struct {
 	// Place front, top, right and isometric views on the first sheet at a fitted scale.
 	StandardViews bool `json:"standard_views,omitempty"`
 	// Whether its views draw tangent edges unless a view chooses: hide or show (the template's when not given; hide for the built-ins).
-	TangentEdges CreateTangentEdges `json:"tangent_edges,omitempty"`
+	TangentEdges TangentEdges `json:"tangent_edges,omitempty"`
 	// A built-in's name (`drawing.template.list`) or a .scdwgt template file (`drawing.template.save`; a .scdwg drawing file or a .json template file is read too): the design's kind's built-in when not given.
 	Template string `json:"template,omitempty"`
 	// "follow_model" (the model's unit), or one length unit such as "mm".
@@ -388,15 +439,24 @@ func (Create) GetLabel() string {
 	return "Create Drawing"
 }
 
+// KindParam. What a dimension measures, as `drawing.dimension.add` takes it: the saved record's kinds, with picks for its names.
+type KindParam any
+
+// Point2. A sketch point in mm: [x, y] or {"x", "y"}.
+type Point2 any
+
+// ToleranceParam. Tolerance or fit code on a single drawing dimension: `{plus, minus}` deviations, `{upper, lower}` limits, or `{fit: "H7"}`.
+type ToleranceParam any
+
 // DimensionAdd is the input for "drawing.dimension.add".
 type DimensionAdd struct {
 	// 0 to 6.
 	Decimals *int `json:"decimals,omitempty"`
 	// True to answer what it would add, adding nothing: no id is taken and no undo step made. Default: false.
-	DryRun bool `json:"dry_run,omitempty"`
-	Kind   any  `json:"kind"`
+	DryRun bool      `json:"dry_run,omitempty"`
+	Kind   KindParam `json:"kind"`
 	// A point its dimension line, arc or leader passes through, as `text_to_mm` and as edit's drag takes it: it sets `offset_mm`, or a radial one's `text`.
-	LineThroughMm any `json:"line_through_mm,omitempty"`
+	LineThroughMm Point2 `json:"line_through_mm,omitempty"`
 	// The dimension line's distance on paper from what it measures, in millimetres; the sign says on which side.
 	OffsetMm any `json:"offset_mm,omitempty"`
 	// Shown instead of the number, which is still worked out.
@@ -404,10 +464,10 @@ type DimensionAdd struct {
 	// `centred` on the dimension line (the default), or `{at: [x, y]}` on paper from the view's centre.
 	Text any `json:"text,omitempty"`
 	// Where its text's centre goes, in paper mm from the sheet's lower-left corner, as edit's drag takes it: it sets `offset_mm` and `text`, so the Dimension tool places a new one where the pointer is.
-	TextToMm any `json:"text_to_mm,omitempty"`
+	TextToMm Point2 `json:"text_to_mm,omitempty"`
 	// Tolerance or ISO 286 fit code: `{plus, minus}` deviations, `{upper, lower}` limits (in the drawing's units, or degrees for an angle), or `{fit: "H7"}`.
-	Tolerance any    `json:"tolerance,omitempty"`
-	View      string `json:"view"`
+	Tolerance ToleranceParam `json:"tolerance,omitempty"`
+	View      string         `json:"view"`
 }
 
 // GetID returns the command id "drawing.dimension.add".
@@ -420,10 +480,43 @@ func (DimensionAdd) GetLabel() string {
 	return "Add Drawing Dimension"
 }
 
+// TargetsSet is a command input object. The targets a set's edit takes out and adds.
+type TargetsSet struct {
+	// Corners added after the targets that stay.
+	Add []DrawingDimensionCorner `json:"add,omitempty"`
+	// Targets taken out, by their numbers from 0 in the set as it is; each once.
+	Remove []any `json:"remove,omitempty"`
+}
+
+// DimensionSet is a command input object. What `drawing.dimension.edit` changes, each only when given. What a dimension measures isn't one of them, a set's targets aside: to measure something else, add a new one.
+type DimensionSet struct {
+	Decimals *int `json:"decimals,omitempty"`
+	// A radial dimension's: its diameter, or its radius.
+	Diameter bool `json:"diameter,omitempty"`
+	// A linear, length, chain or set dimension's.
+	Direction any `json:"direction,omitempty"`
+	// A drag: a point the dimension line passes through, as `text_to_mm` (a baseline set's nearest line, or the end of an ordinate set's leaders). It sets `offset_mm`, or a radial one's `text`, which turns with its leader.
+	LineThroughMm Point2 `json:"line_through_mm,omitempty"`
+	OffsetMm      any    `json:"offset_mm,omitempty"`
+	// An angle's: π minus the smaller angle.
+	OtherSide bool `json:"other_side,omitempty"`
+	// Text shown instead of the number, or `null` to show the number again.
+	OverrideText string `json:"override_text,omitempty"`
+	Reading      string `json:"reading,omitempty"`
+	// A set's targets: some taken out by number, then some added after the rest. It stays the one dimension.
+	Targets TargetsSet `json:"targets,omitempty"`
+	Text    any        `json:"text,omitempty"`
+	// A drag: where the text's centre goes, in paper mm from the sheet's lower-left corner. It sets `offset_mm` and `text`.
+	TextToMm Point2 `json:"text_to_mm,omitempty"`
+	// Tolerance or ISO 286 fit code (`{plus, minus}`, `{upper, lower}`, or `{fit: "H7"}`), or `null` to remove it.
+	Tolerance ToleranceParam `json:"tolerance,omitempty"`
+}
+
 // DimensionEdit is the input for "drawing.dimension.edit".
 type DimensionEdit struct {
-	Dimension string         `json:"dimension"`
-	Set       map[string]any `json:"set"`
+	Dimension string `json:"dimension"`
+	// What `drawing.dimension.edit` changes, each only when given. What a dimension measures isn't one of them, a set's targets aside: to measure something else, add a new one.
+	Set DimensionSet `json:"set"`
 }
 
 // GetID returns the command id "drawing.dimension.edit".
@@ -472,11 +565,14 @@ func (DimensionInspect) GetLabel() string {
 	return "Inspect Drawing Dimension"
 }
 
+// DrawingDimensionSlot. Which of a dimension's references: `a` or `b` (a linear dimension's corners, an angle's edges, or the faces of silhouettes or of faces), `edge` (a length's or a radial dimension's), `face` (a cylinder's or a sphere's), `origin` (a set's), or a chain's point or a set's target by its number from 0.
+type DrawingDimensionSlot any
+
 // DimensionRepair is the input for "drawing.dimension.repair".
 type DimensionRepair struct {
-	Dimension string         `json:"dimension"`
-	Pick      map[string]any `json:"pick"`
-	Slot      any            `json:"slot"`
+	Dimension string               `json:"dimension"`
+	Pick      DrawingReferencePick `json:"pick"`
+	Slot      DrawingDimensionSlot `json:"slot"`
 }
 
 // GetID returns the command id "drawing.dimension.repair".
@@ -489,16 +585,46 @@ func (DimensionRepair) GetLabel() string {
 	return "Repair Drawing Dimension"
 }
 
+// ExportFormat. A sheet export's file format.
+type ExportFormat any
+
+// ExportColour is the value of "colour" for "drawing.export".
+type ExportColour string
+
+const (
+	ExportColourGrey        ExportColour = "grey"
+	ExportColourBlackWhite  ExportColour = "black_white"
+	ExportColourRgb         ExportColour = "rgb"
+	ExportColourTransparent ExportColour = "transparent"
+)
+
+// ExportPaper is the value of "paper" for "drawing.export".
+type ExportPaper string
+
+const (
+	ExportPaperWhite        ExportPaper = "white"
+	ExportPaperBlueprint    ExportPaper = "blueprint"
+	ExportPaperPrussianBlue ExportPaper = "prussian_blue"
+)
+
+// ExportText is the value of "text" for "drawing.export".
+type ExportText string
+
+const (
+	ExportTextText     ExportText = "text"
+	ExportTextOutlines ExportText = "outlines"
+)
+
 // Export is the input for "drawing.export".
 type Export struct {
 	// PNG only: how it stores its pixels (grey when not given).
-	Colour any `json:"colour,omitempty"`
+	Colour ExportColour `json:"colour,omitempty"`
 	// PNG only: its resolution in dots per inch, 25 to 2400 (the sheet's own when not given).
 	Dpi any `json:"dpi,omitempty"`
 	// The file format (svg when not given).
-	Format any `json:"format,omitempty"`
+	Format ExportFormat `json:"format,omitempty"`
 	// The paper (white when not given), which the lines, dimensions and text suit. A blue paper's PNG is rgb.
-	Paper any `json:"paper,omitempty"`
+	Paper ExportPaper `json:"paper,omitempty"`
 	// The file to write, ending in the format's extension. Required for a PNG or PDF; an SVG's or DXF's text is in the reply when not given.
 	Path string `json:"path,omitempty"`
 	// The sheet, by id or name. A PDF given neither this nor `sheets` holds every sheet.
@@ -508,7 +634,7 @@ type Export struct {
 	// PDF, SVG and PNG: draw a small provenance line in the sheet's bottom left corner (the design's name, the drawing revision, a short design ID and provenance hash, and the signer when the saved design is signed) and, in a PDF or SVG, carry the full values as metadata, for `file.verify_export`. Default: true for a PDF, false for an SVG or PNG; refused for DXF.
 	Stamp bool `json:"stamp,omitempty"`
 	// PDF only: how its text is written (text when not given).
-	Text any `json:"text,omitempty"`
+	Text ExportText `json:"text,omitempty"`
 }
 
 // GetID returns the command id "drawing.export".
@@ -536,11 +662,20 @@ func (FillDelete) GetLabel() string {
 	return "Delete Sheet Fill"
 }
 
+// Paint is a command input value.
+type Paint any
+
+// Boundary is a command input object.
+type Boundary struct {
+	Holes []any `json:"holes"`
+	Outer []any `json:"outer"`
+}
+
 // FillEdit is the input for "drawing.fill.edit".
 type FillEdit struct {
-	Boundary map[string]any `json:"boundary,omitempty"`
-	Fill     string         `json:"fill"`
-	Paint    any            `json:"paint,omitempty"`
+	Boundary Boundary `json:"boundary,omitempty"`
+	Fill     string   `json:"fill"`
+	Paint    Paint    `json:"paint,omitempty"`
 }
 
 // GetID returns the command id "drawing.fill.edit".
@@ -583,39 +718,39 @@ func (FillProfiles) GetLabel() string {
 	return "List Fill Profiles"
 }
 
-// GdtChoicesCharacteristic is the value of "characteristic" for "drawing.gdt.choices".
-type GdtChoicesCharacteristic string
+// GdtCharacteristic is the value of "characteristic" for "drawing.gdt.choices".
+type GdtCharacteristic string
 
 const (
-	GdtChoicesCharacteristicStraightness     GdtChoicesCharacteristic = "straightness"
-	GdtChoicesCharacteristicFlatness         GdtChoicesCharacteristic = "flatness"
-	GdtChoicesCharacteristicRoundness        GdtChoicesCharacteristic = "roundness"
-	GdtChoicesCharacteristicCylindricity     GdtChoicesCharacteristic = "cylindricity"
-	GdtChoicesCharacteristicLineProfile      GdtChoicesCharacteristic = "line_profile"
-	GdtChoicesCharacteristicSurfaceProfile   GdtChoicesCharacteristic = "surface_profile"
-	GdtChoicesCharacteristicParallelism      GdtChoicesCharacteristic = "parallelism"
-	GdtChoicesCharacteristicPerpendicularity GdtChoicesCharacteristic = "perpendicularity"
-	GdtChoicesCharacteristicAngularity       GdtChoicesCharacteristic = "angularity"
-	GdtChoicesCharacteristicPosition         GdtChoicesCharacteristic = "position"
-	GdtChoicesCharacteristicConcentricity    GdtChoicesCharacteristic = "concentricity"
-	GdtChoicesCharacteristicSymmetry         GdtChoicesCharacteristic = "symmetry"
-	GdtChoicesCharacteristicCircularRunout   GdtChoicesCharacteristic = "circular_runout"
-	GdtChoicesCharacteristicTotalRunout      GdtChoicesCharacteristic = "total_runout"
+	GdtCharacteristicStraightness     GdtCharacteristic = "straightness"
+	GdtCharacteristicFlatness         GdtCharacteristic = "flatness"
+	GdtCharacteristicRoundness        GdtCharacteristic = "roundness"
+	GdtCharacteristicCylindricity     GdtCharacteristic = "cylindricity"
+	GdtCharacteristicLineProfile      GdtCharacteristic = "line_profile"
+	GdtCharacteristicSurfaceProfile   GdtCharacteristic = "surface_profile"
+	GdtCharacteristicParallelism      GdtCharacteristic = "parallelism"
+	GdtCharacteristicPerpendicularity GdtCharacteristic = "perpendicularity"
+	GdtCharacteristicAngularity       GdtCharacteristic = "angularity"
+	GdtCharacteristicPosition         GdtCharacteristic = "position"
+	GdtCharacteristicConcentricity    GdtCharacteristic = "concentricity"
+	GdtCharacteristicSymmetry         GdtCharacteristic = "symmetry"
+	GdtCharacteristicCircularRunout   GdtCharacteristic = "circular_runout"
+	GdtCharacteristicTotalRunout      GdtCharacteristic = "total_runout"
 )
 
-// GdtChoicesPick is the value of "pick" for "drawing.gdt.choices".
-type GdtChoicesPick string
+// PickKind is the value of "pick" for "drawing.gdt.choices".
+type PickKind string
 
 const (
-	GdtChoicesPickSurface GdtChoicesPick = "surface"
-	GdtChoicesPickSize    GdtChoicesPick = "size"
+	PickKindSurface PickKind = "surface"
+	PickKindSize    PickKind = "size"
 )
 
 // GdtChoices is the input for "drawing.gdt.choices".
 type GdtChoices struct {
-	Characteristic GdtChoicesCharacteristic `json:"characteristic"`
+	Characteristic GdtCharacteristic `json:"characteristic"`
 	// `surface` (an edge or a face) or `size` (a size dimension).
-	Pick GdtChoicesPick `json:"pick"`
+	Pick PickKind `json:"pick"`
 }
 
 // GetID returns the command id "drawing.gdt.choices".
@@ -628,15 +763,18 @@ func (GdtChoices) GetLabel() string {
 	return "GD&T Choices"
 }
 
+// ControlsParam. What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view.
+type ControlsParam any
+
 // GdtDatumAdd is the input for "drawing.gdt.datum.add".
 type GdtDatumAdd struct {
 	// The middle of the box's lower side, in millimetres of paper from the view's centre.
-	At       []any `json:"at"`
-	Controls any   `json:"controls"`
-	DryRun   bool  `json:"dry_run,omitempty"`
+	At       []any         `json:"at"`
+	Controls ControlsParam `json:"controls"`
+	DryRun   bool          `json:"dry_run,omitempty"`
 	// One or two capitals without I, O and Q; default: the next free letter.
-	Letters string `json:"letters,omitempty"`
-	View    string `json:"view"`
+	Letters *string `json:"letters,omitempty"`
+	View    string  `json:"view"`
 }
 
 // GetID returns the command id "drawing.gdt.datum.add".
@@ -649,11 +787,18 @@ func (GdtDatumAdd) GetLabel() string {
 	return "Add Datum Feature"
 }
 
+// DatumSet is a command input object.
+type DatumSet struct {
+	At       []any         `json:"at,omitempty"`
+	Controls ControlsParam `json:"controls,omitempty"`
+	Letters  string        `json:"letters,omitempty"`
+}
+
 // GdtDatumEdit is the input for "drawing.gdt.datum.edit".
 type GdtDatumEdit struct {
-	Datum  string         `json:"datum"`
-	DryRun bool           `json:"dry_run,omitempty"`
-	Set    map[string]any `json:"set"`
+	Datum  string   `json:"datum"`
+	DryRun bool     `json:"dry_run,omitempty"`
+	Set    DatumSet `json:"set"`
 }
 
 // GetID returns the command id "drawing.gdt.datum.edit".
@@ -696,41 +841,36 @@ func (GdtDatumRemove) GetLabel() string {
 	return "Remove Datum Feature"
 }
 
-// GdtFrameAddCharacteristic is the value of "characteristic" for "drawing.gdt.frame.add".
-type GdtFrameAddCharacteristic string
+// MaterialParam is the value of "material" for "drawing.gdt.frame.add".
+type MaterialParam string
 
 const (
-	GdtFrameAddCharacteristicStraightness     GdtFrameAddCharacteristic = "straightness"
-	GdtFrameAddCharacteristicFlatness         GdtFrameAddCharacteristic = "flatness"
-	GdtFrameAddCharacteristicRoundness        GdtFrameAddCharacteristic = "roundness"
-	GdtFrameAddCharacteristicCylindricity     GdtFrameAddCharacteristic = "cylindricity"
-	GdtFrameAddCharacteristicLineProfile      GdtFrameAddCharacteristic = "line_profile"
-	GdtFrameAddCharacteristicSurfaceProfile   GdtFrameAddCharacteristic = "surface_profile"
-	GdtFrameAddCharacteristicParallelism      GdtFrameAddCharacteristic = "parallelism"
-	GdtFrameAddCharacteristicPerpendicularity GdtFrameAddCharacteristic = "perpendicularity"
-	GdtFrameAddCharacteristicAngularity       GdtFrameAddCharacteristic = "angularity"
-	GdtFrameAddCharacteristicPosition         GdtFrameAddCharacteristic = "position"
-	GdtFrameAddCharacteristicConcentricity    GdtFrameAddCharacteristic = "concentricity"
-	GdtFrameAddCharacteristicSymmetry         GdtFrameAddCharacteristic = "symmetry"
-	GdtFrameAddCharacteristicCircularRunout   GdtFrameAddCharacteristic = "circular_runout"
-	GdtFrameAddCharacteristicTotalRunout      GdtFrameAddCharacteristic = "total_runout"
+	MaterialParamNone    MaterialParam = "none"
+	MaterialParamMaximum MaterialParam = "maximum"
+	MaterialParamLeast   MaterialParam = "least"
 )
+
+// DatumRefParam is a command input object. One datum compartment: its letters and an optional modifier on the datum.
+type DatumRefParam struct {
+	Letters  string        `json:"letters"`
+	Material MaterialParam `json:"material,omitempty"`
+}
 
 // GdtFrameAdd is the input for "drawing.gdt.frame.add".
 type GdtFrameAdd struct {
 	// The frame's lower-left corner, in millimetres of paper from the view's centre.
-	At             []any                     `json:"at"`
-	Characteristic GdtFrameAddCharacteristic `json:"characteristic"`
-	Controls       any                       `json:"controls"`
+	At             []any             `json:"at"`
+	Characteristic GdtCharacteristic `json:"characteristic"`
+	Controls       ControlsParam     `json:"controls"`
 	// Primary, secondary and tertiary, as many as it has.
-	Datums []any `json:"datums,omitempty"`
+	Datums []DatumRefParam `json:"datums,omitempty"`
 	// A diameter (⌀) zone.
 	Diameter bool `json:"diameter,omitempty"`
 	// Check and answer without adding.
-	DryRun   bool `json:"dry_run,omitempty"`
-	Material any  `json:"material,omitempty"`
+	DryRun   bool          `json:"dry_run,omitempty"`
+	Material MaterialParam `json:"material,omitempty"`
 	// A projected tolerance zone's height (Ⓟ), ASME position only.
-	ProjectedHeightMm any    `json:"projected_height_mm,omitempty"`
+	ProjectedHeightMm *any   `json:"projected_height_mm,omitempty"`
 	ToleranceMm       any    `json:"tolerance_mm"`
 	View              string `json:"view"`
 }
@@ -745,11 +885,25 @@ func (GdtFrameAdd) GetLabel() string {
 	return "Add Feature Control Frame"
 }
 
+// FrameSet is a command input object. A frame's changes: each given field replaces the frame's.
+type FrameSet struct {
+	At             []any             `json:"at,omitempty"`
+	Characteristic GdtCharacteristic `json:"characteristic,omitempty"`
+	Controls       ControlsParam     `json:"controls,omitempty"`
+	Datums         []DatumRefParam   `json:"datums,omitempty"`
+	Diameter       bool              `json:"diameter,omitempty"`
+	Material       MaterialParam     `json:"material,omitempty"`
+	// A height, or 0 to take the projected zone away.
+	ProjectedHeightMm any `json:"projected_height_mm,omitempty"`
+	ToleranceMm       any `json:"tolerance_mm,omitempty"`
+}
+
 // GdtFrameEdit is the input for "drawing.gdt.frame.edit".
 type GdtFrameEdit struct {
-	DryRun bool           `json:"dry_run,omitempty"`
-	Frame  string         `json:"frame"`
-	Set    map[string]any `json:"set"`
+	DryRun bool   `json:"dry_run,omitempty"`
+	Frame  string `json:"frame"`
+	// A frame's changes: each given field replaces the frame's.
+	Set FrameSet `json:"set"`
 }
 
 // GetID returns the command id "drawing.gdt.frame.edit".
@@ -822,7 +976,7 @@ type HardwareCalloutAdd struct {
 	// Which of that feature's holes, from 0, in the order `sheet.flat_pattern` lists them (default 0).
 	Copy *int `json:"copy,omitempty"`
 	// The centre of the hole's circular edge, picked as `drawing.dimension.add` picks a centre: where the leader ends on a view of the model (found from the hardware record when omitted). Refused on a flat pattern view, whose leader ends on the hole in the flat.
-	Corner any `json:"corner,omitempty"`
+	Corner DrawingDimensionCorner `json:"corner,omitempty"`
 	// The feature whose hole carries the hardware: the Hole feature, or the pattern or mirror that copied it (`sheet.flat_pattern` lists each hardware hole's feature).
 	Feature *int `json:"feature"`
 	// The view to put the callout on: a view of the part, or its flat pattern view.
@@ -839,20 +993,28 @@ func (HardwareCalloutAdd) GetLabel() string {
 	return "Add Hardware Callout"
 }
 
+// CountPlaceParam is the value of "count" for "drawing.hole_callout".
+type CountPlaceParam string
+
+const (
+	CountPlaceParamBefore CountPlaceParam = "before"
+	CountPlaceParamAfter  CountPlaceParam = "after"
+)
+
 // HoleCallout is the input for "drawing.hole_callout".
 type HoleCallout struct {
 	// Where the count of holes alike goes: `before` (the default, `2× Ø6 THRU`) or `after` (`Ø6 THRU (x2)`).
-	Count any `json:"count,omitempty"`
+	Count CountPlaceParam `json:"count,omitempty"`
 	// 0 to 6 (inches show at least 3). Default: 2, as a new dimension's.
 	Decimals *int `json:"decimals,omitempty"`
 	// The Hole feature's id.
 	Feature *int `json:"feature"`
 	// The content language of the words (`THRU`), a BCP 47 tag. Default: the open drawing's, else `en`.
-	Language string `json:"language,omitempty"`
+	Language *string `json:"language,omitempty"`
 	// Its sketch point id, for a hole drilled at sketch points (one of the holes it drills). Default: none, for a hole placed by position or a Single hole.
-	Point string `json:"point,omitempty"`
+	Point *string `json:"point,omitempty"`
 	// The length unit of the numbers, any of the expression unit table's (`mm`, `in`, `yd`, …). Default: the open drawing's fixed unit, else the design's.
-	Units string `json:"units,omitempty"`
+	Units *string `json:"units,omitempty"`
 }
 
 // GetID returns the command id "drawing.hole_callout".
@@ -885,6 +1047,15 @@ func (ImageAdd) GetLabel() string {
 	return "Add Image"
 }
 
+// AnchorParam. What a note belongs to.
+type AnchorParam any
+
+// BranchParam. Another leader of a note on a view, picked as its anchor's edge or corner is.
+type BranchParam any
+
+// NoteContent. What a note says: plain text, or a list of {text} and {field: {source: component|drawing|sheet|revision, key, format?}}.
+type NoteContent any
+
 // NoteAddAlign is the value of "align" for "drawing.note.add".
 type NoteAddAlign string
 
@@ -899,16 +1070,16 @@ const (
 type NoteAdd struct {
 	// Which end of its text sits at its place: `left` (the default: the note starts where it is placed), `centre` or `right`. Each line of a note with several stands the same way: starting at the place for `left`, centred on it for `centre`, ending at it for `right`.
 	Align  NoteAddAlign `json:"align,omitempty"`
-	Anchor any          `json:"anchor"`
+	Anchor AnchorParam  `json:"anchor"`
 	// Where it sits on paper, in millimetres from its sheet's lower-left corner, or from its view's centre.
 	At []any `json:"at"`
 	// Where an edge anchor's leader ends on the edge: `middle` (the default) or `picked`, the edge's `point`. Branches end on their edges' middles.
-	AtEdge any `json:"at_edge,omitempty"`
+	AtEdge AtEdge `json:"at_edge,omitempty"`
 	// More leaders, for a note on a view: 16 leaders in all, its anchor's included.
-	Branches []any `json:"branches,omitempty"`
+	Branches []BranchParam `json:"branches,omitempty"`
 	// The height of its capitals on paper, in millimetres: 0.5 to 100.
-	CapMm   any `json:"cap_mm,omitempty"`
-	Content any `json:"content"`
+	CapMm   any         `json:"cap_mm,omitempty"`
+	Content NoteContent `json:"content"`
 }
 
 // GetID returns the command id "drawing.note.add".
@@ -936,10 +1107,41 @@ func (NoteDelete) GetLabel() string {
 	return "Delete Note"
 }
 
+// BranchesSet is a command input object. The branches an edit takes out and adds, as a dimension set's targets edit does.
+type BranchesSet struct {
+	// Branches added after those that stay.
+	Add []BranchParam `json:"add,omitempty"`
+	// Branches taken out, by their numbers from 0 as the list is now; each once.
+	Remove []any `json:"remove,omitempty"`
+}
+
+// NoteSetAlign is the value of "align" for "drawing.note.edit".
+type NoteSetAlign string
+
+const (
+	NoteSetAlignLeft   NoteSetAlign = "left"
+	NoteSetAlignCentre NoteSetAlign = "centre"
+	NoteSetAlignCenter NoteSetAlign = "center"
+	NoteSetAlignRight  NoteSetAlign = "right"
+)
+
+// NoteSet is a command input object. What `drawing.note.edit` changes, each only when given. What a note belongs to isn't one of them: to point at something else, add a new one.
+type NoteSet struct {
+	// Which end of its text sits at its place: `left`, `centre` or `right`.
+	Align NoteSetAlign `json:"align,omitempty"`
+	At    []any        `json:"at,omitempty"`
+	// The branches an edit takes out and adds, as a dimension set's targets edit does.
+	Branches BranchesSet `json:"branches,omitempty"`
+	// Its text height, or `null` for the drawing's.
+	CapMm   any         `json:"cap_mm,omitempty"`
+	Content NoteContent `json:"content,omitempty"`
+}
+
 // NoteEdit is the input for "drawing.note.edit".
 type NoteEdit struct {
-	Note string         `json:"note"`
-	Set  map[string]any `json:"set"`
+	Note string `json:"note"`
+	// What `drawing.note.edit` changes, each only when given. What a note belongs to isn't one of them: to point at something else, add a new one.
+	Set NoteSet `json:"set"`
 }
 
 // GetID returns the command id "drawing.note.edit".
@@ -1049,12 +1251,24 @@ func (Print) GetLabel() string {
 	return "Print Drawing"
 }
 
+// RowSet is a command input object. A row's texts as typed, and whether the table hides it: each left out stays as it is.
+type RowSet struct {
+	Checker     string `json:"checker,omitempty"`
+	Date        string `json:"date,omitempty"`
+	Description string `json:"description,omitempty"`
+	Designer    string `json:"designer,omitempty"`
+	// Hidden from the revision table; still the newest revision while it is the last row.
+	Hidden bool `json:"hidden,omitempty"`
+	// One line: a number, or letters when the drawing letters its revisions.
+	Revision string `json:"revision,omitempty"`
+}
+
 // Revise is the input for "drawing.revise".
 type Revise struct {
 	// The row to issue, as it reads. Left out, a new revision is added and issued.
 	Row string `json:"row,omitempty"`
 	// A new revision's texts: not given with `row`, which changes nothing in it.
-	Set map[string]any `json:"set,omitempty"`
+	Set RowSet `json:"set,omitempty"`
 }
 
 // GetID returns the command id "drawing.revise".
@@ -1070,7 +1284,7 @@ func (Revise) GetLabel() string {
 // RevisionAdd is the input for "drawing.revision.add".
 type RevisionAdd struct {
 	// The new row's texts (when not given, only the next revision).
-	Set map[string]any `json:"set,omitempty"`
+	Set RowSet `json:"set,omitempty"`
 }
 
 // GetID returns the command id "drawing.revision.add".
@@ -1100,8 +1314,9 @@ func (RevisionDelete) GetLabel() string {
 
 // RevisionEdit is the input for "drawing.revision.edit".
 type RevisionEdit struct {
-	Row string         `json:"row"`
-	Set map[string]any `json:"set"`
+	Row string `json:"row"`
+	// A row's texts as typed, and whether the table hides it: each left out stays as it is.
+	Set RowSet `json:"set"`
 }
 
 // GetID returns the command id "drawing.revision.edit".
@@ -1152,10 +1367,21 @@ func (RevisionTagDelete) GetLabel() string {
 	return "Delete Revision Tag"
 }
 
+// TagSet is a command input object. A tag's place, size and text: each left out stays as it is.
+type TagSet struct {
+	At []any `json:"at,omitempty"`
+	// The sheet, by id or name.
+	Sheet  string `json:"sheet,omitempty"`
+	SizeMm any    `json:"size_mm,omitempty"`
+	// Shown in place of its row's revision, or `null` to show the revision again.
+	Text string `json:"text,omitempty"`
+}
+
 // RevisionTagEdit is the input for "drawing.revision.tag.edit".
 type RevisionTagEdit struct {
-	Set map[string]any `json:"set"`
-	Tag string         `json:"tag"`
+	// A tag's place, size and text: each left out stays as it is.
+	Set TagSet `json:"set"`
+	Tag string `json:"tag"`
 }
 
 // GetID returns the command id "drawing.revision.tag.edit".
@@ -1171,7 +1397,7 @@ func (RevisionTagEdit) GetLabel() string {
 // SaveFile is the input for "drawing.save_file".
 type SaveFile struct {
 	// The drawing, by id or name (`drawing.list`). Default: the drawing open.
-	Drawing string `json:"drawing,omitempty"`
+	Drawing *string `json:"drawing,omitempty"`
 	// The drawing file to write: a `.scdwg` path, at most 4096 bytes long.
 	Path string `json:"path"`
 }
@@ -1207,7 +1433,7 @@ type SceneHit struct {
 	// How near a box's edge counts as on it, in paper millimetres: 0 or more (0 when not given).
 	BandMm any `json:"band_mm,omitempty"`
 	// The point, in paper millimetres from the sheet's lower-left corner.
-	PointMm any `json:"point_mm"`
+	PointMm Point2 `json:"point_mm"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 }
@@ -1227,7 +1453,7 @@ type SceneLine struct {
 	// How far from a line the point may be and still name it, in paper millimetres: 0 or more (1 when not given).
 	BandMm any `json:"band_mm,omitempty"`
 	// The point, in paper millimetres from the sheet's lower-left corner.
-	PointMm any `json:"point_mm"`
+	PointMm Point2 `json:"point_mm"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 }
@@ -1242,18 +1468,18 @@ func (SceneLine) GetLabel() string {
 	return "Line Under a Point"
 }
 
-// SetLineGroup is the value of "line_group" for "drawing.set".
-type SetLineGroup string
+// SetRevisionNumberingStart is the value of "start" for "drawing.set".
+type SetRevisionNumberingStart int
 
 const (
-	SetLineGroupCmd025 SetLineGroup = "0.25"
-	SetLineGroupCmd035 SetLineGroup = "0.35"
-	SetLineGroupCmd05  SetLineGroup = "0.5"
-	SetLineGroupCmd07  SetLineGroup = "0.7"
-	SetLineGroupCmd1   SetLineGroup = "1"
-	SetLineGroupCmd14  SetLineGroup = "1.4"
-	SetLineGroupCmd2   SetLineGroup = "2"
+	SetRevisionNumberingStartCmd0 SetRevisionNumberingStart = 0
+	SetRevisionNumberingStartCmd1 SetRevisionNumberingStart = 1
 )
+
+// SetRevisionNumbering is a command input object. The number new revisions count from: rows already there stay as typed.
+type SetRevisionNumbering struct {
+	Start SetRevisionNumberingStart `json:"start"`
+}
 
 // SetProjection is the value of "projection" for "drawing.set".
 type SetProjection string
@@ -1261,14 +1487,6 @@ type SetProjection string
 const (
 	SetProjectionFirst SetProjection = "first"
 	SetProjectionThird SetProjection = "third"
-)
-
-// SetTangentEdges is the value of "tangent_edges" for "drawing.set".
-type SetTangentEdges string
-
-const (
-	SetTangentEdgesHide SetTangentEdges = "hide"
-	SetTangentEdgesShow SetTangentEdges = "show"
 )
 
 // SetUpdates is the value of "updates" for "drawing.set".
@@ -1290,14 +1508,14 @@ type Set struct {
 	// How a dimension writes its length: `decimal`, or `fractional_inch` (where the unit is the inch).
 	LengthFormat string `json:"length_format,omitempty"`
 	// The ISO 128 line group its lines are drawn in; a sheet or a view may choose another.
-	LineGroup SetLineGroup `json:"line_group,omitempty"`
-	Name      string       `json:"name,omitempty"`
+	LineGroup LineGroup `json:"line_group,omitempty"`
+	Name      string    `json:"name,omitempty"`
 	// Which every projected view follows.
 	Projection SetProjection `json:"projection,omitempty"`
 	// The number new revisions count from: rows already there stay as typed.
-	RevisionNumbering map[string]any `json:"revision_numbering,omitempty"`
+	RevisionNumbering SetRevisionNumbering `json:"revision_numbering,omitempty"`
 	// Whether its views draw tangent edges unless a view chooses: hide or show.
-	TangentEdges SetTangentEdges `json:"tangent_edges,omitempty"`
+	TangentEdges TangentEdges `json:"tangent_edges,omitempty"`
 	// "follow_model" (the model's unit), or one length unit such as "mm".
 	Units string `json:"units,omitempty"`
 	// When its views follow a changed model: automatic, or deferred (only on drawing.update).
@@ -1316,19 +1534,6 @@ func (Set) GetLabel() string {
 	return "Drawing Settings"
 }
 
-// SheetAddLineGroup is the value of "line_group" for "drawing.sheet.add".
-type SheetAddLineGroup string
-
-const (
-	SheetAddLineGroupCmd025 SheetAddLineGroup = "0.25"
-	SheetAddLineGroupCmd035 SheetAddLineGroup = "0.35"
-	SheetAddLineGroupCmd05  SheetAddLineGroup = "0.5"
-	SheetAddLineGroupCmd07  SheetAddLineGroup = "0.7"
-	SheetAddLineGroupCmd1   SheetAddLineGroup = "1"
-	SheetAddLineGroupCmd14  SheetAddLineGroup = "1.4"
-	SheetAddLineGroupCmd2   SheetAddLineGroup = "2"
-)
-
 // SheetAdd is the input for "drawing.sheet.add".
 type SheetAdd struct {
 	// The sheet it follows, by id or name. Default: the last.
@@ -1340,7 +1545,7 @@ type SheetAdd struct {
 	// What it leaves out, `{"count"?: true|false, "print"?: true|false}`: from the bill of materials' counts, from printing. A flag not given is kept.
 	Excluded map[string]any `json:"excluded,omitempty"`
 	// The ISO 128 line group its views are drawn in, by its wide line: `"0.25"`, `"0.35"`, `"0.5"`, `"0.7"`, `"1"`, `"1.4"` or `"2"`; `null` for the drawing's. A view may choose another.
-	LineGroup SheetAddLineGroup `json:"line_group,omitempty"`
+	LineGroup LineGroup `json:"line_group,omitempty"`
 	// Its name: 1 to 256 bytes, not only spaces. Names may repeat (a sheet is then named by id).
 	Name string `json:"name,omitempty"`
 	// `landscape` or `portrait`.
@@ -1397,19 +1602,6 @@ func (SheetReorder) GetLabel() string {
 	return "Reorder Sheets"
 }
 
-// SheetSetLineGroup is the value of "line_group" for "drawing.sheet.set".
-type SheetSetLineGroup string
-
-const (
-	SheetSetLineGroupCmd025 SheetSetLineGroup = "0.25"
-	SheetSetLineGroupCmd035 SheetSetLineGroup = "0.35"
-	SheetSetLineGroupCmd05  SheetSetLineGroup = "0.5"
-	SheetSetLineGroupCmd07  SheetSetLineGroup = "0.7"
-	SheetSetLineGroupCmd1   SheetSetLineGroup = "1"
-	SheetSetLineGroupCmd14  SheetSetLineGroup = "1.4"
-	SheetSetLineGroupCmd2   SheetSetLineGroup = "2"
-)
-
 // SheetSet is the input for "drawing.sheet.set".
 type SheetSet struct {
 	// The component it documents, `{"source": id, "component": id}` (component 0, the default, is the design itself), or `null` for none.
@@ -1419,7 +1611,7 @@ type SheetSet struct {
 	// What it leaves out, `{"count"?: true|false, "print"?: true|false}`: from the bill of materials' counts, from printing. A flag not given is kept.
 	Excluded map[string]any `json:"excluded,omitempty"`
 	// The ISO 128 line group its views are drawn in, by its wide line: `"0.25"`, `"0.35"`, `"0.5"`, `"0.7"`, `"1"`, `"1.4"` or `"2"`; `null` for the drawing's. A view may choose another.
-	LineGroup SheetSetLineGroup `json:"line_group,omitempty"`
+	LineGroup LineGroup `json:"line_group,omitempty"`
 	// Its name: 1 to 256 bytes, not only spaces. Names may repeat (a sheet is then named by id).
 	Name string `json:"name,omitempty"`
 	// `landscape` or `portrait`.
@@ -1481,9 +1673,9 @@ func (SketchEdit) GetLabel() string {
 
 // SketchFill is the input for "drawing.sketch.fill".
 type SketchFill struct {
-	Boundary map[string]any `json:"boundary"`
-	Paint    any            `json:"paint"`
-	Sketch   string         `json:"sketch"`
+	Boundary Boundary `json:"boundary"`
+	Paint    Paint    `json:"paint"`
+	Sketch   string   `json:"sketch"`
 }
 
 // GetID returns the command id "drawing.sketch.fill".
@@ -1511,11 +1703,14 @@ func (SketchInspect) GetLabel() string {
 	return "Inspect Sheet Sketch"
 }
 
+// DrawingSymbolPieces. A symbol's pieces, in mm from its insertion point: {stroke: {path: [segments], closed?, line: visible|hidden|centre|thin}}, {fill: {path}} (a closed outline) or {text: {at: [x, y], content: [{text} or {field: {source, key}}], cap_mm?, align?: left|centre|right}}. A segment is {type: line, a, b} or {type: arc, center, radius, start, sweep}, as a drawing saves it.
+type DrawingSymbolPieces []any
+
 // SymbolDefine is the input for "drawing.symbol.define".
 type SymbolDefine struct {
 	// Its own among the drawing's symbols.
-	Name   string `json:"name"`
-	Pieces []any  `json:"pieces"`
+	Name   string              `json:"name"`
+	Pieces DrawingSymbolPieces `json:"pieces"`
 }
 
 // GetID returns the command id "drawing.symbol.define".
@@ -1528,18 +1723,18 @@ func (SymbolDefine) GetLabel() string {
 	return "Define Symbol"
 }
 
-// SymbolDeletePlacements is the value of "placements" for "drawing.symbol.delete".
-type SymbolDeletePlacements string
+// PlacementsParam is the value of "placements" for "drawing.symbol.delete".
+type PlacementsParam string
 
 const (
-	SymbolDeletePlacementsDelete SymbolDeletePlacements = "delete"
+	PlacementsParamDelete PlacementsParam = "delete"
 )
 
 // SymbolDelete is the input for "drawing.symbol.delete".
 type SymbolDelete struct {
 	// `delete` to delete its placements with it; without it, a placed symbol is refused.
-	Placements SymbolDeletePlacements `json:"placements,omitempty"`
-	Symbol     string                 `json:"symbol"`
+	Placements PlacementsParam `json:"placements,omitempty"`
+	Symbol     string          `json:"symbol"`
 }
 
 // GetID returns the command id "drawing.symbol.delete".
@@ -1552,10 +1747,17 @@ func (SymbolDelete) GetLabel() string {
 	return "Delete Symbol"
 }
 
+// SymbolSet is a command input object. What `drawing.symbol.edit` changes, each only when given. The pieces are replaced whole.
+type SymbolSet struct {
+	Name   string              `json:"name,omitempty"`
+	Pieces DrawingSymbolPieces `json:"pieces,omitempty"`
+}
+
 // SymbolEdit is the input for "drawing.symbol.edit".
 type SymbolEdit struct {
-	Set    map[string]any `json:"set"`
-	Symbol string         `json:"symbol"`
+	// What `drawing.symbol.edit` changes, each only when given. The pieces are replaced whole.
+	Set    SymbolSet `json:"set"`
+	Symbol string    `json:"symbol"`
 }
 
 // GetID returns the command id "drawing.symbol.edit".
@@ -1570,7 +1772,7 @@ func (SymbolEdit) GetLabel() string {
 
 // SymbolPlace is the input for "drawing.symbol.place".
 type SymbolPlace struct {
-	Anchor any `json:"anchor"`
+	Anchor AnchorParam `json:"anchor"`
 	// Its turn about its insertion point, counter-clockwise, in degrees.
 	Angle any `json:"angle,omitempty"`
 	// The text each of its prompts shows here, by key.
@@ -1607,10 +1809,20 @@ func (SymbolPlacedDelete) GetLabel() string {
 	return "Delete Placed Symbol"
 }
 
+// PlacedSet is a command input object. What `drawing.symbol.placed.edit` changes, each only when given. The answers are replaced whole.
+type PlacedSet struct {
+	// In degrees.
+	Angle   any            `json:"angle,omitempty"`
+	Answers map[string]any `json:"answers,omitempty"`
+	At      []any          `json:"at,omitempty"`
+	Scale   any            `json:"scale,omitempty"`
+}
+
 // SymbolPlacedEdit is the input for "drawing.symbol.placed.edit".
 type SymbolPlacedEdit struct {
-	Placement string         `json:"placement"`
-	Set       map[string]any `json:"set"`
+	Placement string `json:"placement"`
+	// What `drawing.symbol.placed.edit` changes, each only when given. The answers are replaced whole.
+	Set PlacedSet `json:"set"`
 }
 
 // GetID returns the command id "drawing.symbol.placed.edit".
@@ -1638,6 +1850,39 @@ func (SymbolPlacedInspect) GetLabel() string {
 	return "Inspect Placed Symbol"
 }
 
+// ListSet is a command input object. The view a parts list lists, as `assembly.bom` takes it: each left out stays as it is, or is the default on a new list.
+type ListSet struct {
+	// Id or name. A new list takes the component its sheet documents, else the design.
+	Component any `json:"component,omitempty"`
+	// `part_number` or `definition`.
+	GroupBy       string `json:"group_by,omitempty"`
+	GroupChildren bool   `json:"group_children,omitempty"`
+	// `flat`, `top` or `all`.
+	Levels string `json:"levels,omitempty"`
+	// How it shows a mass: `{unit: g | kg | lb, decimals: 0 to 6}` (default kg to 2).
+	Mass any `json:"mass,omitempty"`
+	// A row for each kind of press-in hardware in the parts listed, with how many (default true on a new list; a list saved without it has none).
+	PressInHardware       bool `json:"press_in_hardware,omitempty"`
+	ShowPurchasedContents bool `json:"show_purchased_contents,omitempty"`
+}
+
+// TableSet is a command input object. What a table reads like and where it sits: each left out stays as it is.
+type TableSet struct {
+	CapMm   any `json:"cap_mm,omitempty"`
+	Columns any `json:"columns,omitempty"`
+	Filter  any `json:"filter,omitempty"`
+	// `top` or `bottom`.
+	Heading string `json:"heading,omitempty"`
+	// A parts list's view: refused on a revision table.
+	List      ListSet `json:"list,omitempty"`
+	Overrides any     `json:"overrides,omitempty"`
+	// `{anchor: {corner: top_left | top_right | bottom_left | bottom_right, offset_mm?: [x, y]}}`, or `{at: [x, y]}`, its outline's top left from the sheet's lower-left corner.
+	Place       any `json:"place,omitempty"`
+	RowHeightMm any `json:"row_height_mm,omitempty"`
+	// The sheet, by id or name.
+	Sheet string `json:"sheet,omitempty"`
+}
+
 // TableAddKind is the value of "kind" for "drawing.table.add".
 type TableAddKind string
 
@@ -1648,8 +1893,9 @@ const (
 
 // TableAdd is the input for "drawing.table.add".
 type TableAdd struct {
-	Kind TableAddKind   `json:"kind"`
-	Set  map[string]any `json:"set,omitempty"`
+	Kind TableAddKind `json:"kind"`
+	// What a table reads like and where it sits: each left out stays as it is.
+	Set TableSet `json:"set,omitempty"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 }
@@ -1681,8 +1927,9 @@ func (TableDelete) GetLabel() string {
 
 // TableEdit is the input for "drawing.table.edit".
 type TableEdit struct {
-	Set   map[string]any `json:"set"`
-	Table string         `json:"table"`
+	// What a table reads like and where it sits: each left out stays as it is.
+	Set   TableSet `json:"set"`
+	Table string   `json:"table"`
 }
 
 // GetID returns the command id "drawing.table.edit".
@@ -1735,7 +1982,7 @@ type TemplateImport struct {
 	// The SVG file to read, at most 4096 bytes long.
 	File string `json:"file"`
 	// The .scdwg template file to write (none with `dry_run`). A .json name, as templates had, gets the .scdwg file beside it with the same name.
-	Path string `json:"path,omitempty"`
+	Path *string `json:"path,omitempty"`
 }
 
 // GetID returns the command id "drawing.template.import".
@@ -1771,7 +2018,7 @@ type TitleBlockLogo struct {
 	// The PNG or JPEG file to show in place of the cell's text, or null for its text again. Its bytes are saved in the design and its path isn't.
 	File string `json:"file"`
 	// The sheets, by id or name: every sheet whose block has the cell when not given.
-	Sheets []any `json:"sheets,omitempty"`
+	Sheets *[]any `json:"sheets,omitempty"`
 }
 
 // GetID returns the command id "drawing.title_block.logo".
@@ -1784,17 +2031,31 @@ func (TitleBlockLogo) GetLabel() string {
 	return "Title Block Logo"
 }
 
+// DrawingDimensionFace. A face: a point on it [x, y, z] in the design's frame, or {point} or {body, index} (its index among the body's faces as the model lists them), with path? as an edge's.
+type DrawingDimensionFace any
+
+// PlaceParam. Where a saved view's centre sits on its sheet, in paper millimetres.
+type PlaceParam any
+
+// AuxiliaryMode is the value of "mode" for "drawing.view.auxiliary".
+type AuxiliaryMode string
+
+const (
+	AuxiliaryModeFolded         AuxiliaryMode = "folded"
+	AuxiliaryModeAlongReference AuxiliaryMode = "along_reference"
+)
+
 // ViewAuxiliary is the input for "drawing.view.auxiliary".
 type ViewAuxiliary struct {
 	// A straight edge the parent shows as a line: the view looks square to it, so it shows at its true length.
-	Edge any `json:"edge,omitempty"`
+	Edge DrawingDimensionEdge `json:"edge,omitempty"`
 	// A flat face the parent shows edge-on: the view looks along its normal, so it shows at its true shape.
-	Face any `json:"face,omitempty"`
+	Face DrawingDimensionFace `json:"face,omitempty"`
 	// `folded` (when not given): the view looks square to the edge or along the normal of an edge-on face, as its parent folds. `along_reference`: the view looks along the edge (seen end-on) or square onto the face (at its true shape), whichever way the parent sees it.
-	Mode   any    `json:"mode,omitempty"`
-	Parent string `json:"parent"`
+	Mode   AuxiliaryMode `json:"mode,omitempty"`
+	Parent string        `json:"parent"`
 	// Where its centre goes: `{at: [x, y]}` only (when not given, lined up with its parent, its boundary a gap past the parent's).
-	Place any `json:"place,omitempty"`
+	Place PlaceParam `json:"place,omitempty"`
 	// The side of its parent it sits on, a direction on paper `[dx, dy]` (when not given, the side away from the middle of what the parent shows).
 	Toward []any `json:"toward,omitempty"`
 }
@@ -1809,78 +2070,81 @@ func (ViewAuxiliary) GetLabel() string {
 	return "Auxiliary View"
 }
 
-// ViewBaseReferenceStyle is the value of "reference_style" for "drawing.view.base".
-type ViewBaseReferenceStyle string
+// ViewConfiguration. Which configuration of the design the view draws: "active" (the design's active configuration, as the design is now), or a row of its configuration table by its id (a number, as config.table lists it) or its name (text). "active" in any case is the active configuration: choose a row of that name by its id. The view saves the row's id, so a rename keeps it. The design never changes.
+type ViewConfiguration any
+
+// ViewExploded. Which state of the assembly the view draws: "assembled" (as the design places its parts), or one of the design's exploded views by its name or id. "assembled" in any case is the assembly: choose an exploded view of that name by its id. The design never changes.
+type ViewExploded any
+
+// ViewPose. The position of its assembly the view draws: "designed" (as the design places its parts), some of the design's joints at values of their own, driven as `joint.drive` drives them (limits, closed loops and motion links alike), or a step of one of its motion studies, driven as `motion.play` drives it. A study step follows the study when it changes. The design never changes.
+type ViewPose any
+
+// DrawingView. Which way the view looks: a named view (front when not given; iso is iso_front_right), or {direction, up, origin?}: the line of sight, the way up the paper (not along the direction) and the point the view's plane passes through (the world origin when not given).
+type DrawingView any
+
+// HiddenBodyParam is a command input object. One body of a part a view leaves out (#22107): the occurrences that place it, from the design's root (`[]`, the default, for the design's own bodies), and its definition's body name, as `drawing.view.inspect` lists the bodies a view draws.
+type HiddenBodyParam struct {
+	Body string `json:"body"`
+	Path []any  `json:"path,omitempty"`
+}
+
+// SourceParam is a command input object. What a view draws: occurrence paths from the design's root, each the subtree it places, with `[]` for the design's own bodies.
+type SourceParam struct {
+	Occurrences []any `json:"occurrences"`
+}
+
+// VisualStyle is the value of "reference_style" for "drawing.view.base".
+type VisualStyle string
 
 const (
-	ViewBaseReferenceStyleVisible             ViewBaseReferenceStyle = "visible"
-	ViewBaseReferenceStyleVisibleHidden       ViewBaseReferenceStyle = "visible_hidden"
-	ViewBaseReferenceStyleShaded              ViewBaseReferenceStyle = "shaded"
-	ViewBaseReferenceStyleShadedVisible       ViewBaseReferenceStyle = "shaded_visible"
-	ViewBaseReferenceStyleShadedVisibleHidden ViewBaseReferenceStyle = "shaded_visible_hidden"
-	ViewBaseReferenceStyleUnlitVisible        ViewBaseReferenceStyle = "unlit_visible"
+	VisualStyleVisible             VisualStyle = "visible"
+	VisualStyleVisibleHidden       VisualStyle = "visible_hidden"
+	VisualStyleShaded              VisualStyle = "shaded"
+	VisualStyleShadedVisible       VisualStyle = "shaded_visible"
+	VisualStyleShadedVisibleHidden VisualStyle = "shaded_visible_hidden"
+	VisualStyleUnlitVisible        VisualStyle = "unlit_visible"
 )
 
-// ViewBaseShows is the value of "shows" for "drawing.view.base".
-type ViewBaseShows string
+// Shows is the value of "shows" for "drawing.view.base".
+type Shows string
 
 const (
-	ViewBaseShowsAll    ViewBaseShows = "all"
-	ViewBaseShowsDesign ViewBaseShows = "design"
-)
-
-// ViewBaseTangentEdges is the value of "tangent_edges" for "drawing.view.base".
-type ViewBaseTangentEdges string
-
-const (
-	ViewBaseTangentEdgesHide ViewBaseTangentEdges = "hide"
-	ViewBaseTangentEdgesShow ViewBaseTangentEdges = "show"
-)
-
-// ViewBaseVisualStyle is the value of "visual_style" for "drawing.view.base".
-type ViewBaseVisualStyle string
-
-const (
-	ViewBaseVisualStyleVisible             ViewBaseVisualStyle = "visible"
-	ViewBaseVisualStyleVisibleHidden       ViewBaseVisualStyle = "visible_hidden"
-	ViewBaseVisualStyleShaded              ViewBaseVisualStyle = "shaded"
-	ViewBaseVisualStyleShadedVisible       ViewBaseVisualStyle = "shaded_visible"
-	ViewBaseVisualStyleShadedVisibleHidden ViewBaseVisualStyle = "shaded_visible_hidden"
-	ViewBaseVisualStyleUnlitVisible        ViewBaseVisualStyle = "unlit_visible"
+	ShowsAll    Shows = "all"
+	ShowsDesign Shows = "design"
 )
 
 // ViewBase is the input for "drawing.view.base".
 type ViewBase struct {
 	// The configuration of the design it draws (the active one when not given).
-	Configuration any `json:"configuration,omitempty"`
+	Configuration ViewConfiguration `json:"configuration,omitempty"`
 	// The state of the assembly it draws (assembled when not given).
-	Exploded any `json:"exploded,omitempty"`
+	Exploded ViewExploded `json:"exploded,omitempty"`
 	// Occurrence paths it leaves out, with everything under them (none when not given).
 	Hide []any `json:"hide,omitempty"`
 	// Bodies of its parts it leaves out, each on its own (none when not given).
-	HideBodies []any `json:"hide_bodies,omitempty"`
+	HideBodies []HiddenBodyParam `json:"hide_bodies,omitempty"`
 	// The other positions of its assembly it draws over its own, in phantom lines (none when not given).
-	Overlays []any `json:"overlays,omitempty"`
+	Overlays []ViewPose `json:"overlays,omitempty"`
 	// The position of its assembly it draws (designed when not given).
-	Pose any `json:"pose,omitempty"`
+	Pose ViewPose `json:"pose,omitempty"`
 	// Where its centre goes, in paper millimetres from the sheet's lower-left corner (the sheet's centre when not given).
-	PositionMm          any  `json:"position_mm,omitempty"`
-	ReferenceHidesModel bool `json:"reference_hides_model,omitempty"`
+	PositionMm          Point2 `json:"position_mm,omitempty"`
+	ReferenceHidesModel bool   `json:"reference_hides_model,omitempty"`
 	// How far the view's boundary grows from the model's box towards the box that also holds its reference parts, each side on its own: 0 to 100 (0 when not given).
-	ReferenceShownPercent any                    `json:"reference_shown_percent,omitempty"`
-	ReferenceStyle        ViewBaseReferenceStyle `json:"reference_style,omitempty"`
+	ReferenceShownPercent any         `json:"reference_shown_percent,omitempty"`
+	ReferenceStyle        VisualStyle `json:"reference_style,omitempty"`
 	// Its scale (when not given, the largest preset at which it keeps the room two rows of dimensions take to the sheet's drawing border and title block, or 1:1 with nothing to measure); saved either way.
 	Scale string `json:"scale,omitempty"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 	// Which bodies it draws: `all` (the default) or `design`, only those the design shows.
-	Shows ViewBaseShows `json:"shows,omitempty"`
+	Shows Shows `json:"shows,omitempty"`
 	// The occurrence subtrees it draws (every body the design places when not given).
-	Source       map[string]any       `json:"source,omitempty"`
-	TangentEdges ViewBaseTangentEdges `json:"tangent_edges,omitempty"`
+	Source       SourceParam  `json:"source,omitempty"`
+	TangentEdges TangentEdges `json:"tangent_edges,omitempty"`
 	// Which way it looks (front when not given).
-	View        any                 `json:"view,omitempty"`
-	VisualStyle ViewBaseVisualStyle `json:"visual_style,omitempty"`
+	View        DrawingView `json:"view,omitempty"`
+	VisualStyle VisualStyle `json:"visual_style,omitempty"`
 }
 
 // GetID returns the command id "drawing.view.base".
@@ -1898,9 +2162,9 @@ type ViewBreak struct {
 	// Direction of the cut lines, counterclockwise in the original view plane.
 	AngleRad any `json:"angle_rad"`
 	// Positions in model mm along the cut normal. Each gap is measured on paper.
-	Breaks         []any  `json:"breaks"`
-	ShorteningAxis []any  `json:"shortening_axis,omitempty"`
-	View           string `json:"view"`
+	Breaks         []BreakBand `json:"breaks"`
+	ShorteningAxis []any       `json:"shortening_axis,omitempty"`
+	View           string      `json:"view"`
 }
 
 // GetID returns the command id "drawing.view.break".
@@ -1916,7 +2180,7 @@ func (ViewBreak) GetLabel() string {
 // ViewCopyToSheet is the input for "drawing.view.copy_to_sheet".
 type ViewCopyToSheet struct {
 	// Where the copy's centre goes, in paper millimetres from the sheet's lower-left corner.
-	PositionMm any `json:"position_mm,omitempty"`
+	PositionMm Point2 `json:"position_mm,omitempty"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 	View  string `json:"view"`
@@ -1934,15 +2198,18 @@ func (ViewCopyToSheet) GetLabel() string {
 	return "Copy View to Sheet"
 }
 
+// DetailBoundaryParam. A detail's region: a circle or a rectangle with its sides along x and y.
+type DetailBoundaryParam any
+
 // ViewDetail is the input for "drawing.view.detail".
 type ViewDetail struct {
 	// The region on the parent's plane, in model millimetres from its origin (give this or `boundary_mm`).
-	Boundary any `json:"boundary,omitempty"`
+	Boundary DetailBoundaryParam `json:"boundary,omitempty"`
 	// The region as drawn round the parent on its sheet, in paper millimetres (give this or `boundary`).
-	BoundaryMm any    `json:"boundary_mm,omitempty"`
-	Parent     string `json:"parent"`
+	BoundaryMm DetailBoundaryParam `json:"boundary_mm,omitempty"`
+	Parent     string              `json:"parent"`
 	// Where its centre sits on the sheet (right of its parent, a gap past the parent's boundary, when not given).
-	Place any `json:"place,omitempty"`
+	Place PlaceParam `json:"place,omitempty"`
 	// Its scale (twice its parent's when not given).
 	Scale string `json:"scale,omitempty"`
 }
@@ -1957,10 +2224,79 @@ func (ViewDetail) GetLabel() string {
 	return "Detail View"
 }
 
+// Axonometry. A pictorial view's axonometry: isometric (the default: its parent's paper x, paper y and depth at one scale), dimetric (ISO 5456-3's: the depth at half, for a view of main importance), or {scales: [x, y, depth]}, any three scales in proportion (a trimetric view's; each squared at most the other two squared together).
+type Axonometry any
+
+// LabelSet is a command input object. The parts of a view's label `drawing.view.edit` changes, each only when given (#13044).
+type LabelSet struct {
+	// Its letter: one to three capitals, one no other view of the drawing holds.
+	Letter *string `json:"letter,omitempty"`
+	// A name under its letter's line; "" for none.
+	Name *string `json:"name,omitempty"`
+	// Where its middle sits from the view's centre, in paper millimetres; null puts it back above the view.
+	Offset *[]any `json:"offset,omitempty"`
+	// The words before its scale (`SCALE`).
+	ScaleWords *string `json:"scale_words,omitempty"`
+	ShowLetter *bool   `json:"show_letter,omitempty"`
+	// Its scale, shown when it isn't its sheet's.
+	ShowScale *bool `json:"show_scale,omitempty"`
+	// Whether it is drawn at all: false takes it off the sheet, and the view keeps its letter.
+	Shown *bool `json:"shown,omitempty"`
+	// The words before its letter (`VIEW`); "" for the letter alone.
+	Words *string `json:"words,omitempty"`
+}
+
+// ViewSet is a command input object. The settings `drawing.view.edit` changes, each only when given. For those that can follow the view's parent, `null` means follow it (a base view's scale can't: it has no parent; a base view's line group follows its sheet's, then its drawing's).
+type ViewSet struct {
+	// A pictorial view's axonometry.
+	Axonometry *Axonometry `json:"axonometry,omitempty"`
+	// Whether a detail view draws its region's outline round itself, thin.
+	Border *bool `json:"border,omitempty"`
+	// A detail view's region on its parent's plane, in model millimetres (give this or `boundary_mm`).
+	Boundary DetailBoundaryParam `json:"boundary,omitempty"`
+	// A detail view's region as drawn round its parent on the sheet, in paper millimetres (give this or `boundary`).
+	BoundaryMm DetailBoundaryParam `json:"boundary_mm,omitempty"`
+	// The configuration of the design it draws.
+	Configuration ViewConfiguration `json:"configuration,omitempty"`
+	// The state of the assembly it draws.
+	Exploded ViewExploded `json:"exploded,omitempty"`
+	// Occurrence paths it leaves out, with everything under them.
+	Hide *[]any `json:"hide,omitempty"`
+	// Bodies of its parts it leaves out, each on its own.
+	HideBodies *[]HiddenBodyParam `json:"hide_bodies,omitempty"`
+	// Its label's parts (a view placed apart from its projection place has one).
+	Label LabelSet `json:"label,omitempty"`
+	// The line group its lines and dimensions are drawn in.
+	LineGroup LineGroup `json:"line_group,omitempty"`
+	// A projected view's display settings (styles, reference parts, tangent edges, line group) all following its parent (true), or all its own, at the values they have now (false).
+	Linked *bool `json:"linked,omitempty"`
+	// The other positions of its assembly it draws over its own, in phantom lines.
+	Overlays []ViewPose  `json:"overlays,omitempty"`
+	Place    *PlaceParam `json:"place,omitempty"`
+	// The position of its assembly it draws.
+	Pose                ViewPose `json:"pose,omitempty"`
+	ReferenceHidesModel *bool    `json:"reference_hides_model,omitempty"`
+	// How far the view's boundary grows from the model's box towards the box that also holds its reference parts, each side on its own: 0 to 100.
+	ReferenceShownPercent *any        `json:"reference_shown_percent,omitempty"`
+	ReferenceStyle        VisualStyle `json:"reference_style,omitempty"`
+	// How far it is turned on its sheet about its centre, in degrees anticlockwise (#13044): any angle, kept as 0 up to 360 to 0.01°; 0 turns it back. Its lines, dimensions, notes and balloons turn with it, the way it looks doesn't, and a view lined up with it, or it with its parent, is placed apart where it is.
+	Rotation *any   `json:"rotation,omitempty"`
+	Scale    string `json:"scale,omitempty"`
+	// Which bodies it draws: every one, or only those the design shows.
+	Shows Shows `json:"shows,omitempty"`
+	// The occurrence subtrees it draws.
+	Source       SourceParam  `json:"source,omitempty"`
+	TangentEdges TangentEdges `json:"tangent_edges,omitempty"`
+	// A base view's direction.
+	View        DrawingView `json:"view,omitempty"`
+	VisualStyle VisualStyle `json:"visual_style,omitempty"`
+}
+
 // ViewEdit is the input for "drawing.view.edit".
 type ViewEdit struct {
-	Set  map[string]any `json:"set"`
-	View string         `json:"view"`
+	// The settings `drawing.view.edit` changes, each only when given. For those that can follow the view's parent, `null` means follow it (a base view's scale can't: it has no parent; a base view's line group follows its sheet's, then its drawing's).
+	Set  ViewSet `json:"set"`
+	View string  `json:"view"`
 }
 
 // GetID returns the command id "drawing.view.edit".
@@ -1973,14 +2309,14 @@ func (ViewEdit) GetLabel() string {
 	return "Edit Drawing View"
 }
 
-// ViewFlatTurn is the value of "turn" for "drawing.view.flat".
-type ViewFlatTurn int
+// QuarterTurn is the value of "turn" for "drawing.view.flat".
+type QuarterTurn int
 
 const (
-	ViewFlatTurnCmd0   ViewFlatTurn = 0
-	ViewFlatTurnCmd90  ViewFlatTurn = 90
-	ViewFlatTurnCmd180 ViewFlatTurn = 180
-	ViewFlatTurnCmd270 ViewFlatTurn = 270
+	QuarterTurnCmd0   QuarterTurn = 0
+	QuarterTurnCmd90  QuarterTurn = 90
+	QuarterTurnCmd180 QuarterTurn = 180
+	QuarterTurnCmd270 QuarterTurn = 270
 )
 
 // ViewFlat is the input for "drawing.view.flat".
@@ -1988,12 +2324,12 @@ type ViewFlat struct {
 	// The sheet-metal body, by name (the last one made when not given).
 	Body string `json:"body,omitempty"`
 	// Where its centre goes, in paper millimetres from the sheet's lower-left corner (the sheet's centre when not given).
-	PositionMm any `json:"position_mm,omitempty"`
+	PositionMm Point2 `json:"position_mm,omitempty"`
 	// Its scale (when not given, the largest preset at which it keeps the room two rows of dimensions take to the sheet's drawing border and title block); saved either way.
 	Scale string `json:"scale,omitempty"`
 	// The sheet, by id or name.
-	Sheet string        `json:"sheet"`
-	Turn  *ViewFlatTurn `json:"turn,omitempty"`
+	Sheet string       `json:"sheet"`
+	Turn  *QuarterTurn `json:"turn,omitempty"`
 }
 
 // GetID returns the command id "drawing.view.flat".
@@ -2026,7 +2362,7 @@ type ViewMove struct {
 	// A view lined up with its parent stays on its line unless this is true, and is then placed apart.
 	BreakAlignment bool `json:"break_alignment,omitempty"`
 	// Where its centre is dragged to, in paper millimetres from the sheet's lower-left corner.
-	ToMm any    `json:"to_mm"`
+	ToMm Point2 `json:"to_mm"`
 	View string `json:"view"`
 }
 
@@ -2045,7 +2381,7 @@ type ViewMoveToSheet struct {
 	// A view lined up with its parent moves only when this is true, and is then placed apart.
 	BreakAlignment bool `json:"break_alignment,omitempty"`
 	// Where its centre goes, in paper millimetres from the sheet's lower-left corner.
-	PositionMm any `json:"position_mm,omitempty"`
+	PositionMm Point2 `json:"position_mm,omitempty"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 	View  string `json:"view"`
@@ -2061,28 +2397,28 @@ func (ViewMoveToSheet) GetLabel() string {
 	return "Move View to Sheet"
 }
 
-// ViewProjectedSide is the value of "side" for "drawing.view.projected".
-type ViewProjectedSide string
+// ProjectedSide is the value of "side" for "drawing.view.projected".
+type ProjectedSide string
 
 const (
-	ViewProjectedSideLeft       ViewProjectedSide = "left"
-	ViewProjectedSideRight      ViewProjectedSide = "right"
-	ViewProjectedSideAbove      ViewProjectedSide = "above"
-	ViewProjectedSideBelow      ViewProjectedSide = "below"
-	ViewProjectedSideAboveRight ViewProjectedSide = "above_right"
-	ViewProjectedSideAboveLeft  ViewProjectedSide = "above_left"
-	ViewProjectedSideBelowRight ViewProjectedSide = "below_right"
-	ViewProjectedSideBelowLeft  ViewProjectedSide = "below_left"
+	ProjectedSideLeft       ProjectedSide = "left"
+	ProjectedSideRight      ProjectedSide = "right"
+	ProjectedSideAbove      ProjectedSide = "above"
+	ProjectedSideBelow      ProjectedSide = "below"
+	ProjectedSideAboveRight ProjectedSide = "above_right"
+	ProjectedSideAboveLeft  ProjectedSide = "above_left"
+	ProjectedSideBelowRight ProjectedSide = "below_right"
+	ProjectedSideBelowLeft  ProjectedSide = "below_left"
 )
 
 // ViewProjected is the input for "drawing.view.projected".
 type ViewProjected struct {
 	// A pictorial view's axonometry (isometric when not given); refused with a side.
-	Axonometry any    `json:"axonometry,omitempty"`
-	Parent     string `json:"parent"`
+	Axonometry Axonometry `json:"axonometry,omitempty"`
+	Parent     string     `json:"parent"`
 	// Where it sits (when not given, lined up with its parent, a gap past the parent's boundary).
-	Place any               `json:"place,omitempty"`
-	Side  ViewProjectedSide `json:"side"`
+	Place PlaceParam    `json:"place,omitempty"`
+	Side  ProjectedSide `json:"side"`
 }
 
 // GetID returns the command id "drawing.view.projected".
@@ -2098,7 +2434,7 @@ func (ViewProjected) GetLabel() string {
 // ViewProjectionFor is the input for "drawing.view.projection_for".
 type ViewProjectionFor struct {
 	// The axonometry of the pictorial view a diagonal gives (isometric when not given); a side's view has none.
-	Axonometry any `json:"axonometry,omitempty"`
+	Axonometry Axonometry `json:"axonometry,omitempty"`
 	// The point, in paper millimetres from the parent's centre: `[dx, dy]`, each at most 10000 either way.
 	OffsetMm []any  `json:"offset_mm"`
 	Parent   string `json:"parent"`
@@ -2114,12 +2450,39 @@ func (ViewProjectionFor) GetLabel() string {
 	return "Projected View at Point"
 }
 
+// ArrowSide is the value of "arrows" for "drawing.view.section".
+type ArrowSide string
+
+const (
+	ArrowSideLeft  ArrowSide = "left"
+	ArrowSideRight ArrowSide = "right"
+)
+
+// SectionKind is the value of "kind" for "drawing.view.section".
+type SectionKind string
+
+const (
+	SectionKindFull    SectionKind = "full"
+	SectionKindHalf    SectionKind = "half"
+	SectionKindOffset  SectionKind = "offset"
+	SectionKindAligned SectionKind = "aligned"
+)
+
+// CuttingLineParam is a command input object. A section view's cutting line, as the drawing saves it.
+type CuttingLineParam struct {
+	Arrows ArrowSide   `json:"arrows"`
+	Kind   SectionKind `json:"kind"`
+	// 2 to 32 points on the parent view's plane, in model millimetres from its origin: full 2, half and aligned 3, offset an even number from 4.
+	Points []Point2 `json:"points"`
+}
+
 // ViewSection is the input for "drawing.view.section".
 type ViewSection struct {
-	Line   map[string]any `json:"line"`
-	Parent string         `json:"parent"`
+	// A section view's cutting line, as the drawing saves it.
+	Line   CuttingLineParam `json:"line"`
+	Parent string           `json:"parent"`
 	// Where it sits: a point (when not given, where the projected view looking its way would sit, lined up with its parent, a gap past the parent's boundary).
-	Place any `json:"place,omitempty"`
+	Place PlaceParam `json:"place,omitempty"`
 }
 
 // GetID returns the command id "drawing.view.section".
@@ -2132,79 +2495,46 @@ func (ViewSection) GetLabel() string {
 	return "Section View"
 }
 
-// ViewSnapshotReferenceStyle is the value of "reference_style" for "drawing.view.snapshot".
-type ViewSnapshotReferenceStyle string
+// ViewChord. The chord, in paper millimetres, of the meshes a view's lines are sampled from (0.01 when not given): a sampling setting, never an accuracy promise.
+type ViewChord any
 
-const (
-	ViewSnapshotReferenceStyleVisible             ViewSnapshotReferenceStyle = "visible"
-	ViewSnapshotReferenceStyleVisibleHidden       ViewSnapshotReferenceStyle = "visible_hidden"
-	ViewSnapshotReferenceStyleShaded              ViewSnapshotReferenceStyle = "shaded"
-	ViewSnapshotReferenceStyleShadedVisible       ViewSnapshotReferenceStyle = "shaded_visible"
-	ViewSnapshotReferenceStyleShadedVisibleHidden ViewSnapshotReferenceStyle = "shaded_visible_hidden"
-	ViewSnapshotReferenceStyleUnlitVisible        ViewSnapshotReferenceStyle = "unlit_visible"
-)
-
-// ViewSnapshotShows is the value of "shows" for "drawing.view.snapshot".
-type ViewSnapshotShows string
-
-const (
-	ViewSnapshotShowsAll    ViewSnapshotShows = "all"
-	ViewSnapshotShowsDesign ViewSnapshotShows = "design"
-)
-
-// ViewSnapshotTangentEdges is the value of "tangent_edges" for "drawing.view.snapshot".
-type ViewSnapshotTangentEdges string
-
-const (
-	ViewSnapshotTangentEdgesHide ViewSnapshotTangentEdges = "hide"
-	ViewSnapshotTangentEdgesShow ViewSnapshotTangentEdges = "show"
-)
-
-// ViewSnapshotVisualStyle is the value of "visual_style" for "drawing.view.snapshot".
-type ViewSnapshotVisualStyle string
-
-const (
-	ViewSnapshotVisualStyleVisible             ViewSnapshotVisualStyle = "visible"
-	ViewSnapshotVisualStyleVisibleHidden       ViewSnapshotVisualStyle = "visible_hidden"
-	ViewSnapshotVisualStyleShaded              ViewSnapshotVisualStyle = "shaded"
-	ViewSnapshotVisualStyleShadedVisible       ViewSnapshotVisualStyle = "shaded_visible"
-	ViewSnapshotVisualStyleShadedVisibleHidden ViewSnapshotVisualStyle = "shaded_visible_hidden"
-	ViewSnapshotVisualStyleUnlitVisible        ViewSnapshotVisualStyle = "unlit_visible"
-)
+// MeasureParam. A value to read on a view, from model points in the design's frame.
+type MeasureParam any
 
 // ViewSnapshot is the input for "drawing.view.snapshot".
 type ViewSnapshot struct {
-	ChordMm any `json:"chord_mm,omitempty"`
+	ChordMm ViewChord `json:"chord_mm,omitempty"`
 	// The decimals of the labels, 0 to 6 (2 when not given).
 	Decimals *int `json:"decimals,omitempty"`
 	// Occurrence paths left out of this view, with everything under them (none when not given).
 	Hide []any `json:"hide,omitempty"`
 	// Bodies of its parts left out of this view, each on its own (none when not given).
-	HideBodies []any `json:"hide_bodies,omitempty"`
+	HideBodies []HiddenBodyParam `json:"hide_bodies,omitempty"`
 	// The accuracy the lines must certify, in paper millimetres: a check, never a setting. When not given, the reply says what they achieved.
 	MaxErrorMm any `json:"max_error_mm,omitempty"`
 	// Values to read on the view, as it shows them, with their labels: at most 100.
-	Measure []any `json:"measure,omitempty"`
+	Measure []MeasureParam `json:"measure,omitempty"`
 	// Where the view's centre goes on the sheet, in paper millimetres from its lower-left corner (the sheet's centre when not given).
-	PositionMm any `json:"position_mm,omitempty"`
+	PositionMm Point2 `json:"position_mm,omitempty"`
 	// Whether reference parts hide the model's lines behind them (false when not given).
 	ReferenceHidesModel bool `json:"reference_hides_model,omitempty"`
 	// How far the view's boundary grows from the model's box towards the box that also holds its reference parts, each side on its own: 0 to 100 (0 when not given).
-	ReferenceShownPercent any                        `json:"reference_shown_percent,omitempty"`
-	ReferenceStyle        ViewSnapshotReferenceStyle `json:"reference_style,omitempty"`
-	Scale                 string                     `json:"scale,omitempty"`
+	ReferenceShownPercent any         `json:"reference_shown_percent,omitempty"`
+	ReferenceStyle        VisualStyle `json:"reference_style,omitempty"`
+	Scale                 string      `json:"scale,omitempty"`
 	// Whether the reply carries the view's lines as a paper scene of the sheet (`scene`), the strokes the sheet writers draw (false when not given).
-	Scene bool           `json:"scene,omitempty"`
-	Sheet map[string]any `json:"sheet,omitempty"`
+	Scene bool `json:"scene,omitempty"`
+	// The page the view fits and centres on (A3 landscape at 300 dpi when not given).
+	Sheet SnapshotSheet `json:"sheet,omitempty"`
 	// Which bodies it draws: `all` (the default), or `design`, only those the design shows.
-	Shows ViewSnapshotShows `json:"shows,omitempty"`
+	Shows Shows `json:"shows,omitempty"`
 	// The occurrence subtrees the view draws (every body the design places when not given).
-	Source       map[string]any           `json:"source,omitempty"`
-	TangentEdges ViewSnapshotTangentEdges `json:"tangent_edges,omitempty"`
+	Source       SourceParam  `json:"source,omitempty"`
+	TangentEdges TangentEdges `json:"tangent_edges,omitempty"`
 	// The length unit of the labels, `mm`, `cm`, `m`, `in` or `ft` (the design's when not given).
-	Units       string                  `json:"units,omitempty"`
-	View        any                     `json:"view,omitempty"`
-	VisualStyle ViewSnapshotVisualStyle `json:"visual_style,omitempty"`
+	Units       string      `json:"units,omitempty"`
+	View        DrawingView `json:"view,omitempty"`
+	VisualStyle VisualStyle `json:"visual_style,omitempty"`
 }
 
 // GetID returns the command id "drawing.view.snapshot".
@@ -2228,7 +2558,7 @@ type ViewStandard struct {
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 	// Which way the main view looks (front when not given); the other two are projected from it.
-	View any `json:"view,omitempty"`
+	View DrawingView `json:"view,omitempty"`
 }
 
 // GetID returns the command id "drawing.view.standard".

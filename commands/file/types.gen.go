@@ -20,68 +20,120 @@ func (Copy) GetLabel() string {
 	return "Copy Design File"
 }
 
+// StringList. A name, or a list of names.
+type StringList any
+
+// ObjectsParam is the value of "objects" for "file.export".
+type ObjectsParam string
+
+const (
+	ObjectsParamBody      ObjectsParam = "body"
+	ObjectsParamComponent ObjectsParam = "component"
+)
+
+// RobotPose is the value of "pose" for "file.export".
+type RobotPose string
+
+const (
+	RobotPoseCurrent   RobotPose = "current"
+	RobotPoseReference RobotPose = "reference"
+)
+
+// UsdPurpose is the value of "purpose" for "file.export".
+type UsdPurpose string
+
+const (
+	UsdPurposeInterchange  UsdPurpose = "interchange"
+	UsdPurposeDistribution UsdPurpose = "distribution"
+)
+
+// MeshQualityParam is the value of "quality" for "file.export".
+type MeshQualityParam string
+
+const (
+	MeshQualityParamStandard MeshQualityParam = "standard"
+	MeshQualityParamFine     MeshQualityParam = "fine"
+	MeshQualityParamFinest   MeshQualityParam = "finest"
+)
+
+// SolidsParam is the value of "solids" for "file.export".
+type SolidsParam string
+
+const (
+	SolidsParamBody SolidsParam = "body"
+	SolidsParamFace SolidsParam = "face"
+)
+
+// ExportWriter is the value of "writer" for "file.export".
+type ExportWriter string
+
+const (
+	ExportWriterSolidcraft ExportWriter = "solidcraft"
+	ExportWriterCadmpeg    ExportWriter = "cadmpeg"
+)
+
 // Export is the input for "file.export".
 type Export struct {
 	// The bodies to export, by name. Default: every body. Design JSON, URDF and MJCF export the complete design, so they refuse a list.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies StringList `json:"bodies,omitempty"`
 	// Instead of `quality`, for the same formats: one chord tolerance for every body, in mm, from 0.001 to 1000. Refused with `quality`. Default: none, `quality` decides.
-	Chord any `json:"chord,omitempty"`
+	Chord *any `json:"chord,omitempty"`
 	// URDF only: each joint's effort limit, a positive number. Default: 1000.
-	Effort any `json:"effort,omitempty"`
+	Effort *any `json:"effort,omitempty"`
 	// OpenUSD only: write each body's exact shape (B-rep) beside its mesh. Default: from `purpose` (true for interchange, false for distribution).
-	ExactBrep bool `json:"exact_brep,omitempty"`
+	ExactBrep *bool `json:"exact_brep,omitempty"`
 	// URDF, MJCF and SDF only: read the designs linked components name and put their links, joints, motion links, joint dynamics and physical overrides into the robot, in place of one welded block each (SDF: implies `kinematics`). Default: false.
-	ExpandLinked bool `json:"expand_linked,omitempty"`
+	ExpandLinked *bool `json:"expand_linked,omitempty"`
 	// The format: stl, stla, obj, step, 3mf, 3mf-tagged, glb, usd, 3dm, urdf, mjcf, sdf or json, or a file name whose extension names it (a `.xml` path alone is not MJCF), or an installed exporter plugin as `plugin_id.entry` (`plugin.list`'s `exporters`). Default: from the path's extension; an extension SolidCraft does not write goes to the exporter plugin that claims it.
-	Format string `json:"format,omitempty"`
+	Format *string `json:"format,omitempty"`
 	// SDF only: false writes `<gravity>false</gravity>` on every link. Default: true.
-	Gravity bool `json:"gravity,omitempty"`
+	Gravity *bool `json:"gravity,omitempty"`
 	// GLB only: true writes each component occurrence as a node named after it, holding its part's bodies in the part's frame, so a viewer can move each part on its own; false writes every body directly under the root in world coordinates, named as the model names it (as SolidCraft 0.40 did). Default: true. Not read for the other formats.
-	Hierarchy bool `json:"hierarchy,omitempty"`
+	Hierarchy *bool `json:"hierarchy,omitempty"`
 	// URDF and OpenUSD only: also write each picture shown on the model as a textured visual (OpenUSD: in a `.usdz` package). Default: false.
-	Images bool `json:"images,omitempty"`
+	Images *bool `json:"images,omitempty"`
 	// SDF only: write every link and joint of the assembly, not the one link the bodies make. Default: false.
-	Kinematics bool `json:"kinematics,omitempty"`
+	Kinematics *bool `json:"kinematics,omitempty"`
 	// STL and 3MF only: true writes each body with a print face laid on it, as `file.export_stl` has it; refused for the other formats. Default: false. Not read for URDF.
-	LayOnPrintFaces bool `json:"lay_on_print_faces,omitempty"`
+	LayOnPrintFaces *bool `json:"lay_on_print_faces,omitempty"`
 	// URDF only: put before each mesh file name, such as `package://robot/meshes/`. Default: none.
-	MeshPrefix string `json:"mesh_prefix,omitempty"`
+	MeshPrefix *string `json:"mesh_prefix,omitempty"`
 	// URDF only: write motion links as `<mimic>`. Default: false, each joint free.
-	Mimic bool `json:"mimic,omitempty"`
+	Mimic *bool `json:"mimic,omitempty"`
 	// SDF only: true names each file as `model://<name>/<file>`. Default: false.
-	ModelUris bool `json:"model_uris,omitempty"`
+	ModelUris *bool `json:"model_uris,omitempty"`
 	// SDF only: the model's name. Default: the folder's name.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// What each object in a 3MF file holds. Default: body; `component` is refused for the other formats. Not read for URDF.
-	Objects any `json:"objects,omitempty"`
+	Objects ObjectsParam `json:"objects,omitempty"`
 	// An exporter plugin's options, as its slot declares them. Refused for SolidCraft's own formats. Default: the slot's defaults.
-	Options map[string]any `json:"options,omitempty"`
+	Options *map[string]any `json:"options,omitempty"`
 	// Multi-file plugin folder output only: allow replacement of existing files (default false).
-	Overwrite bool `json:"overwrite,omitempty"`
+	Overwrite *bool `json:"overwrite,omitempty"`
 	// The file to write. A multi-file plugin writes a zip for a .zip ending, otherwise a folder.
-	Path string `json:"path"`
+	Path *string `json:"path"`
 	// OpenUSD only: also write the joints, the grounded placements and each component's mass as OpenUSD physics, for a simulator. Default: false.
-	Physics bool `json:"physics,omitempty"`
+	Physics *bool `json:"physics,omitempty"`
 	// URDF only: write the meshes where `mesh_prefix` points, making the folder. Default: false, next to the `.urdf` whatever the prefix says.
-	PlaceMeshes bool `json:"place_meshes,omitempty"`
+	PlaceMeshes *bool `json:"place_meshes,omitempty"`
 	// URDF, MJCF and SDF only: the joint values the file is written at, `current` or `reference` (every joint at its zero, moved into its limits). Default: current.
-	Pose any `json:"pose,omitempty"`
+	Pose RobotPose `json:"pose,omitempty"`
 	// OpenUSD only: what the file is for. `interchange` (for another CAD program: each body's exact shape beside its mesh) or `distribution` (for a viewer or a game engine: meshes only, with the pictures shown on the model). `exact_brep` and `images` override it. Default: interchange.
-	Purpose any `json:"purpose,omitempty"`
+	Purpose UsdPurpose `json:"purpose,omitempty"`
 	// How closely the mesh follows curved faces (STL, OBJ, 3MF, GLB, OpenUSD, Rhino, URDF and SDF). Default: standard.
-	Quality any `json:"quality,omitempty"`
+	Quality MeshQualityParam `json:"quality,omitempty"`
 	// OpenUSD only: the saved render setup whose image textures a `.usdz` package holds. Default: none, each body written with its look.
-	RenderSetup string `json:"render_setup,omitempty"`
+	RenderSetup *string `json:"render_setup,omitempty"`
 	// ASCII STL (`stla`) only: `face` writes one named solid for each B-rep face, as `file.export_stl` has it; refused for the other formats. Default: body.
-	Solids any `json:"solids,omitempty"`
+	Solids SolidsParam `json:"solids,omitempty"`
 	// STEP (SolidCraft's own writer) only: add the design's provenance stamp to the header's FILE_DESCRIPTION, for `file.verify_export`. Default: false, the header as before; refused for the other formats.
-	Stamp bool `json:"stamp,omitempty"`
+	Stamp *bool `json:"stamp,omitempty"`
 	// SDF only: true for scenery Gazebo never moves, false gives the link its mass. Default: true.
-	Static bool `json:"static,omitempty"`
+	Static *bool `json:"static,omitempty"`
 	// URDF only: each joint's velocity limit, a positive number. Default: 10.
-	Velocity any `json:"velocity,omitempty"`
+	Velocity *any `json:"velocity,omitempty"`
 	// STEP and IGES only: which program writes the file. Default: solidcraft, SolidCraft's own writers; cadmpeg writes it from the design through cadmpeg's neutral model (STEP AP242 with the components, IGES 5.3 with each body where the design shows it), with warnings for what it leaves out. Refused for the other formats.
-	Writer any `json:"writer,omitempty"`
+	Writer ExportWriter `json:"writer,omitempty"`
 }
 
 // GetID returns the command id "file.export".
@@ -97,17 +149,17 @@ func (Export) GetLabel() string {
 // Export3mf is the input for "file.export_3mf".
 type Export3mf struct {
 	// The bodies to export, by name. Default: every body.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies StringList `json:"bodies,omitempty"`
 	// Instead of `quality`: one chord tolerance for every body, in mm, from 0.001 to 1000 (the farthest a facet may stand off a curved face; coarser gives fewer triangles). Refused with `quality`. Default: none, `quality` decides.
-	Chord any `json:"chord,omitempty"`
+	Chord *any `json:"chord,omitempty"`
 	// As `file.export_stl`'s: true writes each body with a print face laid on it. A body that is one of the parts of an object (`objects: component`) stays as it lies, so the object keeps its shape. Default: false.
-	LayOnPrintFaces bool `json:"lay_on_print_faces,omitempty"`
+	LayOnPrintFaces *bool `json:"lay_on_print_faces,omitempty"`
 	// What each object in the file holds. Default: body.
-	Objects any `json:"objects,omitempty"`
+	Objects ObjectsParam `json:"objects,omitempty"`
 	// The file to write.
 	Path string `json:"path"`
 	// How closely the mesh follows curved faces. Default: standard.
-	Quality any `json:"quality,omitempty"`
+	Quality MeshQualityParam `json:"quality,omitempty"`
 }
 
 // GetID returns the command id "file.export_3mf".
@@ -123,11 +175,11 @@ func (Export3mf) GetLabel() string {
 // ExportMjcf is the input for "file.export_mjcf".
 type ExportMjcf struct {
 	// Read the designs linked components name and put their bodies, joints, equality constraints for motion links, joint dynamics and physical overrides into the model, each element named behind its placement path. False keeps every linked component one welded body, as before. Default: false.
-	ExpandLinked bool `json:"expand_linked,omitempty"`
+	ExpandLinked *bool `json:"expand_linked,omitempty"`
 	// The `.xml` file to write; the meshes go in its folder.
 	Path string `json:"path"`
 	// The joint values the model is written at (its bodies' places and each joint's `ref`): `current`, or `reference` (every joint at its zero, moved into its limits, motion links applied). Default: current.
-	Pose any `json:"pose,omitempty"`
+	Pose RobotPose `json:"pose,omitempty"`
 }
 
 // GetID returns the command id "file.export_mjcf".
@@ -143,13 +195,13 @@ func (ExportMjcf) GetLabel() string {
 // ExportObj is the input for "file.export_obj".
 type ExportObj struct {
 	// The bodies to export, by name. Default: every body.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies StringList `json:"bodies,omitempty"`
 	// Instead of `quality`: one chord tolerance for every body, in mm, from 0.001 to 1000 (the farthest a facet may stand off a curved face; coarser gives fewer triangles). Refused with `quality`. Default: none, `quality` decides.
-	Chord any `json:"chord,omitempty"`
+	Chord *any `json:"chord,omitempty"`
 	// The file to write.
 	Path string `json:"path"`
 	// How closely the mesh follows curved faces. Default: standard.
-	Quality any `json:"quality,omitempty"`
+	Quality MeshQualityParam `json:"quality,omitempty"`
 }
 
 // GetID returns the command id "file.export_obj".
@@ -165,27 +217,27 @@ func (ExportObj) GetLabel() string {
 // ExportSdf is the input for "file.export_sdf".
 type ExportSdf struct {
 	// The bodies to export, by name. Default: every body.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies StringList `json:"bodies,omitempty"`
 	// Instead of `quality`: one chord tolerance for every body, in mm, from 0.001 to 1000 (the farthest a facet may stand off a curved face; coarser gives fewer triangles). Refused with `quality`. Default: none, `quality` decides.
-	Chord any `json:"chord,omitempty"`
+	Chord *any `json:"chord,omitempty"`
 	// Read the designs linked components name and put their links, joints, joint dynamics and physical overrides into the model (motion links are not written: SDFormat 1.9 has none). Implies `kinematics`. Default: false.
-	ExpandLinked bool `json:"expand_linked,omitempty"`
+	ExpandLinked *bool `json:"expand_linked,omitempty"`
 	// False writes `<gravity>false</gravity>` on every link, so Gazebo does not pull them down (File > Export SDF Model asks, and leaves gravity off unless told otherwise). Default: true, every link under gravity, as before.
-	Gravity bool `json:"gravity,omitempty"`
+	Gravity *bool `json:"gravity,omitempty"`
 	// Write every link and joint of the assembly (limits, dynamics) in `model.sdf`, instead of the one link the bodies make, as File > Export SDF Model does: a link per placement, each copy of a sub-assembly with joints of its own, one STL per component and each mesh or image written once, each decal on every link of its component. Refused with `bodies`. With it `static` defaults to false. Default: false, the one link, as before.
-	Kinematics bool `json:"kinematics,omitempty"`
+	Kinematics *bool `json:"kinematics,omitempty"`
 	// True names each file as `model://<name>/meshes/<file>` (or `textures/`); false relative to `model.sdf`. Default: false.
-	ModelUris bool `json:"model_uris,omitempty"`
+	ModelUris *bool `json:"model_uris,omitempty"`
 	// The model's name. Default: the folder's name.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// The model folder to write, made if missing; a `.sdf` ending is dropped. Files of the model already in it are replaced, other files are left alone.
 	Path string `json:"path"`
 	// With `kinematics` or `expand_linked`: the joint values the links are written at, `current` or `reference` (every joint at its zero, moved into its limits). A joint's limits are written relative to that pose. Default: current.
-	Pose any `json:"pose,omitempty"`
+	Pose RobotPose `json:"pose,omitempty"`
 	// How closely the meshes follow curved faces. Default: standard.
-	Quality any `json:"quality,omitempty"`
+	Quality MeshQualityParam `json:"quality,omitempty"`
 	// True: scenery Gazebo never moves. False: the link has the bodies' mass and inertia. Default: true.
-	Static bool `json:"static,omitempty"`
+	Static *bool `json:"static,omitempty"`
 }
 
 // GetID returns the command id "file.export_sdf".
@@ -201,15 +253,15 @@ func (ExportSdf) GetLabel() string {
 // ExportStep is the input for "file.export_step".
 type ExportStep struct {
 	// The bodies to export, by name. Default: every body.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies StringList `json:"bodies,omitempty"`
 	// Per-export names by placed body and persistent face reference. Each name can appear on several faces.
 	FaceNames map[string]any `json:"face_names,omitempty"`
 	// The file to write.
 	Path string `json:"path"`
 	// Write the model annotations' datums, geometric tolerances and dimensions as AP242 semantic PMI on the faces and edges they control (a flat export: an assembly needs `bodies`). What can't be written yet is listed in the reply's `pmi.not_written`. Default: false, no PMI.
-	Pmi bool `json:"pmi,omitempty"`
+	Pmi *bool `json:"pmi,omitempty"`
 	// Add the design's provenance stamp to the header's FILE_DESCRIPTION, for `file.verify_export`. Default: false, the header as before.
-	Stamp bool `json:"stamp,omitempty"`
+	Stamp *bool `json:"stamp,omitempty"`
 }
 
 // GetID returns the command id "file.export_step".
@@ -225,19 +277,19 @@ func (ExportStep) GetLabel() string {
 // ExportStl is the input for "file.export_stl".
 type ExportStl struct {
 	// True writes ASCII STL instead of binary. Default: false.
-	Ascii bool `json:"ascii,omitempty"`
+	Ascii *bool `json:"ascii,omitempty"`
 	// The bodies to export, by name. Default: every body.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies StringList `json:"bodies,omitempty"`
 	// Instead of `quality`: one chord tolerance for every body, in mm, from 0.001 to 1000 (the farthest a facet may stand off a curved face; coarser gives fewer triangles). Refused with `quality`. Default: none, `quality` decides.
-	Chord any `json:"chord,omitempty"`
+	Chord *any `json:"chord,omitempty"`
 	// True writes each body with a print face (`body.print_face`) laid on it, as a slicer export lays it: turned so the face points down at Z = 0, its centre of mass over the origin. Each body is laid on its own, so several land on the origin together. Default: false, every body as it lies in the design.
-	LayOnPrintFaces bool `json:"lay_on_print_faces,omitempty"`
+	LayOnPrintFaces *bool `json:"lay_on_print_faces,omitempty"`
 	// The file to write.
 	Path string `json:"path"`
 	// How closely the mesh follows curved faces. Default: standard.
-	Quality any `json:"quality,omitempty"`
+	Quality MeshQualityParam `json:"quality,omitempty"`
 	// `body` (the default) writes one solid for the file; `face` writes one `solid <name>` block for each B-rep face, named by the face's persistent name, for CFD meshers (docs/formats/stl-face-solids.md). `face` needs `ascii: true`.
-	Solids any `json:"solids,omitempty"`
+	Solids SolidsParam `json:"solids,omitempty"`
 }
 
 // GetID returns the command id "file.export_stl".
@@ -253,27 +305,27 @@ func (ExportStl) GetLabel() string {
 // ExportUrdf is the input for "file.export_urdf".
 type ExportUrdf struct {
 	// Instead of `quality`: one chord tolerance for every body, in mm, from 0.001 to 1000 (the farthest a facet may stand off a curved face; coarser gives fewer triangles). Refused with `quality`. Default: none, `quality` decides.
-	Chord any `json:"chord,omitempty"`
+	Chord *any `json:"chord,omitempty"`
 	// The effort limit of joints with none saved (`joint.dynamics`), a positive number. Default: 1000.
-	Effort any `json:"effort,omitempty"`
+	Effort *any `json:"effort,omitempty"`
 	// Read the designs linked components name and put their links, joints, motion links (`<mimic>` with `mimic`), joint dynamics and physical overrides into the robot, each element named behind its placement path (`Arm/Elbow`, written `Arm_Elbow`). False keeps every linked component one welded link, as before. A design that cannot be read, links back to one being expanded or is nested more than 8 levels deep stays welded, with its reason in `report`. Default: false.
-	ExpandLinked bool `json:"expand_linked,omitempty"`
+	ExpandLinked *bool `json:"expand_linked,omitempty"`
 	// Also write each picture shown on the model (Canvas or Decal) as a textured COLLADA quad and its image, in one more `<visual>` of its part's link. Default: false.
-	Images bool `json:"images,omitempty"`
+	Images *bool `json:"images,omitempty"`
 	// Put before each mesh file name in the URDF, such as `meshes/` or `package://robot/meshes/`; a folder in it is where the meshes are written, made if missing. Default: none.
-	MeshPrefix string `json:"mesh_prefix,omitempty"`
+	MeshPrefix *string `json:"mesh_prefix,omitempty"`
 	// Write motion links as `<mimic>`. Default: false (each joint free).
-	Mimic bool `json:"mimic,omitempty"`
+	Mimic *bool `json:"mimic,omitempty"`
 	// The `.urdf` file to write; the meshes go in its folder unless `mesh_prefix` names another.
 	Path string `json:"path"`
 	// Write the meshes where `mesh_prefix` points, making its folder if missing; false keeps every mesh next to the `.urdf` whatever the prefix says. Default: false.
-	PlaceMeshes bool `json:"place_meshes,omitempty"`
+	PlaceMeshes *bool `json:"place_meshes,omitempty"`
 	// The joint values the file is written at: `current` or `reference` (every joint at its zero, moved into its limits). A URDF has no starting pose (its joints are at their zero), so both give the same file; MJCF and SDF write their bodies and joints at it. Default: current.
-	Pose any `json:"pose,omitempty"`
+	Pose RobotPose `json:"pose,omitempty"`
 	// How closely the link meshes follow curved faces. Default: standard.
-	Quality any `json:"quality,omitempty"`
+	Quality MeshQualityParam `json:"quality,omitempty"`
 	// The velocity limit of joints with none saved (`joint.dynamics`), a positive number. Default: 10.
-	Velocity any `json:"velocity,omitempty"`
+	Velocity *any `json:"velocity,omitempty"`
 }
 
 // GetID returns the command id "file.export_urdf".
@@ -289,27 +341,27 @@ func (ExportUrdf) GetLabel() string {
 // ExportUrdfOptions is the input for "file.export_urdf_options".
 type ExportUrdfOptions struct {
 	// Instead of `quality`: one chord tolerance for every body, in mm, from 0.001 to 1000 (the farthest a facet may stand off a curved face; coarser gives fewer triangles). Refused with `quality`. Default: none, `quality` decides.
-	Chord any `json:"chord,omitempty"`
+	Chord *any `json:"chord,omitempty"`
 	// The effort limit of joints with none saved (`joint.dynamics`), a positive number. Default: 1000.
-	Effort any `json:"effort,omitempty"`
+	Effort *any `json:"effort,omitempty"`
 	// Read the designs linked components name and put their links, joints, motion links (`<mimic>` with `mimic`), joint dynamics and physical overrides into the robot, each element named behind its placement path (`Arm/Elbow`, written `Arm_Elbow`). False keeps every linked component one welded link, as before. A design that cannot be read, links back to one being expanded or is nested more than 8 levels deep stays welded, with its reason in `report`. Default: false.
-	ExpandLinked bool `json:"expand_linked,omitempty"`
+	ExpandLinked *bool `json:"expand_linked,omitempty"`
 	// Also write each picture shown on the model (Canvas or Decal) as a textured COLLADA quad and its image, in one more `<visual>` of its part's link. Default: false.
-	Images bool `json:"images,omitempty"`
+	Images *bool `json:"images,omitempty"`
 	// Put before each mesh file name in the URDF, such as `meshes/` or `package://robot/meshes/`; a folder in it is where the meshes are written, made if missing. Default: none.
-	MeshPrefix string `json:"mesh_prefix,omitempty"`
+	MeshPrefix *string `json:"mesh_prefix,omitempty"`
 	// Write motion links as `<mimic>`. Default: false (each joint free).
-	Mimic bool `json:"mimic,omitempty"`
+	Mimic *bool `json:"mimic,omitempty"`
 	// The `.urdf` file to write; the meshes go in its folder unless `mesh_prefix` names another.
 	Path string `json:"path"`
 	// Write the meshes where `mesh_prefix` points, making its folder if missing; false keeps every mesh next to the `.urdf` whatever the prefix says. Default: false.
-	PlaceMeshes bool `json:"place_meshes,omitempty"`
+	PlaceMeshes *bool `json:"place_meshes,omitempty"`
 	// The joint values the file is written at: `current` or `reference` (every joint at its zero, moved into its limits). A URDF has no starting pose (its joints are at their zero), so both give the same file; MJCF and SDF write their bodies and joints at it. Default: current.
-	Pose any `json:"pose,omitempty"`
+	Pose RobotPose `json:"pose,omitempty"`
 	// How closely the link meshes follow curved faces. Default: standard.
-	Quality any `json:"quality,omitempty"`
+	Quality MeshQualityParam `json:"quality,omitempty"`
 	// The velocity limit of joints with none saved (`joint.dynamics`), a positive number. Default: 10.
-	Velocity any `json:"velocity,omitempty"`
+	Velocity *any `json:"velocity,omitempty"`
 }
 
 // GetID returns the command id "file.export_urdf_options".
@@ -320,6 +372,42 @@ func (ExportUrdfOptions) GetID() string {
 // GetLabel returns the command label "Export URDF with Options".
 func (ExportUrdfOptions) GetLabel() string {
 	return "Export URDF with Options"
+}
+
+// CameraUp is the value of "up" for "file.export_view_dxf".
+type CameraUp string
+
+const (
+	CameraUpZ CameraUp = "z"
+	CameraUpY CameraUp = "y"
+)
+
+// Camera is a command input object. A camera orbiting a target point, as the view commands give it back. Angles are in radians, about the design frame in `frame` when there is one, else about the up axis.
+type Camera struct {
+	// From the target to the eye, in mm.
+	Distance any `json:"distance"`
+	// Vertical field of view; 0 is orthographic. Default: 0.
+	Fov any `json:"fov,omitempty"`
+	// The design's own frame the angles are in (#6455): {front, top}, two world axes at right angles. Omitted or null: the up axis. A frame that is not two principal axes at right angles reads as none.
+	Frame map[string]any `json:"frame,omitempty"`
+	// Elevation above the ground plane, from -π/2 (looking up) to π/2 (looking down).
+	Pitch any `json:"pitch"`
+	// Turn about the viewing direction; 0 keeps the up axis upright. Default: 0.
+	Roll any `json:"roll,omitempty"`
+	// The point the camera looks at, in mm: [x, y, z].
+	Target []any `json:"target"`
+	// The world's up axis. Default: z.
+	Up CameraUp `json:"up,omitempty"`
+	// Turn about the up axis; 0 looks along +Y, from the front.
+	Yaw any `json:"yaw"`
+}
+
+// DxfSectionPlane is a command input object. One plane a view DXF is cut with ([`ExportViewDxfParams::section`]).
+type DxfSectionPlane struct {
+	// The side left out; any length but zero.
+	Normal []any `json:"normal"`
+	// A point on the plane, in mm.
+	Origin []any `json:"origin"`
 }
 
 // ExportViewDxfCurves is the value of "curves" for "file.export_view_dxf".
@@ -349,7 +437,7 @@ const (
 // ExportViewDxf is the input for "file.export_view_dxf".
 type ExportViewDxf struct {
 	// The camera to draw from, as `ui.inspect` gives it. Its yaw and roll must also be within ±1e6 and its pitch within ±π/2.
-	Camera map[string]any `json:"camera"`
+	Camera Camera `json:"camera"`
 	// How curved edges are written: as short lines or, for visible circles and arcs, as CIRCLE and ARC. Default: lines.
 	Curves ExportViewDxfCurves `json:"curves,omitempty"`
 	// Whether to draw the hidden lines (dashed) or leave them out. Default: omit.
@@ -357,7 +445,7 @@ type ExportViewDxf struct {
 	// The `.dxf` file to write. Default: the reply carries the DXF text instead.
 	Path string `json:"path,omitempty"`
 	// The planes the view is cut with, as Section Analysis cuts it: what lies on the normal side of any one is left out, and the cut faces' outlines are drawn (#22913). Default: the session's Section Analysis planes; `[]` draws the bodies whole.
-	Section []any `json:"section,omitempty"`
+	Section []DxfSectionPlane `json:"section,omitempty"`
 	// The chord tolerance for curves, in mm: 0.0001 to 1. Default: 0.01.
 	Tolerance any `json:"tolerance,omitempty"`
 	// Where the drawing's zero point is: the camera target or the model's origin. Default: target.
@@ -393,7 +481,7 @@ func (GerberFiles) GetLabel() string {
 // Import is the input for "file.import".
 type Import struct {
 	// The importer, as `plugin_id.entry` (see `plugin.list`'s `importers`). Default: the one that claims the file's extension.
-	Format string `json:"format,omitempty"`
+	Format *string `json:"format,omitempty"`
 	// Called as the importer's tool: a missing grant comes back naming the plugin, the grant and how to approve it.
 	Named bool `json:"named,omitempty"`
 	// The importer's declared options. Default: its defaults.
@@ -410,6 +498,22 @@ func (Import) GetID() string {
 // GetLabel returns the command label "Import with Plugin".
 func (Import) GetLabel() string {
 	return "Import with Plugin"
+}
+
+// Layers is a command input object. A board's image layers, each optional: a Gerber file's path (or text, in `layers_text`).
+type Layers struct {
+	// The bottom copper layer.
+	BottomCopper *string `json:"bottom_copper,omitempty"`
+	// The bottom solder-mask layer.
+	BottomMask *string `json:"bottom_mask,omitempty"`
+	// The bottom silkscreen layer.
+	BottomSilk *string `json:"bottom_silk,omitempty"`
+	// The top copper layer.
+	TopCopper *string `json:"top_copper,omitempty"`
+	// The top solder-mask layer (what it draws is where the mask is left open).
+	TopMask *string `json:"top_mask,omitempty"`
+	// The top silkscreen (legend) layer.
+	TopSilk *string `json:"top_silk,omitempty"`
 }
 
 // InsertGerberFinish is the value of "finish" for "file.insert_gerber".
@@ -431,39 +535,39 @@ const (
 // InsertGerber is the input for "file.insert_gerber".
 type InsertGerber struct {
 	// A KiCad board only: the substrate's colour, `#rrggbb` or [r, g, b] with values 0-255.
-	Color any `json:"color,omitempty"`
+	Color *any `json:"color,omitempty"`
 	// A KiCad board only (ignored for a set of fabrication files): the components' 3D models. Default: true.
-	Components bool `json:"components,omitempty"`
+	Components *bool `json:"components,omitempty"`
 	// A KiCad board only: `none`, `overlay` (the default: flat copper just above the board) or `mesh` (modelled with thickness); true means mesh, false none.
-	Copper any `json:"copper,omitempty"`
+	Copper *any `json:"copper,omitempty"`
 	// Excellon drill files, by path: one or a list of up to 16 (plated and non-plated holes often come in separate files). Default: none.
-	Drills any `json:"drills,omitempty"`
+	Drills StringList `json:"drills,omitempty"`
 	// Excellon drill files' text, instead of or as well as `drills`: one or a list of up to 16.
-	DrillsText any `json:"drills_text,omitempty"`
+	DrillsText StringList `json:"drills_text,omitempty"`
 	// How copper the solder mask leaves bare looks: `hasl` (tin, silver-grey; the default) or `enig` (gold).
-	Finish InsertGerberFinish `json:"finish,omitempty"`
+	Finish *InsertGerberFinish `json:"finish,omitempty"`
 	// A KiCad board only: which drilled holes come in: `mounting` (the default), `pads`, `all` or `none`.
-	Holes string `json:"holes,omitempty"`
+	Holes *string `json:"holes,omitempty"`
 	// Copper, solder-mask and silkscreen Gerber files, by path. Default: none.
-	Layers map[string]any `json:"layers,omitempty"`
+	Layers Layers `json:"layers,omitempty"`
 	// The same layers' Gerber text, instead of files; a layer is given once, here or in `layers`.
-	LayersText map[string]any `json:"layers_text,omitempty"`
+	LayersText Layers `json:"layers_text,omitempty"`
 	// The new component's name. Default: the outline file's name without its extension, or `Board` for `outline_text`.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// Where the board goes: `file` (the default) keeps the coordinates the files give; `corner` moves the board so the lower-left corner of the box around its outline is at the origin.
-	Origin InsertGerberOrigin `json:"origin,omitempty"`
+	Origin *InsertGerberOrigin `json:"origin,omitempty"`
 	// The board outline layer, a Gerber file: its path. Give this or `outline_text`.
-	Outline string `json:"outline,omitempty"`
+	Outline *string `json:"outline,omitempty"`
 	// The board outline layer's Gerber text, instead of a file. Give this or `outline`.
-	OutlineText string `json:"outline_text,omitempty"`
+	OutlineText *string `json:"outline_text,omitempty"`
 	// A KiCad board only: `brep` (the default: a solid board) or `mesh`.
-	Representation string `json:"representation,omitempty"`
+	Representation *string `json:"representation,omitempty"`
 	// A board's files as one: a zip, a folder, or any file in the board's folder. Each file's layer is found from what it says (Gerber X2 attributes, an Excellon header), the job file (`.gbrjob`, which also gives the thickness and finish when they aren't given) and its name. With a set, `outline`, `drills` and `layers` name files in it, to use instead of those found.
-	Set string `json:"set,omitempty"`
+	Set *string `json:"set,omitempty"`
 	// A KiCad board only: the silkscreen shapes and text. Default: true.
-	Silkscreen bool `json:"silkscreen,omitempty"`
+	Silkscreen *bool `json:"silkscreen,omitempty"`
 	// The board's thickness, in mm: more than 0. A KiCad board takes what `doc.open` takes, at most 1000; a board built from its files takes at most 20. Default: 1.6, or the board's own.
-	Thickness any `json:"thickness,omitempty"`
+	Thickness *any `json:"thickness,omitempty"`
 }
 
 // GetID returns the command id "file.insert_gerber".
@@ -485,7 +589,7 @@ type InsertMesh struct {
 	// For an OpenUSD file only (any other file is refused it): what it brings in. `meshes` (the default) reads its meshes as mesh bodies, as before; `exact` reads its exact B-rep where it has one (a `BrepArray`'s solids and shells) as B-rep bodies of an Import feature, and only its meshes with no B-rep as mesh bodies, the reply saying `geometry: "exact"` (`crease_angle_degrees` is refused with it).
 	Geometry string `json:"geometry,omitempty"`
 	// The new component's name, and the feature's. Default (also when blank): the file's name without its extension.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// Read only when `up` is given for a glTF or OpenUSD file, where it is checked and changes nothing: `auto`, `solid`, `product` or `instance`, in any case. It is how a STEP file's bodies are named (`file.insert_step`).
 	Names any `json:"names,omitempty"`
 	// Whether, once the mesh is read, scaled and stood up, the import's occurrence is moved so the box around its bodies is centred on X and Y of the active component with its lowest point on Z = 0 (the reply gives the shift as `moved_to_origin`). Default: false, so the mesh keeps the coordinates its file gives it.
@@ -508,38 +612,64 @@ func (InsertMesh) GetLabel() string {
 	return "Insert Mesh"
 }
 
-// InsertStepNames is the value of "names" for "file.insert_step".
-type InsertStepNames string
+// MoveAngle. An angle in radians (a number) or an angle expression such as "30 deg".
+type MoveAngle any
+
+// Direction3. A direction: [x, y, z] or {"x", "y", "z"}. Only which way it points counts, so it has no unit.
+type Direction3 any
+
+// MoveMatrixExprs. A rigid move as a row-major 3x4 (12 numbers) or 4x4 (16 numbers) matrix, flat or as 3 or 4 rows of 4. The translation column (the 4th entry of each of the first three rows) may be a number in mm or a length expression; one that names a parameter is kept, and the occurrence follows the parameter.
+type MoveMatrixExprs any
+
+// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
+type Point3 any
+
+// ComponentRef. A component's id (a number) or its name.
+type ComponentRef any
+
+// Translation. A distance in mm, as [x, y, z] or {"x", "y", "z"}.
+type Translation any
+
+// HistoryParam is the value of "history" for "file.insert_step".
+type HistoryParam string
 
 const (
-	InsertStepNamesAuto     InsertStepNames = "auto"
-	InsertStepNamesSolid    InsertStepNames = "solid"
-	InsertStepNamesProduct  InsertStepNames = "product"
-	InsertStepNamesInstance InsertStepNames = "instance"
+	HistoryParamFeatures HistoryParam = "features"
+	HistoryParamSolids   HistoryParam = "solids"
 )
 
-// InsertStepReader is the value of "reader" for "file.insert_step".
-type InsertStepReader string
+// NamesParam is the value of "names" for "file.insert_step".
+type NamesParam string
 
 const (
-	InsertStepReaderSolidcraft InsertStepReader = "solidcraft"
-	InsertStepReaderCadmpeg    InsertStepReader = "cadmpeg"
+	NamesParamAuto     NamesParam = "auto"
+	NamesParamSolid    NamesParam = "solid"
+	NamesParamProduct  NamesParam = "product"
+	NamesParamInstance NamesParam = "instance"
 )
 
-// InsertStepUp is the value of "up" for "file.insert_step".
-type InsertStepUp string
+// ReaderParam is the value of "reader" for "file.insert_step".
+type ReaderParam string
 
 const (
-	InsertStepUpZ InsertStepUp = "z"
-	InsertStepUpY InsertStepUp = "y"
+	ReaderParamSolidcraft ReaderParam = "solidcraft"
+	ReaderParamCadmpeg    ReaderParam = "cadmpeg"
+)
+
+// UpParam is the value of "up" for "file.insert_step".
+type UpParam string
+
+const (
+	UpParamZ UpParam = "z"
+	UpParamY UpParam = "y"
 )
 
 // InsertStep is the input for "file.insert_step".
 type InsertStep struct {
 	// Importer placement, as component.insert_design accepts it.
-	Angle any `json:"angle,omitempty"`
+	Angle MoveAngle `json:"angle,omitempty"`
 	// Importer placement, as component.insert_design accepts it.
-	Axis any `json:"axis,omitempty"`
+	Axis Direction3 `json:"axis,omitempty"`
 	// For a STEP file (`.step`, `.stp`) read by SolidCraft's own reader: import only the body occurrence with this zero-based index, in the reader's order. A body that cannot be read keeps its index, and each placement of a repeated part has an index of its own. An index past the last, or a file or reader that cannot select, is refused. Default: every body.
 	BodyIndex *int `json:"body_index,omitempty"`
 	// `box` also adds the import's envelope: a Bounding Solid around every body it placed (its subcomponents' at any depth), in the import's component and axes, named `<component> Envelope` and hidden. It moves with the import; `inspect.clearance` and `inspect.interference` check it instead of the parts with `envelopes: true`. Default: none.
@@ -549,33 +679,33 @@ type InsertStep struct {
 	// true puts an assembly's import (one with subcomponents) into a new history folder named `Group #N`. Default: false.
 	Folder bool `json:"folder,omitempty"`
 	// Importer id; applies only to files outside the built-in STEP family.
-	Format string `json:"format,omitempty"`
+	Format *string `json:"format,omitempty"`
 	// For a FreeCAD file: its sketches and features rebuilt as SolidCraft features (the default), or only its solids as one Import feature.
-	History any `json:"history,omitempty"`
+	History HistoryParam `json:"history,omitempty"`
 	// Keep a STEP source link for Update Links (default true). False keeps an independent copy; without a disk path the web app keeps a copy.
 	Link bool `json:"link,omitempty"`
 	// Where the import goes in the active component, as a rigid move applied after `up`: a row-major 3×4 (12 numbers) or 4×4 (16 numbers) matrix, flat or as rows, as `occurrence.move` takes it; its translation column may be length expressions that name parameters, which the import then follows (#8192). The reply gives the placement it made as `transform`.
-	Matrix any `json:"matrix,omitempty"`
+	Matrix MoveMatrixExprs `json:"matrix,omitempty"`
 	// The Import feature's name, and the new component's. Default (also when blank): the root product's name in the file, else the file's.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// What the file's bodies are named after: `auto` (the default), `solid`, `product` or `instance`.
-	Names InsertStepNames `json:"names,omitempty"`
+	Names NamesParam `json:"names,omitempty"`
 	// Options passed to the importer.
-	Options map[string]any `json:"options,omitempty"`
+	Options *map[string]any `json:"options,omitempty"`
 	// Importer placement, as component.insert_design accepts it.
-	Origin any `json:"origin,omitempty"`
+	Origin Point3 `json:"origin,omitempty"`
 	// With `split_to_files`: replace an existing `.sc` at the same path. Default: false (refused).
 	Overwrite bool `json:"overwrite,omitempty"`
 	// Importer placement, as component.insert_design accepts it.
-	Parent any `json:"parent,omitempty"`
+	Parent ComponentRef `json:"parent,omitempty"`
 	// The file to insert: `.step`, `.stp`, `.igs`, `.iges`, `.fcstd` or `.3dm` (any case), not blank and fewer than 4096 UTF-8 bytes; also accepts files an installed importer reads.
 	Path string `json:"path"`
 	// For a STEP file read by SolidCraft's own reader: true brings its AP242 semantic PMI in as model annotations (datums and geometric tolerances on the imported faces and edges, on a new annotation plane), as `file.export_step` with `pmi: true` writes it. Default: false.
 	Pmi bool `json:"pmi,omitempty"`
 	// For a STEP (`.step`, `.stp`), IGES (`.igs`, `.iges`), FreeCAD or Rhino file (ignored for other files): which reader reads it, `solidcraft` (the default) or `cadmpeg`.
-	Reader InsertStepReader `json:"reader,omitempty"`
+	Reader ReaderParam `json:"reader,omitempty"`
 	// With `split_to_files`: folder for the written `.sc` files. Default: the STEP file's directory.
-	SplitFolder string `json:"split_folder,omitempty"`
+	SplitFolder *string `json:"split_folder,omitempty"`
 	// On a STEP file (`.step` / `.stp`): true writes each leaf product once as a `.sc` and each assembly as a `.sc` that links its children, under `split_folder`, then inserts the top assembly. Mutually exclusive with `flatten`. Default: false.
 	SplitToFiles bool `json:"split_to_files,omitempty"`
 	// With `split_to_files`: true (the default when splitting) keeps each linked assembly's components, as `component.insert_design` with `structure: true`. False puts every body of a linked assembly into that one component. Refused without `split_to_files`.
@@ -583,9 +713,9 @@ type InsertStep struct {
 	// With `matrix` only: the largest accepted |RᵀR − I| per entry, above 0 and at most 0.001. Default: 1e-9. Read nowhere else, and `matrix::rigid` is the one that refuses both.
 	Tolerance any `json:"tolerance,omitempty"`
 	// Importer placement, as component.insert_design accepts it.
-	Translate any `json:"translate,omitempty"`
+	Translate Translation `json:"translate,omitempty"`
 	// Which way is up in the file: `z` (its axes are kept, the default) or `y` (the file has Y up, so the import's component is turned a quarter turn about X and its Y becomes Z).
-	Up InsertStepUp `json:"up,omitempty"`
+	Up UpParam `json:"up,omitempty"`
 }
 
 // GetID returns the command id "file.insert_step".
@@ -603,7 +733,7 @@ type Locks struct {
 	// The folder to look in. Only the lock files directly in it are listed, not those of its subfolders. It must be a folder this caller may use.
 	Folder string `json:"folder"`
 	// Delete the stale locks the listing finds. Default: false, which changes nothing.
-	PruneStale bool `json:"prune_stale,omitempty"`
+	PruneStale *bool `json:"prune_stale,omitempty"`
 }
 
 // GetID returns the command id "file.locks".
@@ -637,9 +767,9 @@ func (Move) GetLabel() string {
 // New is the input for "file.new".
 type New struct {
 	// The design's name. Default: "Untitled". A name other than "Untitled" (and not blank) is the user's own, so Save As offers it as the file name.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// true opens the new design in a tab of its own, after the active one, and shows it: the design that was open stays open, as it was, and every command after this one acts on the new design. It always opens a tab, even when the active design is empty. Only a window with design tabs has them: the command line and headless servers refuse it. Default: false.
-	NewTab bool `json:"new_tab,omitempty"`
+	NewTab *bool `json:"new_tab,omitempty"`
 }
 
 // GetID returns the command id "file.new".
@@ -673,17 +803,17 @@ type Package struct {
 	// With `keep_history: false`: the bodies, by name, to package as meshes; the others stay exact B-rep. A name the design has no body for is refused.
 	AsMesh []any `json:"as_mesh,omitempty"`
 	// With `as_mesh`, instead of `quality`: one chord tolerance in mm, from 0.001 to 1000, as the mesh exports take it. Refused with `quality`.
-	Chord any `json:"chord,omitempty"`
+	Chord *any `json:"chord,omitempty"`
 	// fast or compact. Default: compact, as a package is made to be sent. The handler refuses any other word.
 	Compression PackageCompression `json:"compression,omitempty"`
 	// container (`.sc`) or json. Default: json for a path ending in `.json`, otherwise container. The handler refuses any other word.
 	Format PackageFormat `json:"format,omitempty"`
 	// Keep the history: true (the default) packages the timeline, linked designs coming in with theirs; false packages the bodies only, with no timeline, each as exact B-rep, or as a mesh for the bodies `as_mesh` names.
-	KeepHistory bool `json:"keep_history,omitempty"`
+	KeepHistory *bool `json:"keep_history,omitempty"`
 	// The new design file to write: text, not blank, under 4096 bytes. Not the design's own file or a file it links.
 	Path string `json:"path"`
 	// With `as_mesh`: how closely the meshes follow curved faces, as the mesh exports take it. Default: standard.
-	Quality any `json:"quality,omitempty"`
+	Quality MeshQualityParam `json:"quality,omitempty"`
 }
 
 // GetID returns the command id "file.package".
@@ -715,7 +845,7 @@ const (
 // Save is the input for "file.save".
 type Save struct {
 	// Keep the evaluated model in the file, so the design opens without rebuilding. Default: true. Plain json has no room for it.
-	Cache bool `json:"cache,omitempty"`
+	Cache *bool `json:"cache,omitempty"`
 	// How hard this save compresses the saved model (the evaluated bodies kept in a container): a whole number from 1 (fastest) to 9 (smallest). Default: 6. Only the size of the file and the time to save change; every release opens any level. The handler refuses a number outside the range.
 	CacheLevel *int `json:"cache_level,omitempty"`
 	// fast or compact. Default: fast. The handler refuses any other word.
@@ -723,15 +853,15 @@ type Save struct {
 	// container (`.sc`) or json. Default: json for a path ending in `.json`, otherwise container. The handler refuses any other word.
 	Format SaveFormat `json:"format,omitempty"`
 	// Keep the bodies of linked designs (Insert Design) and linked STEP files (Insert STEP) in the file, with the mesh bodies a linked design brings. false: the file keeps each link without its bodies, and opening the design reads them from the linked files again; a container then has no saved model either. A link whose file cannot be read now keeps its bodies, and the reply's warnings name it. Default: as the design was last saved or opened; true for a new design.
-	LinkedBodies bool `json:"linked_bodies,omitempty"`
+	LinkedBodies *bool `json:"linked_bodies,omitempty"`
 	// Replace the design's file even though another program or computer changed it since it was opened or saved; without it that save is refused. Only matters when the path is the design's own file. Default: false.
-	Overwrite bool `json:"overwrite,omitempty"`
+	Overwrite *bool `json:"overwrite,omitempty"`
 	// The design file to write. Default: the design's current file. A blank value counts as left out.
-	Path string `json:"path,omitempty"`
+	Path *string `json:"path,omitempty"`
 	// Keep the display meshes in the file. Default: false.
-	Preview bool `json:"preview,omitempty"`
+	Preview *bool `json:"preview,omitempty"`
 	// Sign the saved design with GnuPG, appending one record to its provenance. Default: false. Accepted only from the app's own Save (the user chose the key); a script or agent is refused.
-	Sign bool `json:"sign,omitempty"`
+	Sign *bool `json:"sign,omitempty"`
 	// The GnuPG key to sign with: a fingerprint or user id. Default, or a blank value: GnuPG's default signing key.
 	SigningKey string `json:"signing_key,omitempty"`
 }
@@ -765,7 +895,7 @@ const (
 // SaveAs is the input for "file.save_as".
 type SaveAs struct {
 	// Keep the evaluated model in the file, so the design opens without rebuilding. Default: true. Plain json has no room for it.
-	Cache bool `json:"cache,omitempty"`
+	Cache *bool `json:"cache,omitempty"`
 	// How hard this save compresses the saved model (the evaluated bodies kept in a container): a whole number from 1 (fastest) to 9 (smallest). Default: 6. Only the size of the file and the time to save change; every release opens any level. The handler refuses a number outside the range.
 	CacheLevel *int `json:"cache_level,omitempty"`
 	// fast or compact. Default: fast. The handler refuses any other word.
@@ -773,15 +903,15 @@ type SaveAs struct {
 	// container (`.sc`) or json. Default: json for a path ending in `.json`, otherwise container. The handler refuses any other word.
 	Format SaveAsFormat `json:"format,omitempty"`
 	// Keep the bodies of linked designs (Insert Design) and linked STEP files (Insert STEP) in the file, with the mesh bodies a linked design brings. false: the file keeps each link without its bodies, and opening the design reads them from the linked files again; a container then has no saved model either. A link whose file cannot be read now keeps its bodies, and the reply's warnings name it. Default: as the design was last saved or opened; true for a new design.
-	LinkedBodies bool `json:"linked_bodies,omitempty"`
+	LinkedBodies *bool `json:"linked_bodies,omitempty"`
 	// As for `file.save`, when `path` is the design's own file: replace it even though another program or computer changed it. Default: false.
-	Overwrite bool `json:"overwrite,omitempty"`
+	Overwrite *bool `json:"overwrite,omitempty"`
 	// The design file to write: text, not blank, under 4096 bytes.
 	Path string `json:"path"`
 	// Keep the display meshes in the file. Default: false.
-	Preview bool `json:"preview,omitempty"`
+	Preview *bool `json:"preview,omitempty"`
 	// Sign the saved design with GnuPG, appending one record to its provenance. Default: false. Accepted only from the app's own Save (the user chose the key); a script or agent is refused.
-	Sign bool `json:"sign,omitempty"`
+	Sign *bool `json:"sign,omitempty"`
 	// The GnuPG key to sign with: a fingerprint or user id. Default, or a blank value: GnuPG's default signing key.
 	SigningKey string `json:"signing_key,omitempty"`
 }
@@ -796,12 +926,15 @@ func (SaveAs) GetLabel() string {
 	return "Save As"
 }
 
-// SaveMeshObjects is the value of "objects" for "file.save_mesh".
-type SaveMeshObjects string
+// MeshBodies. A body name, or a list of body names (at most 10000).
+type MeshBodies any
+
+// MeshObjects is the value of "objects" for "file.save_mesh".
+type MeshObjects string
 
 const (
-	SaveMeshObjectsBody      SaveMeshObjects = "body"
-	SaveMeshObjectsComponent SaveMeshObjects = "component"
+	MeshObjectsBody      MeshObjects = "body"
+	MeshObjectsComponent MeshObjects = "component"
 )
 
 // SaveMesh is the input for "file.save_mesh".
@@ -809,13 +942,13 @@ type SaveMesh struct {
 	// STL only (read only when `format` is `stl`): true writes ASCII STL instead of binary. Default: false.
 	Ascii any `json:"ascii,omitempty"`
 	// The bodies to save, by name. Default: every body.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies MeshBodies `json:"bodies,omitempty"`
 	// The file format, in any case: `stl`, `3mf`, or `3mf-tagged` (3MF with a face tag on each triangle, docs/formats/3mf-face-tags.md). Default: from the extension of `path` (`.3mf` gives 3mf), else stl.
 	Format string `json:"format,omitempty"`
 	// True saves each body with a print face (`body.print_face`) laid on it, as a slicer export lays it: turned so the face points down at Z = 0, its centre of mass over the origin. Each body is laid on its own, so several land on the origin together; a part of a 3MF object (`objects: component`) stays as it lies. A file sent to `slicer` is laid on them whatever this says. Default: false.
-	LayOnPrintFaces bool `json:"lay_on_print_faces,omitempty"`
+	LayOnPrintFaces *bool `json:"lay_on_print_faces,omitempty"`
 	// 3MF only: `body` is one object per body; `component` is one object for each placed component with two or more bodies, with those bodies as its parts, so a slicer loads them as one object with parts (other bodies stay objects of their own). `component` is refused for other formats. Default: body.
-	Objects SaveMeshObjects `json:"objects,omitempty"`
+	Objects MeshObjects `json:"objects,omitempty"`
 	// The file to write: not blank, fewer than 4096 UTF-8 bytes.
 	Path string `json:"path"`
 	// How closely the mesh follows curved faces (STL, OBJ and 3MF), in any case: `standard`, `fine` or `finest`, a chord tolerance of 2e-4, 5e-5 or 1e-5 of each body's size. Default: standard.
@@ -823,7 +956,7 @@ type SaveMesh struct {
 	// Read only when `slicer` is given: true opens the file in the window the slicer already has open, for slicers that load files that way (see `file.send_to_slicer`). Default: true.
 	SingleInstance any `json:"single_instance,omitempty"`
 	// A slicer to send the saved file to, after it is written where `path` says, through the same steps as `file.send_to_slicer`: an id or a name from `file.slicers`, the program path it lists, or a program the user added under Custom…. A slicer that has to be started first is waited for. Kept for scripts; may be deprecated later in favour of `file.send_to_slicer` or a Send to App workflow. Default: none.
-	Slicer string `json:"slicer,omitempty"`
+	Slicer *string `json:"slicer,omitempty"`
 }
 
 // GetID returns the command id "file.save_mesh".
@@ -839,7 +972,7 @@ func (SaveMesh) GetLabel() string {
 // SendToApp is the input for "file.send_to_app".
 type SendToApp struct {
 	// The bodies to send, by name (not read for `sc`, which sends the whole design). Default: the selected bodies.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies StringList `json:"bodies,omitempty"`
 	// With `copy_to`: true keeps one file named after the design and replaces it each time. Default: false.
 	CopyOverwrite bool `json:"copy_overwrite,omitempty"`
 	// A folder to keep the file in instead of this user's send folder (made if missing): the file is named after the design with the next free `-v<N>`, and is never replaced. The reply has `version` and `copy`.
@@ -883,7 +1016,7 @@ func (Trash) GetLabel() string {
 // Verify is the input for "file.verify".
 type Verify struct {
 	// The design file to verify. Default: the design's current file.
-	Path string `json:"path,omitempty"`
+	Path *string `json:"path,omitempty"`
 }
 
 // GetID returns the command id "file.verify".
@@ -899,7 +1032,7 @@ func (Verify) GetLabel() string {
 // VerifyExport is the input for "file.verify_export".
 type VerifyExport struct {
 	// The design file to check it against. Default: the design's current file.
-	Design string `json:"design,omitempty"`
+	Design *string `json:"design,omitempty"`
 	// The exported file: a .pdf, .svg or .step written with a provenance stamp.
 	Path string `json:"path"`
 }

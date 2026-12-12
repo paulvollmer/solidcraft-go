@@ -2,11 +2,14 @@
 
 package inspect
 
+// AxisDir. An axis: X, Y or Z (any case), or a direction [x, y, z] that isn't zero.
+type AxisDir any
+
 // Accessibility is the input for "inspect.accessibility".
 type Accessibility struct {
 	Clear bool `json:"clear,omitempty"`
 	// Nonzero direction the tool comes from. Default +Z.
-	Direction any `json:"direction,omitempty"`
+	Direction AxisDir `json:"direction,omitempty"`
 }
 
 // GetID returns the command id "inspect.accessibility".
@@ -22,7 +25,7 @@ func (Accessibility) GetLabel() string {
 // Analysis is the input for "inspect.analysis".
 type Analysis struct {
 	// Turn the view analysis on now off.
-	Off bool `json:"off,omitempty"`
+	Off *bool `json:"off,omitempty"`
 }
 
 // GetID returns the command id "inspect.analysis".
@@ -35,10 +38,13 @@ func (Analysis) GetLabel() string {
 	return "View Analysis"
 }
 
+// StringList. A name, or a list of names.
+type StringList any
+
 // CenterOfMass is the input for "inspect.center_of_mass".
 type CenterOfMass struct {
 	// The bodies, by name (default: all). A body whose volume can't be measured is left out.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies StringList `json:"bodies,omitempty"`
 }
 
 // GetID returns the command id "inspect.center_of_mass".
@@ -51,14 +57,20 @@ func (CenterOfMass) GetLabel() string {
 	return "Center of Mass"
 }
 
+// FaceRef. A face: a point in mm on it ([x, y, z], {"x", "y", "z"} or {"point": [x, y, z]}), or its name as model.faces lists it (at most 512 bytes of UTF-8).
+type FaceRef any
+
+// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
+type Point3 any
+
 // ClassifyPoints is the input for "inspect.classify_points".
 type ClassifyPoints struct {
 	// The body's name (1–512 UTF-8 bytes), including a placed copy's name for an occurrence.
 	Body string `json:"body"`
 	// A face name from model.faces or a point on the face, in world coordinates. Default: the first face in model.faces order containing each boundary point. Selects the normal's face for every `on` point; inside/outside classes remain body-wide.
-	Face any `json:"face,omitempty"`
+	Face FaceRef `json:"face,omitempty"`
 	// One to 256 world-space points in mm. Coordinates must be finite and below 1e9 in size.
-	Points []any `json:"points"`
+	Points []Point3 `json:"points"`
 }
 
 // GetID returns the command id "inspect.classify_points".
@@ -71,6 +83,9 @@ func (ClassifyPoints) GetLabel() string {
 	return "Classify Points"
 }
 
+// PairList. Pairs of bodies: a list of [body_a, body_b].
+type PairList []any
+
 // ClearanceSkipWithin is the value of "skip_within" for "inspect.clearance".
 type ClearanceSkipWithin string
 
@@ -82,25 +97,25 @@ const (
 // Clearance is the input for "inspect.clearance".
 type Clearance struct {
 	// Only pairs with one body in `bodies` and the other here.
-	Against any `json:"against,omitempty"`
+	Against StringList `json:"against,omitempty"`
 	// The bodies to check (default: every solid body but those in `against`).
-	Bodies any `json:"bodies,omitempty"`
+	Bodies StringList `json:"bodies,omitempty"`
 	// Report pairs closer than this, in mm: 0 to 1 000 000 (default 0).
-	Clearance any `json:"clearance,omitempty"`
+	Clearance *any `json:"clearance,omitempty"`
 	// Component envelopes (`solid.bounding_solid` with `component`) are left out unless named (the default, false); true checks each one instead of the bodies inside it, and a body named inside one means it. An envelope is never paired with a body inside it.
-	Envelopes bool `json:"envelopes,omitempty"`
+	Envelopes *bool `json:"envelopes,omitempty"`
 	// True leaves out of `overlaps` and `near` a threaded part in a tapped hole of its own thread (same designation, same axis, threads overlapping along it): the screw of the library and its tapped hole share the thread's volume by design. They stay listed in `thread_engagements`. `nearest` is not filtered. Default false: they are reported as any other pair.
-	IgnoreThreadEngagement bool `json:"ignore_thread_engagement,omitempty"`
+	IgnoreThreadEngagement *bool `json:"ignore_thread_engagement,omitempty"`
 	// Smaller overlaps count as contact, in mm³ (default 0.01).
-	MinVolume any `json:"min_volume,omitempty"`
+	MinVolume *any `json:"min_volume,omitempty"`
 	// Each body of `bodies` gets its this many nearest others, 0 to 1000 (default 0); a fraction is rounded down.
-	Nearest any `json:"nearest,omitempty"`
+	Nearest *any `json:"nearest,omitempty"`
 	// Exactly these pairs of bodies, each `[body_a, body_b]`, instead of every `bodies` × `against` pair: not together with `bodies` or `against`. A body paired with itself is refused; a pair listed twice, or in both orders, is checked once.
-	Pairs []any `json:"pairs,omitempty"`
+	Pairs PairList `json:"pairs,omitempty"`
 	// Pairs not to check: of bodies of one occurrence (`occurrence`), or inside one placed component, its subcomponents included (`component`). null checks every pair.
 	SkipWithin ClearanceSkipWithin `json:"skip_within,omitempty"`
 	// A gap below this is contact, 0, in mm: 0 to 1 (default 1e-6).
-	Tolerance any `json:"tolerance,omitempty"`
+	Tolerance *any `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "inspect.clearance".
@@ -132,20 +147,20 @@ func (ColoredComponents) GetLabel() string {
 // Compare is the input for "inspect.compare".
 type Compare struct {
 	// The first body, by name. Give both `a` and `b`, or neither: then the two selected bodies, or the design's only two.
-	A string `json:"a,omitempty"`
+	A *string `json:"a,omitempty"`
 	// The second body, by name.
-	B     string `json:"b,omitempty"`
-	Color any    `json:"color,omitempty"`
+	B     *string `json:"b,omitempty"`
+	Color any     `json:"color,omitempty"`
 	// The most samples per body: 10 000 to 50 million (default 8 million).
-	MaxPoints any `json:"max_points,omitempty"`
+	MaxPoints *any `json:"max_points,omitempty"`
 	// The most regions measured: 1 to 1000 (default 50); more are counted in `unlisted_regions`.
-	MaxRegions any `json:"max_regions,omitempty"`
+	MaxRegions *any `json:"max_regions,omitempty"`
 	// Measure each region's volume, centre and box exactly, on the cuts a − b and b − a (default true). false skips the cuts: the regions and deviations, found from the surfaces, are given and the regions' volumes are not measured. Each cut is stopped after 30 s or at its work budget, for bodies whose surfaces lie almost on each other.
-	MeasureRegions bool `json:"measure_regions,omitempty"`
+	MeasureRegions *bool `json:"measure_regions,omitempty"`
 	// The largest piece of a face sampled as one point, in mm: 0.01 to 1000 (default 0.5), coarser for a body that would need more than `max_points` samples.
-	Spacing any `json:"spacing,omitempty"`
+	Spacing *any `json:"spacing,omitempty"`
 	// Surfaces closer than this agree, in mm: 0.001 to 10 (default 0.01).
-	Tolerance any `json:"tolerance,omitempty"`
+	Tolerance *any `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "inspect.compare".
@@ -157,6 +172,9 @@ func (Compare) GetID() string {
 func (Compare) GetLabel() string {
 	return "Compare Bodies"
 }
+
+// EdgePick is a command input value.
+type EdgePick any
 
 // Continuity is the input for "inspect.continuity".
 type Continuity struct {
@@ -174,7 +192,7 @@ type Continuity struct {
 	// Curvature tolerance in inverse mm. Default .01.
 	CurvatureTolerancePerMm any `json:"curvature_tolerance_per_mm,omitempty"`
 	// At most 512 edge indices or points. Empty/absent measures all seams.
-	Edges []any `json:"edges,omitempty"`
+	Edges []EdgePick `json:"edges,omitempty"`
 	// Positional tolerance in mm, 0…1e9 exclusive. Default .001.
 	GapToleranceMm any `json:"gap_tolerance_mm,omitempty"`
 	// Integer stations per edge, 3…257. Default 33.
@@ -191,16 +209,24 @@ func (Continuity) GetLabel() string {
 	return "Continuity Analysis"
 }
 
+// ControlNetShow is a command input object. What is drawn: `points` (a marker at each control point) and `polygon` (the lines joining them), each true unless false.
+type ControlNetShow struct {
+	// A marker at each control point.
+	Points bool `json:"points,omitempty"`
+	// The lines joining neighbouring control points.
+	Polygon bool `json:"polygon,omitempty"`
+}
+
 // ControlNet is the input for "inspect.control_net".
 type ControlNet struct {
 	// Keep the nets already shown.
-	Add bool `json:"add,omitempty"`
+	Add *bool `json:"add,omitempty"`
 	// Turn the analysis off.
-	Clear bool `json:"clear,omitempty"`
+	Clear *bool `json:"clear,omitempty"`
 	// Points on faces, each picking the nearest face of a visible body (1 to 100).
-	Faces []any `json:"faces,omitempty"`
+	Faces []Point3 `json:"faces,omitempty"`
 	// What is drawn: `points` (a marker at each control point) and `polygon` (the lines joining them), each true unless false.
-	Show map[string]any `json:"show,omitempty"`
+	Show ControlNetShow `json:"show,omitempty"`
 }
 
 // GetID returns the command id "inspect.control_net".
@@ -224,13 +250,13 @@ const (
 // ControlNetCheck is the input for "inspect.control_net_check".
 type ControlNetCheck struct {
 	// The body (needed with `{"index": k}`; else it narrows a point or a name to its faces).
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// The face: a point [x,y,z] on it, `{"name": face name}` or `{"index": k}`.
 	Face any `json:"face"`
 	// The tolerance by name: `print` (0.2 mm, the default) or `machine` (0.05 mm).
-	Preset ControlNetCheckPreset `json:"preset,omitempty"`
+	Preset *ControlNetCheckPreset `json:"preset,omitempty"`
 	// A typed tolerance in mm, instead of `preset`.
-	ToleranceMm any `json:"tolerance_mm,omitempty"`
+	ToleranceMm *any `json:"tolerance_mm,omitempty"`
 }
 
 // GetID returns the command id "inspect.control_net_check".
@@ -243,26 +269,29 @@ func (ControlNetCheck) GetLabel() string {
 	return "Check Control Net"
 }
 
+// SketchRef. A sketch's feature id (a number) or its name.
+type SketchRef any
+
 // CurvatureComb is the input for "inspect.curvature_comb".
 type CurvatureComb struct {
 	// Keep the combs shown and add these, every comb again at one scale. With nothing picked it draws those shown again with this call's options.
-	Add bool `json:"add,omitempty"`
+	Add *bool `json:"add,omitempty"`
 	// Turn the analysis off.
-	Clear bool `json:"clear,omitempty"`
+	Clear *bool `json:"clear,omitempty"`
 	// With `faces`: how many isoparametric curves each way (default 4; 1 to 50).
-	Count any `json:"count,omitempty"`
+	Count *any `json:"count,omitempty"`
 	// Sketch curve ids (the first 1000 are used).
-	Curves any `json:"curves,omitempty"`
+	Curves StringList `json:"curves,omitempty"`
 	// Teeth per curve (default 40; 2 to 2000).
-	Density any   `json:"density,omitempty"`
-	Edges   []any `json:"edges,omitempty"`
-	Faces   []any `json:"faces,omitempty"`
+	Density *any     `json:"density,omitempty"`
+	Edges   []Point3 `json:"edges,omitempty"`
+	Faces   []Point3 `json:"faces,omitempty"`
 	// A multiplier on the automatic scale (default 1; 0.01 to 100). Ignored with `scale`.
-	Length any `json:"length,omitempty"`
+	Length *any `json:"length,omitempty"`
 	// Tooth length per unit of curvature (mm²). Default, or when not above 0: the longest tooth is a fifth of the size of everything combed.
-	Scale any `json:"scale,omitempty"`
+	Scale *any `json:"scale,omitempty"`
 	// The sketch the curves are in (default: the one being edited). Read only with `curves`.
-	Sketch any `json:"sketch,omitempty"`
+	Sketch SketchRef `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "inspect.curvature_comb".
@@ -298,7 +327,7 @@ type Draft struct {
 	Angle any  `json:"angle,omitempty"`
 	Clear bool `json:"clear,omitempty"`
 	// Nonzero pull direction. Default +Z; normalised by the handler.
-	Pull any `json:"pull,omitempty"`
+	Pull AxisDir `json:"pull,omitempty"`
 }
 
 // GetID returns the command id "inspect.draft".
@@ -347,7 +376,7 @@ func (FaceKernelInfo) GetLabel() string {
 // FastenerRationalize is the input for "inspect.fastener_rationalize".
 type FastenerRationalize struct {
 	// The most the common SKU's length may exceed the rare one's, in mm (0 to 1000, default 5).
-	MaxExtensionMm any `json:"max_extension_mm,omitempty"`
+	MaxExtensionMm *any `json:"max_extension_mm,omitempty"`
 	// A SKU with this many fasteners or fewer is rare, a candidate to fold into another (a whole number from 0, default 2).
 	MaxOrphanCount *int `json:"max_orphan_count,omitempty"`
 }
@@ -362,10 +391,13 @@ func (FastenerRationalize) GetLabel() string {
 	return "Rationalize Fasteners"
 }
 
+// PartRef. An occurrence's id (a number) or its name.
+type PartRef any
+
 // FreeOccurrences is the input for "inspect.free_occurrences".
 type FreeOccurrences struct {
 	// Only these occurrences, each an id or a name (default or `null`: every top-level occurrence). A name that is no occurrence is refused.
-	Occurrences []any `json:"occurrences,omitempty"`
+	Occurrences []PartRef `json:"occurrences,omitempty"`
 }
 
 // GetID returns the command id "inspect.free_occurrences".
@@ -381,15 +413,15 @@ func (FreeOccurrences) GetLabel() string {
 // HoleStacks is the input for "inspect.hole_stacks".
 type HoleStacks struct {
 	// The largest offset between the axes of one line of holes, in mm from 0 to 10 (default 0.1).
-	AxisTolerance any `json:"axis_tolerance,omitempty"`
+	AxisTolerance *any `json:"axis_tolerance,omitempty"`
 	// The bodies to look at (default: every body but already placed standard parts).
-	Bodies any `json:"bodies,omitempty"`
+	Bodies StringList `json:"bodies,omitempty"`
 	// Diameter ranges in mm, `[[min, max], …]` with min ≤ max: only holes and slot widths inside a range count (default: every size).
-	Diameters []any `json:"diameters,omitempty"`
+	Diameters *[]any `json:"diameters,omitempty"`
 	// Whether obround slots count (default true).
-	Slots bool `json:"slots,omitempty"`
+	Slots *bool `json:"slots,omitempty"`
 	// The largest gap between the layers of one stack, in mm from 0 to 10 (default 0.05).
-	Touching any `json:"touching,omitempty"`
+	Touching *any `json:"touching,omitempty"`
 }
 
 // GetID returns the command id "inspect.hole_stacks".
@@ -405,9 +437,9 @@ func (HoleStacks) GetLabel() string {
 // Holes is the input for "inspect.holes".
 type Holes struct {
 	// How far a hole's axis may lean from its face's normal and still be square to it, in degrees from 0 to 90 (default 0.001).
-	AngleToleranceDeg any `json:"angle_tolerance_deg,omitempty"`
+	AngleToleranceDeg *any `json:"angle_tolerance_deg,omitempty"`
 	// The body to inspect (default: every solid body).
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 }
 
 // GetID returns the command id "inspect.holes".
@@ -420,6 +452,9 @@ func (Holes) GetLabel() string {
 	return "Inspect Holes"
 }
 
+// NameList. A name, or a list of names (at most 10000).
+type NameList any
+
 // InterferenceSkipWithin is the value of "skip_within" for "inspect.interference".
 type InterferenceSkipWithin string
 
@@ -431,17 +466,17 @@ const (
 // Interference is the input for "inspect.interference".
 type Interference struct {
 	// Only pairs with one body in `bodies` and the other here, as in `inspect.clearance`. A name that is no body is refused. Default (or `null`): every pair of `bodies`.
-	Against any `json:"against,omitempty"`
+	Against NameList `json:"against,omitempty"`
 	// The bodies to check, by name. Default (or `null`): every body (but those in `against`, when it is given). A name that is no body is refused.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies NameList `json:"bodies,omitempty"`
 	// The seconds the exact checks may take, above 0, at most 86400 (a day). Pairs not finished by then are listed in `unchecked`, and the call returns. Default (or `null`): 240.
-	BudgetS any `json:"budget_s,omitempty"`
+	BudgetS *any `json:"budget_s,omitempty"`
 	// Component envelopes (`solid.bounding_solid` with `component`) are left out unless named (the default, false); true checks each one instead of the bodies inside it, and a body named inside one means it. An envelope is never paired with a body inside it.
-	Envelopes bool `json:"envelopes,omitempty"`
+	Envelopes *bool `json:"envelopes,omitempty"`
 	// Pairs left out, such as a pin in its hole: `[a, b]`, each side a body's world name or an occurrence's id or name, matching every body under it. Default: none.
 	ExcludePairs []any `json:"exclude_pairs,omitempty"`
 	// True leaves out of `interferences` a threaded part in a tapped hole of its own thread (same designation, same axis, threads overlapping along it): the screw of the library and its tapped hole share the thread's volume by design. They stay listed in `thread_engagements`. Default false: they are reported as any other pair.
-	IgnoreThreadEngagement bool `json:"ignore_thread_engagement,omitempty"`
+	IgnoreThreadEngagement *bool `json:"ignore_thread_engagement,omitempty"`
 	// Pairs not to check: of bodies of one occurrence (`occurrence`), or inside one placed component, its subcomponents included (`component`), as in `inspect.clearance`. Default (or `null`): every pair.
 	SkipWithin InterferenceSkipWithin `json:"skip_within,omitempty"`
 }
@@ -459,12 +494,12 @@ func (Interference) GetLabel() string {
 // Isocurve is the input for "inspect.isocurve".
 type Isocurve struct {
 	// Keep the faces already shown.
-	Add bool `json:"add,omitempty"`
+	Add *bool `json:"add,omitempty"`
 	// Turn the analysis off.
-	Clear bool `json:"clear,omitempty"`
+	Clear *bool `json:"clear,omitempty"`
 	// How many curves each way (default 8; 1 to 100).
-	Count *int  `json:"count,omitempty"`
-	Faces []any `json:"faces,omitempty"`
+	Count *int     `json:"count,omitempty"`
+	Faces []Point3 `json:"faces,omitempty"`
 }
 
 // GetID returns the command id "inspect.isocurve".
@@ -477,33 +512,36 @@ func (Isocurve) GetLabel() string {
 	return "Isocurve Analysis"
 }
 
-// MachinabilityMachine is the value of "machine" for "inspect.machinability".
-type MachinabilityMachine string
+// Direction3. A direction: [x, y, z] or {"x", "y", "z"}. Only which way it points counts, so it has no unit.
+type Direction3 any
+
+// Machine is the value of "machine" for "inspect.machinability".
+type Machine string
 
 const (
-	MachinabilityMachineCmd3axis  MachinabilityMachine = "3axis"
-	MachinabilityMachineCmd3plus2 MachinabilityMachine = "3plus2"
-	MachinabilityMachineCmd5axis  MachinabilityMachine = "5axis"
+	MachineCmd3axis  Machine = "3axis"
+	MachineCmd3plus2 Machine = "3plus2"
+	MachineCmd5axis  Machine = "5axis"
 )
 
 // Machinability is the input for "inspect.machinability".
 type Machinability struct {
 	// Bodies to check, by name (default: every visible solid body).
-	Bodies any `json:"bodies,omitempty"`
+	Bodies StringList `json:"bodies,omitempty"`
 	// One body to check (default: every visible solid body).
-	Body string `json:"body,omitempty"`
+	Body *string `json:"body,omitempty"`
 	// The machine: `3axis` (default), `3plus2` or `5axis`. It only chooses the default `setups`.
-	Machine MachinabilityMachine `json:"machine,omitempty"`
+	Machine *Machine `json:"machine,omitempty"`
 	// The largest cutter reach over diameter, depth / (2 × radius), above 0 and at most 1e6 (default 5): a deeper round is reported.
-	MaxLdRatio any `json:"max_ld_ratio,omitempty"`
+	MaxLdRatio *any `json:"max_ld_ratio,omitempty"`
 	// The smallest inside radius a cutter leaves, in mm from 0 to 1e6 (default 1.5): a concave round under it, and a sharp inside corner (radius 0), are reported. Only corners whose axis runs along a setup count.
-	MinInternalRadiusMm any `json:"min_internal_radius_mm,omitempty"`
+	MinInternalRadiusMm *any `json:"min_internal_radius_mm,omitempty"`
 	// The thinnest wall, in mm from 0 to 1e6 (default 1.5). Thin-wall detection is limited to two opposite parallel planar faces with material between them.
-	MinWallMm any `json:"min_wall_mm,omitempty"`
+	MinWallMm *any `json:"min_wall_mm,omitempty"`
 	// The directions the cutter comes from, `[[dx, dy, dz], …]`, one to 64, each not zero. Default: `[[0, 0, 1]]` for `3axis`; the six cardinal directions (+X, -X, +Y, -Y, +Z, -Z) for `3plus2` and `5axis`. Stage 1 approximates a five-axis machine's reach with those six directions.
-	Setups []any `json:"setups,omitempty"`
+	Setups []Direction3 `json:"setups,omitempty"`
 	// The shop's cutter diameters in mm, at most 256, each above 0 (default none): each inside radius R is matched to the largest cutter of at most 2 R, and the radii that alone force a smaller cutter than the rest are reported.
-	ToolDiametersMm []any `json:"tool_diameters_mm,omitempty"`
+	ToolDiametersMm *[]any `json:"tool_diameters_mm,omitempty"`
 }
 
 // GetID returns the command id "inspect.machinability".
@@ -516,12 +554,18 @@ func (Machinability) GetLabel() string {
 	return "Check Machinability"
 }
 
-// MeasureMode is the value of "mode" for "inspect.measure".
-type MeasureMode string
+// MeasureRegion is a command input object. The world-coordinate box used to filter measured bodies.
+type MeasureRegion struct {
+	Max Point3 `json:"max"`
+	Min Point3 `json:"min"`
+}
+
+// MeasureRegionMode is the value of "mode" for "inspect.measure".
+type MeasureRegionMode string
 
 const (
-	MeasureModeIntersects MeasureMode = "intersects"
-	MeasureModeInside     MeasureMode = "inside"
+	MeasureRegionModeIntersects MeasureRegionMode = "intersects"
+	MeasureRegionModeInside     MeasureRegionMode = "inside"
 )
 
 // Measure is the input for "inspect.measure".
@@ -531,11 +575,11 @@ type Measure struct {
 	// One or two selections to measure, instead of bodies: a face or edge `{type, body, point}`, `{type, body, index}` (as `model.faces` and `model.edges` list it) or both, or a body, vertex, sketch curve or profile as `Sel` has it. Or 3 to 64 round edges or cylinder faces with parallel axes (a row of holes, a bolt circle), for their `spacing`.
 	Items []any `json:"items,omitempty"`
 	// Intersects (default) includes touching boxes; inside requires full containment.
-	Mode MeasureMode `json:"mode,omitempty"`
+	Mode MeasureRegionMode `json:"mode,omitempty"`
 	// Give each body's name and its definition's and measure nothing. Default: false. Not read with `items`.
-	NamesOnly bool `json:"names_only,omitempty"`
+	NamesOnly *bool `json:"names_only,omitempty"`
 	// Limit the bodies to a world-coordinate box (mm), inclusive of its boundary.
-	Within map[string]any `json:"within,omitempty"`
+	Within MeasureRegion `json:"within,omitempty"`
 }
 
 // GetID returns the command id "inspect.measure".
@@ -551,11 +595,11 @@ func (Measure) GetLabel() string {
 // MinimumRadius is the input for "inspect.minimum_radius".
 type MinimumRadius struct {
 	// Sketch curve ids (the first 1000 are used).
-	Curves any   `json:"curves,omitempty"`
-	Edges  []any `json:"edges,omitempty"`
-	Faces  []any `json:"faces,omitempty"`
+	Curves StringList `json:"curves,omitempty"`
+	Edges  []Point3   `json:"edges,omitempty"`
+	Faces  []Point3   `json:"faces,omitempty"`
 	// The sketch the curves are in (default: the one being edited). Read only with `curves`.
-	Sketch any `json:"sketch,omitempty"`
+	Sketch SketchRef `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "inspect.minimum_radius".
@@ -577,7 +621,7 @@ type Overhang struct {
 	// Turn Overhang Analysis off.
 	Clear bool `json:"clear,omitempty"`
 	// Build axis or nonzero build direction. Default +Z.
-	Direction any `json:"direction,omitempty"`
+	Direction AxisDir `json:"direction,omitempty"`
 }
 
 // GetID returns the command id "inspect.overhang".
@@ -599,7 +643,7 @@ type OverhangReport struct {
 	// Placed body name. Omit to measure all visible bodies together on one build plate.
 	Body string `json:"body,omitempty"`
 	// Build axis or nonzero build direction. Default +Z.
-	Direction any `json:"direction,omitempty"`
+	Direction AxisDir `json:"direction,omitempty"`
 }
 
 // GetID returns the command id "inspect.overhang.report".
@@ -619,7 +663,7 @@ type ParameterSweep struct {
 	// The parameter, by name, as `parameters.list` lists it.
 	Parameter string `json:"parameter"`
 	// With `from` and `to`: how many steps between them (default 10), so `steps + 1` values.
-	Steps any `json:"steps,omitempty"`
+	Steps *any `json:"steps,omitempty"`
 	// The last value of an even sweep (used only with `from`).
 	To any `json:"to,omitempty"`
 	// The values to sweep, each a number or an expression (at most 1000 bytes, not blank), set as the parameter's expression in turn.
@@ -636,10 +680,18 @@ func (ParameterSweep) GetLabel() string {
 	return "Parameter Sweep"
 }
 
+// ParameterVariant is a command input object.
+type ParameterVariant struct {
+	// A unique nonblank label, at most 80 bytes.
+	Name string `json:"name"`
+	// One to 16 existing parameters. Expressions are evaluated together.
+	Set map[string]any `json:"set"`
+}
+
 // ParameterVariants is the input for "inspect.parameter_variants".
 type ParameterVariants struct {
 	// Candidates to evaluate, in order, each starting from the open design.
-	Variants []any `json:"variants"`
+	Variants []ParameterVariant `json:"variants"`
 }
 
 // GetID returns the command id "inspect.parameter_variants".
@@ -652,23 +704,32 @@ func (ParameterVariants) GetLabel() string {
 	return "Compare Parameter Variants"
 }
 
+// LengthExpr. A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
+type LengthExpr any
+
+// PlaneIds. One plane's id or a list of them.
+type PlaneIds any
+
+// Plane. Required unless clearing. XY/XZ/YZ, construction name/id, or {origin?,normal}.
+type Plane any
+
 // Section is the input for "inspect.section".
 type Section struct {
 	// Add the plane to the section instead of replacing it (at most 6 planes).
 	Add bool `json:"add,omitempty"`
 	// World coordinate on a named plane's normal axis; mutually exclusive with offset.
-	At    any  `json:"at,omitempty"`
-	Clear bool `json:"clear,omitempty"`
-	Flip  bool `json:"flip,omitempty"`
+	At    LengthExpr `json:"at,omitempty"`
+	Clear bool       `json:"clear,omitempty"`
+	Flip  bool       `json:"flip,omitempty"`
 	// The Analysis folder's eye: false hides the planes on show until true brings them back.
 	Folder bool `json:"folder,omitempty"`
 	Hatch  bool `json:"hatch,omitempty"`
 	// Hide planes (by id): they stay in the section and cut nothing.
-	Hide any `json:"hide,omitempty"`
+	Hide PlaneIds `json:"hide,omitempty"`
 	// Signed distance against the original plane normal (positive cuts more away), in design units or an expression.
-	Offset any `json:"offset,omitempty"`
+	Offset LengthExpr `json:"offset,omitempty"`
 	// Required unless clearing. XY/XZ/YZ, construction name/id, or {origin?,normal}.
-	Plane any `json:"plane,omitempty"`
+	Plane Plane `json:"plane,omitempty"`
 	// Take this plane (by id) out of the section.
 	Remove *int `json:"remove,omitempty"`
 	// Move this plane (by id) to `plane`, keeping the others.
@@ -676,9 +737,9 @@ type Section struct {
 	// Keep the plane made or moved as a saved section of this name (one plane, on show), replacing a saved section of that name, in the same undo step.
 	Save string `json:"save,omitempty"`
 	// Show hidden planes (by id) again.
-	Show any `json:"show,omitempty"`
+	Show PlaneIds `json:"show,omitempty"`
 	// Keep only a slab this thick about the plane, hiding both sides (0: just the cut), in design units or an expression; without it the normal side alone is hidden.
-	Slice any `json:"slice,omitempty"`
+	Slice LengthExpr `json:"slice,omitempty"`
 }
 
 // GetID returns the command id "inspect.section".
@@ -761,12 +822,29 @@ func (SectionShow) GetLabel() string {
 	return "Show Saved Section Analysis"
 }
 
+// BodyNames. One body name, or a list of up to 10000.
+type BodyNames any
+
+// SilhouetteCamera is a command input object. An orbit camera, in mm and radians. Other keys are ignored.
+type SilhouetteCamera struct {
+	// From the target to the eye, in mm.
+	Distance any `json:"distance"`
+	// Vertical field of view; 0 is parallel. Default: 0.
+	Fov any `json:"fov,omitempty"`
+	// Elevation above the ground plane.
+	Pitch any `json:"pitch"`
+	// The point the camera looks at, in mm: [x, y, z].
+	Target []any `json:"target"`
+	// Turn about the vertical axis; 0 looks along +Y, from the front.
+	Yaw any `json:"yaw"`
+}
+
 // Silhouette is the input for "inspect.silhouette".
 type Silhouette struct {
 	// The world bodies to outline, by name; a named hidden body is included. Default: the visible bodies.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies BodyNames `json:"bodies,omitempty"`
 	// A camera to look from, in mm and radians; `fov` 0 means parallel. Not with `view`.
-	Camera map[string]any `json:"camera,omitempty"`
+	Camera SilhouetteCamera `json:"camera,omitempty"`
 	// The mask's height in pixels, clamped to 16..1024. Default: 240.
 	Rows *int `json:"rows,omitempty"`
 	// A standard view to look from. Not with `camera`. Default: front.
@@ -788,11 +866,11 @@ type SocketReach struct {
 	// The socket's outside diameter, in mm.
 	Diameter any `json:"diameter"`
 	// A point on a circular edge (a hole's rim, a bolt head's or a nut's top edge): the socket turns about its axis and starts in its plane.
-	Edge any `json:"edge"`
+	Edge Point3 `json:"edge"`
 	// Approach from the other side. Default: from the side the edge has no material on.
-	Flip bool `json:"flip,omitempty"`
+	Flip *bool `json:"flip,omitempty"`
 	// Bodies the socket may overlap, such as the fastener itself.
-	Ignore any `json:"ignore,omitempty"`
+	Ignore StringList `json:"ignore,omitempty"`
 	// How far along the axis to check, from the edge's plane, in mm.
 	Length any `json:"length"`
 }
@@ -823,24 +901,30 @@ func (SurfaceTypes) GetLabel() string {
 	return "Surface Types"
 }
 
+// IgnoreList. Names, and [a, b] pairs of names.
+type IgnoreList any
+
+// IdOrName. A feature's id (a number) or its name.
+type IdOrName any
+
 // SweepClearance is the input for "inspect.sweep_clearance".
 type SweepClearance struct {
 	// What the occurrence is checked against: bodies, or occurrences (each means the bodies under it), by name. Default: every other body.
-	Against any `json:"against,omitempty"`
+	Against StringList `json:"against,omitempty"`
 	// A pair counts as in contact when it overlaps or is closer than this, in mm: 0 to 1 000 000 (default 0: overlaps only).
-	Clearance any `json:"clearance,omitempty"`
+	Clearance *any `json:"clearance,omitempty"`
 	// Refine the position of each pair's first contact by bisection between the last position that was clear and the first that was not, until the interval is no longer than this, in mm (or degrees for a joint that turns).
-	ContactTolerance any `json:"contact_tolerance,omitempty"`
+	ContactTolerance *any `json:"contact_tolerance,omitempty"`
 	// The direction of a pure translation, `[x, y, z]`: `from`, `to` and `step` are then distances along it, in mm, from where the occurrence is.
-	Direction any `json:"direction,omitempty"`
+	Direction Direction3 `json:"direction,omitempty"`
 	// Where the sweep starts (a distance along `direction`, or a joint value).
 	From any `json:"from"`
 	// Bodies, occurrences or `[a, b]` pairs of them that are not reported after their first contact: such a pair is not tried again once it touched.
-	IgnoreAfterContact any `json:"ignore_after_contact,omitempty"`
+	IgnoreAfterContact IgnoreList `json:"ignore_after_contact,omitempty"`
 	// The joint to drive instead: its id or name. `from`, `to` and `step` are then values of its first coordinate, as `joint.drive` takes them (degrees for an angle, mm for a distance).
-	Joint any `json:"joint,omitempty"`
+	Joint IdOrName `json:"joint,omitempty"`
 	// The occurrence that moves: its id or name.
-	Occurrence any `json:"occurrence"`
+	Occurrence IdOrName `json:"occurrence"`
 	// The distance between two tried positions, above 0; the last is `to`, even when it is not a whole number of steps away. At most 1000 positions.
 	Step any `json:"step"`
 	// Where the sweep ends.
@@ -861,9 +945,9 @@ func (SweepClearance) GetLabel() string {
 type Thickness struct {
 	Clear bool `json:"clear,omitempty"`
 	// The thickest wall wanted: a number in the design's length unit, or an expression. More than `min` and less than 1e6 mm. Default none.
-	Max any `json:"max,omitempty"`
+	Max LengthExpr `json:"max,omitempty"`
 	// The thinnest wall wanted: a number in the design's length unit, or an expression. More than 0 and less than 1e6 mm. Default 1 mm.
-	Min any `json:"min,omitempty"`
+	Min LengthExpr `json:"min,omitempty"`
 }
 
 // GetID returns the command id "inspect.thickness".
@@ -876,14 +960,61 @@ func (Thickness) GetLabel() string {
 	return "Thickness Analysis"
 }
 
+// CoatingEffect is the value of "coating_effect" for "inspect.tolerance_stack".
+type CoatingEffect string
+
+const (
+	CoatingEffectReduceClearance CoatingEffect = "reduce_clearance"
+	CoatingEffectAddToDimension  CoatingEffect = "add_to_dimension"
+)
+
+// ToleranceDistribution is the value of "distribution" for "inspect.tolerance_stack".
+type ToleranceDistribution string
+
+const (
+	ToleranceDistributionNormal     ToleranceDistribution = "normal"
+	ToleranceDistributionUniform    ToleranceDistribution = "uniform"
+	ToleranceDistributionTriangular ToleranceDistribution = "triangular"
+)
+
+// StackContributorInput is a command input object. One dimensional contributor in a 1D tolerance stackup chain.
+type StackContributorInput struct {
+	// How coating buildup affects the stack clearance (default `reduce_clearance`).
+	CoatingEffect *CoatingEffect `json:"coating_effect,omitempty"`
+	// Number of coated surfaces on this contributor (0 to 16; defaults to `1` when `coating_thickness > 0`, else `0`; use `2` for a cylindrical diameter).
+	CoatingSurfaces *int `json:"coating_surfaces,omitempty"`
+	// Nominal coating buildup thickness per coated surface in mm (non-negative, default `0.0`; e.g. `0.025` mm for Type III hardcoat anodize buildup).
+	CoatingThickness *any `json:"coating_thickness,omitempty"`
+	// Symmetric `±` tolerance on per-surface coating thickness in mm (non-negative, at most `coating_thickness`, default `0.0`).
+	CoatingTolerance *any `json:"coating_tolerance,omitempty"`
+	// Statistical distribution across this contributor's tolerance band (default `normal`).
+	Distribution *ToleranceDistribution `json:"distribution,omitempty"`
+	// Lower tolerance deviation in mm (e.g. `-0.025`, or positive for ISO interference fits). Must satisfy `minus <= plus`.
+	Minus *any `json:"minus,omitempty"`
+	// Display name for this contributor (defaults to `item_<index>`).
+	Name *string `json:"name,omitempty"`
+	// Nominal dimension in mm. Provide either `nominal` or `parameter`, not both.
+	Nominal *any `json:"nominal,omitempty"`
+	// Name of a numeric design parameter (evaluated in mm) to use as the nominal value.
+	Parameter *string `json:"parameter,omitempty"`
+	// Upper tolerance deviation in mm (e.g. `+0.025`, or `0.0` / negative for ISO shaft fits). Must satisfy `minus <= plus`.
+	Plus *any `json:"plus,omitempty"`
+	// Process sigma level spanning the tolerance half-width for `normal` contributors (e.g. `3.0` for `±3σ` / `C_p = 1.0`, `6.0` for Six Sigma; default `3.0`, range `(0, 12]`).
+	SigmaLevel *any `json:"sigma_level,omitempty"`
+	// Sensitivity / direction coefficient in the stack equation `G = Σ sign_i · x_i` (default `+1.0`; use `+1` for gap-opening features like bores/slots and `-1` for gap-closing features like pins/tabs). Must be finite and non-zero.
+	Sign *any `json:"sign,omitempty"`
+	// Symmetric bilateral tolerance `±t` in mm (non-negative). Cannot be combined with `plus` or `minus`.
+	Tolerance *any `json:"tolerance,omitempty"`
+}
+
 // ToleranceStack is the input for "inspect.tolerance_stack".
 type ToleranceStack struct {
 	// Ordered list of 1 to 256 dimensional contributors forming the 1D chain.
-	Contributors []any `json:"contributors"`
+	Contributors []StackContributorInput `json:"contributors"`
 	// Minimum required clearance in mm below which a build is counted as binding/interfering (default `0.0`).
-	MinClearance any `json:"min_clearance,omitempty"`
+	MinClearance *any `json:"min_clearance,omitempty"`
 	// Sigma multiplier for the RSS interval `mean ± rss_sigma · std_dev` (default `3.0`, range `(0, 12]`).
-	RssSigma any `json:"rss_sigma,omitempty"`
+	RssSigma *any `json:"rss_sigma,omitempty"`
 	// Deterministic PRNG seed for the Monte Carlo simulation (default `42`).
 	Seed *int `json:"seed,omitempty"`
 	// Number of deterministic Monte Carlo trials (1 to 500000, default `10000`).

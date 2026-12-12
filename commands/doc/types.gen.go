@@ -2,6 +2,14 @@
 
 package doc
 
+// HistoryParam is the value of "history" for "doc.open".
+type HistoryParam string
+
+const (
+	HistoryParamFeatures HistoryParam = "features"
+	HistoryParamSolids   HistoryParam = "solids"
+)
+
 // OpenHoles is the value of "holes" for "doc.open".
 type OpenHoles string
 
@@ -20,41 +28,41 @@ const (
 	OpenLinkedBodiesFolder OpenLinkedBodies = "folder"
 )
 
-// OpenNames is the value of "names" for "doc.open".
-type OpenNames string
+// NamesParam is the value of "names" for "doc.open".
+type NamesParam string
 
 const (
-	OpenNamesAuto     OpenNames = "auto"
-	OpenNamesSolid    OpenNames = "solid"
-	OpenNamesProduct  OpenNames = "product"
-	OpenNamesInstance OpenNames = "instance"
+	NamesParamAuto     NamesParam = "auto"
+	NamesParamSolid    NamesParam = "solid"
+	NamesParamProduct  NamesParam = "product"
+	NamesParamInstance NamesParam = "instance"
 )
 
-// OpenReader is the value of "reader" for "doc.open".
-type OpenReader string
+// ReaderParam is the value of "reader" for "doc.open".
+type ReaderParam string
 
 const (
-	OpenReaderSolidcraft OpenReader = "solidcraft"
-	OpenReaderCadmpeg    OpenReader = "cadmpeg"
+	ReaderParamSolidcraft ReaderParam = "solidcraft"
+	ReaderParamCadmpeg    ReaderParam = "cadmpeg"
 )
 
-// OpenUnits is the value of "units" for "doc.open".
-type OpenUnits string
+// CloudUnits is the value of "units" for "doc.open".
+type CloudUnits string
 
 const (
-	OpenUnitsMm OpenUnits = "mm"
-	OpenUnitsCm OpenUnits = "cm"
-	OpenUnitsM  OpenUnits = "m"
-	OpenUnitsIn OpenUnits = "in"
-	OpenUnitsFt OpenUnits = "ft"
+	CloudUnitsMm CloudUnits = "mm"
+	CloudUnitsCm CloudUnits = "cm"
+	CloudUnitsM  CloudUnits = "m"
+	CloudUnitsIn CloudUnits = "in"
+	CloudUnitsFt CloudUnits = "ft"
 )
 
-// OpenUp is the value of "up" for "doc.open".
-type OpenUp string
+// UpParam is the value of "up" for "doc.open".
+type UpParam string
 
 const (
-	OpenUpZ OpenUp = "z"
-	OpenUpY OpenUp = "y"
+	UpParamZ UpParam = "z"
+	UpParamY UpParam = "y"
 )
 
 // Open is the input for "doc.open".
@@ -68,13 +76,13 @@ type Open struct {
 	// For a KiCad board only (ignored for other files): the copper, `overlay`, `none` or `mesh`. Default: overlay.
 	Copper any `json:"copper,omitempty"`
 	// For a STEP, IGES, FreeCAD or Rhino file (ignored for other files): true puts an import that brings more than one item into the history (its Import feature and the rigid joints holding its parts) into a new history folder named `Group #N`. Default: false.
-	Folder bool `json:"folder,omitempty"`
+	Folder *bool `json:"folder,omitempty"`
 	// An installed importer plugin to open the file with, as `plugin_id.entry` (see `plugin.list`'s `importers`). Default: SolidCraft's own reader when it reads the file, else the installed importer that claims its extension.
-	Format string `json:"format,omitempty"`
+	Format *string `json:"format,omitempty"`
 	// For an OpenUSD file only (refused for any other): what it brings in, `meshes` (its meshes as mesh bodies) or `exact` (its exact B-rep where it has one as B-rep bodies of an Import feature, its other meshes as mesh bodies). Default: meshes.
 	Geometry string `json:"geometry,omitempty"`
 	// For a FreeCAD file only (ignored for other files): its sketches and features rebuilt as SolidCraft features, or only its solids as one Import feature. Default: features.
-	History any `json:"history,omitempty"`
+	History HistoryParam `json:"history,omitempty"`
 	// For a KiCad board only (ignored for other files): which drilled holes come in. Default: mounting.
 	Holes OpenHoles `json:"holes,omitempty"`
 	// For a design saved without the bodies of its linked designs (`file.save`'s `linked_bodies: false`): which linked design files are read for those bodies as it opens. all (the default): every one the caller may read. folder: only those in the design's own folder or below it; the other links have no bodies until `component.update_links` reads them. The reply's warnings name each link that was not read.
@@ -82,43 +90,43 @@ type Open struct {
 	// For a point cloud file only (ignored for other files): the most points kept. Default: 5000000.
 	MaxPoints *int `json:"max_points,omitempty"`
 	// For a STEP, IGES, FreeCAD or Rhino file only (refused for any other): what the bodies are named after. Default: auto.
-	Names OpenNames `json:"names,omitempty"`
+	Names NamesParam `json:"names,omitempty"`
 	// true opens the file in a tab of its own, after the active one, and shows it, even when the active design is empty: the design that was open stays open, as it was. A design that is already open in a tab is shown instead, as the same file opened twice is. A person at the window who is in the middle of something (a dialog, a tool) gets the tab behind the active one: `document.list` says which design is active. Only a window with design tabs has them: the command line and headless servers refuse it. Default: false.
-	NewTab bool `json:"new_tab,omitempty"`
+	NewTab *bool `json:"new_tab,omitempty"`
 	// For a file an importer plugin opens: its declared options. Default: its defaults.
-	Options any `json:"options,omitempty"`
+	Options *any `json:"options,omitempty"`
 	// For a 3MF, STL, OBJ or glTF file only (refused for any other): true moves the mesh so its box is centred on X and Y with its base on Z = 0. Default: false.
-	Origin bool `json:"origin,omitempty"`
+	Origin *bool `json:"origin,omitempty"`
 	// With `split_to_files`: replace an existing `.sc` at the same path. Default: false.
-	Overwrite bool `json:"overwrite,omitempty"`
+	Overwrite *bool `json:"overwrite,omitempty"`
 	// The file to open; the kind of file is read from its extension.
 	Path string `json:"path"`
 	// For a design: saving to its own file is refused (`file.save_as` keeps the changes elsewhere); `read_only: true` sets a clean already-open tab read-only when reused, or opens a separate tab if it has unsaved edits. Default: false.
-	ReadOnly bool `json:"read_only,omitempty"`
+	ReadOnly *bool `json:"read_only,omitempty"`
 	// For a STEP (`.step`, `.stp`), IGES (`.igs`, `.iges`), FreeCAD or Rhino file (ignored for other files): which reader reads it. Default: solidcraft.
-	Reader OpenReader `json:"reader,omitempty"`
+	Reader ReaderParam `json:"reader,omitempty"`
 	// For a KiCad board only (ignored for other files): `mesh`.
 	Representation string `json:"representation,omitempty"`
 	// For a STEP or IGES file: false recomputes the import without reading or writing the local saved-model cache. For a design whose file keeps no model this build takes: false rebuilds it without reading or writing the model this build kept for it. Default: true.
-	ReuseImport bool `json:"reuse_import,omitempty"`
+	ReuseImport *bool `json:"reuse_import,omitempty"`
 	// For a KiCad board only (ignored for other files): the silkscreen. Default: true.
 	Silkscreen bool `json:"silkscreen,omitempty"`
 	// With `split_to_files`: folder for the written `.sc` files. Default: the STEP file's directory.
-	SplitFolder string `json:"split_folder,omitempty"`
+	SplitFolder *string `json:"split_folder,omitempty"`
 	// For a STEP file (`.step` / `.stp`): write each leaf product and assembly node as its own `.sc` under `split_folder`, then open the top assembly. Default: false.
-	SplitToFiles bool `json:"split_to_files,omitempty"`
+	SplitToFiles *bool `json:"split_to_files,omitempty"`
 	// With `split_to_files`: keep each linked assembly's components (`structure: true`, the default when splitting). False: each linked assembly is one component holding all its bodies. Refused without `split_to_files`.
-	Structure bool `json:"structure,omitempty"`
+	Structure *bool `json:"structure,omitempty"`
 	// The desktop app only (ignored elsewhere): open the file as a design in a new tab at this place among the tabs (0 the first, past the last at the end), never in place of the design shown; a design already open shows its tab instead. Given with `new_tab`, the place wins.
 	Tab *int `json:"tab,omitempty"`
 	// For a KiCad board only (ignored for other files): its thickness in mm. Default: the board's.
 	Thickness any `json:"thickness,omitempty"`
 	// For a point cloud, STL, OBJ or PLY file: the unit its coordinates are in, scaled to millimetres as it is read (refused for a 3MF or glTF file, which states its own; ignored for other files). Default: mm.
-	Units OpenUnits `json:"units,omitempty"`
+	Units CloudUnits `json:"units,omitempty"`
 	// For a STEP, IGES, FreeCAD, Rhino or glTF file only (refused for any other): which way is up in the file. Default: z for STEP, IGES, FreeCAD and Rhino, y for glTF.
-	Up OpenUp `json:"up,omitempty"`
+	Up UpParam `json:"up,omitempty"`
 	// For a design: verify its signature (if it has one) and report it. Default: false: the design opens without spending the time a full verification takes.
-	Verify bool `json:"verify,omitempty"`
+	Verify *bool `json:"verify,omitempty"`
 }
 
 // GetID returns the command id "doc.open".
@@ -142,9 +150,9 @@ const (
 // Recover is the input for "doc.recover".
 type Recover struct {
 	// The recovery folder. Default: the app's own; a blank value, or one of 4096 bytes or more, counts as no value.
-	Dir string `json:"dir,omitempty"`
+	Dir *string `json:"dir,omitempty"`
 	// Delete the entry once the design is open. Default: false.
-	Discard bool `json:"discard,omitempty"`
+	Discard *bool `json:"discard,omitempty"`
 	// The entry to open: an `id` from `doc.recovery_list`.
 	ID string `json:"id"`
 	// For a design saved without the bodies of its linked designs, whose copy lacks the bodies of a link: which linked design files are read for them, as `doc.open`'s `linked_bodies`. `all` (the default): every link's file the caller may read. `folder`: only files in the design's own folder or below it; the other links have no bodies until `component.update_links` reads them. The reply's warnings name each link that was not read.
@@ -164,11 +172,11 @@ func (Recover) GetLabel() string {
 // RecoveryDiscard is the input for "doc.recovery_discard".
 type RecoveryDiscard struct {
 	// Delete every entry left by an app that is no longer running. Default: false.
-	All bool `json:"all,omitempty"`
+	All *bool `json:"all,omitempty"`
 	// The recovery folder. Default: the app's own; a blank value, or one of 4096 bytes or more, counts as no value.
-	Dir string `json:"dir,omitempty"`
+	Dir *string `json:"dir,omitempty"`
 	// The entry to delete: an `id` from `doc.recovery_list`. Needed unless `all` is true, and ignored then.
-	ID string `json:"id,omitempty"`
+	ID *string `json:"id,omitempty"`
 }
 
 // GetID returns the command id "doc.recovery_discard".
@@ -184,7 +192,7 @@ func (RecoveryDiscard) GetLabel() string {
 // RecoveryList is the input for "doc.recovery_list".
 type RecoveryList struct {
 	// The recovery folder. Default: the app's own; a blank value, or one of 4096 bytes or more, counts as no value.
-	Dir string `json:"dir,omitempty"`
+	Dir *string `json:"dir,omitempty"`
 }
 
 // GetID returns the command id "doc.recovery_list".

@@ -59,7 +59,7 @@ type ProfileImport struct {
 	// The file to read the profile from. Give this or `profile`.
 	Path string `json:"path,omitempty"`
 	// The profile to add, as `settings.profile.export` answers with one. Give this or `path`.
-	Profile map[string]any `json:"profile,omitempty"`
+	Profile *map[string]any `json:"profile,omitempty"`
 }
 
 // GetID returns the command id "settings.profile.import".

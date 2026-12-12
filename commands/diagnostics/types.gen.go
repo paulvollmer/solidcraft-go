@@ -37,7 +37,7 @@ func (CrashReports) GetLabel() string {
 // CrashReportsClear is the input for "diagnostics.crash_reports.clear".
 type CrashReportsClear struct {
 	// The report to delete, as `diagnostics.crash_reports` lists it. Default: every report. An id that names no report deletes nothing.
-	ID string `json:"id,omitempty"`
+	ID *string `json:"id,omitempty"`
 }
 
 // GetID returns the command id "diagnostics.crash_reports.clear".
@@ -50,10 +50,21 @@ func (CrashReportsClear) GetLabel() string {
 	return "Delete Crash Reports"
 }
 
+// CrashTestMode is the value of "mode" for "diagnostics.crash_test".
+type CrashTestMode string
+
+const (
+	CrashTestModePanic     CrashTestMode = "panic"
+	CrashTestModeKernel    CrashTestMode = "kernel"
+	CrashTestModeWorker    CrashTestMode = "worker"
+	CrashTestModeWorkerRaw CrashTestMode = "worker_raw"
+	CrashTestModeAbort     CrashTestMode = "abort"
+)
+
 // CrashTest is the input for "diagnostics.crash_test".
 type CrashTest struct {
 	// What to break.
-	Mode any `json:"mode"`
+	Mode CrashTestMode `json:"mode"`
 }
 
 // GetID returns the command id "diagnostics.crash_test".
@@ -69,13 +80,13 @@ func (CrashTest) GetLabel() string {
 // Profile is the input for "diagnostics.profile".
 type Profile struct {
 	// Start (`true`) or stop (`false`) recording, after the report is taken.
-	Enabled bool `json:"enabled,omitempty"`
+	Enabled *bool `json:"enabled,omitempty"`
 	// Forget what was recorded, after the report is taken.
-	Reset bool `json:"reset,omitempty"`
+	Reset *bool `json:"reset,omitempty"`
 	// How many rows to return, the most self time first (default 20; 0: all of them).
 	Top *int `json:"top,omitempty"`
 	// Write the recorded spans here as a Chrome trace-event file (chrome://tracing, Perfetto).
-	Trace string `json:"trace,omitempty"`
+	Trace *string `json:"trace,omitempty"`
 }
 
 // GetID returns the command id "diagnostics.profile".
@@ -88,37 +99,37 @@ func (Profile) GetLabel() string {
 	return "Profile"
 }
 
-// ReportIssueType is the value of "type" for "diagnostics.report_issue".
-type ReportIssueType string
+// ReportKind is the value of "type" for "diagnostics.report_issue".
+type ReportKind string
 
 const (
-	ReportIssueTypeBug      ReportIssueType = "bug"
-	ReportIssueTypeFeature  ReportIssueType = "feature"
-	ReportIssueTypeQuestion ReportIssueType = "question"
+	ReportKindBug      ReportKind = "bug"
+	ReportKindFeature  ReportKind = "feature"
+	ReportKindQuestion ReportKind = "question"
 )
 
 // ReportIssue is the input for "diagnostics.report_issue".
 type ReportIssue struct {
 	// The app the ticket is for, by slug. Default: solidcraft.
-	App string `json:"app,omitempty"`
+	App *string `json:"app,omitempty"`
 	// Ask to attach the latest crash report. Default: false. Only the person can agree to it.
-	Crash bool `json:"crash,omitempty"`
+	Crash *bool `json:"crash,omitempty"`
 	// What happened and what was expected (Markdown).
-	Description string `json:"description,omitempty"`
+	Description *string `json:"description,omitempty"`
 	// Ask to attach the design file. Default: the person's saved choice (the report dialog's model box as they left it). Only the person can agree to it: by that saved choice, or in the report dialog, which asking for it opens when they have not.
-	Design bool `json:"design,omitempty"`
+	Design *bool `json:"design,omitempty"`
 	// Attach the last lines of the log. Default: true.
-	Log bool `json:"log,omitempty"`
+	Log *bool `json:"log,omitempty"`
 	// Attach the failed operation's details (the command, its parameters and error). Default: true.
-	Repro bool `json:"repro,omitempty"`
+	Repro *bool `json:"repro,omitempty"`
 	// Attach a screenshot of the window. Default: true.
-	Screenshot bool `json:"screenshot,omitempty"`
+	Screenshot *bool `json:"screenshot,omitempty"`
 	// Attach system info (version, commit, OS, GPU). Default: true.
-	System bool `json:"system,omitempty"`
+	System *bool `json:"system,omitempty"`
 	// A short title for the problem.
 	Title string `json:"title"`
 	// bug (default), feature or question.
-	Type ReportIssueType `json:"type,omitempty"`
+	Type *ReportKind `json:"type,omitempty"`
 }
 
 // GetID returns the command id "diagnostics.report_issue".
@@ -147,10 +158,19 @@ func (ReportIssueStatus) GetLabel() string {
 	return "Report Status"
 }
 
+// ValidationMode is the value of "mode" for "diagnostics.validation".
+type ValidationMode string
+
+const (
+	ValidationModeEachStep    ValidationMode = "each_step"
+	ValidationModeEachFeature ValidationMode = "each_feature"
+	ValidationModeOff         ValidationMode = "off"
+)
+
 // Validation is the input for "diagnostics.validation".
 type Validation struct {
 	// The mode to compute features under from now on. Default: leave it as it is. The results already there stand until their features are computed again (`timeline.compute_all`).
-	Mode any `json:"mode,omitempty"`
+	Mode *ValidationMode `json:"mode,omitempty"`
 	// Check the bodies now: the faces built with Certify Geometry off are proved first, and the reply says what the proofs gave (`proved`). Default false.
 	Prove bool `json:"prove,omitempty"`
 }

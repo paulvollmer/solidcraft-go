@@ -2,6 +2,15 @@
 
 package selection
 
+// IdList. Ids (numbers) or names. Anything else is ignored.
+type IdList []any
+
+// SelectionItems. Selection items: objects with a `type` and the keys that type needs.
+type SelectionItems []any
+
+// JointList. Joint ids (numbers) or names.
+type JointList []any
+
 // DeleteContents is the value of "contents" for "selection.delete".
 type DeleteContents string
 
@@ -12,23 +21,23 @@ const (
 // Delete is the input for "selection.delete".
 type Delete struct {
 	// Delete every shown body as well, by scope rather than by name: what Select All selected (`selection.get` reports it as `all_bodies`). Locked bodies stay. Default: false.
-	AllBodies bool `json:"all_bodies,omitempty"`
+	AllBodies *bool `json:"all_bodies,omitempty"`
 	// Canvases and decals to delete, by id or name. Only the first 10000 are read.
-	Canvases []any `json:"canvases,omitempty"`
+	Canvases IdList `json:"canvases,omitempty"`
 	// Components to delete, by id or name (not the design itself). Only the first 10000 are read.
-	Components []any `json:"components,omitempty"`
+	Components IdList `json:"components,omitempty"`
 	// `delete`: a view in `items` also takes the views projected or cut from it, which are otherwise refused, naming them. Read only for a drawing's objects.
 	Contents DeleteContents `json:"contents,omitempty"`
 	// Only report what would be deleted and what would fail, and change nothing. Default: false.
-	DryRun bool `json:"dry_run,omitempty"`
+	DryRun *bool `json:"dry_run,omitempty"`
 	// What to delete, as selection items: `{"type": "feature", "id": 3}`, `{"type": "body", "name": "Body1"}`, `{"type": "sketch_curve", "id": "c1"}` and so on. At most 10000. Items that can't be deleted (an origin plane, an edge or vertex, a profile outside the sketch being edited) are named in `skipped`.
-	Items []any `json:"items,omitempty"`
+	Items SelectionItems `json:"items,omitempty"`
 	// Joints to delete, by id or name (at most 10000).
-	Joints []any `json:"joints,omitempty"`
+	Joints JointList `json:"joints,omitempty"`
 	// Occurrences to delete, by id or name. One goes alone while its component has others; the last one takes the component. Only the first 10000 are read.
-	Occurrences []any `json:"occurrences,omitempty"`
+	Occurrences IdList `json:"occurrences,omitempty"`
 	// Point clouds to delete, by id or name. Only the first 10000 are read.
-	PointClouds []any `json:"point_clouds,omitempty"`
+	PointClouds IdList `json:"point_clouds,omitempty"`
 	// Keep identifiable surviving projection edges linked when deleting sketch geometry. Default: false, break the remaining link.
 	PreserveProjectionLink bool `json:"preserve_projection_link,omitempty"`
 }

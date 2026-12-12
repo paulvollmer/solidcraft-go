@@ -88,24 +88,27 @@ func (ViewActivate) GetLabel() string {
 	return "Show View"
 }
 
-// ViewBesideEdge is the value of "edge" for "tab.view.beside".
-type ViewBesideEdge string
+// TabViewPlacement. The destination of a view within the window showing the design.
+type TabViewPlacement any
+
+// TabViewEdge is the value of "edge" for "tab.view.beside".
+type TabViewEdge string
 
 const (
-	ViewBesideEdgeLeft   ViewBesideEdge = "left"
-	ViewBesideEdgeRight  ViewBesideEdge = "right"
-	ViewBesideEdgeTop    ViewBesideEdge = "top"
-	ViewBesideEdgeBottom ViewBesideEdge = "bottom"
+	TabViewEdgeLeft   TabViewEdge = "left"
+	TabViewEdgeRight  TabViewEdge = "right"
+	TabViewEdgeTop    TabViewEdge = "top"
+	TabViewEdgeBottom TabViewEdge = "bottom"
 )
 
 // ViewBeside is the input for "tab.view.beside".
 type ViewBeside struct {
 	// The side of the active view it goes on. Default: right.
-	Edge ViewBesideEdge `json:"edge,omitempty"`
+	Edge *TabViewEdge `json:"edge,omitempty"`
 	// The Model view to show (`tab.view.list`). Default: a new view that starts as a copy of the active one, so a second angle is one call.
 	ID *int `json:"id,omitempty"`
 	// An explicit cell and position. Requires `id` and replaces the top-level `edge` option.
-	Placement any `json:"placement,omitempty"`
+	Placement *TabViewPlacement `json:"placement,omitempty"`
 	// The target window. Defaults to the last focused window.
 	Window *int `json:"window,omitempty"`
 }
@@ -175,7 +178,7 @@ func (ViewCloseRight) GetLabel() string {
 // ViewCollapse is the input for "tab.view.collapse".
 type ViewCollapse struct {
 	// True folds the views into the design's tab (its name and how many views it has), false shows them as sub-tabs again. Default: the other way round from now.
-	Collapsed bool `json:"collapsed,omitempty"`
+	Collapsed *bool `json:"collapsed,omitempty"`
 }
 
 // GetID returns the command id "tab.view.collapse".
@@ -220,10 +223,13 @@ func (ViewEqualSizes) GetLabel() string {
 	return "Equal Sizes"
 }
 
+// TabViewLayout. How the window lays its Model views out side by side.
+type TabViewLayout any
+
 // ViewLayout is the input for "tab.view.layout".
 type ViewLayout struct {
 	// How to lay them out. `single` shows one view at a time again.
-	Layout any `json:"layout"`
+	Layout TabViewLayout `json:"layout"`
 	// The target window. Defaults to the last focused window.
 	Window *int `json:"window,omitempty"`
 }
@@ -238,19 +244,19 @@ func (ViewLayout) GetLabel() string {
 	return "Show Views Together"
 }
 
-// ViewLinkMode is the value of "mode" for "tab.view.link".
-type ViewLinkMode string
+// TabViewLinkMode is the value of "mode" for "tab.view.link".
+type TabViewLinkMode string
 
 const (
-	ViewLinkModeOff         ViewLinkMode = "off"
-	ViewLinkModeOrientation ViewLinkMode = "orientation"
-	ViewLinkModeZoom        ViewLinkMode = "zoom"
-	ViewLinkModeBoth        ViewLinkMode = "both"
+	TabViewLinkModeOff         TabViewLinkMode = "off"
+	TabViewLinkModeOrientation TabViewLinkMode = "orientation"
+	TabViewLinkModeZoom        TabViewLinkMode = "zoom"
+	TabViewLinkModeBoth        TabViewLinkMode = "both"
 )
 
 // ViewLink is the input for "tab.view.link".
 type ViewLink struct {
-	Mode ViewLinkMode `json:"mode"`
+	Mode TabViewLinkMode `json:"mode"`
 	// The target window. Defaults to the last focused window.
 	Window *int `json:"window,omitempty"`
 }
@@ -283,30 +289,36 @@ func (ViewMove) GetLabel() string {
 	return "Move View"
 }
 
-// ViewMoveToWindowLevel is the value of "level" for "tab.view.move_to_window".
-type ViewMoveToWindowLevel string
+// TabWindowDisplay. A display by name or zero-based index.
+type TabWindowDisplay any
+
+// TabWindowTarget. The destination can be a new pop-out or the id of an open window.
+type TabWindowTarget any
+
+// TabNewWindowLevel is the value of "level" for "tab.view.move_to_window".
+type TabNewWindowLevel string
 
 const (
-	ViewMoveToWindowLevelViewsOnly ViewMoveToWindowLevel = "views_only"
+	TabNewWindowLevelViewsOnly TabNewWindowLevel = "views_only"
 )
 
 // ViewMoveToWindow is the input for "tab.view.move_to_window".
 type ViewMoveToWindow struct {
-	Display any `json:"display,omitempty"`
+	Display TabWindowDisplay `json:"display,omitempty"`
 	// Height in logical points.
 	H any `json:"h,omitempty"`
 	// Zero-based insertion position in an existing strip, after removing the view if it was there.
 	Index *int `json:"index,omitempty"`
 	// The chrome level of a new window. Defaults to Views only.
-	Level ViewMoveToWindowLevel `json:"level,omitempty"`
+	Level TabNewWindowLevel `json:"level,omitempty"`
 	// A tile placement in an existing destination window.
-	Placement any `json:"placement,omitempty"`
+	Placement TabViewPlacement `json:"placement,omitempty"`
 	// The open view's id, as reported by `tab.view.list`.
 	View *int `json:"view"`
 	// Width in logical points.
 	W any `json:"w,omitempty"`
 	// Open a new window by default, or move to an existing window (main is 0).
-	Window any `json:"window,omitempty"`
+	Window TabWindowTarget `json:"window,omitempty"`
 	// Horizontal position in logical points relative to the selected display.
 	X any `json:"x,omitempty"`
 	// Vertical position in logical points relative to the selected display.
@@ -323,24 +335,24 @@ func (ViewMoveToWindow) GetLabel() string {
 	return "Move View to Window"
 }
 
-// ViewOpenKind is the value of "kind" for "tab.view.open".
-type ViewOpenKind string
+// TabViewKind is the value of "kind" for "tab.view.open".
+type TabViewKind string
 
 const (
-	ViewOpenKindModel     ViewOpenKind = "model"
-	ViewOpenKindSheet     ViewOpenKind = "sheet"
-	ViewOpenKindRender    ViewOpenKind = "render"
-	ViewOpenKindAnimation ViewOpenKind = "animation"
+	TabViewKindModel     TabViewKind = "model"
+	TabViewKindSheet     TabViewKind = "sheet"
+	TabViewKindRender    TabViewKind = "render"
+	TabViewKindAnimation TabViewKind = "animation"
 )
 
 // ViewOpen is the input for "tab.view.open".
 type ViewOpen struct {
 	// What the view shows. Default: the kind of the view that is active now.
-	Kind ViewOpenKind `json:"kind,omitempty"`
+	Kind *TabViewKind `json:"kind,omitempty"`
 	// True shows a view that already has this kind and subject instead of opening another. Default: true when a subject is given, else false.
-	Reuse bool `json:"reuse,omitempty"`
+	Reuse *bool `json:"reuse,omitempty"`
 	// Sheet subject: encoded drawing id / encoded sheet id (at most 256 bytes). A legacy bare sheet id is accepted when its drawing is unambiguous. None selects the current drawing's first sheet; unused for other kinds.
-	Subject string `json:"subject,omitempty"`
+	Subject *string `json:"subject,omitempty"`
 	// The target window. Defaults to the last focused window.
 	Window *int `json:"window,omitempty"`
 }
@@ -376,7 +388,7 @@ type ViewRename struct {
 	// The view's id (`tab.view.list`). Default: the active view.
 	ID *int `json:"id,omitempty"`
 	// The new name: 1 to 64 characters after trimming, no control characters. Left out, the window opens the name field of the view for typing.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 }
 
 // GetID returns the command id "tab.view.rename".
@@ -500,44 +512,44 @@ func (WindowRename) GetLabel() string {
 	return "Rename Window"
 }
 
-// WindowSetOptionsCardHeaders is the value of "card_headers" for "tab.window.set_options".
-type WindowSetOptionsCardHeaders string
+// CardHeaders is the value of "card_headers" for "tab.window.set_options".
+type CardHeaders string
 
 const (
-	WindowSetOptionsCardHeadersAlways WindowSetOptionsCardHeaders = "always"
-	WindowSetOptionsCardHeadersHover  WindowSetOptionsCardHeaders = "hover"
-	WindowSetOptionsCardHeadersHidden WindowSetOptionsCardHeaders = "hidden"
+	CardHeadersAlways CardHeaders = "always"
+	CardHeadersHover  CardHeaders = "hover"
+	CardHeadersHidden CardHeaders = "hidden"
 )
 
-// WindowSetOptionsInterfaceSize is the value of "interface_size" for "tab.window.set_options".
-type WindowSetOptionsInterfaceSize int
+// InterfaceSize is the value of "interface_size" for "tab.window.set_options".
+type InterfaceSize int
 
 const (
-	WindowSetOptionsInterfaceSizeCmd90  WindowSetOptionsInterfaceSize = 90
-	WindowSetOptionsInterfaceSizeCmd100 WindowSetOptionsInterfaceSize = 100
-	WindowSetOptionsInterfaceSizeCmd125 WindowSetOptionsInterfaceSize = 125
-	WindowSetOptionsInterfaceSizeCmd150 WindowSetOptionsInterfaceSize = 150
-	WindowSetOptionsInterfaceSizeCmd200 WindowSetOptionsInterfaceSize = 200
+	InterfaceSizeCmd90  InterfaceSize = 90
+	InterfaceSizeCmd100 InterfaceSize = 100
+	InterfaceSizeCmd125 InterfaceSize = 125
+	InterfaceSizeCmd150 InterfaceSize = 150
+	InterfaceSizeCmd200 InterfaceSize = 200
 )
 
-// WindowSetOptionsTopBar is the value of "top_bar" for "tab.window.set_options".
-type WindowSetOptionsTopBar string
+// TopBar is the value of "top_bar" for "tab.window.set_options".
+type TopBar string
 
 const (
-	WindowSetOptionsTopBarAlways WindowSetOptionsTopBar = "always"
-	WindowSetOptionsTopBarEdge   WindowSetOptionsTopBar = "edge"
+	TopBarAlways TopBar = "always"
+	TopBarEdge   TopBar = "edge"
 )
 
 // WindowSetOptions is the input for "tab.window.set_options".
 type WindowSetOptions struct {
-	CardHeaders    WindowSetOptionsCardHeaders    `json:"card_headers,omitempty"`
-	InterfaceSize  *WindowSetOptionsInterfaceSize `json:"interface_size,omitempty"`
-	KeepOnTop      bool                           `json:"keep_on_top,omitempty"`
-	Panels         bool                           `json:"panels,omitempty"`
-	Ribbon         bool                           `json:"ribbon,omitempty"`
-	RibbonAutoHide bool                           `json:"ribbon_auto_hide,omitempty"`
-	TopBar         WindowSetOptionsTopBar         `json:"top_bar,omitempty"`
-	Window         *int                           `json:"window,omitempty"`
+	CardHeaders    CardHeaders    `json:"card_headers,omitempty"`
+	InterfaceSize  *InterfaceSize `json:"interface_size,omitempty"`
+	KeepOnTop      bool           `json:"keep_on_top,omitempty"`
+	Panels         bool           `json:"panels,omitempty"`
+	Ribbon         bool           `json:"ribbon,omitempty"`
+	RibbonAutoHide bool           `json:"ribbon_auto_hide,omitempty"`
+	TopBar         TopBar         `json:"top_bar,omitempty"`
+	Window         *int           `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.window.set_options".

@@ -20,7 +20,7 @@ func (DeleteBlob) GetLabel() string {
 // Get is the input for "storage.get".
 type Get struct {
 	// The plugin id. Required outside a plugin's run; inside one, only the plugin's own id.
-	Plugin string `json:"plugin,omitempty"`
+	Plugin *string `json:"plugin,omitempty"`
 }
 
 // GetID returns the command id "storage.get".

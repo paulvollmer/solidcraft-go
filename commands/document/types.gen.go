@@ -52,16 +52,22 @@ func (Close) GetLabel() string {
 	return "Close design"
 }
 
+// BodiesDetail. true: each body as `measure` says; "names": only the body names, nothing measured; false: no bodies.
+type BodiesDetail any
+
+// TimelineDetail. true: every feature with its state and timing; "summary": id, name and type, with error, warning, suppressed and rolled_back only when set; false: no timeline.
+type TimelineDetail any
+
 // Inspect is the input for "document.inspect".
 type Inspect struct {
 	// How much of each body to give: true (the default) as `measure` says; `"names"` only their names, nothing measured; false leaves `bodies` out.
-	Bodies any `json:"bodies,omitempty"`
+	Bodies BodiesDetail `json:"bodies,omitempty"`
 	// Measure each body too (volume, area, centre of mass, box, counts, as `inspect.measure` does), in place of its feature. Default: false.
-	Measure bool `json:"measure,omitempty"`
+	Measure *bool `json:"measure,omitempty"`
 	// Give each sketch also its plane and its number of points and constraints. Default: false.
-	SketchCounts bool `json:"sketch_counts,omitempty"`
+	SketchCounts *bool `json:"sketch_counts,omitempty"`
 	// How much of the timeline to give: true (the default) each feature with its state and timing; `"summary"` each as its id, name and type, with `error`, `warning`, `suppressed` and `rolled_back` only when it has them (a reply a large design keeps small). Both include `timeline_folders`; false leaves out `timeline` and `timeline_folders`.
-	Timeline any `json:"timeline,omitempty"`
+	Timeline TimelineDetail `json:"timeline,omitempty"`
 }
 
 // GetID returns the command id "document.inspect".
@@ -77,9 +83,9 @@ func (Inspect) GetLabel() string {
 // MetadataRemove is the input for "document.metadata.remove".
 type MetadataRemove struct {
 	// The property to remove. Not with `keys`.
-	Key string `json:"key,omitempty"`
+	Key *string `json:"key,omitempty"`
 	// The properties to remove, at most 256. Not with `key`.
-	Keys []any `json:"keys,omitempty"`
+	Keys *[]any `json:"keys,omitempty"`
 }
 
 // GetID returns the command id "document.metadata.remove".
@@ -95,11 +101,11 @@ func (MetadataRemove) GetLabel() string {
 // MetadataSet is the input for "document.metadata.set".
 type MetadataSet struct {
 	// The property to set: one of SolidCraft's keys (the ones `document.metadata`'s `properties` lists), which take text, or another tool's reverse-DNS key such as `com.example.tool`, which takes an object. `bom_type` is a component's property and is refused here. Needs `value`; not with `values`.
-	Key string `json:"key,omitempty"`
+	Key *string `json:"key,omitempty"`
 	// The value for `key`: text for SolidCraft's keys, an object for another tool's. `""` or null removes the key. Required with `key`.
-	Value any `json:"value,omitempty"`
+	Value *any `json:"value,omitempty"`
 	// Several properties at once, `{key: value, …}`, at most 256 keys, each as `key` and `value` take them. Not with `key`.
-	Values map[string]any `json:"values,omitempty"`
+	Values *map[string]any `json:"values,omitempty"`
 }
 
 // GetID returns the command id "document.metadata.set".
@@ -112,21 +118,21 @@ func (MetadataSet) GetLabel() string {
 	return "Change Design Properties"
 }
 
-// UnitsUnits is the value of "units" for "document.units".
-type UnitsUnits string
+// DesignUnits is the value of "units" for "document.units".
+type DesignUnits string
 
 const (
-	UnitsUnitsMm UnitsUnits = "mm"
-	UnitsUnitsCm UnitsUnits = "cm"
-	UnitsUnitsM  UnitsUnits = "m"
-	UnitsUnitsIn UnitsUnits = "in"
-	UnitsUnitsFt UnitsUnits = "ft"
+	DesignUnitsMm DesignUnits = "mm"
+	DesignUnitsCm DesignUnits = "cm"
+	DesignUnitsM  DesignUnits = "m"
+	DesignUnitsIn DesignUnits = "in"
+	DesignUnitsFt DesignUnits = "ft"
 )
 
 // Units is the input for "document.units".
 type Units struct {
 	// The design's new units: mm, cm, m, in or ft.
-	Units UnitsUnits `json:"units"`
+	Units DesignUnits `json:"units"`
 }
 
 // GetID returns the command id "document.units".

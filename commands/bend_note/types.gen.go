@@ -21,11 +21,11 @@ func (Delete) GetLabel() string {
 // Place is the input for "bend_note.place".
 type Place struct {
 	// The label's offset from the bend, `[x, y, z]` mm in the design's frame.
-	At []any `json:"at,omitempty"`
+	At *[]any `json:"at,omitempty"`
 	// The note's id.
 	ID *int `json:"id"`
 	// True: back to the default place first.
-	Reset bool `json:"reset,omitempty"`
+	Reset *bool `json:"reset,omitempty"`
 }
 
 // GetID returns the command id "bend_note.place".

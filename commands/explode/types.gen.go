@@ -2,12 +2,18 @@
 
 package explode
 
+// CreateMoves is a command input object.
+type CreateMoves struct {
+	Occurrence any `json:"occurrence"`
+	Translate  any `json:"translate"`
+}
+
 // Create is the input for "explode.create".
 type Create struct {
 	// The moves, instead of the automatic view (at most 10 000): each an `occurrence` (by id or name, or a component's name for its first occurrence) and its `translate`, in mm, as [x, y, z] or {x, y, z}, less than 1e7 in length. An occurrence named twice is moved by the last.
-	Moves []any `json:"moves,omitempty"`
+	Moves []CreateMoves `json:"moves,omitempty"`
 	// The view's name. Default: "Exploded View" and the first number no view's name has.
-	Name string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
 	// For the automatic view: how far each occupied sibling group moves away from their mean centre, as a multiple of its offset (a number from -100 to 100). Default: 1. Not read, and so not checked, when `moves` is given.
 	Scale any `json:"scale,omitempty"`
 }
@@ -22,10 +28,13 @@ func (Create) GetLabel() string {
 	return "Exploded View"
 }
 
+// ViewRef. An exploded view's id (a number) or its name.
+type ViewRef any
+
 // Delete is the input for "explode.delete".
 type Delete struct {
 	// The view to delete, by id (a number) or name.
-	View any `json:"view"`
+	View ViewRef `json:"view"`
 }
 
 // GetID returns the command id "explode.delete".
@@ -41,7 +50,7 @@ func (Delete) GetLabel() string {
 // Show is the input for "explode.show".
 type Show struct {
 	// The view to show, by id (a number) or name. Default: none, which shows the assembled placement; `null` and the text `none` (in any case) mean the same.
-	View any `json:"view,omitempty"`
+	View ViewRef `json:"view,omitempty"`
 }
 
 // GetID returns the command id "explode.show".

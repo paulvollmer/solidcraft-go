@@ -2,13 +2,16 @@
 
 package browser
 
-// CollapseAllFolder is the value of "folder" for "browser.collapse_all".
-type CollapseAllFolder string
+// FoldPath. A placement, by the occurrence ids from the design down.
+type FoldPath []any
+
+// FoldFolder is the value of "folder" for "browser.collapse_all".
+type FoldFolder string
 
 const (
-	CollapseAllFolderBodies       CollapseAllFolder = "bodies"
-	CollapseAllFolderSketches     CollapseAllFolder = "sketches"
-	CollapseAllFolderConstruction CollapseAllFolder = "construction"
+	FoldFolderBodies       FoldFolder = "bodies"
+	FoldFolderSketches     FoldFolder = "sketches"
+	FoldFolderConstruction FoldFolder = "construction"
 )
 
 // CollapseAll is the input for "browser.collapse_all".
@@ -16,11 +19,11 @@ type CollapseAll struct {
 	// A component's own folders; 0 is the whole tree.
 	Component *int `json:"component,omitempty"`
 	// A folder (`bodies`, `sketches` or `construction`) to fold, scoped by `path` or `component`.
-	Folder CollapseAllFolder `json:"folder,omitempty"`
+	Folder FoldFolder `json:"folder,omitempty"`
 	// A browser group to fold along with its nested subgroups, optionally scoped by `path` or `component`.
 	Group *int `json:"group,omitempty"`
 	// A placement and its descendants, by occurrence ids (1 to 64).
-	Path []any `json:"path,omitempty"`
+	Path FoldPath `json:"path,omitempty"`
 }
 
 // GetID returns the command id "browser.collapse_all".
@@ -33,25 +36,16 @@ func (CollapseAll) GetLabel() string {
 	return "Collapse All"
 }
 
-// ExpandAllFolder is the value of "folder" for "browser.expand_all".
-type ExpandAllFolder string
-
-const (
-	ExpandAllFolderBodies       ExpandAllFolder = "bodies"
-	ExpandAllFolderSketches     ExpandAllFolder = "sketches"
-	ExpandAllFolderConstruction ExpandAllFolder = "construction"
-)
-
 // ExpandAll is the input for "browser.expand_all".
 type ExpandAll struct {
 	// A component's own folders; 0 is the whole tree.
 	Component *int `json:"component,omitempty"`
 	// A folder (`bodies`, `sketches` or `construction`) to fold, scoped by `path` or `component`.
-	Folder ExpandAllFolder `json:"folder,omitempty"`
+	Folder FoldFolder `json:"folder,omitempty"`
 	// A browser group to fold along with its nested subgroups, optionally scoped by `path` or `component`.
 	Group *int `json:"group,omitempty"`
 	// A placement and its descendants, by occurrence ids (1 to 64).
-	Path []any `json:"path,omitempty"`
+	Path FoldPath `json:"path,omitempty"`
 }
 
 // GetID returns the command id "browser.expand_all".
@@ -64,10 +58,13 @@ func (ExpandAll) GetLabel() string {
 	return "Expand All"
 }
 
+// FindKinds. A list of kinds: a placement of a component, a body, a sketch, a construction plane, axis or point, a joint, a canvas, a feature, or a group. An empty list means every kind.
+type FindKinds []any
+
 // Find is the input for "browser.find".
 type Find struct {
 	// The kinds of thing to list. Default: every kind.
-	Kinds []any `json:"kinds,omitempty"`
+	Kinds FindKinds `json:"kinds,omitempty"`
 	// What the names hold. Default: every name of the `kinds` given.
 	Text string `json:"text,omitempty"`
 }
@@ -82,13 +79,16 @@ func (Find) GetLabel() string {
 	return "Search the Browser"
 }
 
-// GroupFolder is the value of "folder" for "browser.group".
-type GroupFolder string
+// GroupedItems. Item keys (strings).
+type GroupedItems []any
+
+// BrowserFolder is the value of "folder" for "browser.group".
+type BrowserFolder string
 
 const (
-	GroupFolderBodies       GroupFolder = "bodies"
-	GroupFolderSketches     GroupFolder = "sketches"
-	GroupFolderConstruction GroupFolder = "construction"
+	BrowserFolderBodies       BrowserFolder = "bodies"
+	BrowserFolderSketches     BrowserFolder = "sketches"
+	BrowserFolderConstruction BrowserFolder = "construction"
 )
 
 // Group is the input for "browser.group".
@@ -96,9 +96,9 @@ type Group struct {
 	// The component whose folder it is. Default: 0, the design.
 	Component *int `json:"component,omitempty"`
 	// The folder: bodies, sketches or construction. Needed unless `parent` gives it.
-	Folder GroupFolder `json:"folder,omitempty"`
+	Folder BrowserFolder `json:"folder,omitempty"`
 	// The items to put in it, by key; they leave the other groups they were in.
-	Items []any `json:"items,omitempty"`
+	Items GroupedItems `json:"items,omitempty"`
 	// The group's name, at most 128 characters. Default: "Group" and the next number in the folder.
 	Name string `json:"name,omitempty"`
 	// The group the new one nests in, which gives it its component and folder (at most 8 levels).
@@ -118,7 +118,7 @@ func (Group) GetLabel() string {
 // Isolate is the input for "browser.isolate".
 type Isolate struct {
 	// End the Isolate in effect, as `browser.unisolate` does.
-	Clear bool `json:"clear,omitempty"`
+	Clear *bool `json:"clear,omitempty"`
 }
 
 // GetID returns the command id "browser.isolate".
@@ -131,26 +131,23 @@ func (Isolate) GetLabel() string {
 	return "Isolate"
 }
 
-// MoveFolder is the value of "folder" for "browser.move".
-type MoveFolder string
+// BeforeEntry. An item key (text) or a group id (a number).
+type BeforeEntry any
 
-const (
-	MoveFolderBodies       MoveFolder = "bodies"
-	MoveFolderSketches     MoveFolder = "sketches"
-	MoveFolderConstruction MoveFolder = "construction"
-)
+// MovedEntries. Item keys (strings) and group ids (numbers); a number is always a group.
+type MovedEntries []any
 
 // Move is the input for "browser.move".
 type Move struct {
 	// Put them before this item key or group id, in the list they go into. Default: the end.
-	Before any `json:"before,omitempty"`
+	Before BeforeEntry `json:"before,omitempty"`
 	// The component whose folder it is. Default: 0, the design.
-	Component *int       `json:"component,omitempty"`
-	Folder    MoveFolder `json:"folder"`
+	Component *int          `json:"component,omitempty"`
+	Folder    BrowserFolder `json:"folder"`
 	// The group to move them into. Default: the folder's top level.
 	Group *int `json:"group,omitempty"`
 	// What to move: item keys (strings) and group ids (numbers), at least one.
-	Items []any `json:"items"`
+	Items MovedEntries `json:"items"`
 }
 
 // GetID returns the command id "browser.move".
@@ -163,12 +160,18 @@ func (Move) GetLabel() string {
 	return "Move Browser Items"
 }
 
+// OpacityBodies. Bodies, by name; a placed copy's name (`KB (K:2)`) is that copy alone.
+type OpacityBodies []any
+
+// PlacementPaths. Placements, each by the occurrence ids from the design down; each with its descendants.
+type PlacementPaths []any
+
 // Opacity is the input for "browser.opacity".
 type Opacity struct {
-	Bodies []any `json:"bodies,omitempty"`
+	Bodies OpacityBodies `json:"bodies,omitempty"`
 	// Exact placements, each by its occurrence ids: each with everything in it.
-	Paths   []any `json:"paths,omitempty"`
-	Percent *int  `json:"percent"`
+	Paths   PlacementPaths `json:"paths,omitempty"`
+	Percent *int           `json:"percent"`
 }
 
 // GetID returns the command id "browser.opacity".
@@ -180,6 +183,9 @@ func (Opacity) GetID() string {
 func (Opacity) GetLabel() string {
 	return "Opacity"
 }
+
+// OrderEntries. Item keys (strings) and top-level group ids (numbers); a number is always a group.
+type OrderEntries []any
 
 // OrderFolder is the value of "folder" for "browser.order".
 type OrderFolder string
@@ -197,7 +203,7 @@ type Order struct {
 	Component *int        `json:"component,omitempty"`
 	Folder    OrderFolder `json:"folder"`
 	// The display order: item keys (strings) and top-level group ids (numbers); for `components`, the ids of the components placed in it. Empty or left out: the folder goes back to its default order.
-	Order []any `json:"order,omitempty"`
+	Order OrderEntries `json:"order,omitempty"`
 }
 
 // GetID returns the command id "browser.order".
@@ -227,18 +233,24 @@ func (RenameGroup) GetLabel() string {
 	return "Rename Group"
 }
 
+// IdOrName. A feature's id (a number) or its name.
+type IdOrName any
+
+// PlacementRef. A placement: an occurrence id, or its path of occurrence ids from the top of the design.
+type PlacementRef any
+
 // Reparent is the input for "browser.reparent".
 type Reparent struct {
 	// The bodies to move, by name.
-	Bodies []any `json:"bodies,omitempty"`
+	Bodies *[]any `json:"bodies,omitempty"`
 	// The component they go to, by id or name. Default: the active component.
-	Component any `json:"component,omitempty"`
+	Component IdOrName `json:"component,omitempty"`
 	// The placement of that component to place them by, as occurrence ids from the top.
-	ComponentPath []any `json:"component_path,omitempty"`
+	ComponentPath *[]any `json:"component_path,omitempty"`
 	// The features to move, by id or name.
-	Features []any `json:"features,omitempty"`
+	Features []IdOrName `json:"features,omitempty"`
 	// The placements to move.
-	Occurrences []any `json:"occurrences,omitempty"`
+	Occurrences []PlacementRef `json:"occurrences,omitempty"`
 }
 
 // GetID returns the command id "browser.reparent".
@@ -284,6 +296,21 @@ func (Ungroup) GetLabel() string {
 	return "Ungroup"
 }
 
+// ShownFeatures. Feature ids or names.
+type ShownFeatures []any
+
+// ShownItems. Sketches (id as a number, or name), bodies, construction items, joints or origin items (O, X, Y, Z, XY, XZ, YZ), by name. Text is a name first: a body named 1 is that body; text that names nothing is read as an id.
+type ShownItems []any
+
+// ShownJoints. Joint ids (numbers) or names.
+type ShownJoints []any
+
+// PlacementPath. A placement, by the occurrence ids from the design down.
+type PlacementPath []any
+
+// TreeFolderKeys. Browser folder or group keys: `c0` (the design) or `o:` and the placement's occurrence ids joined by `/`, then `/bodies`, `/sketches`, `/construction`, `/joints`, `/canvases`, `/point_clouds` or `/g` and a group id.
+type TreeFolderKeys []any
+
 // VisibilityFolder is the value of "folder" for "browser.visibility".
 type VisibilityFolder string
 
@@ -299,26 +326,26 @@ const (
 // Visibility is the input for "browser.visibility".
 type Visibility struct {
 	// With `tree_folders` of groups or Sketches folders only: also the groups inside them and every item in them, in one step. Default: false.
-	Contents bool `json:"contents,omitempty"`
+	Contents *bool `json:"contents,omitempty"`
 	// Features, by id or name: the bodies they made. Sketches go in `items`.
-	Features []any `json:"features,omitempty"`
+	Features ShownFeatures `json:"features,omitempty"`
 	// All of a kind: bodies, sketches, construction, origin, joints or all. Showing also shows the browser folders and groups that hold it, and `all` takes in the occurrence hides.
 	Folder VisibilityFolder `json:"folder,omitempty"`
 	// With `paths`, or `items` of bodies, and `visible: true`: show only those and hide everything else, other placements as placements. Default: false.
-	Isolate bool `json:"isolate,omitempty"`
+	Isolate *bool `json:"isolate,omitempty"`
 	// Sketches, bodies, construction items, joints or origin items, by key. With `isolate` and `visible: true`: the bodies to keep.
-	Items []any `json:"items,omitempty"`
+	Items ShownItems `json:"items,omitempty"`
 	// Joints, by id or name: their glyphs (they still constrain and move parts).
-	Joints []any `json:"joints,omitempty"`
+	Joints ShownJoints `json:"joints,omitempty"`
 	// With `features`: only the bodies of this placement, which must be one of the features' component.
-	Path []any `json:"path,omitempty"`
+	Path PlacementPath `json:"path,omitempty"`
 	// Exact placements and their descendants, each by its occurrence ids.
-	Paths []any `json:"paths,omitempty"`
+	Paths PlacementPaths `json:"paths,omitempty"`
 	// The folders or groups themselves, by tree key; their items keep their own state.
-	TreeFolders []any `json:"tree_folders,omitempty"`
+	TreeFolders TreeFolderKeys `json:"tree_folders,omitempty"`
 	// With `visible: true` and no target: put back what the Isolates since the last Unisolate hid, leaving changes made since alone; with none in effect, show every body and placement (as `folder: bodies`), leaving sketches, construction items and joints as they are. Default: false.
-	Unisolate bool `json:"unisolate,omitempty"`
-	Visible   bool `json:"visible"`
+	Unisolate *bool `json:"unisolate,omitempty"`
+	Visible   bool  `json:"visible"`
 }
 
 // GetID returns the command id "browser.visibility".
