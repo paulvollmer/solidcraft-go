@@ -29,37 +29,43 @@ import (
 	"log"
 
 	sc "github.com/paulvollmer/solidcraft-go"
+	"github.com/paulvollmer/solidcraft-go/commands/solid"
 	"github.com/paulvollmer/solidcraft-go/design"
 )
 
 func main() {
-	plate := design.NewDesign().
-		AddParam(*sc.NewParameter("plate_w", "80 mm", "", false)).
-		AddParam(*sc.NewParameter("plate_h", "50 mm", "", false)).
-		AddParam(*sc.NewParameter("thickness", "6 mm", "", false)).
-		CreateSketch("XY").
-		RectTwoPoint(0, 0, 80, 50).
-		CircleCenter(10, 10, sc.MM(6.6)).
-		CircleCenter(70, 10, sc.MM(6.6)).
-		CircleCenter(70, 40, sc.MM(6.6)).
-		CircleCenter(10, 40, sc.MM(6.6)).
-		FinishSketch().
-		Extrude("thickness", "new")
+	width := sc.NewParameter("plate_w", "80 mm", "", false)
+	height := sc.NewParameter("plate_h", "50 mm", "", false)
+	thickness := sc.NewParameter("thickness", "6 mm", "", false)
 
-	if err := plate.Build("mounting_plate.step"); err != nil {
+	plate := design.NewDesign().
+		AddParam(*width).
+		AddParam(*height).
+		AddParam(*thickness).
+		CreateSketch(sc.PlaneXY).
+		RectTwoPoint(sc.MM(0), sc.MM(0), width, height).
+		CircleCenter(sc.MM(10), sc.MM(10), sc.MM(6.6)).
+		CircleCenter(sc.Formula("plate_w - 10 mm"), sc.MM(10), sc.MM(6.6)).
+		CircleCenter(sc.Formula("plate_w - 10 mm"), sc.Formula("plate_h - 10 mm"), sc.MM(6.6)).
+		CircleCenter(sc.MM(10), sc.Formula("plate_h - 10 mm"), sc.MM(6.6)).
+		FinishSketch().
+		Extrude(thickness, solid.ExtrudeOperationNew, "")
+
+	if err := design.Build(plate, "mounting_plate.step"); err != nil {
 		log.Fatal(err)
 	}
-	if err := plate.Build("mounting_plate.sc"); err != nil {
+	if err := design.Build(plate, "mounting_plate.sc"); err != nil {
 		log.Fatal(err)
 	}
 }
 ```
 
-The same program is in `examples/simple`. A parametric DIN 125 washer (typed command structs, named body, Steel) is in `examples/DIN-125`.
+The same program is in `examples/simple`. A parametric DIN 125 washer (typed command structs, named body, Steel) is in `examples/DIN-125`. A NEMA 17 stepper envelope is in `examples/nema17`.
 
 ```bash
 go run ./examples/simple
 go run ./examples/DIN-125
+go run ./examples/nema17
 ```
 
 ## Packages
@@ -70,11 +76,11 @@ go run ./examples/DIN-125
 | `github.com/paulvollmer/solidcraft-go/design` | `Design` builder and one method per engine command |
 | `github.com/paulvollmer/solidcraft-go/commands/<group>` | Input structs for that command group |
 
-A command id splits on the first dot. `solid.extrude` becomes `design.Design.SolidExtrude` and `commands/solid.Extrude`. `ui.*` and `view.*` are not generated. A Go keyword group gets a trailing underscore (`select.*` is package `select_`).
+A command id splits on the first dot. `solid.extrude` becomes `design.Design.SolidExtrude` and `commands/solid.Extrude`. `ui.*`, `view.*`, and commands marked `planned` are not generated. A Go keyword group gets a trailing underscore (`select.*` is package `select_`).
 
-Generated methods take the matching struct, or no arguments when the command has no inputs. A command with no schema takes `map[string]any`. `AddStruct` JSON-encodes the struct, so `omitempty` fields stay out of the script, and panics if encoding fails.
+Generated methods take the matching struct, or no arguments when the command has no inputs. A command with no input schema takes `map[string]any`, and its doc comment keeps the registry's parameter notes. `solid.hole` and `solid.loft` are typed by hand in `commands/solid` until the CLI publishes schemas for them. `AddStruct` JSON-encodes the struct, so `omitempty` fields stay out of the script, and panics if encoding fails.
 
-`design.Design` also has a few shorthand methods used by `examples/simple`: `AddParam`, `CreateSketch`, `RectTwoPoint`, `CircleCenter`, `FinishSketch`, `Extrude`, and `Fillet`. Prefer the generated methods when you need the full parameter set.
+`design.Design` also has shorthand methods used by `examples/simple`: `AddParam`, `CreateSketch`, `RectTwoPoint`, `CircleCenter`, `FinishSketch`, `Extrude`, and `Fillet`. They call the generated methods. Prefer the generated methods when you need the full parameter set.
 
 ```go
 part := design.NewDesign().
@@ -95,7 +101,7 @@ part := design.NewDesign().
 
 ## Expressions and parameters
 
-Lengths and angles that the schema types as a number or a string are `any` on generated structs. `Expr` is for values you build in Go and pass into those fields.
+Lengths and angles that the schema types as a number or a string are `expr.Expr` on generated structs.
 
 | Helper | Value |
 | --- | --- |
@@ -104,9 +110,19 @@ Lengths and angles that the schema types as a number or a string are `any` on ge
 | `Deg(45)`, `Rad(1)` | `"45 deg"`, `"1 rad"` |
 | `Param("plate_w")` | `"plate_w"` |
 | `Formula("plate_w / 2 - 5 mm")` | that expression string |
-| `Pt2`, `Pt2MM` | 2D sketch points |
+| `Pt2`, `Pt2MM`, `Point2inMM` | 2D sketch points |
+| `Pt3`, `Pt3MM` | 3D points and directions, `[x, y, z]` |
+| `Names("washer")`, `Names("a", "b")` | one name as a string, or a list of names |
+| `Name("profile")`, `Num(4)` | a feature's name or numeric id |
+| `PlaneXY`, `PlaneXZ`, `PlaneYZ` | sketch planes |
 
-`NewParameter(name, expression, comment, favorite)` returns `*parameters.Add`. Pass it to `AddParam` or `ParametersAdd`.
+A `*parameters.Add` implements `Expr`, so a parameter pointer can be passed as a length, angle, or point coordinate. `Wire` sends the parameter's name. The `Add` value does not implement `Expr`, so `AddParam` still sends the whole parameter object.
+
+`NewParameter(name, expression, comment, favorite)` returns `*parameters.Add`. Pass the value to `AddParam` or `ParametersAdd`.
+
+Repeated schema definitions use these types instead of `any`: `expr.Point2`, `expr.Point3`, `expr.StringList`, `expr.Ref`, `expr.Snap`, `expr.Corner`, `expr.Plane`, `expr.Edge`, and `expr.Face`. A point id is `SnapID` or `SnapRef`. A rectangle snap is `CornerSnap`. An edge index is `EdgeIndex`. A face name is `FaceName`.
+
+Optional strings and maps stay plain values with `omitempty`. A field is a pointer when its description says null is a value of its own, when an optional bool defaults to true or null (so `false` is sent), or when an optional integer must be able to send `0`. Required integers are `int`, or `uint64` when the schema format is an unsigned integer. Output schemas are not generated.
 
 ## Live session
 
@@ -154,7 +170,7 @@ Flags:
 
 A full run (no `-prefix`) deletes stale `types.gen.go` and `design_*.gen.go` files. Files are marked `Code generated by cmd/gen; DO NOT EDIT.`
 
-Enum fields become a named string or int type plus constants (`solid.ExtrudeOperationNew` is `"new"`). Optional integer enums, and optional string enums that include `""`, are pointers. Nested enums and unions stay `any`.
+Enum fields become a named string or int type plus constants (`solid.ExtrudeOperationNew` is `"new"`). Optional integer enums, and optional string enums that include `""`, are pointers. Nested enums and unions that are not one of the shared `expr` types stay `any`.
 
 ## License
 
