@@ -6,50 +6,50 @@ import "github.com/paulvollmer/solidcraft-go/commands/appearance"
 
 // AppearanceAssign queues "appearance.assign". Give bodies, faces or components a look, or clear theirs: a library appearance or a starter recipe by `appearance`, or a `color`. With neither (or `color: null`) the targets' own looks are cleared, so a face follows its body, a body its component and a component its material. One undo step; no dialogs.
 func (d *Design) AppearanceAssign(p appearance.Assign) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // AppearanceChain queues "appearance.chain". `appearance.chain` takes one parameter: the body, face or component whose look chain to read. This is the same target `appearance.copy` and `appearance.pick_up` take; reading a chain changes nothing, so unlike the pick-up it has no ask-the-UI form.
 func (d *Design) AppearanceChain(p appearance.Chain) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // AppearanceCopy queues "appearance.copy". `appearance.copy` takes one parameter, the `appearance.chain` target whose look goes into the session's look clipboard. Unlike `appearance.pick_up`, which asks the UI to sample one, this call has no form without a target.
 func (d *Design) AppearanceCopy(p appearance.Copy) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // AppearanceFavorite queues "appearance.favorite". `appearance.favorite` takes the look to mark and the preference: `look` is read as `appearance.assign` reads one, `favorite` says whether to mark it. It writes nothing to the design (its `doc_only`), so the reply is what the call described.
 func (d *Design) AppearanceFavorite(p appearance.Favorite) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // AppearanceLibrary queues "appearance.library". `appearance.library` takes no parameters.
 func (d *Design) AppearanceLibrary() *Design {
-	return d.Add("appearance.library", nil)
+	return d.add("appearance.library", nil)
 }
 
 // AppearanceList queues "appearance.list". `appearance.list` takes two optional parameters: `body` and `active_only`.
 func (d *Design) AppearanceList(p appearance.List) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // AppearancePaint queues "appearance.paint". `appearance.paint` takes a look exactly as `appearance.assign` does — the same five keys, read by the same parser (`cmd::appearance_look`) — and `done: true` to end the UI's paint tool.
 func (d *Design) AppearancePaint(p appearance.Paint) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // AppearancePaste queues "appearance.paste". `appearance.paste` takes the targets of `appearance.assign` and no look of its own: it applies what `appearance.copy` put in the session's look clipboard. Naming a look here (`appearance`, `color`, `opacity`, `name` or `pbr`) is refused rather than dropped in silence, and the reply is the same object `appearance.assign` answers with.
 func (d *Design) AppearancePaste(p appearance.Paste) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // AppearancePickUp queues "appearance.pick_up". `appearance.pick_up` takes one parameter, `target`, optional.
 func (d *Design) AppearancePickUp(p appearance.PickUp) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // AppearanceReplace queues "appearance.replace". `appearance.replace` rewrites the saved overrides that match `from` exactly — label, colour, opacity and PBR alike — with `to`, in `scope` or in the whole design. One undo step; a call that matches nothing changes neither the design nor its history. Physical-material defaults are outside its scope.
 func (d *Design) AppearanceReplace(p appearance.Replace) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

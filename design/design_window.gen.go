@@ -6,5 +6,5 @@ import "github.com/paulvollmer/solidcraft-go/commands/window"
 
 // WindowOptionsUseAsDefault queues "window.options.use_as_default". Select a pop-out. With no id, use the current or last focused pop-out.
 func (d *Design) WindowOptionsUseAsDefault(p window.OptionsUseAsDefault) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

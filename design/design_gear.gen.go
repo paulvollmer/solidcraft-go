@@ -6,10 +6,10 @@ import "github.com/paulvollmer/solidcraft-go/commands/gear"
 
 // GearEdit queues "gear.edit". Change an inserted gear's values and rebuild its teeth in place; the component, its placement and its joints stay. One undo step.
 func (d *Design) GearEdit(p gear.Edit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // GearInsert queues "gear.insert". Insert an involute spur gear, external or internal, as a new component: a tooth outline sketched on the XY plane and extruded along +Z. One undo step.
 func (d *Design) GearInsert(p gear.Insert) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

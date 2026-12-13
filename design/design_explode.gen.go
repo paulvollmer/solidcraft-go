@@ -6,20 +6,20 @@ import "github.com/paulvollmer/solidcraft-go/commands/explode"
 
 // ExplodeCreate queues "explode.create". Make an exploded view: occurrences moved apart, shown with `explode.show`. The design keeps its placements. One undo step. With `moves`, each occurrence moves as given; otherwise, occupied groups immediately below the common enclosing occurrence move away from their mean centre by `scale` times their offset.
 func (d *Design) ExplodeCreate(p explode.Create) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ExplodeDelete queues "explode.delete". Delete an exploded view. One undo step.
 func (d *Design) ExplodeDelete(p explode.Delete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ExplodeList queues "explode.list". List the design's exploded views. Nothing is changed.
 func (d *Design) ExplodeList() *Design {
-	return d.Add("explode.list", nil)
+	return d.add("explode.list", nil)
 }
 
 // ExplodeShow queues "explode.show". Show an exploded view in the model: the occurrences are drawn moved apart, and the design keeps its placements. Without a view (or `none`), show the assembled placement again.
 func (d *Design) ExplodeShow(p explode.Show) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

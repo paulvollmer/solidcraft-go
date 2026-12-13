@@ -6,5 +6,5 @@ import "github.com/paulvollmer/solidcraft-go/commands/shaft_spline"
 
 // ShaftSplineInsert queues "shaft_spline.insert". Cut a spline into a picked shaft, a picked bore, or both, or make a new splined shaft, its hub, or both: the teeth that let a hub sit on a shaft and turn with it. The spline is one feature in the History, cut again on every rebuild, and its numbers stay parameters. With no face picked the shaft stands on the origin along +Z, from z = 0 to `length`, and the hub is the same length around it. Angle 0 (the tooth on +X for a shaft along Z) comes from the world axes. Each number is a number or an expression: lengths in the design's unit, angles in degrees.
 func (d *Design) ShaftSplineInsert(p shaft_spline.Insert) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

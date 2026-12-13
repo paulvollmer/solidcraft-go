@@ -6,105 +6,105 @@ import "github.com/paulvollmer/solidcraft-go/commands/joint"
 
 // JointAsBuilt queues "joint.as_built". Add a joint between two occurrences that stay where they are: its frame is a joint origin (`at`, default b's origin), and the joint starts with the origins coinciding as they are. An origin on a or b is kept on its face or hole there, so the joint follows it as the design changes. One undo step.
 func (d *Design) JointAsBuilt(p joint.AsBuilt) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointCam queues "joint.cam". Drive a follower from a cam: the cam's turn sets the follower's travel (a slider, a translating follower) or turn (a revolute, an oscillating one) from the cam's outline, and the follower keeps where it is. The link is read again whenever the design changes.
 func (d *Design) JointCam(p joint.Cam) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointCreate queues "joint.create". Add a joint between two occurrences, mated at two joint origins, and re-solve. A relation type (parallel, perpendicular, angle, point_on_plane, point_on_line, line_on_plane) ties only some directions or points and is made where the parts are. An expression given for `offset`, `angle` or a value is kept with the joint and worked out again whenever the design changes. The joint starts at its values inside its limits, and a part moved to a limit is said so in `warnings`. One undo step.
 func (d *Design) JointCreate(p joint.Create) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointDelete queues "joint.delete". Delete a joint (and the motion links it is in), a joint origin or a motion link. Give `origin` to delete a joint origin, or else `link` to delete a motion link, or else `joint`. With `origin` or `link` the other keys are not read. One undo step.
 func (d *Design) JointDelete(p joint.Delete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointDrive queues "joint.drive". Set a joint's values by hand, as far as its limits, contact sets and closed loops allow; the other joints of a closed loop follow, and the motion stops where the loop can no longer close. A value driven drops the expression joint.create gave it. Give `value` or `values`, or `index` with `value` to drive one coordinate while the others follow.
 func (d *Design) JointDrive(p joint.Drive) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointDynamics queues "joint.dynamics". Set or clear what a simulator reads for one value of a joint. URDF export writes these; the joint solver does not use them. Give none of the four to clear the value's dynamics.
 func (d *Design) JointDynamics(p joint.Dynamics) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointEdit queues "joint.edit". Edit a joint in place. The sides `a` and `b` take a joint origin as joint.create does; a side left out keeps its place, and the two must stay on different occurrences. The joint re-solves and keeps its limits, its drive and the expressions it follows; a relation's values start again where its parts are when its sides, type, offset, angle or flip change.
 func (d *Design) JointEdit(p joint.Edit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointFindLimits queues "joint.find_limits". Find where each value of a joint can go before the parts it moves touch another body. The design is not changed.
 func (d *Design) JointFindLimits(p joint.FindLimits) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointGear queues "joint.gear". Gear one turning joint to another: b turns the other way from a by the ratio of the pitch radii (the same way for an internal gear), and keeps where it is, so the teeth mesh at the pose they are in. The ratio follows the radii (an expression or a round face) as the design changes.
 func (d *Design) JointGear(p joint.Gear) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointInspect queues "joint.inspect". Say what a joint is defined by and attached to: its two origins (the snap as saved, and the feature, face, edge or sketch curve each name refers to), whether each is found today and why not, its type, offset, angle, flip, values, expressions and motion links. Reads only: nothing changes.
 func (d *Design) JointInspect(p joint.Inspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointLimits queues "joint.limits". Set one of a joint's value limits, or clear it. A value already past the new limit moves to it. Give `min` and `max` together, or neither to clear.
 func (d *Design) JointLimits(p joint.Limits) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointList queues "joint.list". List the joints, motion links and joint origins, with the solve. With no filter every joint is listed, as always; the filters keep a joint only when it passes all of them, and `omitted` then counts what they left out.
 func (d *Design) JointList(p joint.List) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointMotionLink queues "joint.motion_link". Tie one joint's value to another's: b = ratio · a + offset, in b's units, so that when a is driven b follows. The link starts at b's value now (the offset is `offset`, or 0). A joint follows one link at most, and two joints may not drive each other.
 func (d *Design) JointMotionLink(p joint.MotionLink) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointOrigin queues "joint.origin". Make a named joint origin: a frame on a face, a round edge, an edge, a point, or given outright, that joints can then take for a side by its name. Give one of `face`, `circle`, `edge`, `point` or `frame`; a face or circle given by its name is found again by name, so the origin follows its face as the design changes. Keys that apply only to some of these (`on` and `corner` to an edge; `end` to a circle; `body` to a name) are read only then.
 func (d *Design) JointOrigin(p joint.Origin) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointOriginFrame queues "joint.origin_frame". Mark a named joint origin as a frame of its own in robot exports (a tool tip, a sensor mount), or stop marking it.
 func (d *Design) JointOriginFrame(p joint.OriginFrame) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointRackPinion queues "joint.rack_pinion". Couple a turning joint to a sliding one as a rack and pinion: the rack travels the pinion's radius times the turn in radians. b is driven by a, in either order of turning and sliding, and keeps where it is, so the teeth mesh at the pose they are in.
 func (d *Design) JointRackPinion(p joint.RackPinion) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointReach queues "joint.reach". Move an occurrence's point to a place in the world by changing the values of the joints on its chain, from where they are to the nearest pose within their limits, through motion links and keeping closed loops closed as joint.drive does. With contact sets on, the joints stop where two parts of a set would pass into each other (`stopped_by_contact`), and those that leave both parts where they are go on toward the point. With `z` the occurrence's axis is turned to point that way too, and a contact stops every joint. Reaches as far as it can: the reply says how close it got and what stopped it.
 func (d *Design) JointReach(p joint.Reach) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointRigidGroup queues "joint.rigid_group". Join occurrences so that they move together, as they are: a rigid joint, made as built, from the first occurrence to each of the others. One undo step for each joint.
 func (d *Design) JointRigidGroup(p joint.RigidGroup) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointScrew queues "joint.screw". Couple a turn to a travel as a screw: one cylindrical joint whose turn drives its travel, or a joint that turns and one that slides, b driven by a. The travel is the pitch for each turn, and b keeps where it is.
 func (d *Design) JointScrew(p joint.Screw) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointSolve queues "joint.solve". Re-place the occurrences from the joints, and report conflicts, errors and degrees of freedom.
 func (d *Design) JointSolve(p joint.Solve) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // JointSweep queues "joint.sweep". Drive one value of a joint from `from` toward `to` on a copy of the design, and stop at the first contact between the parts checked (bisected to `refine`), where a closed loop can't close, or at a limit. Closed loops follow; contact sets don't stop it. The design is not changed unless `apply` is true.
 func (d *Design) JointSweep(p joint.Sweep) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

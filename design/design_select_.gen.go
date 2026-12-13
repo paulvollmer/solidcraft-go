@@ -6,55 +6,55 @@ import "github.com/paulvollmer/solidcraft-go/commands/select_"
 
 // SelectAll queues "select.all". `select.all`: in an open sketch it selects every curve of that sketch, construction curves too, and every point of it that is on no curve; projected geometry and the sketch's origin are left out. With a drawing open and the model not focused it selects the views, dimensions, balloons and notes on one of its sheets. Otherwise it selects every shown body. It replaces the selection; refused when that would be more than 10,000 items. Not an undo step. Ctrl+A (Cmd+A).
 func (d *Design) SelectAll(p select_.All) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SelectBoundary queues "select.boundary". Select the edges round a set of faces (#18098), read from the body's exact topology, not from its mesh: the edges that bound exactly one face of the set. `body` and `faces` name the set; `body` alone means the whole body, whose boundary is its free edges (an open surface's rim; a closed solid has none). Without either, the selected faces, or else the last selected body. The boundary comes in closed loops, walked round the faces (two loops that only meet at a vertex are two). On a face set only the outer loops are selected unless `holes` is true: a loop is a hole when all its edges come from the faces' inner loops (a hole in a plate, the edge of an island the set leaves out), from the topology, not from geometry. Both rims of a tube are kept. A body's free edges are all selected. With `add`, an edge already selected stays as it was picked. A mesh body has no edge topology and is refused. Not an undo step.
 func (d *Design) SelectBoundary(p select_.Boundary) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SelectClear queues "select.clear". `select.clear` takes no parameters: it deselects everything. Not an undo step.
 func (d *Design) SelectClear() *Design {
-	return d.Add("select.clear", nil)
+	return d.add("select.clear", nil)
 }
 
 // SelectEdgeLoop queues "select.edge_loop". Select the closed loop of edges around a face that holds one edge (#18094): the edges of that face's boundary loop, read from the body's exact topology, not from its mesh. `body` and `edge` name the edge together; without them, the last selected edge. `face` says which of the edge's faces gives the loop. Without it, a flat face comes before a curved one (a fillet or a hole's wall), then a face with more than one loop (the edge bounds a pocket, a hole or a boss on it), then the face with the lowest index. The loop follows the face, so a vertex where three or more edges meet does not make the choice ambiguous. A mesh body has no edge loops and is refused. Not an undo step.
 func (d *Design) SelectEdgeLoop(p select_.EdgeLoop) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SelectFilter queues "select.filter". `select.filter`: the pick granularity the window uses. `mode` is optional in the type, so the check leaves its refusal to the handler, and required in the schema, because the handler refuses a call without it. The headless engine only echoes the mode; the window keeps it as its own state.
 func (d *Design) SelectFilter(p select_.Filter) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SelectInvert queues "select.invert". `select.invert` takes no parameters. It selects, in place of the selected faces, the other faces of their bodies; in place of the selected edges, the other edges of their bodies; and in place of the selected bodies, the other bodies that are shown. A body selected together with faces or edges of it is not swapped for the other bodies: the invert stays inside it. Other selected items, such as features or sketch curves, stay selected. Refused when nothing of those three kinds is selected, or when the result would exceed 10,000 items. Not an undo step.
 func (d *Design) SelectInvert() *Design {
-	return d.Add("select.invert", nil)
+	return d.add("select.invert", nil)
 }
 
 // SelectMode queues "select.mode". Choose what a click on the model picks while no dialog or tool takes the pick: faces, edges and vertices; the face's whole body; the feature that made it; the innermost placement or the top-level component holding it; or sketch geometry only. A window setting: the design, its history and the selection are untouched.
 func (d *Design) SelectMode(p select_.Mode) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SelectParallelEdges queues "select.parallel_edges". Select every straight edge of a solid body that runs parallel to one straight edge of it (the edge itself included): four on a box. Directions are the edges' exact lines, never the mesh, and parallel means within a hundredth of a degree, either way along. `edge` is an edge index of `body`; both default to the selected edge, so the command runs with no parameters. A curved edge or a mesh body is refused. What it selects is `select.set`'s own reply. Not an undo step.
 func (d *Design) SelectParallelEdges(p select_.ParallelEdges) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SelectSameLook queues "select.same_look". Select the objects that use the same appearance as a body, or as one face of it. `body` names a body in the design and defaults to the body of the current selection; `face` says which face to take the appearance from and defaults to the selected face when the call doesn't name another body. A call with neither and no selection is refused, as is a body or face that isn't there and more than 10,000 matches. What it selects is `select.set`'s own reply. Not an undo step.
 func (d *Design) SelectSameLook(p select_.SameLook) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SelectSet queues "select.set". Make what is selected the given items, or add them to it. Nothing changes when an item is refused. A body, face or edge must exist in the design; a body or occurrence that isn't there is refused. At most 10,000 items. Not an undo step.
 func (d *Design) SelectSet(p select_.Set) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SelectSharpEdges queues "select.sharp_edges". Select the sharp edges of solid bodies: every edge between two faces whose outward normals turn by more than `angle_deg` across it somewhere along it (0 for faces that continue each other, 90 at a box's corner). The angle is measured on the faces' exact surfaces, never on the display mesh, and tangent edges (within a degree) are never selected. `body` names one body; without it every shown solid body is searched. Mesh bodies are left out. What it selects is `select.set`'s own reply. Not an undo step.
 func (d *Design) SelectSharpEdges(p select_.SharpEdges) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

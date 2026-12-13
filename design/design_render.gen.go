@@ -6,325 +6,325 @@ import "github.com/paulvollmer/solidcraft-go/commands/render"
 
 // RenderAgingDescribe queues "render.aging.describe". No parameters: an empty object, as the handlers take it.
 func (d *Design) RenderAgingDescribe() *Design {
-	return d.Add("render.aging.describe", nil)
+	return d.add("render.aging.describe", nil)
 }
 
 // RenderBackends queues "render.backends". No parameters: an empty object, as the handlers take it.
 func (d *Design) RenderBackends() *Design {
-	return d.Add("render.backends", nil)
+	return d.add("render.backends", nil)
 }
 
 // RenderBatch queues "render.batch". Render All Shots
 func (d *Design) RenderBatch(p render.Batch) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderCameraFit queues "render.camera.fit". Fit the camera in the view to the visible product, keeping its direction: for a picture taller than wide it moves back, so the picture's sides hold the product too.
 func (d *Design) RenderCameraFit(p render.CameraFit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderCameraGet queues "render.camera.get". The camera set in the view, if any. No parameters.
 func (d *Design) RenderCameraGet() *Design {
-	return d.Add("render.camera.get", nil)
+	return d.add("render.camera.get", nil)
 }
 
 // RenderCameraSet queues "render.camera.set". Set the camera in the view from a complete camera snapshot. Nothing in the design changes, and there is no undo step.
 func (d *Design) RenderCameraSet(p render.CameraSet) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderCancel queues "render.cancel". Cancel Render (`render.cancel`).
 func (d *Design) RenderCancel(p render.Cancel) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderCoatBind queues "render.coat.bind". Save Clear Coat
 func (d *Design) RenderCoatBind(p render.CoatBind) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderCoatUnbind queues "render.coat.unbind". Remove Clear Coat
 func (d *Design) RenderCoatUnbind(p render.CoatUnbind) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderCompare queues "render.compare". Compare Images
 func (d *Design) RenderCompare() *Design {
-	return d.Add("render.compare", nil)
+	return d.add("render.compare", nil)
 }
 
 // RenderCompareDivider queues "render.compare.divider". Move Render Comparison Divider
 func (d *Design) RenderCompareDivider(p render.CompareDivider) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderEffectsDescribe queues "render.effects.describe". No parameters: an empty object, as the handlers take it.
 func (d *Design) RenderEffectsDescribe() *Design {
-	return d.Add("render.effects.describe", nil)
+	return d.add("render.effects.describe", nil)
 }
 
 // RenderEnvironmentSet queues "render.environment.set". Set Render Environment
 func (d *Design) RenderEnvironmentSet(p render.EnvironmentSet) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderExport queues "render.export". Export Render Image (`render.export`).
 func (d *Design) RenderExport(p render.Export) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderHdrInspect queues "render.hdr.inspect". Read an HDR file and check it: its size in pixels, its byte count, its SHA-256 and the colour primaries it declares. Nothing is saved, and the design doesn't change.
 func (d *Design) RenderHdrInspect(p render.HdrInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibraryAppearanceApply queues "render.library.appearance.apply". Apply a library surface's or a Selene appearance's original scalar look (colour, opacity and PBR response) to bodies, through the ordinary appearance assignment, in one undo step. The physical properties of the bodies are kept. Spatial maps and advanced target effects are left out.
 func (d *Design) RenderLibraryAppearanceApply(p render.LibraryAppearanceApply) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibraryDescribe queues "render.library.describe". Describe one resource of a catalog of the built-in render library: the resource as its source holds it, and what the app can do with it. A described concept is not a preset the app can run.
 func (d *Design) RenderLibraryDescribe(p render.LibraryDescribe) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibraryEnvironmentApply queues "render.library.environment.apply". Save a built-in HDR environment (a library `HDR-…`) in a CPU raytrace or GPU path setup, in one undo step. The image's original bytes are checked against their hash and kept in the design, so it reopens without the library. The setup's existing environment is replaced only with `replace_environment`. An HDR that carries the sun cannot be used beside an analytic sun.
 func (d *Design) RenderLibraryEnvironmentApply(p render.LibraryEnvironmentApply) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibraryList queues "render.library.list". List a page of one catalog of the built-in render library: each resource's id and name, its family, its source's status, and what the app can do with it. Nothing is changed, read from a file or rendered.
 func (d *Design) RenderLibraryList(p render.LibraryList) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibraryPhysicalPrepare queues "render.library.physical.prepare". Plan a material from a built-in physical reference profile, without making it: a `material.create` call that carries the profile's density and its native card, the receipts of the sources it came from, and what the card leaves out. Nothing is created or assigned. A profile with no single supported density is refused: nothing is guessed.
 func (d *Design) RenderLibraryPhysicalPrepare(p render.LibraryPhysicalPrepare) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibraryPreview queues "render.library.preview". Preview a hash-checked bundled source. Surface previews are original base-colour PNGs; HDR previews are fixed-exposure equirectangular PNGs from the actual source, not CAD renders.
 func (d *Design) RenderLibraryPreview(p render.LibraryPreview) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibraryStudioApply queues "render.library.studio.apply". Save an authored lighting rig in a CPU raytrace or GPU path setup for a subject, in one undo step: its lights, and its passive cards as the setup's stage. The setup's existing lighting and environment go, and with them an existing stage only with `replace_stage`. The subject's clearance from the lights is checked against bounding boxes, not exact geometry.
 func (d *Design) RenderLibraryStudioApply(p render.LibraryStudioApply) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibraryStudioPrepare queues "render.library.studio.prepare". Convert an authored lighting rig to the numbers the renderers use, for a subject: its rectangular lights, a sun, and its passive cards as a stage. With `name`, also the setup a CPU raytrace would save, and what adopting a sun's indirect lighting needs. Nothing is changed. Rigs whose calibration is unresolved or that use an external sun are refused, and a light brighter than the CPU takes is refused, not scaled.
 func (d *Design) RenderLibraryStudioPrepare(p render.LibraryStudioPrepare) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibrarySurfaceBind queues "render.library.surface.bind". Bind a body of a render setup to a library surface's authored maps, for the CPU or GPU renderer, in one undo step. The binding keeps the maps' exact source hashes and the body's identity, mapped in the body's own millimetres, so it follows the body when it moves. Needs a build with the bundled render library and a CPU or GPU setup.
 func (d *Design) RenderLibrarySurfaceBind(p render.LibrarySurfaceBind) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibrarySurfacePrepare queues "render.library.surface.prepare". Prepare a library surface's original maps as a temporary planar binding on a body, for the GPU path tracer, and as the source `render.library.surface.bind` saves. Nothing in the design changes. Height and displacement maps and true anisotropy are not included. The body must be opaque.
 func (d *Design) RenderLibrarySurfacePrepare(p render.LibrarySurfacePrepare) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibrarySurfaceUnbind queues "render.library.surface.unbind". Remove one body's surface binding from a render setup, in one undo step. The design's geometry, and any render device, aren't needed.
 func (d *Design) RenderLibrarySurfaceUnbind(p render.LibrarySurfaceUnbind) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLibraryTargets queues "render.library.targets". List a page of the bodies a render would show, with their place in the render scene and their looks, to pick the targets for the library's surfaces. The model is brought up to date first, as for any command; no mesh is returned.
 func (d *Design) RenderLibraryTargets(p render.LibraryTargets) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLightsAdd queues "render.lights.add". Add Light
 func (d *Design) RenderLightsAdd(p render.LightsAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLightsDuplicate queues "render.lights.duplicate". Duplicate Render Light
 func (d *Design) RenderLightsDuplicate(p render.LightsDuplicate) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLightsList queues "render.lights.list". List Render Lights
 func (d *Design) RenderLightsList(p render.LightsList) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLightsMute queues "render.lights.mute". Mute Light
 func (d *Design) RenderLightsMute(p render.LightsMute) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLightsRemove queues "render.lights.remove". Remove Render Light
 func (d *Design) RenderLightsRemove(p render.LightsRemove) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLightsSet queues "render.lights.set". Set Render Light
 func (d *Design) RenderLightsSet(p render.LightsSet) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderLightsSolo queues "render.lights.solo". Solo Light
 func (d *Design) RenderLightsSolo(p render.LightsSolo) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderOpticsBind queues "render.optics.bind". Bind a body of a render setup to optical numbers (glass, tinted media, subsurface scattering), for the CPU or GPU renderer, in one undo step. The design's geometry and engineering materials don't change. The setup may render on the CPU or GPU.
 func (d *Design) RenderOpticsBind(p render.OpticsBind) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderOpticsUnbind queues "render.optics.unbind". Remove one body's optical binding from a saved render setup, in one undo step.
 func (d *Design) RenderOpticsUnbind(p render.OpticsUnbind) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderOutputSize queues "render.output.size". `render.output.size`: the Render workspace's output-size draft. The command answers with what it was given, so this one type describes the call and the answer, as [`ResultIndex`] does for the retained-result commands. The range is what the command accepts and refuses; it is stated here for the caller, and the handler keeps its own message for a size outside it, in both parameter-check modes, because the check does not read ranges.
 func (d *Design) RenderOutputSize(p render.OutputSize) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderPreflight queues "render.preflight". An image request. With `progressive: true` it is the GPU form, without it the runtime form; each refuses the other form's keys. Render Image captures the product and queues a job; Check Render Request checks the request and estimates its cost without queuing anything. Neither changes the design.
 func (d *Design) RenderPreflight(p render.Preflight) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderPreflightCopy queues "render.preflight.copy". Copy Render Check Report
 func (d *Design) RenderPreflightCopy(p render.PreflightCopy) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderPresetApply queues "render.preset.apply". Fit a native studio to the visible product: its HDR environment, a ground, its light rig when it has one, and its exposure. `render.preset.resolve` reports what would be saved, without changing the design. `render.preset.apply` saves it, in one undo step, after that review. The camera, the output size, sampling, optical bindings and the design itself are kept. Needs a build with the bundled render library.
 func (d *Design) RenderPresetApply(p render.PresetApply) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderPresetResolve queues "render.preset.resolve". Fit a native studio to the visible product: its HDR environment, a ground, its light rig when it has one, and its exposure. `render.preset.resolve` reports what would be saved, without changing the design. `render.preset.apply` saves it, in one undo step, after that review. The camera, the output size, sampling, optical bindings and the design itself are kept. Needs a build with the bundled render library.
 func (d *Design) RenderPresetResolve(p render.PresetResolve) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderQualityPrepare queues "render.quality.prepare". Work out the GPU path tracer's fixed sampling budget for a quality profile: the image size, samples, depth and seed it asks for. Nothing is saved, and the design doesn't change. A profile the GPU path tracer can't meet whole is refused, never silently reduced.
 func (d *Design) RenderQualityPrepare(p render.QualityPrepare) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderResultClose queues "render.result.close". No parameters: `render.result.close` returns to the model preview. A call that gives a key is refused by the check as an unknown key, or, with the check off, by the handler's own `expected no parameters`.
 func (d *Design) RenderResultClose() *Design {
-	return d.Add("render.result.close", nil)
+	return d.add("render.result.close", nil)
 }
 
 // RenderResultCopy queues "render.result.copy". Copy Render Image (`render.result.copy`).
 func (d *Design) RenderResultCopy(p render.ResultCopy) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderResultDiscard queues "render.result.discard". Select or discard a retained result without editing a design.
 func (d *Design) RenderResultDiscard(p render.ResultDiscard) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderResultPin queues "render.result.pin". Retain Displayed Render Result (`render.result.pin`).
 func (d *Design) RenderResultPin(p render.ResultPin) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderResultRegrade queues "render.result.regrade". Regrade Linear Master (`render.result.regrade`).
 func (d *Design) RenderResultRegrade(p render.ResultRegrade) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderResultSelect queues "render.result.select". Select or discard a retained result without editing a design.
 func (d *Design) RenderResultSelect(p render.ResultSelect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderResultView queues "render.result.view". `render.result.view`: which view of the render result to show. The name is read as text and looked up by [`ResultViewName::parse`] in the handler, so a name that is not one of the five is refused the same way with the parameter check off and in strict. A value that is not text is serde's to refuse: the handler gives its message, the check its own (`view` must be text).
 func (d *Design) RenderResultView(p render.ResultView) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderScene queues "render.scene". No parameters: an empty object, as the handlers take it.
 func (d *Design) RenderScene() *Design {
-	return d.Add("render.scene", nil)
+	return d.add("render.scene", nil)
 }
 
 // RenderSettingsApply queues "render.settings.apply". Put a saved render setup's camera, with its roll and up axis, in the view. Nothing in the design changes, and there is no undo step.
 func (d *Design) RenderSettingsApply(p render.SettingsApply) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderSettingsCaptureHdr queues "render.settings.capture_hdr". Copy an HDR file's bytes into the design and save a render setup that lights the product with them, in one undo step. The design keeps the bytes, so the setup still renders when the file is gone. No render device is needed.
 func (d *Design) RenderSettingsCaptureHdr(p render.SettingsCaptureHdr) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderSettingsGet queues "render.settings.get". Give every saved render setup and the defaults a new one starts from, or one setup by name. Nothing is changed.
 func (d *Design) RenderSettingsGet(p render.SettingsGet) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderSettingsSet queues "render.settings.set". Change a render setup's fields, or make a new setup from the defaults with them; the fields left out keep their values. One undo step, none when nothing changes.
 func (d *Design) RenderSettingsSet(p render.SettingsSet) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderShotDuplicate queues "render.shot.duplicate". Duplicate, rename or remove a saved render shot (a named render setup) in one undo step. The resources it uses, the camera in the view, captured render results and the design's engineering data stay as they are.
 func (d *Design) RenderShotDuplicate(p render.ShotDuplicate) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderShotRemove queues "render.shot.remove". Duplicate, rename or remove a saved render shot (a named render setup) in one undo step. The resources it uses, the camera in the view, captured render results and the design's engineering data stay as they are.
 func (d *Design) RenderShotRemove(p render.ShotRemove) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderShotRename queues "render.shot.rename". Duplicate, rename or remove a saved render shot (a named render setup) in one undo step. The resources it uses, the camera in the view, captured render results and the design's engineering data stay as they are.
 func (d *Design) RenderShotRename(p render.ShotRename) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderStageBackdrop queues "render.stage.backdrop". Fit a floor and a wall, or a curved cyclorama of 24 flat strips, behind the visible product, facing the setup's camera, and save it with the render setup in one undo step. The setup must render with the CPU raytracer or the GPU path tracer. World +Z is up. This is a finite background, not an infinite floor or a smooth CAD face.
 func (d *Design) RenderStageBackdrop(p render.StageBackdrop) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderStageClear queues "render.stage.clear". Remove the stage from a render setup in one undo step. The design's geometry and the setup's lighting stay as they are.
 func (d *Design) RenderStageClear(p render.StageClear) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderStageGround queues "render.stage.ground". Fit one ground panel under the visible product, a little below its lowest point, and save it with a render setup in one undo step. The setup must render with the CPU raytracer or the GPU path tracer. The product's clearance from the panel is checked again on every render.
 func (d *Design) RenderStageGround(p render.StageGround) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderStart queues "render.start". An image request. With `progressive: true` it is the GPU form, without it the runtime form; each refuses the other form's keys. Render Image captures the product and queues a job; Check Render Request checks the request and estimates its cost without queuing anything. Neither changes the design.
 func (d *Design) RenderStart(p render.Start) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderStatus queues "render.status". Render Progress (`render.status`).
 func (d *Design) RenderStatus(p render.Status) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderSurfaceImport queues "render.surface.import". Import Surface Maps
 func (d *Design) RenderSurfaceImport(p render.SurfaceImport) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // RenderTextureList queues "render.texture.list". List Embedded Surface Images
 func (d *Design) RenderTextureList() *Design {
-	return d.Add("render.texture.list", nil)
+	return d.add("render.texture.list", nil)
 }
 
 // RenderTextureRemove queues "render.texture.remove". Remove Embedded Surface Image
 func (d *Design) RenderTextureRemove(p render.TextureRemove) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

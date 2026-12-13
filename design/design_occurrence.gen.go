@@ -6,42 +6,42 @@ import "github.com/paulvollmer/solidcraft-go/commands/occurrence"
 
 // OccurrenceAlign queues "occurrence.align". Align one or more component occurrence placements in world coordinates without modifying shared component geometry.
 func (d *Design) OccurrenceAlign(p occurrence.Align) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // OccurrenceBomType queues "occurrence.bom_type". Let one occurrence count as another bill of materials type in every bill of materials, in place of its component's, or as its component again. An occurrence inside a subassembly belongs to its definition, so the type holds wherever the subassembly is placed. One undo step.
 func (d *Design) OccurrenceBomType(p occurrence.BomType) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // OccurrenceCopy queues "occurrence.copy". Place a component again (Paste as an instance): a new occurrence of the same component, which shares its contents, at the selected placement's transform (pending moves included) moved by `translate`. Give the `occurrence` to copy, or the `component`.
 func (d *Design) OccurrenceCopy(p occurrence.Copy) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // OccurrenceDrag queues "occurrence.drag". Drag a placement by `point - at`, in world coordinates, and capture its position: the grabbed point `at` goes to `point`. Any chain of joints it is in that is joined to nothing grounded moves with it; other pending moves stay pending; shared definitions move in all their placements. Grounded parts and parts that joints hold to something fixed are refused (`joint.reach` moves those).
 func (d *Design) OccurrenceDrag(p occurrence.Drag) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // OccurrenceEnable queues "occurrence.enable". `occurrence.enable`: turn placements on or off. A disabled placement, with everything inside it, is drawn see-through; a click on its faces goes through to an enabled part behind it, while its edges and vertices stay pickable. It still counts in mass, the bill of materials and joints. Saved with the design and undone like any other change.
 func (d *Design) OccurrenceEnable(p occurrence.Enable) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // OccurrenceGround queues "occurrence.ground". Ground a placement, or let it go (a grounded part stays where it is when joints move things). Without `grounded` it toggles.
 func (d *Design) OccurrenceGround(p occurrence.Ground) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // OccurrenceMove queues "occurrence.move". Move an occurrence: by `translate`, or turned by `angle` about `axis` through `origin`, or by a rigid `matrix` instead of those. Nested occurrences' definitions stay shared. A grounded occurrence refuses unless `move_grounded` is true. When joints hold it to something fixed and put it back, the reply says so (`reverted`).
 func (d *Design) OccurrenceMove(p occurrence.Move) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // OccurrenceProperties queues "occurrence.properties". Measure an occurrence where its placement puts it, in world coordinates, with what is inside it unless `descendants` is false: material-aware mass and centre of mass, and volume, density and inertia for closed, consistently oriented bodies, with totals and principal moments. Pending moves are included. The design is not changed.
 func (d *Design) OccurrenceProperties(p occurrence.Properties) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // OccurrenceReparent queues "occurrence.reparent". Move to Component
@@ -51,5 +51,5 @@ func (d *Design) OccurrenceProperties(p occurrence.Properties) *Design {
 // every instance of the parent gets it). The placement keeps its world position; a move that would
 // break a feature is refused
 func (d *Design) OccurrenceReparent(p map[string]any) *Design {
-	return d.Add("occurrence.reparent", p)
+	return d.add("occurrence.reparent", p)
 }

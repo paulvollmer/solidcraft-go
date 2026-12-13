@@ -6,25 +6,25 @@ import "github.com/paulvollmer/solidcraft-go/commands/edit"
 
 // EditCheckpoint queues "edit.checkpoint". `edit.checkpoint` takes no parameters: it remembers the design, the active sketch and the undo history, to go back to with `edit.restore_checkpoint`. The last 16 are kept, the oldest dropped first.
 func (d *Design) EditCheckpoint() *Design {
-	return d.Add("edit.checkpoint", nil)
+	return d.add("edit.checkpoint", nil)
 }
 
 // EditRedo queues "edit.redo". `edit.redo` takes no parameters: it does again the last step undone.
 func (d *Design) EditRedo() *Design {
-	return d.Add("edit.redo", nil)
+	return d.add("edit.redo", nil)
 }
 
 // EditRepeat queues "edit.repeat". `edit.repeat` takes no parameters: it starts the last tool with its defaults.
 func (d *Design) EditRepeat() *Design {
-	return d.Add("edit.repeat", nil)
+	return d.add("edit.repeat", nil)
 }
 
 // EditRestoreCheckpoint queues "edit.restore_checkpoint". Go back to a checkpoint, undo history included; or, with `forget`, drop it without going back. Going back uses it up and every later checkpoint with it: take a new one to go back again, or give `keep`. Forgetting drops only this one.
 func (d *Design) EditRestoreCheckpoint(p edit.RestoreCheckpoint) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // EditUndo queues "edit.undo". `edit.undo` takes no parameters: it takes back the last step of the undo history.
 func (d *Design) EditUndo() *Design {
-	return d.Add("edit.undo", nil)
+	return d.add("edit.undo", nil)
 }

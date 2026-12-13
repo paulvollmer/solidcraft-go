@@ -6,20 +6,20 @@ import "github.com/paulvollmer/solidcraft-go/commands/note"
 
 // NoteAdd queues "note.add". Anchor a new note to a point in model space.
 func (d *Design) NoteAdd(p note.Add) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // NoteDelete queues "note.delete". Delete a note.
 func (d *Design) NoteDelete(p note.Delete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // NoteList queues "note.list". List the design's notes (takes nothing).
 func (d *Design) NoteList() *Design {
-	return d.Add("note.list", nil)
+	return d.add("note.list", nil)
 }
 
 // NoteUpdate queues "note.update". Change a note's text, anchor, or hidden flag.
 func (d *Design) NoteUpdate(p note.Update) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

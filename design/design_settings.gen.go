@@ -6,35 +6,35 @@ import "github.com/paulvollmer/solidcraft-go/commands/settings"
 
 // SettingsProfileApply queues "settings.profile.apply". `settings.profile.apply`: switch to a profile, changing every setting it holds at once.
 func (d *Design) SettingsProfileApply(p settings.ProfileApply) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SettingsProfileDelete queues "settings.profile.delete". `settings.profile.delete`: remove a profile.
 func (d *Design) SettingsProfileDelete(p settings.ProfileDelete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SettingsProfileExport queues "settings.profile.export". `settings.profile.export`: a profile's document, written to a file when one is given.
 func (d *Design) SettingsProfileExport(p settings.ProfileExport) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SettingsProfileImport queues "settings.profile.import". `settings.profile.import`: add a profile from a file or a document, without switching to it. One of `path` or `profile` is needed; the handler refuses giving both, in its own words.
 func (d *Design) SettingsProfileImport(p settings.ProfileImport) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SettingsProfileList queues "settings.profile.list". `settings.profile.list`: no parameters. The app answers it; without an app the call does nothing.
 func (d *Design) SettingsProfileList() *Design {
-	return d.Add("settings.profile.list", nil)
+	return d.add("settings.profile.list", nil)
 }
 
 // SettingsProfileRename queues "settings.profile.rename". `settings.profile.rename`: call a profile something else.
 func (d *Design) SettingsProfileRename(p settings.ProfileRename) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // SettingsProfileSave queues "settings.profile.save". `settings.profile.save`: keep the current input and interface settings under a name, and make that profile the active one.
 func (d *Design) SettingsProfileSave(p settings.ProfileSave) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

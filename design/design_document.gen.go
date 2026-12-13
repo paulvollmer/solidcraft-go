@@ -6,50 +6,50 @@ import "github.com/paulvollmer/solidcraft-go/commands/document"
 
 // DocumentActivate queues "document.activate". Show an open design in its tab and make it the one every other command acts on. In the window this also closes the File / Start page when it covers the designs (#24254).
 func (d *Design) DocumentActivate(p document.Activate) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DocumentCertifyGeometry queues "document.certify_geometry". Turn "Certify geometry" on or off for the design (Document Settings). On, the design's blends, corner patches and offset sheets are built with their bounds proved; off (the default for new designs) they are built by sampling their exact definitions, several times faster, and the blend faces so built are written to exports as built and proved only when a check asks for the proof (`diagnostics.validation` with `prove`); with the setting on, an exact export (STEP) also proves any unchecked face first. The design is evaluated again under the new setting. One undo step; the same setting again changes nothing.
 func (d *Design) DocumentCertifyGeometry(p document.CertifyGeometry) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DocumentClose queues "document.close". Close the active clean design tab without discarding unsaved changes.
 func (d *Design) DocumentClose(p document.Close) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DocumentInspect queues "document.inspect". Read the design: its name, units, properties, parameters, timeline, bodies and sketches, the selection and the undo and redo depth. Read-only.
 func (d *Design) DocumentInspect(p document.Inspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DocumentList queues "document.list". List the designs that are open, in tab order. Reads only.
 func (d *Design) DocumentList() *Design {
-	return d.Add("document.list", nil)
+	return d.add("document.list", nil)
 }
 
 // DocumentMetadata queues "document.metadata". Read the design's properties: its `metadata` object as saved, and SolidCraft's own design properties (project, part number, revision…) as text.
 func (d *Design) DocumentMetadata() *Design {
-	return d.Add("document.metadata", nil)
+	return d.add("document.metadata", nil)
 }
 
 // DocumentMetadataRemove queues "document.metadata.remove". Remove design properties in one undo step: `key`, or `keys` for several. Any key can go, also one another tool wrote; a key that isn't there is left out of `removed`.
 func (d *Design) DocumentMetadataRemove(p document.MetadataRemove) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DocumentMetadataSet queues "document.metadata.set". Change design properties in one undo step: `key` and `value`, or `values` for several at once (all or nothing). A change that sets what is already there makes no undo step.
 func (d *Design) DocumentMetadataSet(p document.MetadataSet) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DocumentRevision queues "document.revision". The design's id and the revision its contents were last seen under (`document.revision`): the command reads no keys.
 func (d *Design) DocumentRevision() *Design {
-	return d.Add("document.revision", nil)
+	return d.add("document.revision", nil)
 }
 
 // DocumentUnits queues "document.units". Change the units the design shows lengths in, and reads a bare number in. Values keep their meaning: a unit-less parameter holding a bare number that lengths read is written with the old unit (`10` becomes `10 mm`) when that keeps those lengths where they were. One undo step; the same units again changes nothing.
 func (d *Design) DocumentUnits(p document.Units) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

@@ -6,10 +6,10 @@ import "github.com/paulvollmer/solidcraft-go/commands/engine"
 
 // EngineCommands queues "engine.commands". List every command: its id, label, place on the toolbar, icon, shortcut, parameter prose and whether it can run now.
 func (d *Design) EngineCommands() *Design {
-	return d.Add("engine.commands", nil)
+	return d.add("engine.commands", nil)
 }
 
 // EngineDescribe queues "engine.describe". Which command to describe.
 func (d *Design) EngineDescribe(p engine.Describe) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

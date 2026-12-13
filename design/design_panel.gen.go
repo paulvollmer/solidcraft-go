@@ -6,125 +6,125 @@ import "github.com/paulvollmer/solidcraft-go/commands/panel"
 
 // PanelAction queues "panel.action". Run Panel Header Action
 func (d *Design) PanelAction(p panel.Action) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelActivate queues "panel.activate". Activate Panel Tab
 func (d *Design) PanelActivate(p panel.Activate) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelClose queues "panel.close". Close Panel
 func (d *Design) PanelClose(p panel.Close) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelCollapse queues "panel.collapse". Collapse Panel Section
 func (d *Design) PanelCollapse(p panel.Collapse) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelDismiss queues "panel.dismiss". Dismiss Panel Peek
 func (d *Design) PanelDismiss(p panel.Dismiss) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelFloat queues "panel.float". Float Panel
 func (d *Design) PanelFloat(p panel.Float) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelFocus queues "panel.focus". Focus Panel
 func (d *Design) PanelFocus(p panel.Focus) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelFocusNext queues "panel.focus.next". Focus Next Panel
 func (d *Design) PanelFocusNext(p panel.FocusNext) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelFocusPrevious queues "panel.focus.previous". Focus Previous Panel
 func (d *Design) PanelFocusPrevious(p panel.FocusPrevious) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelList queues "panel.list". List Panels
 func (d *Design) PanelList() *Design {
-	return d.Add("panel.list", nil)
+	return d.add("panel.list", nil)
 }
 
 // PanelMove queues "panel.move". Move Panel
 func (d *Design) PanelMove(p panel.Move) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelMoveNextZone queues "panel.move.next_zone". Move Panel to Next Zone
 func (d *Design) PanelMoveNextZone(p panel.MoveNextZone) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelNativeClose queues "panel.native_close". Redock Native Panel Section
 func (d *Design) PanelNativeClose(p panel.NativeClose) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelOpen queues "panel.open". Open Panel
 func (d *Design) PanelOpen(p panel.Open) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelPeek queues "panel.peek". Peek Collapsed Panel
 func (d *Design) PanelPeek(p panel.Peek) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelPopout queues "panel.popout". Pop Out Panel
 func (d *Design) PanelPopout(p panel.Popout) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelResetPair queues "panel.reset_pair". Reset Panel Sash
 func (d *Design) PanelResetPair(p panel.ResetPair) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelResize queues "panel.resize". Resize Panel Section
 func (d *Design) PanelResize(p panel.Resize) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelResizePair queues "panel.resize_pair". Resize Panel Sash
 func (d *Design) PanelResizePair(p panel.ResizePair) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelSashDown queues "panel.sash.down". Resize Panel Sash Down
 func (d *Design) PanelSashDown(p panel.SashDown) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelSashLeft queues "panel.sash.left". Resize Panel Sash Left
 func (d *Design) PanelSashLeft(p panel.SashLeft) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelSashReset queues "panel.sash.reset". Reset Focused Panel Sash
 func (d *Design) PanelSashReset(p panel.SashReset) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelSashRight queues "panel.sash.right". Resize Panel Sash Right
 func (d *Design) PanelSashRight(p panel.SashRight) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelSashUp queues "panel.sash.up". Resize Panel Sash Up
 func (d *Design) PanelSashUp(p panel.SashUp) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // PanelToggle queues "panel.toggle". Toggle Focused Panel
 func (d *Design) PanelToggle(p panel.Toggle) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

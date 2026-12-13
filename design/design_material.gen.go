@@ -6,40 +6,40 @@ import "github.com/paulvollmer/solidcraft-go/commands/material"
 
 // MaterialAssign queues "material.assign". Give bodies a physical material (a built-in one, or one made with `material.create`), which their mass and density come from. One undo step.
 func (d *Design) MaterialAssign(p material.Assign) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MaterialCreate queues "material.create". Define a physical material in this design: a name, a density and an optional default look and physical card. Assign it with `material.assign`. One undo step.
 func (d *Design) MaterialCreate(p material.Create) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MaterialDelete queues "material.delete". Delete a physical material this design defines. One undo step.
 func (d *Design) MaterialDelete(p material.Delete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MaterialEdit queues "material.edit". Change a physical material this design defines: its name (its bodies and configuration cells follow), its density, its look or its card. A key left out keeps what the material has; with no look key at all, the whole look is kept. One undo step.
 func (d *Design) MaterialEdit(p material.Edit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MaterialInspect queues "material.inspect". Read a material, built-in or this design's: its density, default look and physical card, with the card's check and how its density compares. The design doesn't change.
 func (d *Design) MaterialInspect(p material.Inspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MaterialList queues "material.list". `material.list` takes no parameters.
 func (d *Design) MaterialList() *Design {
-	return d.Add("material.list", nil)
+	return d.add("material.list", nil)
 }
 
 // MaterialPropertiesDirectional queues "material.properties.directional". The Young modulus of an engineering material card in one direction, in the card's own material axes. Read-only: no load case or structural solver.
 func (d *Design) MaterialPropertiesDirectional(p material.PropertiesDirectional) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MaterialPropertiesValidate queues "material.properties.validate". Check an engineering material card: its numbers' consistency, the isotropic moduli they imply, and the conditions and sources still to review. Read-only: nothing is assigned or saved, and there is no analysis solver.
 func (d *Design) MaterialPropertiesValidate(p material.PropertiesValidate) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

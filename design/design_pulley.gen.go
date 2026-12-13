@@ -6,5 +6,5 @@ import "github.com/paulvollmer/solidcraft-go/commands/pulley"
 
 // PulleyInsert queues "pulley.insert". Insert a timing-belt pulley as a new component at the origin, its axis along Z. One undo step.
 func (d *Design) PulleyInsert(p pulley.Insert) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

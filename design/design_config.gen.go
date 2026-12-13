@@ -6,45 +6,45 @@ import "github.com/paulvollmer/solidcraft-go/commands/config"
 
 // ConfigActivate queues "config.activate". Switch to a configuration row: its parameter values, suppressions, materials and appearances are set, and its rules run. Refused, with nothing changed, when a feature that builds now would fail in it.
 func (d *Design) ConfigActivate(p config.Activate) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ConfigColumn queues "config.column". Add a column to the configuration table, or delete one: give exactly one of `param`, `feature`, `joint`, `material`, `appearance`, `component_appearance`, `face_appearance` and `folder`. An added column is filled in every row with the design's current value; the rows are checked against the table's rules afterwards. One undo step.
 func (d *Design) ConfigColumn(p config.Column) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ConfigConfigure queues "config.configure". Add columns to the configuration table: parameters, feature and joint suppressions, and bodies' and components' materials and looks, each filled in every row with the design's current value. A column the table has is left as it is. With no rows yet, a "Default" row takes the current values and becomes the active row. One undo step.
 func (d *Design) ConfigConfigure(p config.Configure) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ConfigPreview queues "config.preview". Switch to a configuration row: its parameter values, suppressions, materials and appearances are set, and its rules run. Refused, with nothing changed, when a feature that builds now would fail in it.
 func (d *Design) ConfigPreview(p config.Preview) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ConfigRow queues "config.row". Add a row to the configuration table, change one, rename it or delete it. A new row starts from `from`'s cells, or the design's current values; `values` then sets cells. Rows are checked against the table's rules, and a parameter value against the parameters it drives, before anything changes. The design keeps its active row's values until a row is activated. One undo step.
 func (d *Design) ConfigRow(p config.Row) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ConfigRule queues "config.rule". Add, replace, delete or move the configuration table's rules, which drive parameters and suppressions from conditions, in the order they run. Give `rule`, `rules`, or `id` with `delete` or `index`. Every row is then checked against the rules; if one fails, nothing changes. One undo step.
 func (d *Design) ConfigRule(p config.Rule) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ConfigRules queues "config.rules". The configuration table: its columns, rows and rules, the active row, and whether the design still matches it. Read-only.
 func (d *Design) ConfigRules() *Design {
-	return d.Add("config.rules", nil)
+	return d.add("config.rules", nil)
 }
 
 // ConfigTable queues "config.table". The configuration table: its columns, rows and rules, the active row, and whether the design still matches it. Read-only.
 func (d *Design) ConfigTable() *Design {
-	return d.Add("config.table", nil)
+	return d.add("config.table", nil)
 }
 
 // ConfigUpdateFromDesign queues "config.update_from_design". Take the design's current values into a configuration row: each of its cells becomes what the design has now for that column. Only the table's columns are taken; changes to features and parameters the table has no column for are listed, not added. One undo step.
 func (d *Design) ConfigUpdateFromDesign(p config.UpdateFromDesign) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

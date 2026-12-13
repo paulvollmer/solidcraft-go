@@ -4,15 +4,15 @@ package design
 
 // AssembleBegin queues "assemble.begin". No parameters: an empty object, as the handlers take it.
 func (d *Design) AssembleBegin() *Design {
-	return d.Add("assemble.begin", nil)
+	return d.add("assemble.begin", nil)
 }
 
 // AssembleCancel queues "assemble.cancel". No parameters: an empty object, as the handlers take it.
 func (d *Design) AssembleCancel() *Design {
-	return d.Add("assemble.cancel", nil)
+	return d.add("assemble.cancel", nil)
 }
 
 // AssembleFinish queues "assemble.finish". No parameters: an empty object, as the handlers take it.
 func (d *Design) AssembleFinish() *Design {
-	return d.Add("assemble.finish", nil)
+	return d.add("assemble.finish", nil)
 }

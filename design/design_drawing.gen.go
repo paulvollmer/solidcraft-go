@@ -6,109 +6,109 @@ import "github.com/paulvollmer/solidcraft-go/commands/drawing"
 
 // DrawingAutoCenterMarkExclude queues "drawing.auto_center_mark.exclude". Exclude Automatic Center Mark
 func (d *Design) DrawingAutoCenterMarkExclude(p drawing.AutoCenterMarkExclude) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingAutoCenterMarkInclude queues "drawing.auto_center_mark.include". Include Automatic Center Mark
 func (d *Design) DrawingAutoCenterMarkInclude(p drawing.AutoCenterMarkInclude) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingAutoCenterMarkInspect queues "drawing.auto_center_mark.inspect". Inspect Automatic Center Marks
 func (d *Design) DrawingAutoCenterMarkInspect(p drawing.AutoCenterMarkInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingAutoCenterMarkSet queues "drawing.auto_center_mark.set". Set Automatic Center Marks
 func (d *Design) DrawingAutoCenterMarkSet(p drawing.AutoCenterMarkSet) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingBalloonAdd queues "drawing.balloon.add". What `drawing.balloon.add` takes.
 func (d *Design) DrawingBalloonAdd(p drawing.BalloonAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingBalloonDelete queues "drawing.balloon.delete". What `drawing.balloon.delete` takes.
 func (d *Design) DrawingBalloonDelete(p drawing.BalloonDelete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingBalloonEdit queues "drawing.balloon.edit". What `drawing.balloon.edit` takes: the balloon, and what to change.
 func (d *Design) DrawingBalloonEdit(p drawing.BalloonEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingBalloonInspect queues "drawing.balloon.inspect". What `drawing.balloon.inspect` takes.
 func (d *Design) DrawingBalloonInspect(p drawing.BalloonInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingBalloonRepair queues "drawing.balloon.repair". What `drawing.balloon.repair` takes: the balloon, and the edge it points at now (`{edge: …}`), on the part it numbers.
 func (d *Design) DrawingBalloonRepair(p drawing.BalloonRepair) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingBreakPreview queues "drawing.break.preview". Preview View Breaks
 func (d *Design) DrawingBreakPreview(p drawing.BreakPreview) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingCenterLineAdd queues "drawing.center_line.add". Add Center Line
 func (d *Design) DrawingCenterLineAdd(p drawing.CenterLineAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingCenterLineEdit queues "drawing.center_line.edit". Edit Center Line
 func (d *Design) DrawingCenterLineEdit(p drawing.CenterLineEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingCenterLineInspect queues "drawing.center_line.inspect". Inspect Center Line
 func (d *Design) DrawingCenterLineInspect(p drawing.CenterLineInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingCenterLineRemove queues "drawing.center_line.remove". Remove Center Line
 func (d *Design) DrawingCenterLineRemove(p drawing.CenterLineRemove) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingCenterMarkAdd queues "drawing.center_mark.add". Add Center Mark
 func (d *Design) DrawingCenterMarkAdd(p drawing.CenterMarkAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingCenterMarkEdit queues "drawing.center_mark.edit". Edit Center Mark
 func (d *Design) DrawingCenterMarkEdit(p drawing.CenterMarkEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingCenterMarkInspect queues "drawing.center_mark.inspect". Inspect Center Mark
 func (d *Design) DrawingCenterMarkInspect(p drawing.CenterMarkInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingCenterMarkRemove queues "drawing.center_mark.remove". Remove Center Mark
 func (d *Design) DrawingCenterMarkRemove(p drawing.CenterMarkRemove) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingCheck queues "drawing.check". Check the open drawing, or one of its sheets. Read-only.
 func (d *Design) DrawingCheck(p drawing.Check) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingClose queues "drawing.close". Close Drawing
 //
 // → closed: the drawing's id, or null when none was open
 func (d *Design) DrawingClose(p map[string]any) *Design {
-	return d.Add("drawing.close", p)
+	return d.add("drawing.close", p)
 }
 
 // DrawingCreate queues "drawing.create". Make a drawing of the design from a template, with ids of its own, and open it.
 func (d *Design) DrawingCreate(p drawing.Create) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingDelete queues "drawing.delete". Delete Drawing
@@ -116,122 +116,122 @@ func (d *Design) DrawingCreate(p drawing.Create) *Design {
 // drawing: id or name (one only one drawing has) → deleted: its id; closed when it was open (one
 // undo step of the model)
 func (d *Design) DrawingDelete(p map[string]any) *Design {
-	return d.Add("drawing.delete", p)
+	return d.add("drawing.delete", p)
 }
 
 // DrawingDimensionAdd queues "drawing.dimension.add". What `drawing.dimension.add` takes.
 func (d *Design) DrawingDimensionAdd(p drawing.DimensionAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingDimensionEdit queues "drawing.dimension.edit". What `drawing.dimension.edit` takes: the dimension, and what to change.
 func (d *Design) DrawingDimensionEdit(p drawing.DimensionEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingDimensionFromModel queues "drawing.dimension.from_model". Bring the model's own dimensions into a view.
 func (d *Design) DrawingDimensionFromModel(p drawing.DimensionFromModel) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingDimensionInspect queues "drawing.dimension.inspect". What `drawing.dimension.inspect` takes.
 func (d *Design) DrawingDimensionInspect(p drawing.DimensionInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingDimensionRepair queues "drawing.dimension.repair". What `drawing.dimension.repair` takes: the dimension, which of its references, and what that reference names now.
 func (d *Design) DrawingDimensionRepair(p drawing.DimensionRepair) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingExport queues "drawing.export". Write one sheet of the open drawing to a file, or return it; a PDF can hold several sheets.
 func (d *Design) DrawingExport(p drawing.Export) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingFillDelete queues "drawing.fill.delete". Delete Sheet Fill
 func (d *Design) DrawingFillDelete(p drawing.FillDelete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingFillEdit queues "drawing.fill.edit". Edit Sheet Fill
 func (d *Design) DrawingFillEdit(p drawing.FillEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingFillInspect queues "drawing.fill.inspect". Inspect Sheet Fill
 func (d *Design) DrawingFillInspect(p drawing.FillInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingFillProfiles queues "drawing.fill.profiles". List Fill Profiles
 func (d *Design) DrawingFillProfiles(p drawing.FillProfiles) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtChoices queues "drawing.gdt.choices". What a pick of `controls` (or frame `frame`'s) may take, for `characteristic`.
 func (d *Design) DrawingGdtChoices(p drawing.GdtChoices) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtDatumAdd queues "drawing.gdt.datum.add". Add Datum Feature
 func (d *Design) DrawingGdtDatumAdd(p drawing.GdtDatumAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtDatumEdit queues "drawing.gdt.datum.edit". Edit Datum Feature
 func (d *Design) DrawingGdtDatumEdit(p drawing.GdtDatumEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtDatumInspect queues "drawing.gdt.datum.inspect". Inspect Datum Feature
 func (d *Design) DrawingGdtDatumInspect(p drawing.GdtDatumInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtDatumRemove queues "drawing.gdt.datum.remove". Remove Datum Feature
 func (d *Design) DrawingGdtDatumRemove(p drawing.GdtDatumRemove) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtFrameAdd queues "drawing.gdt.frame.add". Add Feature Control Frame
 func (d *Design) DrawingGdtFrameAdd(p drawing.GdtFrameAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtFrameEdit queues "drawing.gdt.frame.edit". Edit Feature Control Frame
 func (d *Design) DrawingGdtFrameEdit(p drawing.GdtFrameEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtFrameInspect queues "drawing.gdt.frame.inspect". Inspect Feature Control Frame
 func (d *Design) DrawingGdtFrameInspect(p drawing.GdtFrameInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtFrameRemove queues "drawing.gdt.frame.remove". Remove Feature Control Frame
 func (d *Design) DrawingGdtFrameRemove(p drawing.GdtFrameRemove) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtStandard queues "drawing.gdt.standard". Set GD&T Standard
 func (d *Design) DrawingGdtStandard(p drawing.GdtStandard) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingHardwareCalloutAdd queues "drawing.hardware_callout.add". What `drawing.hardware_callout.add` takes.
 func (d *Design) DrawingHardwareCalloutAdd(p drawing.HardwareCalloutAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingHoleCallout queues "drawing.hole_callout". What a drawing's callout of one Hole feature's hole says, worked out from the model. Read-only: nothing is saved and nothing is placed on a sheet. Works with a drawing open or with none.
 func (d *Design) DrawingHoleCallout(p drawing.HoleCallout) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingImageAdd queues "drawing.image.add". What `drawing.image.add` takes.
 func (d *Design) DrawingImageAdd(p drawing.ImageAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingInspect queues "drawing.inspect". Inspect Drawing
@@ -259,39 +259,39 @@ func (d *Design) DrawingImageAdd(p drawing.ImageAdd) *Design {
 // date, hidden}], the oldest first (the newest is the drawing's revision), next: the revision a new
 // row gets}}. Read-only.
 func (d *Design) DrawingInspect(p map[string]any) *Design {
-	return d.Add("drawing.inspect", p)
+	return d.add("drawing.inspect", p)
 }
 
 // DrawingList queues "drawing.list". List Drawings
 //
 // → drawings: [{id, name, sheets (how many), open}], by name, then id
 func (d *Design) DrawingList(p map[string]any) *Design {
-	return d.Add("drawing.list", p)
+	return d.add("drawing.list", p)
 }
 
 // DrawingNoteAdd queues "drawing.note.add". What `drawing.note.add` takes.
 func (d *Design) DrawingNoteAdd(p drawing.NoteAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingNoteDelete queues "drawing.note.delete". What `drawing.note.delete` takes.
 func (d *Design) DrawingNoteDelete(p drawing.NoteDelete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingNoteEdit queues "drawing.note.edit". What `drawing.note.edit` takes: the note, and what to change.
 func (d *Design) DrawingNoteEdit(p drawing.NoteEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingNoteInspect queues "drawing.note.inspect". What `drawing.note.inspect` takes.
 func (d *Design) DrawingNoteInspect(p drawing.NoteInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingObjectMove queues "drawing.object.move". What `drawing.object.move` takes.
 func (d *Design) DrawingObjectMove(p drawing.ObjectMove) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingOpen queues "drawing.open". Open Drawing
@@ -299,32 +299,32 @@ func (d *Design) DrawingObjectMove(p drawing.ObjectMove) *Design {
 // drawing: id (from drawing.list) or name (one only one drawing has) → as drawing.inspect. The
 // drawing commands then change it; the model's wait until drawing.close
 func (d *Design) DrawingOpen(p map[string]any) *Design {
-	return d.Add("drawing.open", p)
+	return d.add("drawing.open", p)
 }
 
 // DrawingOpenFile queues "drawing.open_file". Open a drawing file on this design, the design it draws: the drawing opens, and saving the design writes it back to its own file.
 func (d *Design) DrawingOpenFile(p drawing.OpenFile) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingPatternDelete queues "drawing.pattern.delete". Delete Fill Pattern
 func (d *Design) DrawingPatternDelete(p drawing.PatternDelete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingPatternImport queues "drawing.pattern.import". Import Fill Pattern
 func (d *Design) DrawingPatternImport() *Design {
-	return d.Add("drawing.pattern.import", nil)
+	return d.add("drawing.pattern.import", nil)
 }
 
 // DrawingPatternInspect queues "drawing.pattern.inspect". Inspect Fill Pattern
 func (d *Design) DrawingPatternInspect(p drawing.PatternInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingPrint queues "drawing.print". Print the whole open drawing: its PDF, written to a file or returned.
 func (d *Design) DrawingPrint(p drawing.Print) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingProperties queues "drawing.properties". Drawing Properties
@@ -333,14 +333,14 @@ func (d *Design) DrawingPrint(p drawing.Print) *Design {
 // part_number, revision, author, organization, description, material, finish and license, each its
 // text or null. The design properties' rules (document.metadata).
 func (d *Design) DrawingProperties(p map[string]any) *Design {
-	return d.Add("drawing.properties", p)
+	return d.add("drawing.properties", p)
 }
 
 // DrawingPropertiesRemove queues "drawing.properties.remove". Remove Drawing Property
 //
 // key, or keys: [keys] → metadata, removed: [keys that were there]
 func (d *Design) DrawingPropertiesRemove(p map[string]any) *Design {
-	return d.Add("drawing.properties.remove", p)
+	return d.add("drawing.properties.remove", p)
 }
 
 // DrawingPropertiesSet queues "drawing.properties.set". Change Drawing Properties
@@ -348,270 +348,270 @@ func (d *Design) DrawingPropertiesRemove(p map[string]any) *Design {
 // key and value, or values: {key: value, …} (all or nothing, one undo step), as
 // document.metadata.set takes them → metadata, changed: [keys]
 func (d *Design) DrawingPropertiesSet(p map[string]any) *Design {
-	return d.Add("drawing.properties.set", p)
+	return d.add("drawing.properties.set", p)
 }
 
 // DrawingRevise queues "drawing.revise". What `drawing.revise` takes.
 func (d *Design) DrawingRevise(p drawing.Revise) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingRevisionAdd queues "drawing.revision.add". What `drawing.revision.add` takes.
 func (d *Design) DrawingRevisionAdd(p drawing.RevisionAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingRevisionDelete queues "drawing.revision.delete". What `drawing.revision.delete` takes.
 func (d *Design) DrawingRevisionDelete(p drawing.RevisionDelete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingRevisionEdit queues "drawing.revision.edit". What `drawing.revision.edit` takes.
 func (d *Design) DrawingRevisionEdit(p drawing.RevisionEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingRevisionTagAdd queues "drawing.revision.tag.add". What `drawing.revision.tag.add` takes.
 func (d *Design) DrawingRevisionTagAdd(p drawing.RevisionTagAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingRevisionTagDelete queues "drawing.revision.tag.delete". What `drawing.revision.tag.delete` takes.
 func (d *Design) DrawingRevisionTagDelete(p drawing.RevisionTagDelete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingRevisionTagEdit queues "drawing.revision.tag.edit". What `drawing.revision.tag.edit` takes.
 func (d *Design) DrawingRevisionTagEdit(p drawing.RevisionTagEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSaveFile queues "drawing.save_file". Keep a drawing of this design in a drawing file of its own: write it there, and from then on saving the design writes it to that file instead of into the design's own file.
 func (d *Design) DrawingSaveFile(p drawing.SaveFile) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingScene queues "drawing.scene". Draw one sheet of the open drawing. Read-only.
 func (d *Design) DrawingScene(p drawing.Scene) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSceneHit queues "drawing.scene.hit". What is under a point of one sheet of the open drawing. Read-only.
 func (d *Design) DrawingSceneHit(p drawing.SceneHit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSceneLine queues "drawing.scene.line". The line under a point of one sheet of the open drawing. Read-only.
 func (d *Design) DrawingSceneLine(p drawing.SceneLine) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSet queues "drawing.set". Change the open drawing's own settings: one undo step.
 func (d *Design) DrawingSet(p drawing.Set) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSheetAdd queues "drawing.sheet.add". Add a sheet after another: it takes that sheet's paper, border, title block and resolution, unless told otherwise, and a name of its own; it documents nothing and leaves nothing out unless told. One undo step.
 func (d *Design) DrawingSheetAdd(p drawing.SheetAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSheetDelete queues "drawing.sheet.delete". Delete a sheet; a drawing keeps at least one. A sheet with anything on it is refused, naming what, unless `contents` is `delete`. One undo step.
 func (d *Design) DrawingSheetDelete(p drawing.SheetDelete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSheetReorder queues "drawing.sheet.reorder". Put the sheets in a new order. One undo step, none when the order is the same.
 func (d *Design) DrawingSheetReorder(p drawing.SheetReorder) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSheetSet queues "drawing.sheet.set". Change a sheet's settings, the rest kept: one undo step, none when nothing changes.
 func (d *Design) DrawingSheetSet(p drawing.SheetSet) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSketchCreate queues "drawing.sketch.create". Create Sheet Sketch
 func (d *Design) DrawingSketchCreate(p drawing.SketchCreate) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSketchEdit queues "drawing.sketch.edit". Edit Sheet Sketch
 func (d *Design) DrawingSketchEdit(p drawing.SketchEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSketchFill queues "drawing.sketch.fill". Fill Sheet Sketch
 func (d *Design) DrawingSketchFill(p drawing.SketchFill) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSketchInspect queues "drawing.sketch.inspect". Inspect Sheet Sketch
 func (d *Design) DrawingSketchInspect(p drawing.SketchInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingStatus queues "drawing.status". Where the drawing open stands. It takes nothing.
 func (d *Design) DrawingStatus() *Design {
-	return d.Add("drawing.status", nil)
+	return d.add("drawing.status", nil)
 }
 
 // DrawingSymbolDefine queues "drawing.symbol.define". What `drawing.symbol.define` takes.
 func (d *Design) DrawingSymbolDefine(p drawing.SymbolDefine) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSymbolDelete queues "drawing.symbol.delete". What `drawing.symbol.delete` takes.
 func (d *Design) DrawingSymbolDelete(p drawing.SymbolDelete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSymbolEdit queues "drawing.symbol.edit". What `drawing.symbol.edit` takes: the symbol, and what to change.
 func (d *Design) DrawingSymbolEdit(p drawing.SymbolEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSymbolPlace queues "drawing.symbol.place". What `drawing.symbol.place` takes.
 func (d *Design) DrawingSymbolPlace(p drawing.SymbolPlace) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSymbolPlacedDelete queues "drawing.symbol.placed.delete". What `drawing.symbol.placed.delete` takes.
 func (d *Design) DrawingSymbolPlacedDelete(p drawing.SymbolPlacedDelete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSymbolPlacedEdit queues "drawing.symbol.placed.edit". What `drawing.symbol.placed.edit` takes: the placement, and what to change.
 func (d *Design) DrawingSymbolPlacedEdit(p drawing.SymbolPlacedEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingSymbolPlacedInspect queues "drawing.symbol.placed.inspect". What `drawing.symbol.placed.inspect` takes.
 func (d *Design) DrawingSymbolPlacedInspect(p drawing.SymbolPlacedInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingTableAdd queues "drawing.table.add". What `drawing.table.add` takes.
 func (d *Design) DrawingTableAdd(p drawing.TableAdd) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingTableDelete queues "drawing.table.delete". What `drawing.table.delete` takes.
 func (d *Design) DrawingTableDelete(p drawing.TableDelete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingTableEdit queues "drawing.table.edit". What `drawing.table.edit` takes.
 func (d *Design) DrawingTableEdit(p drawing.TableEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingTableInspect queues "drawing.table.inspect". What `drawing.table.inspect` takes.
 func (d *Design) DrawingTableInspect(p drawing.TableInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingTemplateApply queues "drawing.template.apply". Give each sheet of the drawing open the paper, drawing border and title block of a template's sheet, moving nothing.
 func (d *Design) DrawingTemplateApply(p drawing.TemplateApply) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingTemplateImport queues "drawing.template.import". Make a drawing template from another program's sheet format, saved as SVG.
 func (d *Design) DrawingTemplateImport(p drawing.TemplateImport) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingTemplateList queues "drawing.template.list". List the templates a new drawing can start from.
 func (d *Design) DrawingTemplateList() *Design {
-	return d.Add("drawing.template.list", nil)
+	return d.add("drawing.template.list", nil)
 }
 
 // DrawingTemplateSave queues "drawing.template.save". Write the drawing open as a template file: its sheets, borders, title blocks and the text typed over their cells, its projection, units, language and properties, and nothing it draws or documents.
 func (d *Design) DrawingTemplateSave(p drawing.TemplateSave) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingTitleBlockLogo queues "drawing.title_block.logo". What `drawing.title_block.logo` takes.
 func (d *Design) DrawingTitleBlockLogo(p drawing.TitleBlockLogo) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingUpdate queues "drawing.update". Lets the drawing open draw from the model as it is now. It takes nothing.
 func (d *Design) DrawingUpdate() *Design {
-	return d.Add("drawing.update", nil)
+	return d.add("drawing.update", nil)
 }
 
 // DrawingViewAuxiliary queues "drawing.view.auxiliary". What `drawing.view.auxiliary` takes: its parent, the edge or the face it looks square to (one of them), the side of its parent it sits on, and where.
 func (d *Design) DrawingViewAuxiliary(p drawing.ViewAuxiliary) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewBase queues "drawing.view.base". What `drawing.view.base` takes: the sheet, which way the view looks, its scale and where its centre goes, and each setting it sets itself (a setting left out follows the default).
 func (d *Design) DrawingViewBase(p drawing.ViewBase) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewBreak queues "drawing.view.break". Replace the parallel breaks on one saved view. An empty list clears them.
 func (d *Design) DrawingViewBreak(p drawing.ViewBreak) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewCopyToSheet queues "drawing.view.copy_to_sheet". What `drawing.view.copy_to_sheet` takes.
 func (d *Design) DrawingViewCopyToSheet(p drawing.ViewCopyToSheet) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewDetail queues "drawing.view.detail". What `drawing.view.detail` takes: its parent, the region of the parent it shows (on the parent's plane, or as drawn on the sheet), its scale and where it sits.
 func (d *Design) DrawingViewDetail(p drawing.ViewDetail) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewEdit queues "drawing.view.edit". What `drawing.view.edit` takes: the view, and what to change.
 func (d *Design) DrawingViewEdit(p drawing.ViewEdit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewFlat queues "drawing.view.flat". What `drawing.view.flat` takes: the sheet, the sheet-metal body whose flat pattern it draws, its scale, where its centre goes and how far it is turned.
 func (d *Design) DrawingViewFlat(p drawing.ViewFlat) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewInspect queues "drawing.view.inspect". What `drawing.view.inspect` takes.
 func (d *Design) DrawingViewInspect(p drawing.ViewInspect) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewMove queues "drawing.view.move". What `drawing.view.move` takes.
 func (d *Design) DrawingViewMove(p drawing.ViewMove) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewMoveToSheet queues "drawing.view.move_to_sheet". What `drawing.view.move_to_sheet` takes.
 func (d *Design) DrawingViewMoveToSheet(p drawing.ViewMoveToSheet) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewProjected queues "drawing.view.projected". What `drawing.view.projected` takes: its parent, the side of it it sits on, and where.
 func (d *Design) DrawingViewProjected(p drawing.ViewProjected) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewProjectionFor queues "drawing.view.projection_for". What `drawing.view.projection_for` takes: the parent, a point by its offset from the parent's centre, and the axonometry of a pictorial view there.
 func (d *Design) DrawingViewProjectionFor(p drawing.ViewProjectionFor) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewSection queues "drawing.view.section". What `drawing.view.section` takes: its parent, the cutting line drawn across the parent, and where it sits.
 func (d *Design) DrawingViewSection(p drawing.ViewSection) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewSnapshot queues "drawing.view.snapshot". What `drawing.view.snapshot` takes: the view's settings, the page it fits on, and where its centre goes.
 func (d *Design) DrawingViewSnapshot(p drawing.ViewSnapshot) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingViewStandard queues "drawing.view.standard". What `drawing.view.standard` takes: the sheet, and how its standard views are drawn and spaced.
 func (d *Design) DrawingViewStandard(p drawing.ViewStandard) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

@@ -6,15 +6,15 @@ import "github.com/paulvollmer/solidcraft-go/commands/mesh"
 
 // MeshConvert queues "mesh.convert". Rebuild a closed mesh body as an editable solid, with a parametric feature in the timeline. The solid keeps the mesh body's name and colour. Whether the body exists and is a mesh, and whether the active component may edit it, stay the handler's to check. The kernel checks the tolerance's range when the feature evaluates, so an expression is taken here whatever its value.
 func (d *Design) MeshConvert(p mesh.Convert) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MeshReduce queues "mesh.reduce". Create a reduced mesh in the source body's component, leaving the source unchanged.
 func (d *Design) MeshReduce(p mesh.Reduce) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MeshSectionStack queues "mesh.section_stack". Cut a mesh body with a row of parallel planes and put one sketch on each plane, holding the lines, arcs and circles fitted to the mesh's section there (as Fit Curves to Mesh Section fits one). Optionally extrude each section to the next plane, each slab a body of its own, so the stack of slabs stands in for the mesh. One undo step; the sketches and extrudes go into one timeline folder. A plane that misses the mesh makes no sketch. The planes run along the normal of `plane`, from `from` to `to` every `spacing`, always including `to`; a last plane closer than 0.01 mm (or a tenth of the spacing) to `to` moves onto it. Both ends are kept 0.001 mm inside the body's reach along the normal, so no plane lies exactly on a flat end face. Whether the body exists and is a mesh, and the numbers' ranges, stay the handler's to check.
 func (d *Design) MeshSectionStack(p mesh.SectionStack) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

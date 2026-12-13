@@ -6,45 +6,45 @@ import "github.com/paulvollmer/solidcraft-go/commands/markup"
 
 // MarkupAdd queues "markup.add". Mark a place in the design with a note. Say what it is on with one of `face`, `edge`, `feature`, `occurrence`, `body` or `at`; with none, the `view`, else the one thing selected. Writes only the set beside the design: the design and its undo history stay as they are.
 func (d *Design) MarkupAdd(p markup.Add) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MarkupDelete queues "markup.delete". Delete a markup and its pictures.
 func (d *Design) MarkupDelete(p markup.Delete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MarkupEdit queues "markup.edit". Change a markup's note (its maker only), pin it again, or change its view. The thread, pictures and status stay as they are.
 func (d *Design) MarkupEdit(p markup.Edit) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MarkupImage queues "markup.image". Attach a picture to a markup, or take one off. Give exactly one of `file` and `remove`. A picture is a PNG or a JPEG (by its first bytes), at most 16 MiB, at most 8 a markup. Its bytes go in the design, an entry of their own; the set names the entry.
 func (d *Design) MarkupImage(p markup.Image) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MarkupList queues "markup.list". List a design's review markups, with where each one's face, edge, body, feature or component stands in the model now.
 func (d *Design) MarkupList(p markup.List) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MarkupReject queues "markup.reject". Close an open markup as done (`markup.resolve`) or not done (`markup.reject`), with a reason. The reason goes in the thread too, under the same length rule as a reply.
 func (d *Design) MarkupReject(p markup.Reject) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MarkupReopen queues "markup.reopen". Open a resolved or rejected markup again.
 func (d *Design) MarkupReopen(p markup.Reopen) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MarkupReply queues "markup.reply". Add a message to a markup's thread without closing it.
 func (d *Design) MarkupReply(p markup.Reply) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // MarkupResolve queues "markup.resolve". Close an open markup as done (`markup.resolve`) or not done (`markup.reject`), with a reason. The reason goes in the thread too, under the same length rule as a reply.
 func (d *Design) MarkupResolve(p markup.Resolve) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

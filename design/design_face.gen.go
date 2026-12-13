@@ -6,5 +6,5 @@ import "github.com/paulvollmer/solidcraft-go/commands/face"
 
 // FaceDelete queues "face.delete". Delete faces from a body. With `heal`, the faces around close the gap, as when a rounded edge, a hole or a boss is taken off; without, the gap stays open and the faces left are a surface body. One undo step.
 func (d *Design) FaceDelete(p face.Delete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }

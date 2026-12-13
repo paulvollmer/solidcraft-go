@@ -6,30 +6,30 @@ import "github.com/paulvollmer/solidcraft-go/commands/model"
 
 // ModelBodyFeatures queues "model.body_features". List the timeline features that built each body (#11945).
 func (d *Design) ModelBodyFeatures(p model.BodyFeatures) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ModelControlNet queues "model.control_net". The control net of the B-spline surface a face lies on: its control points, weights, knots and degrees, which points are one point, and whether an edit of the net would take the face. Read-only.
 func (d *Design) ModelControlNet(p model.ControlNet) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ModelEdges queues "model.edges". List a body's edges or faces, with what picks each one.
 func (d *Design) ModelEdges(p model.Edges) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ModelFaces queues "model.faces". List a body's edges or faces, with what picks each one.
 func (d *Design) ModelFaces(p model.Faces) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ModelMesh queues "model.mesh". Read a body's evaluated triangle mesh in its owning component's coordinates (millimetres).
 func (d *Design) ModelMesh(p model.Mesh) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // ModelThreads queues "model.threads". List the design's cosmetic threads.
 func (d *Design) ModelThreads() *Design {
-	return d.Add("model.threads", nil)
+	return d.add("model.threads", nil)
 }

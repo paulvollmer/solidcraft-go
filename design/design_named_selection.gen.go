@@ -6,30 +6,30 @@ import "github.com/paulvollmer/solidcraft-go/commands/named_selection"
 
 // NamedSelectionApply queues "named_selection.apply". Select a named selection's items again, in place of the current selection. Items that no longer exist are skipped. Not an undo step.
 func (d *Design) NamedSelectionApply(p named_selection.Apply) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // NamedSelectionDelete queues "named_selection.delete". Delete a named selection; its items stay in the design. One undo step.
 func (d *Design) NamedSelectionDelete(p named_selection.Delete) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // NamedSelectionList queues "named_selection.list". `named_selection.list` takes no parameters.
 func (d *Design) NamedSelectionList() *Design {
-	return d.Add("named_selection.list", nil)
+	return d.add("named_selection.list", nil)
 }
 
 // NamedSelectionRename queues "named_selection.rename". Rename a named selection. One undo step.
 func (d *Design) NamedSelectionRename(p named_selection.Rename) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // NamedSelectionSave queues "named_selection.save". Keep a selection under a name: the items given, or what is selected now. One undo step.
 func (d *Design) NamedSelectionSave(p named_selection.Save) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
 
 // NamedSelectionUpdate queues "named_selection.update". Replace a named selection's items with the items given, or with what is selected now. One undo step.
 func (d *Design) NamedSelectionUpdate(p named_selection.Update) *Design {
-	return d.AddStruct(p.GetID(), p)
+	return d.addStruct(p.GetID(), p)
 }
