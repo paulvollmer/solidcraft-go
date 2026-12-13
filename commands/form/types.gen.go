@@ -41,7 +41,7 @@ func (BlendImport) GetLabel() string {
 
 // Edit is the input for "form.edit".
 type Edit struct {
-	Feature *int `json:"feature"`
+	Feature uint64 `json:"feature"`
 }
 
 // GetID returns the command id "form.edit".
@@ -56,9 +56,9 @@ func (Edit) GetLabel() string {
 
 // PipeOverride is a command input object.
 type PipeOverride struct {
-	Diameter any    `json:"diameter,omitempty"`
-	Samples  *int   `json:"samples,omitempty"`
-	Segment  string `json:"segment"`
+	Diameter any     `json:"diameter,omitempty"`
+	Samples  *uint64 `json:"samples,omitempty"`
+	Segment  string  `json:"segment"`
 }
 
 // Pipe is the input for "form.pipe".
@@ -68,10 +68,10 @@ type Pipe struct {
 	Diameter       any            `json:"diameter,omitempty"`
 	Edges          []any          `json:"edges,omitempty"`
 	Overrides      []PipeOverride `json:"overrides,omitempty"`
-	PathSamples    *int           `json:"path_samples,omitempty"`
+	PathSamples    *uint64        `json:"path_samples,omitempty"`
 	Regenerate     bool           `json:"regenerate,omitempty"`
-	SectionDensity *int           `json:"section_density,omitempty"`
-	Sketch         *int           `json:"sketch,omitempty"`
+	SectionDensity *uint64        `json:"section_density,omitempty"`
+	Sketch         *uint64        `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "form.pipe".
@@ -108,14 +108,14 @@ func (PrototypeCommit) GetLabel() string {
 
 // PrototypeCreate is the input for "form.prototype.create".
 type PrototypeCreate struct {
-	Dimensions []any  `json:"dimensions,omitempty"`
-	Levels     *int   `json:"levels,omitempty"`
-	Path       []any  `json:"path,omitempty"`
-	Primitive  string `json:"primitive,omitempty"`
-	Radii      []any  `json:"radii,omitempty"`
-	Segments   []any  `json:"segments,omitempty"`
-	Size       any    `json:"size,omitempty"`
-	Spans      *int   `json:"spans,omitempty"`
+	Dimensions []any   `json:"dimensions,omitempty"`
+	Levels     *uint64 `json:"levels,omitempty"`
+	Path       []any   `json:"path,omitempty"`
+	Primitive  string  `json:"primitive,omitempty"`
+	Radii      []any   `json:"radii,omitempty"`
+	Segments   []any   `json:"segments,omitempty"`
+	Size       any     `json:"size,omitempty"`
+	Spans      *uint64 `json:"spans,omitempty"`
 }
 
 // GetID returns the command id "form.prototype.create".
@@ -130,7 +130,7 @@ func (PrototypeCreate) GetLabel() string {
 
 // PrototypeExtrudeDrag is the input for "form.prototype.extrude_drag".
 type PrototypeExtrudeDrag struct {
-	Checkpoint   bool  `json:"checkpoint,omitempty"`
+	Checkpoint   *bool `json:"checkpoint,omitempty"`
 	Displacement []any `json:"displacement"`
 	Edges        []any `json:"edges,omitempty"`
 	Faces        []any `json:"faces,omitempty"`
@@ -166,8 +166,8 @@ func (PrototypeFinishOptions) GetLabel() string {
 
 // PrototypeInsertEdge is the input for "form.prototype.insert_edge".
 type PrototypeInsertEdge struct {
-	Axis *int `json:"axis,omitempty"`
-	Face *int `json:"face"`
+	Axis *uint64 `json:"axis,omitempty"`
+	Face uint64  `json:"face"`
 }
 
 // GetID returns the command id "form.prototype.insert_edge".
@@ -190,7 +190,7 @@ type EdgePoint struct {
 type PrototypeInsertPoints struct {
 	Points []EdgePoint `json:"points"`
 	// Fitted CAD tolerance in mm; omitted uses the active/saved Finish setting.
-	Tolerance *any `json:"tolerance,omitempty"`
+	Tolerance any `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "form.prototype.insert_points".
@@ -213,7 +213,7 @@ type PrototypeMatch struct {
 	CurvatureRelative any            `json:"curvature_relative,omitempty"`
 	Edge              []any          `json:"edge"`
 	Edges             []any          `json:"edges,omitempty"`
-	Face              *int           `json:"face,omitempty"`
+	Face              *uint64        `json:"face,omitempty"`
 	Order             FormContinuity `json:"order,omitempty"`
 	PositionMm        any            `json:"position_mm,omitempty"`
 	TangentDeg        any            `json:"tangent_deg,omitempty"`
@@ -288,7 +288,7 @@ func (PrototypeProject) GetLabel() string {
 
 // PrototypeQuality is the input for "form.prototype.quality".
 type PrototypeQuality struct {
-	Levels *int `json:"levels"`
+	Levels uint64 `json:"levels"`
 }
 
 // GetID returns the command id "form.prototype.quality".
@@ -319,7 +319,7 @@ func (PrototypeRefine) GetLabel() string {
 
 // PrototypeSetSurfaceVertices is the input for "form.prototype.set_surface_vertices".
 type PrototypeSetSurfaceVertices struct {
-	Checkpoint bool  `json:"checkpoint,omitempty"`
+	Checkpoint *bool `json:"checkpoint,omitempty"`
 	Positions  []any `json:"positions"`
 	Vertices   []any `json:"vertices"`
 }
@@ -336,7 +336,7 @@ func (PrototypeSetSurfaceVertices) GetLabel() string {
 
 // PrototypeSetVertices is the input for "form.prototype.set_vertices".
 type PrototypeSetVertices struct {
-	Checkpoint bool  `json:"checkpoint,omitempty"`
+	Checkpoint *bool `json:"checkpoint,omitempty"`
 	Positions  []any `json:"positions"`
 	Vertices   []any `json:"vertices"`
 }
@@ -353,7 +353,7 @@ func (PrototypeSetVertices) GetLabel() string {
 
 // PrototypeSymmetry is the input for "form.prototype.symmetry".
 type PrototypeSymmetry struct {
-	Axis *int `json:"axis,omitempty"`
+	Axis *uint64 `json:"axis,omitempty"`
 }
 
 // GetID returns the command id "form.prototype.symmetry".
@@ -376,7 +376,7 @@ type Match struct {
 	CurvatureRelative any            `json:"curvature_relative,omitempty"`
 	Edge              []any          `json:"edge"`
 	Edges             []any          `json:"edges,omitempty"`
-	Face              *int           `json:"face,omitempty"`
+	Face              *uint64        `json:"face,omitempty"`
 	Order             FormContinuity `json:"order,omitempty"`
 	PositionMm        any            `json:"position_mm,omitempty"`
 	TangentDeg        any            `json:"tangent_deg,omitempty"`
@@ -391,10 +391,10 @@ type PrototypeToolPreviewPipe struct {
 	Diameter       any            `json:"diameter,omitempty"`
 	Edges          []any          `json:"edges,omitempty"`
 	Overrides      []PipeOverride `json:"overrides,omitempty"`
-	PathSamples    *int           `json:"path_samples,omitempty"`
+	PathSamples    *uint64        `json:"path_samples,omitempty"`
 	Regenerate     bool           `json:"regenerate,omitempty"`
-	SectionDensity *int           `json:"section_density,omitempty"`
-	Sketch         *int           `json:"sketch,omitempty"`
+	SectionDensity *uint64        `json:"section_density,omitempty"`
+	Sketch         *uint64        `json:"sketch,omitempty"`
 }
 
 // Project is a command input object.
@@ -417,7 +417,7 @@ type SurfaceMapping struct {
 type PrototypeToolPreviewSurface struct {
 	Body       string         `json:"body"`
 	Continuity FormContinuity `json:"continuity,omitempty"`
-	Face       *int           `json:"face"`
+	Face       uint64         `json:"face"`
 	Partition  bool           `json:"partition,omitempty"`
 	// Required only for retained-source repair; preserves the existing guide counts and sculpt offsets.
 	Reattach SurfaceMapping `json:"reattach,omitempty"`
@@ -442,7 +442,7 @@ type Topology struct {
 	Edges        []any    `json:"edges,omitempty"`
 	Faces        []any    `json:"faces,omitempty"`
 	FillMode     FillMode `json:"fill_mode,omitempty"`
-	Sharp        bool     `json:"sharp,omitempty"`
+	Sharp        *bool    `json:"sharp,omitempty"`
 	// CAD fit tolerance in millimetres for refined Fill, Erase and Fill or cap removal.
 	Tolerance any    `json:"tolerance,omitempty"`
 	Tool      string `json:"tool"`
@@ -453,7 +453,7 @@ type Topology struct {
 type Unweld struct {
 	Edges    []any  `json:"edges"`
 	Name     string `json:"name,omitempty"`
-	Separate bool   `json:"separate,omitempty"`
+	Separate *bool  `json:"separate,omitempty"`
 }
 
 // Weld is a command input object.
@@ -491,7 +491,7 @@ type PrototypeTopology struct {
 	Edges        []any    `json:"edges,omitempty"`
 	Faces        []any    `json:"faces,omitempty"`
 	FillMode     FillMode `json:"fill_mode,omitempty"`
-	Sharp        bool     `json:"sharp,omitempty"`
+	Sharp        *bool    `json:"sharp,omitempty"`
 	// CAD fit tolerance in millimetres for refined Fill, Erase and Fill or cap removal.
 	Tolerance any    `json:"tolerance,omitempty"`
 	Tool      string `json:"tool"`
@@ -510,7 +510,7 @@ func (PrototypeTopology) GetLabel() string {
 
 // PrototypeTransform is the input for "form.prototype.transform".
 type PrototypeTransform struct {
-	Checkpoint bool  `json:"checkpoint,omitempty"`
+	Checkpoint *bool `json:"checkpoint,omitempty"`
 	Matrix     []any `json:"matrix"`
 }
 
@@ -528,7 +528,7 @@ func (PrototypeTransform) GetLabel() string {
 type PrototypeUnweld struct {
 	Edges    []any  `json:"edges"`
 	Name     string `json:"name,omitempty"`
-	Separate bool   `json:"separate,omitempty"`
+	Separate *bool  `json:"separate,omitempty"`
 }
 
 // GetID returns the command id "form.prototype.unweld".
@@ -592,7 +592,7 @@ func (RefinedWeld) GetLabel() string {
 
 // RefinedWeldRemove is the input for "form.refined_weld.remove".
 type RefinedWeldRemove struct {
-	Feature *int `json:"feature"`
+	Feature uint64 `json:"feature"`
 }
 
 // GetID returns the command id "form.refined_weld.remove".
@@ -607,7 +607,7 @@ func (RefinedWeldRemove) GetLabel() string {
 
 // Repair is the input for "form.repair".
 type Repair struct {
-	Feature *int `json:"feature"`
+	Feature uint64 `json:"feature"`
 }
 
 // GetID returns the command id "form.repair".
@@ -624,7 +624,7 @@ func (Repair) GetLabel() string {
 type Surface struct {
 	Body       string         `json:"body"`
 	Continuity FormContinuity `json:"continuity,omitempty"`
-	Face       *int           `json:"face"`
+	Face       uint64         `json:"face"`
 	Partition  bool           `json:"partition,omitempty"`
 	// Required only for retained-source repair; preserves the existing guide counts and sculpt offsets.
 	Reattach SurfaceMapping `json:"reattach,omitempty"`

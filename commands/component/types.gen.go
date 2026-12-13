@@ -4,9 +4,6 @@ package component
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// ComponentRef. A component's id (a number) or its name.
-type ComponentRef any
-
 // OccurrenceRef. An occurrence's id (a number) or its name.
 type OccurrenceRef any
 
@@ -16,7 +13,7 @@ type OccurrencePath []any
 // Activate is the input for "component.activate".
 type Activate struct {
 	// The component to make active, by id or name (0 or `"root"` for the design).
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 	// The placement the component is authored in, by id or name, for a component placed more than once. Needed when `path` is given.
 	Occurrence OccurrenceRef `json:"occurrence,omitempty"`
 	// The occurrence's exact placement, as occurrence ids from the top of the design (1 to 64), ending in `occurrence`, and a placement of the component. Default: the occurrence's first placement.
@@ -36,7 +33,7 @@ func (Activate) GetLabel() string {
 // BreakLink is the input for "component.break_link".
 type BreakLink struct {
 	// The linked component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 }
 
 // GetID returns the command id "component.break_link".
@@ -49,15 +46,12 @@ func (BreakLink) GetLabel() string {
 	return "Break Link"
 }
 
-// Direction3. A direction: [x, y, z] or {"x", "y", "z"}. Only which way it points counts, so it has no unit.
-type Direction3 any
-
 // CapturedJointParam is a command input object. One non-rigid joint snapshot in explicit [`CapturePositionParams::joints`] (used by `timeline.redefine`).
 type CapturedJointParam struct {
 	// Optional expressions per DOF.
 	Exprs []any `json:"exprs,omitempty"`
 	// The non-rigid joint, by id.
-	Joint *int `json:"joint"`
+	Joint uint64 `json:"joint"`
 	// Captured DOF values (mm for translations, radians for angles).
 	Values []any `json:"values,omitempty"`
 }
@@ -75,15 +69,15 @@ type CapturedMoveParam struct {
 	// Optional rotation angle (degrees if numeric, or angle expression like `"30 deg"`).
 	Angle expr.Expr `json:"angle,omitempty"`
 	// The occurrence, by id.
-	Occurrence *int `json:"occurrence"`
+	Occurrence uint64 `json:"occurrence"`
 	// Optional rotation pivot [x, y, z] as length numbers or expressions.
 	Origin []expr.Expr `json:"origin,omitempty"`
 	// Optional placement path from root to `occurrence` for nested `world` moves.
 	Path OccurrencePath `json:"path,omitempty"`
 	// Optional rotation axis `[x, y, z]` (default `[0, 0, 1]`).
-	RotateAxis Direction3 `json:"rotate_axis,omitempty"`
+	RotateAxis expr.Point3 `json:"rotate_axis,omitempty"`
 	// Optional column-major 4×4 pure rotation matrix (`col 3 == [0, 0, 0, 1]`).
-	Rotation *[]any `json:"rotation,omitempty"`
+	Rotation []any `json:"rotation,omitempty"`
 	// Frame for `translate` and `rotate_axis`: `local` (default) or `world`.
 	Space MoveSpace `json:"space,omitempty"`
 	// Translation [x, y, z] as length numbers (design unit) or expressions.
@@ -97,7 +91,7 @@ type CapturePosition struct {
 	// Explicit occurrence moves to record instead of draining pending moves.
 	Moves []CapturedMoveParam `json:"moves,omitempty"`
 	// Optional timeline feature name.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 }
 
 // GetID returns the command id "component.capture_position".
@@ -113,7 +107,7 @@ func (CapturePosition) GetLabel() string {
 // Copies is the input for "component.copies".
 type Copies struct {
 	// The linked component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 }
 
 // GetID returns the command id "component.copies".
@@ -134,13 +128,13 @@ type Create struct {
 	// Make it the active component. Default: `true`.
 	Activate *bool `json:"activate,omitempty"`
 	// What one placement means in a bill of materials, as an expression (`component.metadata.set`'s `bom_quantity`). Default: one.
-	BomQuantity *string `json:"bom_quantity,omitempty"`
+	BomQuantity string `json:"bom_quantity,omitempty"`
 	// Ground its placement. Default: `true` for the design's first part, `false` otherwise.
 	Grounded bool `json:"grounded,omitempty"`
 	// The new component's name. Default: a name made from the design's naming.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The component to put it in, by id or name. Default: the active one.
-	Parent ComponentRef `json:"parent,omitempty"`
+	Parent expr.Ref `json:"parent,omitempty"`
 	// The exact placement of the parent to place it by, as occurrence ids from the top of the design (up to 63; none is the design itself). It must belong to the parent. Default: the active placement when the parent is the active component, else the parent's first.
 	ParentPath ParentPath `json:"parent_path,omitempty"`
 	// A component with no geometry (grease, paint, a label): listed in bills of materials with its quantity, never active, and nothing can be put in it. Only `true`. Default: not virtual.
@@ -160,7 +154,7 @@ func (Create) GetLabel() string {
 // CycleColor is the input for "component.cycle_color".
 type CycleColor struct {
 	// The component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 }
 
 // GetID returns the command id "component.cycle_color".
@@ -176,7 +170,7 @@ func (CycleColor) GetLabel() string {
 // Delete is the input for "component.delete".
 type Delete struct {
 	// The component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 }
 
 // GetID returns the command id "component.delete".
@@ -189,15 +183,12 @@ func (Delete) GetLabel() string {
 	return "Delete Component"
 }
 
-// IdOrName. A feature's id (a number) or its name.
-type IdOrName any
-
 // EditInPlace is the input for "component.edit_in_place".
 type EditInPlace struct {
 	// The linked component, by id or name.
-	Component IdOrName `json:"component"`
+	Component expr.Ref `json:"component"`
 	// The placement to edit it at, as occurrence ids from the top of the assembly down (`component.list`). Default: the component's first placement.
-	Path *[]any `json:"path,omitempty"`
+	Path []any `json:"path,omitempty"`
 }
 
 // GetID returns the command id "component.edit_in_place".
@@ -213,7 +204,7 @@ func (EditInPlace) GetLabel() string {
 // Extract is the input for "component.extract".
 type Extract struct {
 	// The component to extract, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 	// The design file to write, a `.sc`.
 	Path string `json:"path"`
 }
@@ -250,7 +241,7 @@ func (FromBodies) GetLabel() string {
 // HideHistory is the input for "component.hide_history".
 type HideHistory struct {
 	// The component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 }
 
 // GetID returns the command id "component.hide_history".
@@ -269,9 +260,6 @@ type RowRef any
 // MoveMatrixExprs. A rigid move as a row-major 3x4 (12 numbers) or 4x4 (16 numbers) matrix, flat or as 3 or 4 rows of 4. The translation column (the 4th entry of each of the first three rows) may be a number in mm or a length expression; one that names a parameter is kept, and the occurrence follows the parameter.
 type MoveMatrixExprs any
 
-// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
-type Point3 any
-
 // MatrixTolerance. A number above 0 and at most 0.001.
 type MatrixTolerance any
 
@@ -283,29 +271,29 @@ type InsertDesign struct {
 	// The turn about `axis`: radians (a number) or an angle expression such as "90 deg". Default: 0. Not with `matrix` or `to_matrix`.
 	Angle expr.Expr `json:"angle,omitempty"`
 	// The axis to turn about. Default: [0, 0, 1]. Not with `matrix` or `to_matrix`.
-	Axis Direction3 `json:"axis,omitempty"`
+	Axis expr.Point3 `json:"axis,omitempty"`
 	// Source configuration row, by name or stable id. Omitted or null follows the source's saved state. The link stores the resolved id, so renaming the row keeps the selection.
-	Configuration RowRef `json:"configuration,omitempty"`
+	Configuration *RowRef `json:"configuration,omitempty"`
 	// Expected creation identity of the selected configuration. An unsigned integer must match its identity; null requires a legacy row without one. Omitted does not check. Requires an explicit, non-null `configuration`.
-	ConfigurationIdentity *int `json:"configuration_identity,omitempty"`
+	ConfigurationIdentity *uint64 `json:"configuration_identity,omitempty"`
 	// The design itself, as its JSON: a design open in the session that has no file yet. Its bodies come in as they are, and the link names no file.
 	Document string `json:"document,omitempty"`
 	// Flexible: the design's own joints are joints here too, on this occurrence's own copy of its components, so they move by them. Default: false, which is rigid: they stay as the design was saved and it moves as one. Each occurrence is one or the other on its own (also with `reuse`). It keeps the design's components as `structure` does, and can't go with `structure: false`.
 	Flexible *bool `json:"flexible,omitempty"`
 	// An installed importer plugin's `plugin.entry`, to read `path` with it instead of as a design (default: the importer that claims the file's extension, when `path` is not a design). The link keeps the plugin's id and version, so Update Links reads the file again with it. Not with `configuration`.
-	Format *string `json:"format,omitempty"`
+	Format string `json:"format,omitempty"`
 	// A rigid placement as a row-major 3x4 or 4x4 matrix, flat or as rows, its translation column numbers or length expressions. Not with `translate`, `axis`, `angle`, `origin` or `to_matrix`.
 	Matrix MoveMatrixExprs `json:"matrix,omitempty"`
 	// The component's name. Default: the design's name.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The importer's declared options, as `file.import` takes them. Kept with the link.
-	Options *map[string]any `json:"options,omitempty"`
+	Options map[string]any `json:"options,omitempty"`
 	// The point the turn is about, in mm. Default: [0, 0, 0]. Not with `matrix` or `to_matrix`.
-	Origin Point3 `json:"origin,omitempty"`
+	Origin expr.Point3 `json:"origin,omitempty"`
 	// Values to build the design with on top of the selected row: its parameter names to expressions (`{"length": "600 mm"}`; a number is in the design's unit). The link keeps them, so Update Links builds the part with them again. A value outside the limits the design declares (a range or allowed-values rule) is refused, naming the rule. Not with a file an importer reads.
 	Parameters map[string]any `json:"parameters,omitempty"`
 	// The component to put it in, by id or name. Default: the active one.
-	Parent ComponentRef `json:"parent,omitempty"`
+	Parent expr.Ref `json:"parent,omitempty"`
 	// The design (`.sc`) to link, by file path.
 	Path string `json:"path,omitempty"`
 	// Reuse an existing link to the same file and configuration when there is one, placing another occurrence of it. Default: false.
@@ -333,7 +321,7 @@ func (InsertDesign) GetLabel() string {
 // LinkMode is the input for "component.link_mode".
 type LinkMode struct {
 	// The linked component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 	// Flexible (true) or rigid (false). Default: each occurrence as it is. Flexible needs `structure`.
 	Flexible *bool `json:"flexible,omitempty"`
 	// One of its occurrences, by id or name: `flexible` is then for that occurrence only. Default: every occurrence.
@@ -396,29 +384,29 @@ type MetadataSetNameSplit struct {
 // MetadataSet is the input for "component.metadata.set".
 type MetadataSet struct {
 	// What one placement means in a bill of materials, as an expression: a number of pieces (`4`) or a length (`2.5 m`), above 0. Empty text or null removes it (one piece).
-	BomQuantity string `json:"bom_quantity,omitempty"`
+	BomQuantity *string `json:"bom_quantity,omitempty"`
 	// How the component counts in the bill of materials: `normal`, `phantom`, `reference`, `purchased` or `inseparable`. Empty text or null: `normal`.
-	BomType string `json:"bom_type,omitempty"`
+	BomType *string `json:"bom_type,omitempty"`
 	// The component, by id or name (0 or "root": the design itself).
 	Component any `json:"component"`
 	// The description: text of at most 4096 bytes. Empty text or null removes it.
-	Description string `json:"description,omitempty"`
+	Description *string `json:"description,omitempty"`
 	// The finish, free text of at most 4096 bytes: the coating or treatment with its colour or grade ("powder coat, RAL 9005, matt", "zinc plate, clear", "#4 brushed"). It is shown in a drawing's title block and parts list and in bills of materials. Empty text or null removes it.
-	Finish string `json:"finish,omitempty"`
+	Finish *string `json:"finish,omitempty"`
 	// A static material: what its bill of materials rows say it is made of, in place of its bodies' materials (the mass stays). Empty text or null clears it.
-	Material string `json:"material,omitempty"`
+	Material *string `json:"material,omitempty"`
 	// Derive properties for drawing fields from the name. Null removes the rule.
-	NameSplit MetadataSetNameSplit `json:"name_split,omitempty"`
+	NameSplit *MetadataSetNameSplit `json:"name_split,omitempty"`
 	// The part number: text of at most 4096 bytes. Empty text or null removes it.
-	PartNumber string `json:"part_number,omitempty"`
+	PartNumber *string `json:"part_number,omitempty"`
 	// A text expression the part number follows as parameters change, as a sketch text's words (`'STRIP-' + number(k, 0)`, or a text parameter's name). Empty text or null removes it and keeps the part number; a `part_number` given as text ends it.
-	PartNumberExpression string `json:"part_number_expression,omitempty"`
+	PartNumberExpression *string `json:"part_number_expression,omitempty"`
 	// Free properties, {name: text, …}, at most 256 names (a name is 1 to 128 bytes of text without control characters; a number or boolean is kept as its text). Empty text or null removes a property.
-	Properties map[string]any `json:"properties,omitempty"`
+	Properties *map[string]any `json:"properties,omitempty"`
 	// The revision: text of at most 4096 bytes. Empty text or null removes it.
-	Revision string `json:"revision,omitempty"`
+	Revision *string `json:"revision,omitempty"`
 	// Several properties at once, {key: value, …}, at most 256 keys: SolidCraft's keys (the ones `document.metadata`'s `properties` lists) and `bom_type`, which take text, or a reverse-DNS key such as `com.example.tool`, which takes an object. Each key reads its value as the parameter of the same name does (`part_number`, `bom_type`, …): for a text key, empty text or null removes it; for `bom_type` it means `normal`.
-	Values map[string]any `json:"values,omitempty"`
+	Values *map[string]any `json:"values,omitempty"`
 	// A component with no geometry (grease, a label): it can't be the active component or hold bodies, sketches or components.
 	Virtual bool `json:"virtual,omitempty"`
 }
@@ -432,9 +420,6 @@ func (MetadataSet) GetID() string {
 func (MetadataSet) GetLabel() string {
 	return "Change Part Properties"
 }
-
-// StringList. A name, or a list of names.
-type StringList any
 
 // MirrorPlane. XY, XZ, YZ, a construction plane's name or id, {origin, normal} or {origin, x_dir, y_dir}.
 type MirrorPlane any
@@ -452,7 +437,7 @@ type Mirror struct {
 	// What the mirror makes. `instance`: a new occurrence of the same component, refused for a part that is not symmetric about one of its own X, Y or Z mid-planes unless `symmetry` names one. `opposite_hand`: a new component named `<name> (mirror)`, its bodies the source's own bodies mirrored in the part's own frame (a Mirror feature in it, rebuilt when the source's features change), placed so it is the exact mirror image; a component that holds other components is refused. Default: instance.
 	As MirrorAs `json:"as,omitempty"`
 	// What to mirror: occurrence names (`Bracket:2`) or ids, or component names or ids (their first occurrence), each as text (an id as `"17"`). Not the design's root.
-	Components StringList `json:"components"`
+	Components expr.StringList `json:"components"`
 	// Keep each mirrored occurrence at the mirror image of its source as the source moves and the plane changes; a following occurrence is not moved on its own. False places it once. Default: true.
 	Follow *bool `json:"follow,omitempty"`
 	// The mirror plane, in world coordinates: XY, XZ, YZ (or Top, Front, Right), a construction plane's name or id (followed when it changes), `{origin, normal}` or `{origin, x_dir, y_dir}` (origin coordinates may be length expressions, followed when their parameters change).
@@ -479,7 +464,7 @@ type MoveBodies struct {
 	// The bodies, by name.
 	Bodies DefinitionBodies `json:"bodies"`
 	// The component they go to, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 	// The placement of that component to place them by, as occurrence ids from the top (up to 64). A component placed more than once gets them in every instance. Default: its only placement, else the active one.
 	ComponentPath PlacementPath `json:"component_path,omitempty"`
 	// The placement of their component they move from, as occurrence ids from the top (up to 64). Default: its only placement, else its first, where its bodies have their own names.
@@ -499,9 +484,9 @@ func (MoveBodies) GetLabel() string {
 // MoveFeatures is the input for "component.move_features".
 type MoveFeatures struct {
 	// The component they go to, by id or name. Default: the active component.
-	Component IdOrName `json:"component,omitempty"`
+	Component expr.Ref `json:"component,omitempty"`
 	// The features to move, by id or name.
-	Features []IdOrName `json:"features"`
+	Features []expr.Ref `json:"features"`
 }
 
 // GetID returns the command id "component.move_features".
@@ -517,7 +502,7 @@ func (MoveFeatures) GetLabel() string {
 // MoveSketches is the input for "component.move_sketches".
 type MoveSketches struct {
 	// The component they go to, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 	// The sketches: one name, or a list of 1 to 10000 names and ids. A number is an id; a string is an exact name, then an id.
 	Sketches any `json:"sketches"`
 }
@@ -535,7 +520,7 @@ func (MoveSketches) GetLabel() string {
 // MoveSketchesToParts is the input for "component.move_sketches.to_parts".
 type MoveSketchesToParts struct {
 	// The sketches to look at, by id or name. Default: every sketch in the design.
-	Sketches []IdOrName `json:"sketches,omitempty"`
+	Sketches []expr.Ref `json:"sketches,omitempty"`
 }
 
 // GetID returns the command id "component.move_sketches.to_parts".
@@ -554,13 +539,13 @@ type Move3 any
 // PasteNew is the input for "component.paste_new".
 type PasteNew struct {
 	// The component to copy, by id or name (not the design).
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 	// `false`: the copy has the source transform within its parent. `true`: it sits where the source placement is in the world, and `translate` is along the world axes. Default: `false`.
 	InPlace *bool `json:"in_place,omitempty"`
 	// The source placement, by id or name; it must place `component`. Default: the component's first placement.
 	Occurrence OccurrenceRef `json:"occurrence,omitempty"`
 	// The component the copy goes in, by id or name. Default: the source placement's parent. It may not be the component or one inside it.
-	Parent ComponentRef `json:"parent,omitempty"`
+	Parent expr.Ref `json:"parent,omitempty"`
 	// With `in_place: true`: the placement of `parent` to place the copy by, as occurrence ids from the top (up to 64; none is the design). Read only with `in_place: true`.
 	ParentPath PlacementPath `json:"parent_path,omitempty"`
 	// The source placement's exact path, as occurrence ids from the top of the design (1 to 64), ending in the placement copied.
@@ -582,13 +567,13 @@ func (PasteNew) GetLabel() string {
 // PhysicalOverride is the input for "component.physical_override".
 type PhysicalOverride struct {
 	// Centre of mass in mm, in the component's frame. Default: worked out from its bodies.
-	Com *[]any `json:"com,omitempty"`
+	Com []any `json:"com,omitempty"`
 	// The component, by id or name. Not the root design.
-	Component IdOrName `json:"component"`
+	Component expr.Ref `json:"component"`
 	// Inertia about the centre of mass, kg m², along the component's axes: xx, yy, zz, xy, xz, yz. Default: worked out from its bodies, scaled by the mass.
-	Inertia *[]any `json:"inertia,omitempty"`
+	Inertia []any `json:"inertia,omitempty"`
 	// Mass in kg. Required with `com` or `inertia`.
-	Mass *any `json:"mass,omitempty"`
+	Mass any `json:"mass,omitempty"`
 }
 
 // GetID returns the command id "component.physical_override".
@@ -604,9 +589,9 @@ func (PhysicalOverride) GetLabel() string {
 // Properties is the input for "component.properties".
 type Properties struct {
 	// A point in mm, also given the total inertia about it (`total.inertia_about`).
-	About Point3 `json:"about,omitempty"`
+	About expr.Point3 `json:"about,omitempty"`
 	// The component, by id or name. Default: the active component.
-	Component ComponentRef `json:"component,omitempty"`
+	Component expr.Ref `json:"component,omitempty"`
 	// Include the components and placements inside it. Default: `true`.
 	Descendants bool `json:"descendants,omitempty"`
 }
@@ -632,19 +617,19 @@ const (
 // Relink is the input for "component.relink".
 type Relink struct {
 	// The linked component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 	// Source configuration row, by name or stable id. Omitted preserves the selection for the same source file; a different file follows its saved state. Null clears the selection.
-	Configuration RowRef `json:"configuration,omitempty"`
+	Configuration *RowRef `json:"configuration,omitempty"`
 	// The selected row's expected creation identity, or null for a legacy row.
-	ConfigurationIdentity *int `json:"configuration_identity,omitempty"`
+	ConfigurationIdentity *uint64 `json:"configuration_identity,omitempty"`
 	// Whether its occurrences are flexible (see `component.insert_design`). Default: each as it is.
 	Flexible *bool `json:"flexible,omitempty"`
 	// `keep` (the default) leaves the body names as relinking always did (replaced only when the new source has another number of bodies); `sync` takes the new source's body names, also in the materials, appearances and features that name those bodies, and gives the linked feature the source design's name when it still has its component's. The component's own name stays yours. Not used when `occurrence` relinks one of several placements: that placement then shows a component made from the new source.
 	Names RelinkNames `json:"names,omitempty"`
 	// One of its placements, by id. When the component has other placements, only this one comes to show the design, as a placement of the component already linked to it or of a new one under the same parent, keeping its position, grounding and joints.
-	Occurrence *int `json:"occurrence,omitempty"`
+	Occurrence *uint64 `json:"occurrence,omitempty"`
 	// Values to build the design with, as `component.insert_design` takes them. Omitted keeps the link's for the same source file; null clears them.
-	Parameters map[string]any `json:"parameters,omitempty"`
+	Parameters *map[string]any `json:"parameters,omitempty"`
 	// The saved design to link instead, `.sc` or `.json`.
 	Path string `json:"path"`
 	// Whether the link keeps the design's own components as components inside the linked one (see `component.insert_design`). Default: as the link is.
@@ -664,7 +649,7 @@ func (Relink) GetLabel() string {
 // Rename is the input for "component.rename".
 type Rename struct {
 	// The component, by id or name (0 or `"root"` for the design).
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 	// The new name.
 	Name string `json:"name"`
 }
@@ -685,13 +670,13 @@ type ReplaceTargets []any
 // ReplaceWithLink is the input for "component.replace_with_link".
 type ReplaceWithLink struct {
 	// One component to replace, by id or name.
-	Component ComponentRef `json:"component,omitempty"`
+	Component expr.Ref `json:"component,omitempty"`
 	// Components to replace, by id or name; used with `component`.
 	Components ReplaceTargets `json:"components,omitempty"`
 	// Without `with`: a design file (`.sc`). The component linked to it here, or else a new linked component.
 	Path string `json:"path,omitempty"`
 	// The linked component to place instead, by id or name.
-	With ComponentRef `json:"with,omitempty"`
+	With expr.Ref `json:"with,omitempty"`
 }
 
 // GetID returns the command id "component.replace_with_link".
@@ -726,9 +711,9 @@ func (RevertPosition) GetLabel() string {
 // SavePart is the input for "component.save_part".
 type SavePart struct {
 	// The component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 	// The part file to write (default: the component's name with `.scprt`, in the design's folder).
-	Path *string `json:"path,omitempty"`
+	Path string `json:"path,omitempty"`
 }
 
 // GetID returns the command id "component.save_part".
@@ -747,9 +732,9 @@ type Color any
 // SetColor is the input for "component.set_color".
 type SetColor struct {
 	// The colour of its own, `"#rrggbb"` or `[r, g, b]` (0–255). `null`, or left out, puts the component back to the automatic colour of its place in the palette.
-	Color Color `json:"color,omitempty"`
+	Color *Color `json:"color,omitempty"`
 	// The component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 }
 
 // GetID returns the command id "component.set_color".
@@ -765,11 +750,11 @@ func (SetColor) GetLabel() string {
 // SetLinkParameters is the input for "component.set_link_parameters".
 type SetLinkParameters struct {
 	// The linked component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 	// Change only the parameters given and keep the link's other values (default false: the given ones replace them all). `parameters: {"length": "800 mm"}` with `merge: true` is a change of the part's length alone.
 	Merge bool `json:"merge,omitempty"`
 	// The new values: the design's parameter names to expressions (`{"length": "800 mm"}`). They replace the link's earlier ones; null or an empty object clears them. Values outside the limits the design declares are refused and nothing changes.
-	Parameters map[string]any `json:"parameters"`
+	Parameters *map[string]any `json:"parameters"`
 }
 
 // GetID returns the command id "component.set_link_parameters".
@@ -785,7 +770,7 @@ func (SetLinkParameters) GetLabel() string {
 // ShowHistory is the input for "component.show_history".
 type ShowHistory struct {
 	// The component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 }
 
 // GetID returns the command id "component.show_history".
@@ -801,7 +786,7 @@ func (ShowHistory) GetLabel() string {
 // SplitAll is the input for "component.split_all".
 type SplitAll struct {
 	// Where the part files go (default: the design's folder).
-	Folder *string `json:"folder,omitempty"`
+	Folder string `json:"folder,omitempty"`
 	// Replace part files that are already there (default false: refused, nothing written).
 	Overwrite *bool `json:"overwrite,omitempty"`
 }
@@ -819,7 +804,7 @@ func (SplitAll) GetLabel() string {
 // Unlock is the input for "component.unlock".
 type Unlock struct {
 	// The component, by id or name.
-	Component ComponentRef `json:"component"`
+	Component expr.Ref `json:"component"`
 }
 
 // GetID returns the command id "component.unlock".
@@ -846,7 +831,7 @@ const (
 // UpdateLinks is the input for "component.update_links".
 type UpdateLinks struct {
 	// One linked component, by id or name. Not with `components`.
-	Component ComponentRef `json:"component,omitempty"`
+	Component expr.Ref `json:"component,omitempty"`
 	// Linked components, by id or name. Not with `component`. With a list, or with neither key, an update goes on past a design or STEP file it cannot read: that component keeps its bodies, is named in `failed` and gets a warning.
 	Components ComponentList `json:"components,omitempty"`
 	// For a linked design that was itself saved without the bodies of its linked designs: which of those files are read for them. `all` (the default): every file the caller may read. `folder`: only files in this design's folder or the linked design's own; a linked design reaching further is not read, and is named in `failed` or refused.

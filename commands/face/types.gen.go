@@ -2,29 +2,25 @@
 
 package face
 
-// StringList. A name, or a list of names.
-type StringList any
-
-// FaceRefs. The faces, 1 to 1000.
-type FaceRefs []any
+import "github.com/paulvollmer/solidcraft-go/expr"
 
 // Delete is the input for "face.delete".
 type Delete struct {
 	// The body the faces are on, by name. Default: the body at each point.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// The new body's name.
-	BodyName *string `json:"body_name,omitempty"`
+	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames StringList `json:"body_names,omitempty"`
-	Faces     FaceRefs   `json:"faces"`
+	BodyNames expr.StringList `json:"body_names,omitempty"`
+	Faces     []expr.Face     `json:"faces"`
 	// True: where the faces around cannot close the gap the picked faces leave, the faces a larger pick needs go too (a blind hole's floor with its wall). False: such a pick is refused. Default: true.
 	Grow *bool `json:"grow,omitempty"`
 	// True: the faces around close the gap. False: the gap stays open, and what is left is a surface body. Default: true.
 	Heal *bool `json:"heal,omitempty"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "face.delete".

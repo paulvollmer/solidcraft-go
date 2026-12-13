@@ -2,6 +2,8 @@
 
 package drawing
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // DrawingDimensionEdge. An edge: a point on it [x, y, z] in the design's frame, or {point} or {body, index} (its index among the body's edges as the model lists them), with path?: the ids of the occurrences its body is placed through, from the top.
 type DrawingDimensionEdge any
 
@@ -117,12 +119,12 @@ func (BalloonDelete) GetLabel() string {
 // BalloonSet is a command input object. What `drawing.balloon.edit` changes, each only when given. The part a balloon numbers stays: to number another part, add a new one.
 type BalloonSet struct {
 	// Where its arrow ends along its edge (0 to 1), or `null` for the edge's middle.
-	Along any   `json:"along,omitempty"`
+	Along *any  `json:"along,omitempty"`
 	At    []any `json:"at,omitempty"`
 	// The parts list it reads, or `null` to read its sheet's only one, else the drawing's.
-	PartsList string `json:"parts_list,omitempty"`
+	PartsList *string `json:"parts_list,omitempty"`
 	// Manual arrow tip position on paper, in millimetres from its view's centre, or `null` to return the arrow tip to its edge.
-	Tip []any `json:"tip,omitempty"`
+	Tip *[]any `json:"tip,omitempty"`
 }
 
 // BalloonEdit is the input for "drawing.balloon.edit".
@@ -192,7 +194,7 @@ type BreakPreview struct {
 	// At most 2,000 original straight segments. Curves must not be silently approximated.
 	Lines []any `json:"lines,omitempty"`
 	// At most 2,000 displayed points to map back for picking; gaps return null.
-	PaperPoints []any `json:"paper_points,omitempty"`
+	PaperPoints *[]any `json:"paper_points,omitempty"`
 	// Paper:model scale, such as 1:2.
 	Scale string `json:"scale"`
 	// Alignment/shortening axis, normalized by the map. Defaults to horizontal.
@@ -442,21 +444,18 @@ func (Create) GetLabel() string {
 // KindParam. What a dimension measures, as `drawing.dimension.add` takes it: the saved record's kinds, with picks for its names.
 type KindParam any
 
-// Point2. A sketch point in mm: [x, y] or {"x", "y"}.
-type Point2 any
-
 // ToleranceParam. Tolerance or fit code on a single drawing dimension: `{plus, minus}` deviations, `{upper, lower}` limits, or `{fit: "H7"}`.
 type ToleranceParam any
 
 // DimensionAdd is the input for "drawing.dimension.add".
 type DimensionAdd struct {
 	// 0 to 6.
-	Decimals *int `json:"decimals,omitempty"`
+	Decimals *uint64 `json:"decimals,omitempty"`
 	// True to answer what it would add, adding nothing: no id is taken and no undo step made. Default: false.
 	DryRun bool      `json:"dry_run,omitempty"`
 	Kind   KindParam `json:"kind"`
 	// A point its dimension line, arc or leader passes through, as `text_to_mm` and as edit's drag takes it: it sets `offset_mm`, or a radial one's `text`.
-	LineThroughMm Point2 `json:"line_through_mm,omitempty"`
+	LineThroughMm expr.Point2 `json:"line_through_mm,omitempty"`
 	// The dimension line's distance on paper from what it measures, in millimetres; the sign says on which side.
 	OffsetMm any `json:"offset_mm,omitempty"`
 	// Shown instead of the number, which is still worked out.
@@ -464,7 +463,7 @@ type DimensionAdd struct {
 	// `centred` on the dimension line (the default), or `{at: [x, y]}` on paper from the view's centre.
 	Text any `json:"text,omitempty"`
 	// Where its text's centre goes, in paper mm from the sheet's lower-left corner, as edit's drag takes it: it sets `offset_mm` and `text`, so the Dimension tool places a new one where the pointer is.
-	TextToMm Point2 `json:"text_to_mm,omitempty"`
+	TextToMm expr.Point2 `json:"text_to_mm,omitempty"`
 	// Tolerance or ISO 286 fit code: `{plus, minus}` deviations, `{upper, lower}` limits (in the drawing's units, or degrees for an angle), or `{fit: "H7"}`.
 	Tolerance ToleranceParam `json:"tolerance,omitempty"`
 	View      string         `json:"view"`
@@ -490,26 +489,26 @@ type TargetsSet struct {
 
 // DimensionSet is a command input object. What `drawing.dimension.edit` changes, each only when given. What a dimension measures isn't one of them, a set's targets aside: to measure something else, add a new one.
 type DimensionSet struct {
-	Decimals *int `json:"decimals,omitempty"`
+	Decimals *uint64 `json:"decimals,omitempty"`
 	// A radial dimension's: its diameter, or its radius.
 	Diameter bool `json:"diameter,omitempty"`
 	// A linear, length, chain or set dimension's.
 	Direction any `json:"direction,omitempty"`
 	// A drag: a point the dimension line passes through, as `text_to_mm` (a baseline set's nearest line, or the end of an ordinate set's leaders). It sets `offset_mm`, or a radial one's `text`, which turns with its leader.
-	LineThroughMm Point2 `json:"line_through_mm,omitempty"`
-	OffsetMm      any    `json:"offset_mm,omitempty"`
+	LineThroughMm expr.Point2 `json:"line_through_mm,omitempty"`
+	OffsetMm      any         `json:"offset_mm,omitempty"`
 	// An angle's: π minus the smaller angle.
 	OtherSide bool `json:"other_side,omitempty"`
 	// Text shown instead of the number, or `null` to show the number again.
-	OverrideText string `json:"override_text,omitempty"`
-	Reading      string `json:"reading,omitempty"`
+	OverrideText *string `json:"override_text,omitempty"`
+	Reading      string  `json:"reading,omitempty"`
 	// A set's targets: some taken out by number, then some added after the rest. It stays the one dimension.
 	Targets TargetsSet `json:"targets,omitempty"`
 	Text    any        `json:"text,omitempty"`
 	// A drag: where the text's centre goes, in paper mm from the sheet's lower-left corner. It sets `offset_mm` and `text`.
-	TextToMm Point2 `json:"text_to_mm,omitempty"`
+	TextToMm expr.Point2 `json:"text_to_mm,omitempty"`
 	// Tolerance or ISO 286 fit code (`{plus, minus}`, `{upper, lower}`, or `{fit: "H7"}`), or `null` to remove it.
-	Tolerance ToleranceParam `json:"tolerance,omitempty"`
+	Tolerance *ToleranceParam `json:"tolerance,omitempty"`
 }
 
 // DimensionEdit is the input for "drawing.dimension.edit".
@@ -773,8 +772,8 @@ type GdtDatumAdd struct {
 	Controls ControlsParam `json:"controls"`
 	DryRun   bool          `json:"dry_run,omitempty"`
 	// One or two capitals without I, O and Q; default: the next free letter.
-	Letters *string `json:"letters,omitempty"`
-	View    string  `json:"view"`
+	Letters string `json:"letters,omitempty"`
+	View    string `json:"view"`
 }
 
 // GetID returns the command id "drawing.gdt.datum.add".
@@ -870,7 +869,7 @@ type GdtFrameAdd struct {
 	DryRun   bool          `json:"dry_run,omitempty"`
 	Material MaterialParam `json:"material,omitempty"`
 	// A projected tolerance zone's height (Ⓟ), ASME position only.
-	ProjectedHeightMm *any   `json:"projected_height_mm,omitempty"`
+	ProjectedHeightMm any    `json:"projected_height_mm,omitempty"`
 	ToleranceMm       any    `json:"tolerance_mm"`
 	View              string `json:"view"`
 }
@@ -974,11 +973,11 @@ type HardwareCalloutAdd struct {
 	// Where the callout's text sits on paper, in millimetres from the view's centre.
 	At []any `json:"at"`
 	// Which of that feature's holes, from 0, in the order `sheet.flat_pattern` lists them (default 0).
-	Copy *int `json:"copy,omitempty"`
+	Copy *uint64 `json:"copy,omitempty"`
 	// The centre of the hole's circular edge, picked as `drawing.dimension.add` picks a centre: where the leader ends on a view of the model (found from the hardware record when omitted). Refused on a flat pattern view, whose leader ends on the hole in the flat.
 	Corner DrawingDimensionCorner `json:"corner,omitempty"`
 	// The feature whose hole carries the hardware: the Hole feature, or the pattern or mirror that copied it (`sheet.flat_pattern` lists each hardware hole's feature).
-	Feature *int `json:"feature"`
+	Feature int `json:"feature"`
 	// The view to put the callout on: a view of the part, or its flat pattern view.
 	View string `json:"view"`
 }
@@ -1008,13 +1007,13 @@ type HoleCallout struct {
 	// 0 to 6 (inches show at least 3). Default: 2, as a new dimension's.
 	Decimals *int `json:"decimals,omitempty"`
 	// The Hole feature's id.
-	Feature *int `json:"feature"`
+	Feature int `json:"feature"`
 	// The content language of the words (`THRU`), a BCP 47 tag. Default: the open drawing's, else `en`.
-	Language *string `json:"language,omitempty"`
+	Language string `json:"language,omitempty"`
 	// Its sketch point id, for a hole drilled at sketch points (one of the holes it drills). Default: none, for a hole placed by position or a Single hole.
-	Point *string `json:"point,omitempty"`
+	Point string `json:"point,omitempty"`
 	// The length unit of the numbers, any of the expression unit table's (`mm`, `in`, `yd`, …). Default: the open drawing's fixed unit, else the design's.
-	Units *string `json:"units,omitempty"`
+	Units string `json:"units,omitempty"`
 }
 
 // GetID returns the command id "drawing.hole_callout".
@@ -1133,7 +1132,7 @@ type NoteSet struct {
 	// The branches an edit takes out and adds, as a dimension set's targets edit does.
 	Branches BranchesSet `json:"branches,omitempty"`
 	// Its text height, or `null` for the drawing's.
-	CapMm   any         `json:"cap_mm,omitempty"`
+	CapMm   *any        `json:"cap_mm,omitempty"`
 	Content NoteContent `json:"content,omitempty"`
 }
 
@@ -1374,7 +1373,7 @@ type TagSet struct {
 	Sheet  string `json:"sheet,omitempty"`
 	SizeMm any    `json:"size_mm,omitempty"`
 	// Shown in place of its row's revision, or `null` to show the revision again.
-	Text string `json:"text,omitempty"`
+	Text *string `json:"text,omitempty"`
 }
 
 // RevisionTagEdit is the input for "drawing.revision.tag.edit".
@@ -1397,7 +1396,7 @@ func (RevisionTagEdit) GetLabel() string {
 // SaveFile is the input for "drawing.save_file".
 type SaveFile struct {
 	// The drawing, by id or name (`drawing.list`). Default: the drawing open.
-	Drawing *string `json:"drawing,omitempty"`
+	Drawing string `json:"drawing,omitempty"`
 	// The drawing file to write: a `.scdwg` path, at most 4096 bytes long.
 	Path string `json:"path"`
 }
@@ -1433,7 +1432,7 @@ type SceneHit struct {
 	// How near a box's edge counts as on it, in paper millimetres: 0 or more (0 when not given).
 	BandMm any `json:"band_mm,omitempty"`
 	// The point, in paper millimetres from the sheet's lower-left corner.
-	PointMm Point2 `json:"point_mm"`
+	PointMm expr.Point2 `json:"point_mm"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 }
@@ -1453,7 +1452,7 @@ type SceneLine struct {
 	// How far from a line the point may be and still name it, in paper millimetres: 0 or more (1 when not given).
 	BandMm any `json:"band_mm,omitempty"`
 	// The point, in paper millimetres from the sheet's lower-left corner.
-	PointMm Point2 `json:"point_mm"`
+	PointMm expr.Point2 `json:"point_mm"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 }
@@ -1502,7 +1501,7 @@ type Set struct {
 	// The font family its text is set in, by name, never a file ("": the built-in font).
 	Font string `json:"font,omitempty"`
 	// For `fractional_inch`: 2, 4, 8, 16, 32 or 64, the fraction a length is rounded to.
-	FractionDenominator *int `json:"fraction_denominator,omitempty"`
+	FractionDenominator *uint64 `json:"fraction_denominator,omitempty"`
 	// Its content language, a BCP 47 tag.
 	Language string `json:"language,omitempty"`
 	// How a dimension writes its length: `decimal`, or `fractional_inch` (where the unit is the inch).
@@ -1539,13 +1538,13 @@ type SheetAdd struct {
 	// The sheet it follows, by id or name. Default: the last.
 	After string `json:"after,omitempty"`
 	// The component it documents, `{"source": id, "component": id}` (component 0, the default, is the design itself), or `null` for none.
-	Documents any `json:"documents,omitempty"`
+	Documents *any `json:"documents,omitempty"`
 	// The resolution its pictures are rendered at: 25 to 2400 dots per inch.
 	Dpi any `json:"dpi,omitempty"`
 	// What it leaves out, `{"count"?: true|false, "print"?: true|false}`: from the bill of materials' counts, from printing. A flag not given is kept.
 	Excluded map[string]any `json:"excluded,omitempty"`
 	// The ISO 128 line group its views are drawn in, by its wide line: `"0.25"`, `"0.35"`, `"0.5"`, `"0.7"`, `"1"`, `"1.4"` or `"2"`; `null` for the drawing's. A view may choose another.
-	LineGroup LineGroup `json:"line_group,omitempty"`
+	LineGroup *LineGroup `json:"line_group,omitempty"`
 	// Its name: 1 to 256 bytes, not only spaces. Names may repeat (a sheet is then named by id).
 	Name string `json:"name,omitempty"`
 	// `landscape` or `portrait`.
@@ -1553,9 +1552,9 @@ type SheetAdd struct {
 	// Its paper: `{"standard": "a3"}` (A0 to A5, GOST elongated formats such as `a2x3`, or a supported US size) or `{"custom": {"sides_mm": [w, h]}}`, each side above 0 and at most 5000 mm. Its border must lay out on it.
 	Size any `json:"size,omitempty"`
 	// Its title block: a definition (`size_mm`, `outline_line_mm`, `cell_line_mm`, `cells`) that sits on the drawing border's lower-right corner and must fit inside it, `"built-in"` for the built-in block, `"compact"` for its 49 mm form without the ISO 7200 row, or `null` for none.
-	TitleBlock any `json:"title_block,omitempty"`
+	TitleBlock *any `json:"title_block,omitempty"`
 	// Text shown in place of its title block cells' values, by cell name (each a text cell of its block; the built-in block's are `title`, `identification_number`, `created_by`, `approved_by`, `date_of_issue`, `sheet`, `material`, `finish`, `mass`, `legal_owner`, `general_tolerances`, and ISO 7200's `scale`, `document_type`, `document_status`, `language`, `revision`, `units` and `department`): `{cell: text}`, merged into the ones it has; `null` for a cell drops its override, `null` for all of them drops them all. The values are still worked out, and `drawing.inspect` shows them beside.
-	TitleBlockOverrides any `json:"title_block_overrides,omitempty"`
+	TitleBlockOverrides *any `json:"title_block_overrides,omitempty"`
 }
 
 // GetID returns the command id "drawing.sheet.add".
@@ -1605,13 +1604,13 @@ func (SheetReorder) GetLabel() string {
 // SheetSet is the input for "drawing.sheet.set".
 type SheetSet struct {
 	// The component it documents, `{"source": id, "component": id}` (component 0, the default, is the design itself), or `null` for none.
-	Documents any `json:"documents,omitempty"`
+	Documents *any `json:"documents,omitempty"`
 	// The resolution its pictures are rendered at: 25 to 2400 dots per inch.
 	Dpi any `json:"dpi,omitempty"`
 	// What it leaves out, `{"count"?: true|false, "print"?: true|false}`: from the bill of materials' counts, from printing. A flag not given is kept.
 	Excluded map[string]any `json:"excluded,omitempty"`
 	// The ISO 128 line group its views are drawn in, by its wide line: `"0.25"`, `"0.35"`, `"0.5"`, `"0.7"`, `"1"`, `"1.4"` or `"2"`; `null` for the drawing's. A view may choose another.
-	LineGroup LineGroup `json:"line_group,omitempty"`
+	LineGroup *LineGroup `json:"line_group,omitempty"`
 	// Its name: 1 to 256 bytes, not only spaces. Names may repeat (a sheet is then named by id).
 	Name string `json:"name,omitempty"`
 	// `landscape` or `portrait`.
@@ -1621,9 +1620,9 @@ type SheetSet struct {
 	// Its paper: `{"standard": "a3"}` (A0 to A5, GOST elongated formats such as `a2x3`, or a supported US size) or `{"custom": {"sides_mm": [w, h]}}`, each side above 0 and at most 5000 mm. Its border must lay out on it.
 	Size any `json:"size,omitempty"`
 	// Its title block: a definition (`size_mm`, `outline_line_mm`, `cell_line_mm`, `cells`) that sits on the drawing border's lower-right corner and must fit inside it, `"built-in"` for the built-in block, `"compact"` for its 49 mm form without the ISO 7200 row, or `null` for none.
-	TitleBlock any `json:"title_block,omitempty"`
+	TitleBlock *any `json:"title_block,omitempty"`
 	// Text shown in place of its title block cells' values, by cell name (each a text cell of its block; the built-in block's are `title`, `identification_number`, `created_by`, `approved_by`, `date_of_issue`, `sheet`, `material`, `finish`, `mass`, `legal_owner`, `general_tolerances`, and ISO 7200's `scale`, `document_type`, `document_status`, `language`, `revision`, `units` and `department`): `{cell: text}`, merged into the ones it has; `null` for a cell drops its override, `null` for all of them drops them all. The values are still worked out, and `drawing.inspect` shows them beside.
-	TitleBlockOverrides any `json:"title_block_overrides,omitempty"`
+	TitleBlockOverrides *any `json:"title_block_overrides,omitempty"`
 }
 
 // GetID returns the command id "drawing.sheet.set".
@@ -1642,7 +1641,7 @@ type SketchCreate struct {
 	// Exact sheet or view id in the open drawing, as returned by drawing.inspect.
 	Owner string `json:"owner"`
 	// Host Sheet tile displaying the owner's sheet; omitted in a headless session.
-	View *int `json:"view,omitempty"`
+	View *uint64 `json:"view,omitempty"`
 }
 
 // GetID returns the command id "drawing.sketch.create".
@@ -1657,8 +1656,8 @@ func (SketchCreate) GetLabel() string {
 
 // SketchEdit is the input for "drawing.sketch.edit".
 type SketchEdit struct {
-	Sketch string `json:"sketch"`
-	View   *int   `json:"view,omitempty"`
+	Sketch string  `json:"sketch"`
+	View   *uint64 `json:"view,omitempty"`
 }
 
 // GetID returns the command id "drawing.sketch.edit".
@@ -1982,7 +1981,7 @@ type TemplateImport struct {
 	// The SVG file to read, at most 4096 bytes long.
 	File string `json:"file"`
 	// The .scdwg template file to write (none with `dry_run`). A .json name, as templates had, gets the .scdwg file beside it with the same name.
-	Path *string `json:"path,omitempty"`
+	Path string `json:"path,omitempty"`
 }
 
 // GetID returns the command id "drawing.template.import".
@@ -2016,9 +2015,9 @@ type TitleBlockLogo struct {
 	// A text cell's name in a sheet's title block.
 	Cell string `json:"cell"`
 	// The PNG or JPEG file to show in place of the cell's text, or null for its text again. Its bytes are saved in the design and its path isn't.
-	File string `json:"file"`
+	File *string `json:"file"`
 	// The sheets, by id or name: every sheet whose block has the cell when not given.
-	Sheets *[]any `json:"sheets,omitempty"`
+	Sheets []any `json:"sheets,omitempty"`
 }
 
 // GetID returns the command id "drawing.title_block.logo".
@@ -2128,8 +2127,8 @@ type ViewBase struct {
 	// The position of its assembly it draws (designed when not given).
 	Pose ViewPose `json:"pose,omitempty"`
 	// Where its centre goes, in paper millimetres from the sheet's lower-left corner (the sheet's centre when not given).
-	PositionMm          Point2 `json:"position_mm,omitempty"`
-	ReferenceHidesModel bool   `json:"reference_hides_model,omitempty"`
+	PositionMm          expr.Point2 `json:"position_mm,omitempty"`
+	ReferenceHidesModel bool        `json:"reference_hides_model,omitempty"`
 	// How far the view's boundary grows from the model's box towards the box that also holds its reference parts, each side on its own: 0 to 100 (0 when not given).
 	ReferenceShownPercent any         `json:"reference_shown_percent,omitempty"`
 	ReferenceStyle        VisualStyle `json:"reference_style,omitempty"`
@@ -2180,7 +2179,7 @@ func (ViewBreak) GetLabel() string {
 // ViewCopyToSheet is the input for "drawing.view.copy_to_sheet".
 type ViewCopyToSheet struct {
 	// Where the copy's centre goes, in paper millimetres from the sheet's lower-left corner.
-	PositionMm Point2 `json:"position_mm,omitempty"`
+	PositionMm expr.Point2 `json:"position_mm,omitempty"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 	View  string `json:"view"`
@@ -2230,26 +2229,26 @@ type Axonometry any
 // LabelSet is a command input object. The parts of a view's label `drawing.view.edit` changes, each only when given (#13044).
 type LabelSet struct {
 	// Its letter: one to three capitals, one no other view of the drawing holds.
-	Letter *string `json:"letter,omitempty"`
+	Letter string `json:"letter,omitempty"`
 	// A name under its letter's line; "" for none.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// Where its middle sits from the view's centre, in paper millimetres; null puts it back above the view.
 	Offset *[]any `json:"offset,omitempty"`
 	// The words before its scale (`SCALE`).
-	ScaleWords *string `json:"scale_words,omitempty"`
-	ShowLetter *bool   `json:"show_letter,omitempty"`
+	ScaleWords string `json:"scale_words,omitempty"`
+	ShowLetter *bool  `json:"show_letter,omitempty"`
 	// Its scale, shown when it isn't its sheet's.
 	ShowScale *bool `json:"show_scale,omitempty"`
 	// Whether it is drawn at all: false takes it off the sheet, and the view keeps its letter.
 	Shown *bool `json:"shown,omitempty"`
 	// The words before its letter (`VIEW`); "" for the letter alone.
-	Words *string `json:"words,omitempty"`
+	Words string `json:"words,omitempty"`
 }
 
 // ViewSet is a command input object. The settings `drawing.view.edit` changes, each only when given. For those that can follow the view's parent, `null` means follow it (a base view's scale can't: it has no parent; a base view's line group follows its sheet's, then its drawing's).
 type ViewSet struct {
 	// A pictorial view's axonometry.
-	Axonometry *Axonometry `json:"axonometry,omitempty"`
+	Axonometry Axonometry `json:"axonometry,omitempty"`
 	// Whether a detail view draws its region's outline round itself, thin.
 	Border *bool `json:"border,omitempty"`
 	// A detail view's region on its parent's plane, in model millimetres (give this or `boundary_mm`).
@@ -2261,9 +2260,9 @@ type ViewSet struct {
 	// The state of the assembly it draws.
 	Exploded ViewExploded `json:"exploded,omitempty"`
 	// Occurrence paths it leaves out, with everything under them.
-	Hide *[]any `json:"hide,omitempty"`
+	Hide []any `json:"hide,omitempty"`
 	// Bodies of its parts it leaves out, each on its own.
-	HideBodies *[]HiddenBodyParam `json:"hide_bodies,omitempty"`
+	HideBodies []HiddenBodyParam `json:"hide_bodies,omitempty"`
 	// Its label's parts (a view placed apart from its projection place has one).
 	Label LabelSet `json:"label,omitempty"`
 	// The line group its lines and dimensions are drawn in.
@@ -2271,16 +2270,16 @@ type ViewSet struct {
 	// A projected view's display settings (styles, reference parts, tangent edges, line group) all following its parent (true), or all its own, at the values they have now (false).
 	Linked *bool `json:"linked,omitempty"`
 	// The other positions of its assembly it draws over its own, in phantom lines.
-	Overlays []ViewPose  `json:"overlays,omitempty"`
-	Place    *PlaceParam `json:"place,omitempty"`
+	Overlays []ViewPose `json:"overlays,omitempty"`
+	Place    PlaceParam `json:"place,omitempty"`
 	// The position of its assembly it draws.
 	Pose                ViewPose `json:"pose,omitempty"`
 	ReferenceHidesModel *bool    `json:"reference_hides_model,omitempty"`
 	// How far the view's boundary grows from the model's box towards the box that also holds its reference parts, each side on its own: 0 to 100.
-	ReferenceShownPercent *any        `json:"reference_shown_percent,omitempty"`
+	ReferenceShownPercent any         `json:"reference_shown_percent,omitempty"`
 	ReferenceStyle        VisualStyle `json:"reference_style,omitempty"`
 	// How far it is turned on its sheet about its centre, in degrees anticlockwise (#13044): any angle, kept as 0 up to 360 to 0.01°; 0 turns it back. Its lines, dimensions, notes and balloons turn with it, the way it looks doesn't, and a view lined up with it, or it with its parent, is placed apart where it is.
-	Rotation *any   `json:"rotation,omitempty"`
+	Rotation any    `json:"rotation,omitempty"`
 	Scale    string `json:"scale,omitempty"`
 	// Which bodies it draws: every one, or only those the design shows.
 	Shows Shows `json:"shows,omitempty"`
@@ -2324,7 +2323,7 @@ type ViewFlat struct {
 	// The sheet-metal body, by name (the last one made when not given).
 	Body string `json:"body,omitempty"`
 	// Where its centre goes, in paper millimetres from the sheet's lower-left corner (the sheet's centre when not given).
-	PositionMm Point2 `json:"position_mm,omitempty"`
+	PositionMm expr.Point2 `json:"position_mm,omitempty"`
 	// Its scale (when not given, the largest preset at which it keeps the room two rows of dimensions take to the sheet's drawing border and title block); saved either way.
 	Scale string `json:"scale,omitempty"`
 	// The sheet, by id or name.
@@ -2362,8 +2361,8 @@ type ViewMove struct {
 	// A view lined up with its parent stays on its line unless this is true, and is then placed apart.
 	BreakAlignment bool `json:"break_alignment,omitempty"`
 	// Where its centre is dragged to, in paper millimetres from the sheet's lower-left corner.
-	ToMm Point2 `json:"to_mm"`
-	View string `json:"view"`
+	ToMm expr.Point2 `json:"to_mm"`
+	View string      `json:"view"`
 }
 
 // GetID returns the command id "drawing.view.move".
@@ -2381,7 +2380,7 @@ type ViewMoveToSheet struct {
 	// A view lined up with its parent moves only when this is true, and is then placed apart.
 	BreakAlignment bool `json:"break_alignment,omitempty"`
 	// Where its centre goes, in paper millimetres from the sheet's lower-left corner.
-	PositionMm Point2 `json:"position_mm,omitempty"`
+	PositionMm expr.Point2 `json:"position_mm,omitempty"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 	View  string `json:"view"`
@@ -2473,7 +2472,7 @@ type CuttingLineParam struct {
 	Arrows ArrowSide   `json:"arrows"`
 	Kind   SectionKind `json:"kind"`
 	// 2 to 32 points on the parent view's plane, in model millimetres from its origin: full 2, half and aligned 3, offset an even number from 4.
-	Points []Point2 `json:"points"`
+	Points []expr.Point2 `json:"points"`
 }
 
 // ViewSection is the input for "drawing.view.section".
@@ -2505,7 +2504,7 @@ type MeasureParam any
 type ViewSnapshot struct {
 	ChordMm ViewChord `json:"chord_mm,omitempty"`
 	// The decimals of the labels, 0 to 6 (2 when not given).
-	Decimals *int `json:"decimals,omitempty"`
+	Decimals *uint64 `json:"decimals,omitempty"`
 	// Occurrence paths left out of this view, with everything under them (none when not given).
 	Hide []any `json:"hide,omitempty"`
 	// Bodies of its parts left out of this view, each on its own (none when not given).
@@ -2515,7 +2514,7 @@ type ViewSnapshot struct {
 	// Values to read on the view, as it shows them, with their labels: at most 100.
 	Measure []MeasureParam `json:"measure,omitempty"`
 	// Where the view's centre goes on the sheet, in paper millimetres from its lower-left corner (the sheet's centre when not given).
-	PositionMm Point2 `json:"position_mm,omitempty"`
+	PositionMm expr.Point2 `json:"position_mm,omitempty"`
 	// Whether reference parts hide the model's lines behind them (false when not given).
 	ReferenceHidesModel bool `json:"reference_hides_model,omitempty"`
 	// How far the view's boundary grows from the model's box towards the box that also holds its reference parts, each side on its own: 0 to 100 (0 when not given).

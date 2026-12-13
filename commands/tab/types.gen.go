@@ -71,11 +71,11 @@ func (LayoutSave) GetLabel() string {
 // ViewActivate is the input for "tab.view.activate".
 type ViewActivate struct {
 	// The view's id (`tab.view.list`). Give this or `index`.
-	ID *int `json:"id,omitempty"`
+	ID *uint64 `json:"id,omitempty"`
 	// The view's place in tab order, 0 first. Give this or `id`.
-	Index *int `json:"index,omitempty"`
+	Index *uint64 `json:"index,omitempty"`
 	// The window containing the view. Defaults to the last focused window.
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.view.activate".
@@ -104,13 +104,13 @@ const (
 // ViewBeside is the input for "tab.view.beside".
 type ViewBeside struct {
 	// The side of the active view it goes on. Default: right.
-	Edge *TabViewEdge `json:"edge,omitempty"`
+	Edge TabViewEdge `json:"edge,omitempty"`
 	// The Model view to show (`tab.view.list`). Default: a new view that starts as a copy of the active one, so a second angle is one call.
-	ID *int `json:"id,omitempty"`
+	ID *uint64 `json:"id,omitempty"`
 	// An explicit cell and position. Requires `id` and replaces the top-level `edge` option.
-	Placement *TabViewPlacement `json:"placement,omitempty"`
+	Placement TabViewPlacement `json:"placement,omitempty"`
 	// The target window. Defaults to the last focused window.
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.view.beside".
@@ -126,7 +126,7 @@ func (ViewBeside) GetLabel() string {
 // ViewClose is the input for "tab.view.close".
 type ViewClose struct {
 	// The view's id (`tab.view.list`). Default: the active view.
-	ID *int `json:"id,omitempty"`
+	ID *uint64 `json:"id,omitempty"`
 }
 
 // GetID returns the command id "tab.view.close".
@@ -142,9 +142,9 @@ func (ViewClose) GetLabel() string {
 // ViewCloseOthers is the input for "tab.view.close_others".
 type ViewCloseOthers struct {
 	// The view to leave open. Defaults to the active view in the chosen window.
-	ID *int `json:"id,omitempty"`
+	ID *uint64 `json:"id,omitempty"`
 	// The target window. Defaults to the named view's window or the last focused window.
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.view.close_others".
@@ -160,9 +160,9 @@ func (ViewCloseOthers) GetLabel() string {
 // ViewCloseRight is the input for "tab.view.close_right".
 type ViewCloseRight struct {
 	// The view to leave open. Defaults to the active view in the chosen window.
-	ID *int `json:"id,omitempty"`
+	ID *uint64 `json:"id,omitempty"`
 	// The target window. Defaults to the named view's window or the last focused window.
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.view.close_right".
@@ -194,7 +194,7 @@ func (ViewCollapse) GetLabel() string {
 // ViewDuplicate is the input for "tab.view.duplicate".
 type ViewDuplicate struct {
 	// The view's id (`tab.view.list`). Default: the active view.
-	ID *int `json:"id,omitempty"`
+	ID *uint64 `json:"id,omitempty"`
 }
 
 // GetID returns the command id "tab.view.duplicate".
@@ -210,7 +210,7 @@ func (ViewDuplicate) GetLabel() string {
 // ViewEqualSizes is the input for "tab.view.equal_sizes".
 type ViewEqualSizes struct {
 	// The target window. Defaults to the last focused window.
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.view.equal_sizes".
@@ -231,7 +231,7 @@ type ViewLayout struct {
 	// How to lay them out. `single` shows one view at a time again.
 	Layout TabViewLayout `json:"layout"`
 	// The target window. Defaults to the last focused window.
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.view.layout".
@@ -258,7 +258,7 @@ const (
 type ViewLink struct {
 	Mode TabViewLinkMode `json:"mode"`
 	// The target window. Defaults to the last focused window.
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.view.link".
@@ -274,9 +274,9 @@ func (ViewLink) GetLabel() string {
 // ViewMove is the input for "tab.view.move".
 type ViewMove struct {
 	// Its place now, 0 first.
-	From *int `json:"from"`
+	From uint64 `json:"from"`
 	// Its place after the move, 0 first.
-	To *int `json:"to"`
+	To uint64 `json:"to"`
 }
 
 // GetID returns the command id "tab.view.move".
@@ -308,13 +308,13 @@ type ViewMoveToWindow struct {
 	// Height in logical points.
 	H any `json:"h,omitempty"`
 	// Zero-based insertion position in an existing strip, after removing the view if it was there.
-	Index *int `json:"index,omitempty"`
+	Index *uint64 `json:"index,omitempty"`
 	// The chrome level of a new window. Defaults to Views only.
 	Level TabNewWindowLevel `json:"level,omitempty"`
 	// A tile placement in an existing destination window.
 	Placement TabViewPlacement `json:"placement,omitempty"`
 	// The open view's id, as reported by `tab.view.list`.
-	View *int `json:"view"`
+	View uint64 `json:"view"`
 	// Width in logical points.
 	W any `json:"w,omitempty"`
 	// Open a new window by default, or move to an existing window (main is 0).
@@ -348,13 +348,13 @@ const (
 // ViewOpen is the input for "tab.view.open".
 type ViewOpen struct {
 	// What the view shows. Default: the kind of the view that is active now.
-	Kind *TabViewKind `json:"kind,omitempty"`
+	Kind TabViewKind `json:"kind,omitempty"`
 	// True shows a view that already has this kind and subject instead of opening another. Default: true when a subject is given, else false.
 	Reuse *bool `json:"reuse,omitempty"`
 	// Sheet subject: encoded drawing id / encoded sheet id (at most 256 bytes). A legacy bare sheet id is accepted when its drawing is unambiguous. None selects the current drawing's first sheet; unused for other kinds.
-	Subject *string `json:"subject,omitempty"`
+	Subject string `json:"subject,omitempty"`
 	// The target window. Defaults to the last focused window.
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.view.open".
@@ -370,7 +370,7 @@ func (ViewOpen) GetLabel() string {
 // ViewPopOut is the input for "tab.view.pop_out".
 type ViewPopOut struct {
 	// The view's id (`tab.view.list`). Default: the active view.
-	ID *int `json:"id,omitempty"`
+	ID *uint64 `json:"id,omitempty"`
 }
 
 // GetID returns the command id "tab.view.pop_out".
@@ -386,9 +386,9 @@ func (ViewPopOut) GetLabel() string {
 // ViewRename is the input for "tab.view.rename".
 type ViewRename struct {
 	// The view's id (`tab.view.list`). Default: the active view.
-	ID *int `json:"id,omitempty"`
+	ID *uint64 `json:"id,omitempty"`
 	// The new name: 1 to 64 characters after trimming, no control characters. Left out, the window opens the name field of the view for typing.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 }
 
 // GetID returns the command id "tab.view.rename".
@@ -404,7 +404,7 @@ func (ViewRename) GetLabel() string {
 // ViewResetCameras is the input for "tab.view.reset_cameras".
 type ViewResetCameras struct {
 	// The target window. Defaults to the last focused window.
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.view.reset_cameras".
@@ -422,7 +422,7 @@ type WindowClean struct {
 	// True enters presentation mode. If omitted, toggle the current mode.
 	On bool `json:"on,omitempty"`
 	// The target window. Defaults to the last focused window.
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.window.clean".
@@ -437,7 +437,7 @@ func (WindowClean) GetLabel() string {
 
 // WindowClose is the input for "tab.window.close".
 type WindowClose struct {
-	Window *int `json:"window"`
+	Window uint64 `json:"window"`
 }
 
 // GetID returns the command id "tab.window.close".
@@ -452,7 +452,7 @@ func (WindowClose) GetLabel() string {
 
 // WindowFocus is the input for "tab.window.focus".
 type WindowFocus struct {
-	Window *int `json:"window"`
+	Window uint64 `json:"window"`
 }
 
 // GetID returns the command id "tab.window.focus".
@@ -467,8 +467,8 @@ func (WindowFocus) GetLabel() string {
 
 // WindowMoveToDisplay is the input for "tab.window.move_to_display".
 type WindowMoveToDisplay struct {
-	Display *int `json:"display"`
-	Window  *int `json:"window"`
+	Display uint64 `json:"display"`
+	Window  uint64 `json:"window"`
 }
 
 // GetID returns the command id "tab.window.move_to_display".
@@ -483,7 +483,7 @@ func (WindowMoveToDisplay) GetLabel() string {
 
 // WindowOptions is the input for "tab.window.options".
 type WindowOptions struct {
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.window.options".
@@ -499,7 +499,7 @@ func (WindowOptions) GetLabel() string {
 // WindowRename is the input for "tab.window.rename".
 type WindowRename struct {
 	Name   string `json:"name"`
-	Window *int   `json:"window"`
+	Window uint64 `json:"window"`
 }
 
 // GetID returns the command id "tab.window.rename".
@@ -549,7 +549,7 @@ type WindowSetOptions struct {
 	Ribbon         bool           `json:"ribbon,omitempty"`
 	RibbonAutoHide bool           `json:"ribbon_auto_hide,omitempty"`
 	TopBar         TopBar         `json:"top_bar,omitempty"`
-	Window         *int           `json:"window,omitempty"`
+	Window         *uint64        `json:"window,omitempty"`
 }
 
 // GetID returns the command id "tab.window.set_options".

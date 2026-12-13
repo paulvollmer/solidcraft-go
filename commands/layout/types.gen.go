@@ -4,8 +4,8 @@ package layout
 
 // Apply is the input for "layout.apply".
 type Apply struct {
-	ExpectedRevision *int   `json:"expected_revision,omitempty"`
-	Name             string `json:"name"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
+	Name             string  `json:"name"`
 }
 
 // GetID returns the command id "layout.apply".
@@ -20,8 +20,8 @@ func (Apply) GetLabel() string {
 
 // Delete is the input for "layout.delete".
 type Delete struct {
-	ExpectedRevision *int   `json:"expected_revision,omitempty"`
-	Name             string `json:"name"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
+	Name             string  `json:"name"`
 }
 
 // GetID returns the command id "layout.delete".
@@ -36,7 +36,7 @@ func (Delete) GetLabel() string {
 
 // Reset is the input for "layout.reset".
 type Reset struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 }
 
 // GetID returns the command id "layout.reset".
@@ -51,8 +51,8 @@ func (Reset) GetLabel() string {
 
 // Save is the input for "layout.save".
 type Save struct {
-	ExpectedRevision *int   `json:"expected_revision,omitempty"`
-	Name             string `json:"name"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
+	Name             string  `json:"name"`
 	// Compatibility spelling accepted by earlier panel command clients.
 	Overwrite bool `json:"overwrite,omitempty"`
 	Replace   bool `json:"replace,omitempty"`
@@ -70,8 +70,8 @@ func (Save) GetLabel() string {
 
 // WorkspaceSelect is the input for "layout.workspace.select".
 type WorkspaceSelect struct {
-	ExpectedRevision *int   `json:"expected_revision,omitempty"`
-	Workspace        string `json:"workspace"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
+	Workspace        string  `json:"workspace"`
 }
 
 // GetID returns the command id "layout.workspace.select".

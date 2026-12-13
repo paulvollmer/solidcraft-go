@@ -4,12 +4,6 @@ package shaft_spline
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// StringList. A name, or a list of names.
-type StringList any
-
-// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
-type Point3 any
-
 // SplineMakeParam is the value of "make" for "shaft_spline.insert".
 type SplineMakeParam string
 
@@ -51,13 +45,13 @@ type Insert struct {
 	// Involute: the height of the shaft's teeth above the pitch circle, in modules (default 0.5).
 	Addendum expr.Expr `json:"addendum,omitempty"`
 	// The new body's name.
-	BodyName *string `json:"body_name,omitempty"`
+	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames StringList `json:"body_names,omitempty"`
+	BodyNames expr.StringList `json:"body_names,omitempty"`
 	// A point on the bore the hub's tooth spaces are cut into.
-	BoreFace Point3 `json:"bore_face,omitempty"`
+	BoreFace expr.Point3 `json:"bore_face,omitempty"`
 	// A point on the face the hub's teeth start from, as `shaft_start` is for the shaft. Only with `bore_face`. Left out, they start at the end of the bore nearest `bore_face`.
-	BoreStart Point3 `json:"bore_start,omitempty"`
+	BoreStart expr.Point3 `json:"bore_start,omitempty"`
 	// The cutter's diameter: each tooth space cut into a picked shaft ends in the curve the cutter leaves. Without it the spaces end square. Only with `shaft_face`, and more than twice the depth of the teeth.
 	CutterDiameter expr.Expr `json:"cutter_diameter,omitempty"`
 	// Involute: the depth of the shaft's spaces below the pitch circle, in modules (default 0.85).
@@ -93,11 +87,11 @@ type Insert struct {
 	// Straight and serration: the diameter over the shaft's tips. Required, but with `shaft_face` it may be left out: it is then the shaft's own diameter.
 	MajorDiameter expr.Expr `json:"major_diameter,omitempty"`
 	// With no face picked: which part to make (default: shaft).
-	Make *SplineMakeParam `json:"make,omitempty"`
+	Make SplineMakeParam `json:"make,omitempty"`
 	// With a master spline: where its middle sits, in degrees counter-clockwise from angle 0, from -360 to 360 (default 0). The whole spline, shaft and hub together, is turned by at most half a pitch to put it exactly there. Refused without a master spline.
 	MasterAngle expr.Expr `json:"master_angle,omitempty"`
 	// The master spline (default none).
-	MasterSpline *MasterSplineParam `json:"master_spline,omitempty"`
+	MasterSpline MasterSplineParam `json:"master_spline,omitempty"`
 	// Straight and serration: the gap between the hub's tips and the shaft's minor circle. Required.
 	MinorClearance expr.Expr `json:"minor_clearance,omitempty"`
 	// Straight and serration: the diameter at the bottom of the shaft's spaces. Required.
@@ -105,9 +99,9 @@ type Insert struct {
 	// Involute: the module, the pitch diameter divided by the count of teeth. Required, but with `shaft_face` it may be left out: the spline then takes the shaft's own diameter.
 	Module expr.Expr `json:"module,omitempty"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// Involute: the pressure angle, above 1 and at most 50 degrees (default 30).
 	PressureAngle expr.Expr `json:"pressure_angle,omitempty"`
 	// Involute: the profile shift in modules; positive moves tips and roots outward (default 0).
@@ -117,9 +111,9 @@ type Insert struct {
 	// Straight and serration: the radius where the shaft's flanks meet its minor circle (default 0, sharp).
 	RootRound expr.Expr `json:"root_round,omitempty"`
 	// A point on the outside of the shaft the tooth spaces are cut into. With a face picked, `make` is not needed: a shaft face cuts the shaft, a bore face cuts the hub, both cut both.
-	ShaftFace Point3 `json:"shaft_face,omitempty"`
+	ShaftFace expr.Point3 `json:"shaft_face,omitempty"`
 	// A point on the face the shaft's teeth start from: the shaft's end, a shoulder, a chamfer or a round. The teeth start at the end of the shaft's round face nearest it and run into the face for `length`. Only with `shaft_face`. Left out, they start at the end nearest `shaft_face`, and that end is stored as the start.
-	ShaftStart Point3 `json:"shaft_start,omitempty"`
+	ShaftStart expr.Point3 `json:"shaft_start,omitempty"`
 	// The play between the flanks. Involute: both sides together, as an arc on the pitch circle. Straight and serration: on each side, square to the flanks. Required.
 	SideClearance expr.Expr `json:"side_clearance"`
 	// How many teeth, a whole number: 3 to 2000 for involute teeth, 2 to 2000 for the others.
@@ -129,7 +123,7 @@ type Insert struct {
 	// Involute: the gap between the shaft's tips and the hub's roots, above 0. Required.
 	TipClearance expr.Expr `json:"tip_clearance,omitempty"`
 	// Straight and serration: how the corners at the shaft's tips are finished (default plain).
-	TipCorner *TipCornerParam `json:"tip_corner,omitempty"`
+	TipCorner TipCornerParam `json:"tip_corner,omitempty"`
 	// Straight and serration: the chamfer's length down the flank, or the round's radius. Required for chamfered or rounded corners.
 	TipSize expr.Expr `json:"tip_size,omitempty"`
 	// Straight: the width of a tooth between its two parallel flanks. Required.

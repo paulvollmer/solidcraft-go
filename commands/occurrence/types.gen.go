@@ -7,14 +7,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // AlignPick. A world point [x, y, z], "origin", or a snap point {"snap": "vertex"|"edge_mid"|"face_center"|"circle_center", "at": [x, y, z]}.
 type AlignPick any
 
-// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
-type Point3 any
-
 // AlignPlane. XY, XZ, YZ, a construction plane name or feature id, or an explicit plane {origin?, normal} / {origin?, x_dir, y_dir}.
 type AlignPlane any
-
-// IdOrName. A feature's id (a number) or its name.
-type IdOrName any
 
 // OccurrenceList. An occurrence id/name, or 1 to 64 occurrence ids/names.
 type OccurrenceList any
@@ -34,13 +28,13 @@ type Align struct {
 	// Source point (`[x, y, z]`, `"origin"`, or `{snap, at}`).
 	From AlignPick `json:"from,omitempty"`
 	// Point on a planar source face in world coordinates (turns to meet `to_face` or `to_plane`).
-	FromFace Point3 `json:"from_face,omitempty"`
+	FromFace expr.Point3 `json:"from_face,omitempty"`
 	// Source plane (`XY`, `XZ`, `YZ`, a construction plane, or `{origin, normal}`).
 	FromPlane AlignPlane `json:"from_plane,omitempty"`
 	// Allow aligning a grounded occurrence while keeping it grounded (default: `false`).
 	MoveGrounded bool `json:"move_grounded,omitempty"`
 	// A single occurrence to align, by id or name (optionally disambiguated by `path`).
-	Occurrence IdOrName `json:"occurrence,omitempty"`
+	Occurrence expr.Ref `json:"occurrence,omitempty"`
 	// One or more occurrences to align together, by id or name.
 	Occurrences OccurrenceList `json:"occurrences,omitempty"`
 	// Exact placement path `[occ_id, ...]` of a single occurrence.
@@ -50,7 +44,7 @@ type Align struct {
 	// Destination point (`[x, y, z]`, `"origin"`, or `{snap, at}`).
 	To AlignPick `json:"to,omitempty"`
 	// Point on a planar destination face in world coordinates.
-	ToFace Point3 `json:"to_face,omitempty"`
+	ToFace expr.Point3 `json:"to_face,omitempty"`
 	// Destination plane (`XY`, `XZ`, `YZ`, a construction plane, or `{origin, normal}`).
 	ToPlane AlignPlane `json:"to_plane,omitempty"`
 }
@@ -80,9 +74,9 @@ const (
 // BomType is the input for "occurrence.bom_type".
 type BomType struct {
 	// The type it counts as, or `same_as_component` (or null) for its component's.
-	BomType BomTypeBomType `json:"bom_type"`
+	BomType *BomTypeBomType `json:"bom_type"`
 	// The occurrence: its id, or its name.
-	Occurrence IdOrName `json:"occurrence"`
+	Occurrence expr.Ref `json:"occurrence"`
 	// Its placement, checked when given: the occurrence ids from the design down to it.
 	Path OccurrencePath `json:"path,omitempty"`
 }
@@ -97,9 +91,6 @@ func (BomType) GetLabel() string {
 	return "Bill of Materials Type"
 }
 
-// ComponentRef. A component's id (a number) or its name.
-type ComponentRef any
-
 // OccurrenceRef. An occurrence's id (a number) or its name.
 type OccurrenceRef any
 
@@ -112,13 +103,13 @@ type Move3 any
 // Copy is the input for "occurrence.copy".
 type Copy struct {
 	// The component to place again, by id or name: its first placement is copied. Read only without `occurrence`.
-	Component ComponentRef `json:"component,omitempty"`
+	Component expr.Ref `json:"component,omitempty"`
 	// `false`: the copy has the selected transform within its parent. `true`: it sits where the selected placement is in the world, and `translate` is along the world axes. Default: `false`.
 	InPlace *bool `json:"in_place,omitempty"`
 	// The placement to copy, by id or name. When given, `component` is not read.
 	Occurrence OccurrenceRef `json:"occurrence,omitempty"`
 	// The component the copy goes in, by id or name. Default: the copied placement's parent.
-	Parent ComponentRef `json:"parent,omitempty"`
+	Parent expr.Ref `json:"parent,omitempty"`
 	// With `in_place: true`: the placement of `parent` to place the copy by, as occurrence ids from the top (up to 64; none is the design). A parent placed more than once puts the copy in every instance. Default: the parent's only placement, else the active one. Read only with `in_place: true`.
 	ParentPath PlacementPath `json:"parent_path,omitempty"`
 	// The placement's exact path, as occurrence ids from the top of the design (1 to 64), ending in the placement copied. Needed for a placement inside a component placed more than once, with `in_place`.
@@ -137,23 +128,20 @@ func (Copy) GetLabel() string {
 	return "Paste (Instance)"
 }
 
-// Direction3. A direction: [x, y, z] or {"x", "y", "z"}. Only which way it points counts, so it has no unit.
-type Direction3 any
-
 // DragRotate is a command input object. `occurrence.drag`'s `rotate`: a turn about a world line.
 type DragRotate struct {
 	// How far to turn, in radians (right-handed about `axis`).
 	Angle any `json:"angle"`
 	// The line's direction, in world coordinates; its largest component above 1e-9 and below 1e150.
-	Axis Direction3 `json:"axis"`
+	Axis expr.Point3 `json:"axis"`
 	// A point on the line turned about, in world coordinates (mm).
-	Origin Point3 `json:"origin"`
+	Origin expr.Point3 `json:"origin"`
 }
 
 // Drag is the input for "occurrence.drag".
 type Drag struct {
 	// The grabbed point on the placement, in world coordinates (mm).
-	At Point3 `json:"at,omitempty"`
+	At expr.Point3 `json:"at,omitempty"`
 	// Reply `continuous`, for a drag that goes on over several calls (the viewport's). It changes nothing else. Default: `false`.
 	Continuous *bool `json:"continuous,omitempty"`
 	// The placement, by id or name. Without it, `path` names the placement.
@@ -161,7 +149,7 @@ type Drag struct {
 	// The placement's exact path, as occurrence ids from the top of the design (1 to 64); with `occurrence` it must end in it.
 	Path OccurrencePath `json:"path,omitempty"`
 	// Where that point goes, in world coordinates (mm).
-	Point Point3 `json:"point,omitempty"`
+	Point expr.Point3 `json:"point,omitempty"`
 	// Turn the placement instead of moving it by `point - at` (the viewport's right-button drag): by `angle` radians about the world line through `origin` along `axis`. Not with `at` and `point`.
 	Rotate DragRotate `json:"rotate,omitempty"`
 }
@@ -223,9 +211,6 @@ type BaseTransform []any
 // MoveMatrixExprs. A rigid move as a row-major 3x4 (12 numbers) or 4x4 (16 numbers) matrix, flat or as 3 or 4 rows of 4. The translation column (the 4th entry of each of the first three rows) may be a number in mm or a length expression; one that names a parameter is kept, and the occurrence follows the parameter.
 type MoveMatrixExprs any
 
-// PointExpr3. A point: [x, y, z] or {"x", "y", "z"}, each a number in mm or a length expression.
-type PointExpr3 any
-
 // MoveMatrix. A rigid move as a row-major 3x4 (12 numbers) or 4x4 (16 numbers) matrix, flat or as 3 or 4 rows of 4.
 type MoveMatrix any
 
@@ -237,9 +222,9 @@ type MoveTo struct {
 	// The turn about `axis`: radians, or an angle expression. Default: 0.
 	Angle expr.Expr `json:"angle,omitempty"`
 	// The axis of its turn from the frame's axes. Default: Z.
-	Axis Direction3 `json:"axis,omitempty"`
+	Axis expr.Point3 `json:"axis,omitempty"`
 	// Where the occurrence's origin goes, in mm.
-	Position Point3 `json:"position"`
+	Position expr.Point3 `json:"position"`
 }
 
 // MoveSpace is the value of "space" for "occurrence.move".
@@ -255,7 +240,7 @@ type Move struct {
 	// The turn about `axis`: radians, or an angle expression. Default: 0. Not with `matrix`.
 	Angle expr.Expr `json:"angle,omitempty"`
 	// The axis to turn about, not zero when `angle` is. Default: Z. Not with `matrix`.
-	Axis Direction3 `json:"axis,omitempty"`
+	Axis expr.Point3 `json:"axis,omitempty"`
 	// The transform the move starts from, in place of the occurrence's current one (what a drag in the Browser passes).
 	BaseTransform BaseTransform `json:"base_transform,omitempty"`
 	// `true` makes the move the occurrence's placement now; `false` keeps it pending until `component.capture_position`. Default: `true`.
@@ -269,7 +254,7 @@ type Move struct {
 	// The occurrence, by id or name.
 	Occurrence OccurrenceRef `json:"occurrence"`
 	// The point the turn is about, in mm, numbers or length expressions (kept when they name parameters, as `translate`'s are). Default: the origin. Not with `matrix`.
-	Origin PointExpr3 `json:"origin,omitempty"`
+	Origin expr.Point3 `json:"origin,omitempty"`
 	// The occurrence's exact placement, as occurrence ids from the top of the design (1 to 64), ending in `occurrence`. Needed with `space: world` for a placement inside a component placed more than once.
 	Path OccurrencePath `json:"path,omitempty"`
 	// The frame of the move: `local` is the parent's (the placement's own), `world` is world coordinates. Default: `local`.
@@ -281,7 +266,7 @@ type Move struct {
 	// With `matrix` or `to_matrix`: the largest accepted |RᵀR − I| per entry. Default: 1e-9. Read only with those.
 	Tolerance MatrixTolerance `json:"tolerance,omitempty"`
 	// Move by this much, in mm: numbers or length expressions. An occurrence moved by expressions that name parameters keeps them and moves with them. Default: no move. Not with `matrix`.
-	Translate PointExpr3 `json:"translate,omitempty"`
+	Translate expr.Point3 `json:"translate,omitempty"`
 }
 
 // GetID returns the command id "occurrence.move".
@@ -297,7 +282,7 @@ func (Move) GetLabel() string {
 // Properties is the input for "occurrence.properties".
 type Properties struct {
 	// A point in mm, also given the total inertia about it (`total.inertia_about`).
-	About Point3 `json:"about,omitempty"`
+	About expr.Point3 `json:"about,omitempty"`
 	// Include the placements inside it. Default: `true`.
 	Descendants bool `json:"descendants,omitempty"`
 	// The occurrence, by id or name.

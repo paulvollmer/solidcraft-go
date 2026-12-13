@@ -2,6 +2,8 @@
 
 package config
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // RowRef. A configuration row: its name, or its id as `config.table` lists it.
 type RowRef any
 
@@ -30,9 +32,6 @@ type FeatureKey any
 // FolderKey. A timeline folder's id or unique name.
 type FolderKey any
 
-// JointKey. A joint's name or id.
-type JointKey any
-
 // Column is the input for "config.column".
 type Column struct {
 	// A body, by name: its look in each row.
@@ -48,7 +47,7 @@ type Column struct {
 	// A timeline folder, by id or unique name: whether each row suppresses its features and joints.
 	Folder FolderKey `json:"folder,omitempty"`
 	// A joint, by id or name: whether each row suppresses it.
-	Joint JointKey `json:"joint,omitempty"`
+	Joint expr.Ref `json:"joint,omitempty"`
 	// A body, by name: its material in each row.
 	Material string `json:"material,omitempty"`
 	// A parameter, by name: its value in each row.
@@ -65,9 +64,6 @@ func (Column) GetLabel() string {
 	return "Configuration Column"
 }
 
-// NameList. A name, or a list of names (at most 10000).
-type NameList any
-
 // ConfigureFaceAppearances is a command input object. A face: `{body, point}` picks the face of the body (by name) at the point [x, y, z] (world, mm), which must be on a solid's face; or `{target}` gives a face column's target as `config.table` lists it.
 type ConfigureFaceAppearances struct {
 	Body   string         `json:"body,omitempty"`
@@ -78,7 +74,7 @@ type ConfigureFaceAppearances struct {
 // Configure is the input for "config.configure".
 type Configure struct {
 	// Bodies whose look to configure, by name.
-	Appearances NameList `json:"appearances,omitempty"`
+	Appearances expr.StringList `json:"appearances,omitempty"`
 	// Components whose look to configure: each a component's name or id, or an occurrence's name (its component). At most 500.
 	ComponentAppearances []ComponentKey `json:"component_appearances,omitempty"`
 	// Faces whose look to configure, each picked as `face_appearance` is for `config.column` (not by a column key). At most 500.
@@ -88,11 +84,11 @@ type Configure struct {
 	// Timeline folders whose suppression to configure: each a folder's id or unique name. At most 500.
 	Folders []FolderKey `json:"folders,omitempty"`
 	// Joints whose suppression to configure, each by id or name. At most 500.
-	Joints []JointKey `json:"joints,omitempty"`
+	Joints []expr.Ref `json:"joints,omitempty"`
 	// Bodies whose material to configure, by name.
-	Materials NameList `json:"materials,omitempty"`
+	Materials expr.StringList `json:"materials,omitempty"`
 	// Parameters to configure, by name, as `parameters.list` gives them.
-	Params NameList `json:"params,omitempty"`
+	Params expr.StringList `json:"params,omitempty"`
 }
 
 // GetID returns the command id "config.configure".
@@ -136,7 +132,7 @@ type Row struct {
 	// A row to copy the cells of, by name or id. Default: the row's own cells, or the design's current values for a new row.
 	From RowRef `json:"from,omitempty"`
 	// Move the row, which must exist, to this place in the table (0 is the first row); the other rows keep their order. `from`, `values` and `rename` are then not used. Default: the row stays where it is.
-	Index *int `json:"index,omitempty"`
+	Index *uint64 `json:"index,omitempty"`
 	// The row, by name (1 to 128 bytes once spaces at either end are dropped) or by id. A name the table doesn't have adds a row (at most 2000); an id must be one of its rows.
 	Name any `json:"name"`
 	// A new name for the row, which must exist: 1 to 128 bytes once spaces at either end are dropped, not another row's.
@@ -298,9 +294,9 @@ type Rule struct {
 	// With `id`: delete the rule. Default: false (move it to `index`).
 	Delete *bool `json:"delete,omitempty"`
 	// Without `rule` or `rules`: the rule to delete or move, by id.
-	ID *string `json:"id,omitempty"`
+	ID string `json:"id,omitempty"`
 	// With `id` and without `delete`: where to move the rule, from 0 (it runs first); less than the number of rules.
-	Index *int `json:"index,omitempty"`
+	Index *uint64 `json:"index,omitempty"`
 	// A rule to add, or to replace the rule with its id.
 	Rule RuleRule `json:"rule,omitempty"`
 	// Without `rule`: rules to add or replace together, the rows then checked once with all of them in place (rules that only hold together can be added). At most 2048.

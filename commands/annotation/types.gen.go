@@ -5,7 +5,7 @@ package annotation
 // Begin is the input for "annotation.begin".
 type Begin struct {
 	// The annotation plane the tools put annotations on (none: the first tool picks one).
-	Plane *int `json:"plane,omitempty"`
+	Plane *uint64 `json:"plane,omitempty"`
 }
 
 // GetID returns the command id "annotation.begin".
@@ -21,7 +21,7 @@ func (Begin) GetLabel() string {
 // Check is the input for "annotation.check".
 type Check struct {
 	// Only this component's annotations (default: every component's).
-	Component *int `json:"component,omitempty"`
+	Component *uint64 `json:"component,omitempty"`
 }
 
 // GetID returns the command id "annotation.check".
@@ -65,7 +65,7 @@ const (
 // Choices is the input for "annotation.choices".
 type Choices struct {
 	Characteristic GdtCharacteristic `json:"characteristic"`
-	Component      *int              `json:"component,omitempty"`
+	Component      *uint64           `json:"component,omitempty"`
 	Pick           PickKind          `json:"pick"`
 }
 
@@ -89,8 +89,8 @@ type DatumAdd struct {
 	Controls ModelControlsParam `json:"controls"`
 	DryRun   bool               `json:"dry_run,omitempty"`
 	// One or two capitals without I, O and Q, not used in the component (default: the next free).
-	Letters *string `json:"letters,omitempty"`
-	Plane   *int    `json:"plane"`
+	Letters string `json:"letters,omitempty"`
+	Plane   uint64 `json:"plane"`
 }
 
 // GetID returns the command id "annotation.datum.add".
@@ -105,7 +105,7 @@ func (DatumAdd) GetLabel() string {
 
 // DatumDelete is the input for "annotation.datum.delete".
 type DatumDelete struct {
-	Datum *int `json:"datum"`
+	Datum uint64 `json:"datum"`
 }
 
 // GetID returns the command id "annotation.datum.delete".
@@ -127,8 +127,8 @@ type DatumSet struct {
 
 // DatumEdit is the input for "annotation.datum.edit".
 type DatumEdit struct {
-	Datum  *int `json:"datum"`
-	DryRun bool `json:"dry_run,omitempty"`
+	Datum  uint64 `json:"datum"`
+	DryRun bool   `json:"dry_run,omitempty"`
 	// A datum's changes.
 	Set DatumSet `json:"set"`
 }
@@ -145,7 +145,7 @@ func (DatumEdit) GetLabel() string {
 
 // DatumInspect is the input for "annotation.datum.inspect".
 type DatumInspect struct {
-	Datum *int `json:"datum"`
+	Datum uint64 `json:"datum"`
 }
 
 // GetID returns the command id "annotation.datum.inspect".
@@ -186,10 +186,10 @@ type FrameAdd struct {
 	// Check and answer without adding.
 	DryRun   bool          `json:"dry_run,omitempty"`
 	Material MaterialParam `json:"material,omitempty"`
-	Plane    *int          `json:"plane"`
+	Plane    uint64        `json:"plane"`
 	// A projected tolerance zone's height (Ⓟ).
-	ProjectedHeightMm *any `json:"projected_height_mm,omitempty"`
-	ToleranceMm       any  `json:"tolerance_mm"`
+	ProjectedHeightMm any `json:"projected_height_mm,omitempty"`
+	ToleranceMm       any `json:"tolerance_mm"`
 }
 
 // GetID returns the command id "annotation.frame.add".
@@ -204,7 +204,7 @@ func (FrameAdd) GetLabel() string {
 
 // FrameDelete is the input for "annotation.frame.delete".
 type FrameDelete struct {
-	Frame *int `json:"frame"`
+	Frame uint64 `json:"frame"`
 }
 
 // GetID returns the command id "annotation.frame.delete".
@@ -232,8 +232,8 @@ type FrameSet struct {
 
 // FrameEdit is the input for "annotation.frame.edit".
 type FrameEdit struct {
-	DryRun bool `json:"dry_run,omitempty"`
-	Frame  *int `json:"frame"`
+	DryRun bool   `json:"dry_run,omitempty"`
+	Frame  uint64 `json:"frame"`
 	// A frame's changes: each given field replaces the frame's.
 	Set FrameSet `json:"set"`
 }
@@ -250,7 +250,7 @@ func (FrameEdit) GetLabel() string {
 
 // FrameInspect is the input for "annotation.frame.inspect".
 type FrameInspect struct {
-	Frame *int `json:"frame"`
+	Frame uint64 `json:"frame"`
 }
 
 // GetID returns the command id "annotation.frame.inspect".
@@ -274,10 +274,10 @@ const (
 
 // List is the input for "annotation.list".
 type List struct {
-	Component *int `json:"component,omitempty"`
+	Component *uint64 `json:"component,omitempty"`
 	// `frame`, `datum` or `dimension`.
 	Kind  KindParam `json:"kind,omitempty"`
-	Plane *int      `json:"plane,omitempty"`
+	Plane *uint64   `json:"plane,omitempty"`
 }
 
 // GetID returns the command id "annotation.list".
@@ -296,9 +296,9 @@ type PlaneOnParam any
 // PlaneAdd is the input for "annotation.plane.add".
 type PlaneAdd struct {
 	// The component it belongs to (default 0, the design's root).
-	Component *int `json:"component,omitempty"`
+	Component *uint64 `json:"component,omitempty"`
 	// Its name (default: what it lies on, such as "Front" or "XY").
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// How far along its normal from what it lies on, in mm (default 0).
 	OffsetMm any          `json:"offset_mm,omitempty"`
 	On       PlaneOnParam `json:"on"`
@@ -316,7 +316,7 @@ func (PlaneAdd) GetLabel() string {
 
 // PlaneDelete is the input for "annotation.plane.delete".
 type PlaneDelete struct {
-	Plane *int `json:"plane"`
+	Plane uint64 `json:"plane"`
 }
 
 // GetID returns the command id "annotation.plane.delete".
@@ -338,7 +338,7 @@ type PlaneSet struct {
 
 // PlaneEdit is the input for "annotation.plane.edit".
 type PlaneEdit struct {
-	Plane *int `json:"plane"`
+	Plane uint64 `json:"plane"`
 	// An annotation plane's changes.
 	Set PlaneSet `json:"set"`
 }
@@ -356,7 +356,7 @@ func (PlaneEdit) GetLabel() string {
 // PlaneList is the input for "annotation.plane.list".
 type PlaneList struct {
 	// Only this component's planes.
-	Component *int `json:"component,omitempty"`
+	Component *uint64 `json:"component,omitempty"`
 }
 
 // GetID returns the command id "annotation.plane.list".
@@ -379,7 +379,7 @@ const (
 
 // Standard is the input for "annotation.standard".
 type Standard struct {
-	Component *int        `json:"component,omitempty"`
+	Component *uint64     `json:"component,omitempty"`
 	Standard  GdtStandard `json:"standard"`
 }
 

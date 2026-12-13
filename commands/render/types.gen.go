@@ -49,7 +49,7 @@ type RenderCamera struct {
 	// Vertical field of view in radians; 0 is orthographic, with visible height 0.8 times distance.
 	Fov any `json:"fov"`
 	// The design's own frame the angles are in (#6455): {front, top}, two world axes at right angles. Omitted or null: the up axis. A frame that is not two principal axes at right angles reads as none.
-	Frame map[string]any `json:"frame,omitempty"`
+	Frame *map[string]any `json:"frame,omitempty"`
 	// Elevation above the ground plane: π/2 looks straight down.
 	Pitch any `json:"pitch"`
 	// Turn about the viewing direction; 0 keeps the up axis upright. Default: 0.
@@ -81,17 +81,17 @@ func (CameraSet) GetLabel() string {
 // RenderJob is a command input object. A render job, exactly as `render.start` returned it. It belongs to the open design: a job of another design, or of this one before it was opened again, is refused.
 type RenderJob struct {
 	// The job's render generation.
-	Generation *int `json:"generation"`
+	Generation int `json:"generation"`
 	// The job's number among that design's jobs.
-	Serial *int `json:"serial"`
+	Serial int `json:"serial"`
 	// The open design's render identity.
-	Session *int `json:"session"`
+	Session int `json:"session"`
 }
 
 // Cancel is the input for "render.cancel".
 type Cancel struct {
 	// The job to cancel. Without it, or with `null`: the shot queue's job, and its waiting shots are dropped. A job that has already finished is left as it is.
-	Job RenderJob `json:"job,omitempty"`
+	Job *RenderJob `json:"job,omitempty"`
 }
 
 // GetID returns the command id "render.cancel".
@@ -132,11 +132,11 @@ type CoatNumbers struct {
 
 // CoatBind is the input for "render.coat.bind".
 type CoatBind struct {
-	BodyIndex *int   `json:"body_index"`
+	BodyIndex uint64 `json:"body_index"`
 	BodyName  string `json:"body_name"`
 	// Shared clear-coat numbers; the handler validates the renderer's exact domain.
 	Coat             CoatNumbers `json:"coat"`
-	ExpectedRevision *int        `json:"expected_revision"`
+	ExpectedRevision uint64      `json:"expected_revision"`
 	Name             string      `json:"name"`
 	Replace          bool        `json:"replace,omitempty"`
 	// Numerical shot snapshot; cannot replace existing coat bindings through this patch.
@@ -155,7 +155,7 @@ func (CoatBind) GetLabel() string {
 
 // CoatUnbind is the input for "render.coat.unbind".
 type CoatUnbind struct {
-	ExpectedRevision *int   `json:"expected_revision"`
+	ExpectedRevision uint64 `json:"expected_revision"`
 	Name             string `json:"name"`
 	// Exact saved definition/feature/component/occurrence_path, checked by the document type.
 	Target map[string]any `json:"target"`
@@ -222,7 +222,7 @@ type Export struct {
 	// The file format. Default: `png`.
 	Format ExportFormat `json:"format,omitempty"`
 	// The finished job whose image to write. Without it, or with `null`: the selected result.
-	Job RenderJob `json:"job,omitempty"`
+	Job *RenderJob `json:"job,omitempty"`
 	// Replace a file already at `path`. Default: false, which refuses one. Either way the file is written whole or not at all.
 	Overwrite bool `json:"overwrite,omitempty"`
 	// The file to write. At most 4096 bytes, with no control characters, ending in the format's extension (`.png` or `.exr`, in any case), and within the paths this session may write.
@@ -332,12 +332,12 @@ type LibraryEnvironmentApplySet struct {
 	Format               any `json:"format,omitempty"`
 	Height               any `json:"height,omitempty"`
 	// Saved render job. Use method (raster, cpu_raytrace or gpu_path), not the runtime integrator key. Null clears the job. See docs/render-settings.md.
-	Job      any `json:"job,omitempty"`
-	Mode     any `json:"mode,omitempty"`
-	Optics   any `json:"optics,omitempty"`
-	Stage    any `json:"stage,omitempty"`
-	Surfaces any `json:"surfaces,omitempty"`
-	Width    any `json:"width,omitempty"`
+	Job      *any `json:"job,omitempty"`
+	Mode     any  `json:"mode,omitempty"`
+	Optics   any  `json:"optics,omitempty"`
+	Stage    any  `json:"stage,omitempty"`
+	Surfaces any  `json:"surfaces,omitempty"`
+	Width    any  `json:"width,omitempty"`
 }
 
 // LibraryEnvironmentApply is the input for "render.library.environment.apply".
@@ -353,7 +353,7 @@ type LibraryEnvironmentApply struct {
 	// The image's rotation as authored, in radians: finite, within ±1000000. The reply gives the rotation the renderers use, which has the image's origin offset by π. Default: 0.
 	RotationRad any `json:"rotation_rad,omitempty"`
 	// A CPU setup's samples per lighting estimate: 1, 4, 16 or 64. A GPU setup reads it and ignores it. Default: 16. This is independent of camera sampling: set.job.options.primary_samples defaults to 1; choose 4 or 16 for fixed CPU antialiasing, or configure progressive sampling.
-	Samples *int `json:"samples,omitempty"`
+	Samples *uint64 `json:"samples,omitempty"`
 	// Changes to the setup before the HDR is added, as `render.settings.set` takes them: an object of at most 15 of the setup's fields. The setup must render with the CPU raytracer or the GPU path tracer. Default: none.
 	Set LibraryEnvironmentApplySet `json:"set,omitempty"`
 }
@@ -405,9 +405,9 @@ type LibraryList struct {
 	// The catalog. Default: surfaces.
 	Kind LibraryListKind `json:"kind,omitempty"`
 	// The most resources on the page: 1 to 128. Default: 48.
-	Limit *int `json:"limit,omitempty"`
+	Limit *uint64 `json:"limit,omitempty"`
 	// How many matching resources to skip: at most 4096. Default: 0.
-	Offset *int `json:"offset,omitempty"`
+	Offset *uint64 `json:"offset,omitempty"`
 	// Text to look for, ignoring case: in a resource's id, name, family, description, domains, process, intended use and tags, or a physical profile's id, designation, family and material form. At most 256 bytes, without control characters. Default: every resource.
 	Query string `json:"query,omitempty"`
 }
@@ -490,12 +490,12 @@ type LibraryStudioApplySet struct {
 	Format               any `json:"format,omitempty"`
 	Height               any `json:"height,omitempty"`
 	// Saved render job. Use method (raster, cpu_raytrace or gpu_path), not the runtime integrator key. Null clears the job. See docs/render-settings.md.
-	Job      any `json:"job,omitempty"`
-	Mode     any `json:"mode,omitempty"`
-	Optics   any `json:"optics,omitempty"`
-	Stage    any `json:"stage,omitempty"`
-	Surfaces any `json:"surfaces,omitempty"`
-	Width    any `json:"width,omitempty"`
+	Job      *any `json:"job,omitempty"`
+	Mode     any  `json:"mode,omitempty"`
+	Optics   any  `json:"optics,omitempty"`
+	Stage    any  `json:"stage,omitempty"`
+	Surfaces any  `json:"surfaces,omitempty"`
+	Width    any  `json:"width,omitempty"`
 }
 
 // LibraryStudioApply is the input for "render.library.studio.apply".
@@ -538,12 +538,12 @@ type LibraryStudioPrepareSet struct {
 	Format               any `json:"format,omitempty"`
 	Height               any `json:"height,omitempty"`
 	// Saved render job. Use method (raster, cpu_raytrace or gpu_path), not the runtime integrator key. Null clears the job. See docs/render-settings.md.
-	Job      any `json:"job,omitempty"`
-	Mode     any `json:"mode,omitempty"`
-	Optics   any `json:"optics,omitempty"`
-	Stage    any `json:"stage,omitempty"`
-	Surfaces any `json:"surfaces,omitempty"`
-	Width    any `json:"width,omitempty"`
+	Job      *any `json:"job,omitempty"`
+	Mode     any  `json:"mode,omitempty"`
+	Optics   any  `json:"optics,omitempty"`
+	Stage    any  `json:"stage,omitempty"`
+	Surfaces any  `json:"surfaces,omitempty"`
+	Width    any  `json:"width,omitempty"`
 }
 
 // LibraryStudioPrepareVariant is the value of "variant" for "render.library.studio.prepare".
@@ -612,7 +612,7 @@ const (
 // LibrarySurfaceBindSurface is a command input object. The library surface and where it goes on the body, as `render.library.surface.prepare` takes it.
 type LibrarySurfaceBindSurface struct {
 	// The body's place in the render scene, from 0, as `render.library.targets` gives it.
-	BodyIndex *int `json:"body_index"`
+	BodyIndex int `json:"body_index"`
 	// The body's name at that place, as `render.library.targets` gives it; a body that moved in the list is refused.
 	BodyName string `json:"body_name"`
 	// The surface: `SURF-` and its number, as `render.library.list` gives it.
@@ -659,7 +659,7 @@ const (
 // LibrarySurfacePrepare is the input for "render.library.surface.prepare".
 type LibrarySurfacePrepare struct {
 	// The body's place in the render scene, as `render.library.targets` gives it, from 0.
-	BodyIndex *int `json:"body_index"`
+	BodyIndex uint64 `json:"body_index"`
 	// The body's exact name, which must be the one at `body_index`.
 	BodyName string `json:"body_name"`
 	// The surface, as `render.library.list` gives its id (`SURF-…`).
@@ -705,11 +705,11 @@ type LibrarySurfaceUnbindSet struct {
 // LibrarySurfaceUnbindTarget is a command input object. A body, by the identity a render setup keeps for it, as the setup's `surfaces` or `optics` list gives it. A component and its occurrence path are both 0 and empty for a body outside components.
 type LibrarySurfaceUnbindTarget struct {
 	// The id of the component the body is in, or 0 outside components.
-	Component *int `json:"component"`
+	Component int `json:"component"`
 	// The design or component definition that holds the body: 1 to 1024 bytes, without control characters.
 	Definition string `json:"definition"`
 	// The id of the feature that made the body: 1 or more.
-	Feature *int `json:"feature"`
+	Feature int `json:"feature"`
 	// The occurrence ids from the top of the design down to the body's occurrence, each 1 or more and none twice; empty outside components.
 	OccurrencePath []any `json:"occurrence_path"`
 }
@@ -737,9 +737,9 @@ func (LibrarySurfaceUnbind) GetLabel() string {
 // LibraryTargets is the input for "render.library.targets".
 type LibraryTargets struct {
 	// The most bodies on the page: 1 to 128. Default: 128.
-	Limit *int `json:"limit,omitempty"`
+	Limit *uint64 `json:"limit,omitempty"`
 	// How many matching bodies to skip: at most 262 144. Default: 0.
-	Offset *int `json:"offset,omitempty"`
+	Offset *uint64 `json:"offset,omitempty"`
 	// Text to look for in a body's name, ignoring case: at most 512 bytes (`MAX_BODY_NAME_BYTES`, so a whole body name fits), without control characters. Default: every body.
 	Query string `json:"query,omitempty"`
 }
@@ -786,7 +786,7 @@ type LightPatch struct {
 
 // LightsAdd is the input for "render.lights.add".
 type LightsAdd struct {
-	ExpectedRevision *int       `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64    `json:"expected_revision,omitempty"`
 	ID               string     `json:"id,omitempty"`
 	Name             string     `json:"name"`
 	Set              LightPatch `json:"set,omitempty"`
@@ -806,7 +806,7 @@ func (LightsAdd) GetLabel() string {
 
 // LightsDuplicate is the input for "render.lights.duplicate".
 type LightsDuplicate struct {
-	ExpectedRevision *int       `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64    `json:"expected_revision,omitempty"`
 	ID               string     `json:"id,omitempty"`
 	Name             string     `json:"name"`
 	Set              LightPatch `json:"set,omitempty"`
@@ -860,7 +860,7 @@ func (LightsMute) GetLabel() string {
 
 // LightsRemove is the input for "render.lights.remove".
 type LightsRemove struct {
-	ExpectedRevision *int       `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64    `json:"expected_revision,omitempty"`
 	ID               string     `json:"id,omitempty"`
 	Name             string     `json:"name"`
 	Set              LightPatch `json:"set,omitempty"`
@@ -880,7 +880,7 @@ func (LightsRemove) GetLabel() string {
 
 // LightsSet is the input for "render.lights.set".
 type LightsSet struct {
-	ExpectedRevision *int       `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64    `json:"expected_revision,omitempty"`
 	ID               string     `json:"id,omitempty"`
 	Name             string     `json:"name"`
 	Set              LightPatch `json:"set,omitempty"`
@@ -968,7 +968,7 @@ type OpticsBindOptics struct {
 	// Let light through for shadows too. Default: false.
 	ShadowTransmission bool `json:"shadow_transmission,omitempty"`
 	// Light scattering inside the body, as in wax or skin; `null` for none. Default: none.
-	Subsurface OpticsBindOpticsSubsurface `json:"subsurface,omitempty"`
+	Subsurface *OpticsBindOpticsSubsurface `json:"subsurface,omitempty"`
 	// A thin sheet's thickness (mm); 0 for a closed boundary. Default: 0.
 	ThicknessMm any `json:"thickness_mm,omitempty"`
 }
@@ -994,11 +994,11 @@ type OpticsBindSet struct {
 // OpticsBind is the input for "render.optics.bind".
 type OpticsBind struct {
 	// The body's place in the render scene, from 0, as `render.library.targets` gives it.
-	BodyIndex *int `json:"body_index"`
+	BodyIndex uint64 `json:"body_index"`
 	// The body's name at that place; a body that moved in the list is refused.
 	BodyName string `json:"body_name"`
 	// The design's revision when the caller last read it, as `document.inspect` gives it. If the design changed since, the call is refused: read it again and retry.
-	ExpectedRevision *int `json:"expected_revision"`
+	ExpectedRevision uint64 `json:"expected_revision"`
 	// The render setup, saved or new.
 	Name string `json:"name"`
 	// The body's optical numbers, for the CPU or GPU renderer. Each field has a default: `{}` is clear glass with a refractive index of 1.5. These are render-only numbers, not an engineering material.
@@ -1022,11 +1022,11 @@ func (OpticsBind) GetLabel() string {
 // OpticsUnbindTarget is a command input object. A body, by the identity a render setup keeps for it, as the setup's `surfaces` or `optics` list gives it. A component and its occurrence path are both 0 and empty for a body outside components.
 type OpticsUnbindTarget struct {
 	// The id of the component the body is in, or 0 outside components.
-	Component *int `json:"component"`
+	Component int `json:"component"`
 	// The design or component definition that holds the body: 1 to 1024 bytes, without control characters.
 	Definition string `json:"definition"`
 	// The id of the feature that made the body: 1 or more.
-	Feature *int `json:"feature"`
+	Feature int `json:"feature"`
 	// The occurrence ids from the top of the design down to the body's occurrence, each 1 or more and none twice; empty outside components.
 	OccurrencePath []any `json:"occurrence_path"`
 }
@@ -1034,7 +1034,7 @@ type OpticsUnbindTarget struct {
 // OpticsUnbind is the input for "render.optics.unbind".
 type OpticsUnbind struct {
 	// The design's revision when the caller last read it, as `document.inspect` gives it. If the design changed since, the call is refused: read it again and retry.
-	ExpectedRevision *int `json:"expected_revision"`
+	ExpectedRevision uint64 `json:"expected_revision"`
 	// The saved render setup.
 	Name string `json:"name"`
 	// A body, by the identity a render setup keeps for it, as the setup's `surfaces` or `optics` list gives it. A component and its occurrence path are both 0 and empty for a body outside components.
@@ -1056,9 +1056,9 @@ type OutputSize struct {
 	// The size was typed rather than chosen from the listed sizes. Default: false; an answer leaves the key out unless it is true.
 	Custom bool `json:"custom,omitempty"`
 	// Output height in pixels, 1..16384, with the same limits as the width.
-	Height *int `json:"height"`
+	Height uint64 `json:"height"`
 	// Output width in pixels, 1..16384. The UI separately limits new choices to 8192 per side and 33554432 output pixels; the command itself accepts the wider range.
-	Width *int `json:"width"`
+	Width uint64 `json:"width"`
 }
 
 // GetID returns the command id "render.output.size".
@@ -1105,7 +1105,7 @@ type Preflight struct {
 	// GPU: photon caustics: `photons`, `radius_mm`, `max_depth`, `seed` and the optional `area_lights`, `environment`, `guided_emission` and `refresh_per_pass`. Default: none.
 	Caustics map[string]any `json:"caustics,omitempty"`
 	// GPU: cap each contribution from the first bounce on at this value, from 0.000001 to 1000000, keeping its hue. Biased. Without `progressive: true`, only `null`. Default: none.
-	ClampIndirect any `json:"clamp_indirect,omitempty"`
+	ClampIndirect *any `json:"clamp_indirect,omitempty"`
 	// GPU: denoise the image. Without `progressive: true`, only `false`. Default: false.
 	Denoise bool `json:"denoise,omitempty"`
 	// GPU: keep the denoiser's guide mask, for `render.export` with `format: denoise_mask`. Default: false.
@@ -1214,7 +1214,7 @@ type PresetApplySet struct {
 // PresetApply is the input for "render.preset.apply".
 type PresetApply struct {
 	// The design's revision when the caller resolved the studio, as `render.preset.resolve` gives it. If the design changed since, the call is refused: resolve it again. Apply needs it; resolve takes it to check the same way. Default: no check.
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 	// The native studio: `NATIVE-STUDIO-` and its number, as `render.library.list` with `kind: native_scenes` gives it.
 	ID string `json:"id"`
 	// The render setup to fit it into, saved or new.
@@ -1259,7 +1259,7 @@ type PresetResolveSet struct {
 // PresetResolve is the input for "render.preset.resolve".
 type PresetResolve struct {
 	// The design's revision when the caller resolved the studio, as `render.preset.resolve` gives it. If the design changed since, the call is refused: resolve it again. Apply needs it; resolve takes it to check the same way. Default: no check.
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 	// The native studio: `NATIVE-STUDIO-` and its number, as `render.library.list` with `kind: native_scenes` gives it.
 	ID string `json:"id"`
 	// The render setup to fit it into, saved or new.
@@ -1302,7 +1302,7 @@ const (
 
 // CpuQuality is a command input object. CPU quality context, deserialized with the renderer's original field types.
 type CpuQuality struct {
-	Adaptive      *CpuQualityAdaptive     `json:"adaptive,omitempty"`
+	Adaptive      CpuQualityAdaptive      `json:"adaptive,omitempty"`
 	MinimumBudget CpuQualityMinimumBudget `json:"minimum_budget,omitempty"`
 }
 
@@ -1339,7 +1339,7 @@ func (QualityPrepare) GetLabel() string {
 // ResultCopy is the input for "render.result.copy".
 type ResultCopy struct {
 	// The finished job whose image to copy. Without it, or with `null`: the selected result. The image may be at most 4096 pixels a side and 4194304 pixels in all.
-	Job RenderJob `json:"job,omitempty"`
+	Job *RenderJob `json:"job,omitempty"`
 }
 
 // GetID returns the command id "render.result.copy".
@@ -1355,7 +1355,7 @@ func (ResultCopy) GetLabel() string {
 // ResultDiscard is the input for "render.result.discard".
 type ResultDiscard struct {
 	// Zero-based index, oldest first. The result must still be retained.
-	Index *int `json:"index"`
+	Index uint64 `json:"index"`
 }
 
 // GetID returns the command id "render.result.discard".
@@ -1371,7 +1371,7 @@ func (ResultDiscard) GetLabel() string {
 // ResultPin is the input for "render.result.pin".
 type ResultPin struct {
 	// The finished job to select among the eight results kept (the oldest is dropped first). Without it: the result already selected. `null` clears the selection.
-	Job RenderJob `json:"job,omitempty"`
+	Job *RenderJob `json:"job,omitempty"`
 }
 
 // GetID returns the command id "render.result.pin".
@@ -1426,7 +1426,7 @@ const (
 // RenderPresentation is a command input object. How to present the image again from its linear master. Every key is optional, and a key left out takes its default, not the first image's value. Transparent output can't have a backdrop, bloom or photographic effects.
 type RenderPresentation struct {
 	// A gradient behind the product, or `null` for none (the default): `mode` (`vertical`, `horizontal` or `radial`), `first_srgb` and `second_srgb` colours, and for `radial`, its `center` [x, y] as fractions of the image and its `radius`.
-	Backdrop RenderPresentationBackdrop `json:"backdrop,omitempty"`
+	Backdrop *RenderPresentationBackdrop `json:"backdrop,omitempty"`
 	// The background colour, [r, g, b] from 0 to 255. Default: [240, 243, 248].
 	Background []any `json:"background,omitempty"`
 	// Exposure, in stops, from -32 to 32. Default: 0.
@@ -1442,7 +1442,7 @@ type RenderPresentation struct {
 // ResultRegrade is the input for "render.result.regrade".
 type ResultRegrade struct {
 	// The finished job whose linear master to regrade: it must have kept one (a CPU or GPU job with `linear_exr`). Without it, or with `null`: the selected result.
-	Job RenderJob `json:"job,omitempty"`
+	Job *RenderJob `json:"job,omitempty"`
 	// How to present the image again from its linear master. Every key is optional, and a key left out takes its default, not the first image's value. Transparent output can't have a backdrop, bloom or photographic effects.
 	Presentation RenderPresentation `json:"presentation"`
 }
@@ -1460,7 +1460,7 @@ func (ResultRegrade) GetLabel() string {
 // ResultSelect is the input for "render.result.select".
 type ResultSelect struct {
 	// Zero-based index, oldest first. The result must still be retained.
-	Index *int `json:"index"`
+	Index uint64 `json:"index"`
 }
 
 // GetID returns the command id "render.result.select".
@@ -1528,12 +1528,12 @@ type SettingsCaptureHdrSet struct {
 	Format               any `json:"format,omitempty"`
 	Height               any `json:"height,omitempty"`
 	// Saved render job. Use method (raster, cpu_raytrace or gpu_path), not the runtime integrator key. Null clears the job. See docs/render-settings.md.
-	Job      any `json:"job,omitempty"`
-	Mode     any `json:"mode,omitempty"`
-	Optics   any `json:"optics,omitempty"`
-	Stage    any `json:"stage,omitempty"`
-	Surfaces any `json:"surfaces,omitempty"`
-	Width    any `json:"width,omitempty"`
+	Job      *any `json:"job,omitempty"`
+	Mode     any  `json:"mode,omitempty"`
+	Optics   any  `json:"optics,omitempty"`
+	Stage    any  `json:"stage,omitempty"`
+	Surfaces any  `json:"surfaces,omitempty"`
+	Width    any  `json:"width,omitempty"`
 }
 
 // SettingsCaptureHdr is the input for "render.settings.capture_hdr".
@@ -1541,7 +1541,7 @@ type SettingsCaptureHdr struct {
 	// The GPU path tracer only: treat a file that declares no primaries as linear sRGB. Default: false. Refused for the CPU raytracer, even as `null`; the CPU raytracer needs primaries the file declares.
 	AssumeLinearSrgb *bool `json:"assume_linear_srgb,omitempty"`
 	// The file's SHA-256 as `render.hdr.inspect` gave it: 64 lowercase hex digits. A file whose bytes changed since is refused, so the saved setup uses the file the caller checked. Default: no check.
-	ExpectedSha256 *string `json:"expected_sha256,omitempty"`
+	ExpectedSha256 string `json:"expected_sha256,omitempty"`
 	// How bright the environment is, linear: 0 to 64 for the CPU raytracer, 0 to 100 for the GPU path tracer. Default: 1.
 	Intensity any `json:"intensity,omitempty"`
 	// The render setup, saved or new.
@@ -1551,7 +1551,7 @@ type SettingsCaptureHdr struct {
 	// The environment's turn about the up axis (radians): at most 1000000 in size. Default: 0.
 	RotationRad any `json:"rotation_rad,omitempty"`
 	// The CPU raytracer's environment samples: 1, 4, 16 or 64. Default: 16. Refused for the GPU path tracer, even as `null`.
-	Samples *int `json:"samples,omitempty"`
+	Samples *uint64 `json:"samples,omitempty"`
 	// Changes to the setup the HDR is saved into, as `render.settings.set` takes them: at most 15 of the setup's fields. The setup they make (a saved one keeps the fields left out) must have a `job` with method `cpu_raytrace` or `gpu_path`, without an `hdr` or an `environment`.
 	Set SettingsCaptureHdrSet `json:"set"`
 }
@@ -1594,12 +1594,12 @@ type SettingsSetSet struct {
 	Format               any `json:"format,omitempty"`
 	Height               any `json:"height,omitempty"`
 	// Saved render job. Use method (raster, cpu_raytrace or gpu_path), not the runtime integrator key. Null clears the job. See docs/render-settings.md.
-	Job      any `json:"job,omitempty"`
-	Mode     any `json:"mode,omitempty"`
-	Optics   any `json:"optics,omitempty"`
-	Stage    any `json:"stage,omitempty"`
-	Surfaces any `json:"surfaces,omitempty"`
-	Width    any `json:"width,omitempty"`
+	Job      *any `json:"job,omitempty"`
+	Mode     any  `json:"mode,omitempty"`
+	Optics   any  `json:"optics,omitempty"`
+	Stage    any  `json:"stage,omitempty"`
+	Surfaces any  `json:"surfaces,omitempty"`
+	Width    any  `json:"width,omitempty"`
 }
 
 // SettingsSet is the input for "render.settings.set".
@@ -1607,7 +1607,7 @@ type SettingsSet struct {
 	// The setup, by name: trimmed, at most 128 bytes, with no control characters.
 	Name string `json:"name"`
 	// The fields to change: at most 15 of the setup's fields, as `render.settings.get` gives them. `job`: `null` clears it, an object replaces it whole.
-	Set SettingsSetSet `json:"set"`
+	Set *SettingsSetSet `json:"set"`
 }
 
 // GetID returns the command id "render.settings.set".
@@ -1623,11 +1623,11 @@ func (SettingsSet) GetLabel() string {
 // ShotDuplicate is the input for "render.shot.duplicate".
 type ShotDuplicate struct {
 	// The design's revision when the caller last read it, as `document.inspect` gives it. If the design changed since, the call is refused: read it again and retry.
-	ExpectedRevision *int `json:"expected_revision"`
+	ExpectedRevision uint64 `json:"expected_revision"`
 	// The saved shot's exact name.
 	Name string `json:"name"`
 	// The name for the copy or the renamed shot: 1 to 128 bytes, without spaces at either end or control characters, and not in use. A name in use is refused, never replaced. Duplicate and rename need it; remove refuses it. A design holds at most 32 shots.
-	NewName *string `json:"new_name,omitempty"`
+	NewName string `json:"new_name,omitempty"`
 }
 
 // GetID returns the command id "render.shot.duplicate".
@@ -1643,11 +1643,11 @@ func (ShotDuplicate) GetLabel() string {
 // ShotRemove is the input for "render.shot.remove".
 type ShotRemove struct {
 	// The design's revision when the caller last read it, as `document.inspect` gives it. If the design changed since, the call is refused: read it again and retry.
-	ExpectedRevision *int `json:"expected_revision"`
+	ExpectedRevision uint64 `json:"expected_revision"`
 	// The saved shot's exact name.
 	Name string `json:"name"`
 	// The name for the copy or the renamed shot: 1 to 128 bytes, without spaces at either end or control characters, and not in use. A name in use is refused, never replaced. Duplicate and rename need it; remove refuses it. A design holds at most 32 shots.
-	NewName *string `json:"new_name,omitempty"`
+	NewName string `json:"new_name,omitempty"`
 }
 
 // GetID returns the command id "render.shot.remove".
@@ -1663,11 +1663,11 @@ func (ShotRemove) GetLabel() string {
 // ShotRename is the input for "render.shot.rename".
 type ShotRename struct {
 	// The design's revision when the caller last read it, as `document.inspect` gives it. If the design changed since, the call is refused: read it again and retry.
-	ExpectedRevision *int `json:"expected_revision"`
+	ExpectedRevision uint64 `json:"expected_revision"`
 	// The saved shot's exact name.
 	Name string `json:"name"`
 	// The name for the copy or the renamed shot: 1 to 128 bytes, without spaces at either end or control characters, and not in use. A name in use is refused, never replaced. Duplicate and rename need it; remove refuses it. A design holds at most 32 shots.
-	NewName *string `json:"new_name,omitempty"`
+	NewName string `json:"new_name,omitempty"`
 }
 
 // GetID returns the command id "render.shot.rename".
@@ -1691,7 +1691,7 @@ const (
 // StageBackdrop is the input for "render.stage.backdrop".
 type StageBackdrop struct {
 	// The design's revision when the caller last read it, as `document.inspect` gives it. If the design changed since, the call is refused: read it again and retry.
-	ExpectedRevision *int         `json:"expected_revision"`
+	ExpectedRevision uint64       `json:"expected_revision"`
 	Kind             BackdropKind `json:"kind"`
 	// The render setup, saved or new.
 	Name string `json:"name"`
@@ -1791,7 +1791,7 @@ type Start struct {
 	// GPU: photon caustics: `photons`, `radius_mm`, `max_depth`, `seed` and the optional `area_lights`, `environment`, `guided_emission` and `refresh_per_pass`. Default: none.
 	Caustics map[string]any `json:"caustics,omitempty"`
 	// GPU: cap each contribution from the first bounce on at this value, from 0.000001 to 1000000, keeping its hue. Biased. Without `progressive: true`, only `null`. Default: none.
-	ClampIndirect any `json:"clamp_indirect,omitempty"`
+	ClampIndirect *any `json:"clamp_indirect,omitempty"`
 	// GPU: denoise the image. Without `progressive: true`, only `false`. Default: false.
 	Denoise bool `json:"denoise,omitempty"`
 	// GPU: keep the denoiser's guide mask, for `render.export` with `format: denoise_mask`. Default: false.
@@ -1865,7 +1865,7 @@ func (Start) GetLabel() string {
 // Status is the input for "render.status".
 type Status struct {
 	// The job to report. Without it, or with `null`, the reply has the shot queue only. Asking also moves a started shot queue (`render.batch`) on to its next shot when a job has finished; it never renders.
-	Job RenderJob `json:"job,omitempty"`
+	Job *RenderJob `json:"job,omitempty"`
 }
 
 // GetID returns the command id "render.status".
@@ -1915,7 +1915,7 @@ type Provenance struct {
 
 // SurfaceImport is the input for "render.surface.import".
 type SurfaceImport struct {
-	BodyIndex      *int         `json:"body_index"`
+	BodyIndex      uint64       `json:"body_index"`
 	BodyName       string       `json:"body_name"`
 	FlipV          bool         `json:"flip_v,omitempty"`
 	Frame          SurfaceFrame `json:"frame"`

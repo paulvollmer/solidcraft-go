@@ -39,16 +39,16 @@ type PbrParameters struct {
 // Create is the input for "material.create".
 type Create struct {
 	// The look, a library appearance by name (see `appearance.library`). Not with `color`.
-	Appearance *string `json:"appearance,omitempty"`
+	Appearance string `json:"appearance,omitempty"`
 	// The look's colour, `"#rrggbb"` or [r, g, b] (0–255), not with `appearance`. `null` clears the material's look, so its bodies show the default.
-	Color       Color   `json:"color,omitempty"`
+	Color       *Color  `json:"color,omitempty"`
 	DensityGCm3 Density `json:"density_g_cm3"`
 	// The new material's name: 1 to 128 characters, not a built-in material's or another of the design's (letter case doesn't matter). Spaces at either end are dropped.
 	Name string `json:"name"`
 	// The look's opacity: needs `appearance` or `color`. Default: 1, or the appearance's own.
 	Opacity Opacity `json:"opacity,omitempty"`
 	// The look's opaque PBR response; it needs `appearance` or `color`, and an opaque look. `null` selects scalar shading. Left out, a library appearance keeps its own response.
-	Pbr PbrParameters `json:"pbr,omitempty"`
+	Pbr *PbrParameters `json:"pbr,omitempty"`
 	// A validated physical material card in SI units (see docs/physical-material-cards.md). The card's density never changes the assigned density. `null`: no card (an edit clears it). Left out: none for a new material; an edit keeps the current one.
 	PhysicalCard *map[string]any `json:"physical_card,omitempty"`
 }
@@ -68,7 +68,7 @@ type Delete struct {
 	// The material, one this design defines.
 	Material string `json:"material"`
 	// Another material, built-in or this design's, for the bodies and configuration cells that use the deleted one. Without it, a material in use is refused.
-	Replace *string `json:"replace,omitempty"`
+	Replace string `json:"replace,omitempty"`
 }
 
 // GetID returns the command id "material.delete".
@@ -84,19 +84,19 @@ func (Delete) GetLabel() string {
 // Edit is the input for "material.edit".
 type Edit struct {
 	// The new look, a library appearance by name. Not with `color`.
-	Appearance *string `json:"appearance,omitempty"`
+	Appearance string `json:"appearance,omitempty"`
 	// The look's colour, `"#rrggbb"` or [r, g, b] (0–255), not with `appearance`. `null` clears the material's look, so its bodies show the default.
-	Color Color `json:"color,omitempty"`
+	Color *Color `json:"color,omitempty"`
 	// Its new density.
 	DensityGCm3 Density `json:"density_g_cm3,omitempty"`
 	// The material, one this design defines; built-in materials can't be changed.
 	Material string `json:"material"`
 	// Its new name, as for `material.create`.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The new look's opacity: needs `appearance` or `color`.
 	Opacity Opacity `json:"opacity,omitempty"`
 	// The look's opaque PBR response; it needs `appearance` or `color`, and an opaque look. `null` selects scalar shading. Left out, a library appearance keeps its own response.
-	Pbr PbrParameters `json:"pbr,omitempty"`
+	Pbr *PbrParameters `json:"pbr,omitempty"`
 	// A validated physical material card in SI units (see docs/physical-material-cards.md). The card's density never changes the assigned density. `null`: no card (an edit clears it). Left out: none for a new material; an edit keeps the current one.
 	PhysicalCard *map[string]any `json:"physical_card,omitempty"`
 }

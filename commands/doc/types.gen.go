@@ -68,7 +68,7 @@ const (
 // Open is the input for "doc.open".
 type Open struct {
 	// For a STEP file (`.step`, `.stp`) read by SolidCraft's own reader: import only the body occurrence with this zero-based index, in the reader's order. A body that cannot be read keeps its index, and each placement of a repeated part has an index of its own. An index past the last, or a file or reader that cannot select, is refused. Default: every body.
-	BodyIndex *int `json:"body_index,omitempty"`
+	BodyIndex *uint64 `json:"body_index,omitempty"`
 	// For a KiCad board only (ignored for other files): the substrate colour.
 	Color any `json:"color,omitempty"`
 	// For a KiCad board only (ignored for other files): the components' 3D models. Default: true.
@@ -78,7 +78,7 @@ type Open struct {
 	// For a STEP, IGES, FreeCAD or Rhino file (ignored for other files): true puts an import that brings more than one item into the history (its Import feature and the rigid joints holding its parts) into a new history folder named `Group #N`. Default: false.
 	Folder *bool `json:"folder,omitempty"`
 	// An installed importer plugin to open the file with, as `plugin_id.entry` (see `plugin.list`'s `importers`). Default: SolidCraft's own reader when it reads the file, else the installed importer that claims its extension.
-	Format *string `json:"format,omitempty"`
+	Format string `json:"format,omitempty"`
 	// For an OpenUSD file only (refused for any other): what it brings in, `meshes` (its meshes as mesh bodies) or `exact` (its exact B-rep where it has one as B-rep bodies of an Import feature, its other meshes as mesh bodies). Default: meshes.
 	Geometry string `json:"geometry,omitempty"`
 	// For a FreeCAD file only (ignored for other files): its sketches and features rebuilt as SolidCraft features, or only its solids as one Import feature. Default: features.
@@ -94,7 +94,7 @@ type Open struct {
 	// true opens the file in a tab of its own, after the active one, and shows it, even when the active design is empty: the design that was open stays open, as it was. A design that is already open in a tab is shown instead, as the same file opened twice is. A person at the window who is in the middle of something (a dialog, a tool) gets the tab behind the active one: `document.list` says which design is active. Only a window with design tabs has them: the command line and headless servers refuse it. Default: false.
 	NewTab *bool `json:"new_tab,omitempty"`
 	// For a file an importer plugin opens: its declared options. Default: its defaults.
-	Options *any `json:"options,omitempty"`
+	Options any `json:"options,omitempty"`
 	// For a 3MF, STL, OBJ or glTF file only (refused for any other): true moves the mesh so its box is centred on X and Y with its base on Z = 0. Default: false.
 	Origin *bool `json:"origin,omitempty"`
 	// With `split_to_files`: replace an existing `.sc` at the same path. Default: false.
@@ -112,13 +112,13 @@ type Open struct {
 	// For a KiCad board only (ignored for other files): the silkscreen. Default: true.
 	Silkscreen bool `json:"silkscreen,omitempty"`
 	// With `split_to_files`: folder for the written `.sc` files. Default: the STEP file's directory.
-	SplitFolder *string `json:"split_folder,omitempty"`
+	SplitFolder string `json:"split_folder,omitempty"`
 	// For a STEP file (`.step` / `.stp`): write each leaf product and assembly node as its own `.sc` under `split_folder`, then open the top assembly. Default: false.
 	SplitToFiles *bool `json:"split_to_files,omitempty"`
 	// With `split_to_files`: keep each linked assembly's components (`structure: true`, the default when splitting). False: each linked assembly is one component holding all its bodies. Refused without `split_to_files`.
 	Structure *bool `json:"structure,omitempty"`
 	// The desktop app only (ignored elsewhere): open the file as a design in a new tab at this place among the tabs (0 the first, past the last at the end), never in place of the design shown; a design already open shows its tab instead. Given with `new_tab`, the place wins.
-	Tab *int `json:"tab,omitempty"`
+	Tab *uint64 `json:"tab,omitempty"`
 	// For a KiCad board only (ignored for other files): its thickness in mm. Default: the board's.
 	Thickness any `json:"thickness,omitempty"`
 	// For a point cloud, STL, OBJ or PLY file: the unit its coordinates are in, scaled to millimetres as it is read (refused for a 3MF or glTF file, which states its own; ignored for other files). Default: mm.
@@ -150,7 +150,7 @@ const (
 // Recover is the input for "doc.recover".
 type Recover struct {
 	// The recovery folder. Default: the app's own; a blank value, or one of 4096 bytes or more, counts as no value.
-	Dir *string `json:"dir,omitempty"`
+	Dir string `json:"dir,omitempty"`
 	// Delete the entry once the design is open. Default: false.
 	Discard *bool `json:"discard,omitempty"`
 	// The entry to open: an `id` from `doc.recovery_list`.
@@ -174,9 +174,9 @@ type RecoveryDiscard struct {
 	// Delete every entry left by an app that is no longer running. Default: false.
 	All *bool `json:"all,omitempty"`
 	// The recovery folder. Default: the app's own; a blank value, or one of 4096 bytes or more, counts as no value.
-	Dir *string `json:"dir,omitempty"`
+	Dir string `json:"dir,omitempty"`
 	// The entry to delete: an `id` from `doc.recovery_list`. Needed unless `all` is true, and ignored then.
-	ID *string `json:"id,omitempty"`
+	ID string `json:"id,omitempty"`
 }
 
 // GetID returns the command id "doc.recovery_discard".
@@ -192,7 +192,7 @@ func (RecoveryDiscard) GetLabel() string {
 // RecoveryList is the input for "doc.recovery_list".
 type RecoveryList struct {
 	// The recovery folder. Default: the app's own; a blank value, or one of 4096 bytes or more, counts as no value.
-	Dir *string `json:"dir,omitempty"`
+	Dir string `json:"dir,omitempty"`
 }
 
 // GetID returns the command id "doc.recovery_list".

@@ -2,19 +2,18 @@
 
 package note
 
-// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
-type Point3 any
+import "github.com/paulvollmer/solidcraft-go/expr"
 
 // Add is the input for "note.add".
 type Add struct {
 	// The point the note is anchored to: `[x, y, z]` (mm). Without it the note lands where the selection points (the picked point, a body, a construction point or a sketch point), or at the origin when nothing is selected.
-	Anchor Point3 `json:"anchor,omitempty"`
+	Anchor expr.Point3 `json:"anchor,omitempty"`
 	// The component it belongs to (default: the plane's, else 0, the root).
-	Component *int `json:"component,omitempty"`
+	Component *uint64 `json:"component,omitempty"`
 	// Save the note hidden: kept with the design but not drawn.
 	Hidden bool `json:"hidden,omitempty"`
 	// The annotation plane it lies on (RFC 0025): listed under the plane, hidden with it and removed with it.
-	Plane *int `json:"plane,omitempty"`
+	Plane *uint64 `json:"plane,omitempty"`
 	// The note's text (may span lines).
 	Text string `json:"text"`
 }
@@ -32,7 +31,7 @@ func (Add) GetLabel() string {
 // Delete is the input for "note.delete".
 type Delete struct {
 	// The note's id.
-	Note *int `json:"note"`
+	Note uint64 `json:"note"`
 }
 
 // GetID returns the command id "note.delete".
@@ -48,13 +47,13 @@ func (Delete) GetLabel() string {
 // Update is the input for "note.update".
 type Update struct {
 	// The new anchor point: `[x, y, z]` (mm).
-	Anchor Point3 `json:"anchor,omitempty"`
+	Anchor expr.Point3 `json:"anchor,omitempty"`
 	// Show or hide the note.
 	Hidden *bool `json:"hidden,omitempty"`
 	// The note's id.
-	Note *int `json:"note"`
+	Note uint64 `json:"note"`
 	// The new text (may span lines).
-	Text *string `json:"text,omitempty"`
+	Text string `json:"text,omitempty"`
 }
 
 // GetID returns the command id "note.update".

@@ -83,9 +83,9 @@ func (Inspect) GetLabel() string {
 // MetadataRemove is the input for "document.metadata.remove".
 type MetadataRemove struct {
 	// The property to remove. Not with `keys`.
-	Key *string `json:"key,omitempty"`
+	Key string `json:"key,omitempty"`
 	// The properties to remove, at most 256. Not with `key`.
-	Keys *[]any `json:"keys,omitempty"`
+	Keys []any `json:"keys,omitempty"`
 }
 
 // GetID returns the command id "document.metadata.remove".
@@ -101,11 +101,11 @@ func (MetadataRemove) GetLabel() string {
 // MetadataSet is the input for "document.metadata.set".
 type MetadataSet struct {
 	// The property to set: one of SolidCraft's keys (the ones `document.metadata`'s `properties` lists), which take text, or another tool's reverse-DNS key such as `com.example.tool`, which takes an object. `bom_type` is a component's property and is refused here. Needs `value`; not with `values`.
-	Key *string `json:"key,omitempty"`
+	Key string `json:"key,omitempty"`
 	// The value for `key`: text for SolidCraft's keys, an object for another tool's. `""` or null removes the key. Required with `key`.
 	Value *any `json:"value,omitempty"`
 	// Several properties at once, `{key: value, …}`, at most 256 keys, each as `key` and `value` take them. Not with `key`.
-	Values *map[string]any `json:"values,omitempty"`
+	Values map[string]any `json:"values,omitempty"`
 }
 
 // GetID returns the command id "document.metadata.set".

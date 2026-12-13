@@ -8,7 +8,7 @@ type OccurrenceKeys []any
 // Create is the input for "contact.create".
 type Create struct {
 	// The set's name. Default: "Contact Set" and the first number no set's name has.
-	Name        *string        `json:"name,omitempty"`
+	Name        string         `json:"name,omitempty"`
 	Occurrences OccurrenceKeys `json:"occurrences"`
 }
 
@@ -27,7 +27,7 @@ type Edit struct {
 	// Delete the set instead; the other keys are then not used. Default: false.
 	Delete *bool `json:"delete,omitempty"`
 	// The set's new name; blank text keeps the name.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The set's new occurrences, replacing them all.
 	Occurrences OccurrenceKeys `json:"occurrences,omitempty"`
 	// The contact set, by id (a number) or name.

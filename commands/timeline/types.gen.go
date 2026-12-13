@@ -2,6 +2,8 @@
 
 package timeline
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // RecordedFeature. A feature as the design file and timeline.inspect hold it: {type, name?, id?, …}. The name is kept even when another feature has it; the id is kept, and refused when another feature has it. Whether the rest is a feature is the command's to check.
 type RecordedFeature map[string]any
 
@@ -45,18 +47,15 @@ func (Copy) GetLabel() string {
 	return "Copy Features"
 }
 
-// FeatureRef. A feature by id (a whole number) or by name.
-type FeatureRef any
-
 // FolderIds. Timeline folder ids.
 type FolderIds []any
 
 // Delete is the input for "timeline.delete".
 type Delete struct {
 	// One feature, by id or name. `null` is refused.
-	Feature FeatureRef `json:"feature,omitempty"`
+	Feature *expr.Ref `json:"feature,omitempty"`
 	// Features, by name or id: one name, or a list. `null` is read as absent.
-	Features FeatureKeys `json:"features,omitempty"`
+	Features *FeatureKeys `json:"features,omitempty"`
 	// Timeline folders, by id. Each goes with all its features, joints and nested folders.
 	Groups FolderIds `json:"groups,omitempty"`
 }
@@ -74,7 +73,7 @@ func (Delete) GetLabel() string {
 // Dependents is the input for "timeline.dependents".
 type Dependents struct {
 	// The feature, by id or name.
-	Feature FeatureRef `json:"feature"`
+	Feature expr.Ref `json:"feature"`
 }
 
 // GetID returns the command id "timeline.dependents".
@@ -93,7 +92,7 @@ type SetFields map[string]any
 // Edit is the input for "timeline.edit".
 type Edit struct {
 	// The feature, by id or name.
-	Feature FeatureRef `json:"feature"`
+	Feature expr.Ref `json:"feature"`
 	// The fields to change.
 	Set SetFields `json:"set"`
 }
@@ -157,7 +156,7 @@ func (Group) GetLabel() string {
 // Inspect is the input for "timeline.inspect".
 type Inspect struct {
 	// A feature, by id or name. Without `group`, needed; `null` is refused.
-	Feature FeatureRef `json:"feature,omitempty"`
+	Feature *expr.Ref `json:"feature,omitempty"`
 	// A timeline folder, by id. When the key is given (`null` too, which is refused), `feature` is ignored.
 	Group *int `json:"group,omitempty"`
 }
@@ -178,9 +177,9 @@ type SlotNumber any
 // MoveMany is the input for "timeline.move_many".
 type MoveMany struct {
 	// True: the moved features end up before the history marker. False: behind it. Other features keep their state. Default: the marker stays where it is. `null` is read as absent.
-	Active bool `json:"active,omitempty"`
+	Active *bool `json:"active,omitempty"`
 	// True: make the move even when it breaks features that worked; they are listed in `broken`. Default: false, the move is refused. `null` is read as absent.
-	AllowErrors bool `json:"allow_errors,omitempty"`
+	AllowErrors *bool `json:"allow_errors,omitempty"`
 	// Features to move, by id or name. Default: none.
 	Features FeatureList `json:"features,omitempty"`
 	// The folder to move them into, by id. Default: the top level, also when `null`.
@@ -223,9 +222,6 @@ func (MoveToGroup) GetLabel() string {
 	return "Move Features to Folder"
 }
 
-// ComponentRef. A component's id (a number) or its name.
-type ComponentRef any
-
 // PastePath. The occurrence ids from the top of the design down to a placement.
 type PastePath []any
 
@@ -235,7 +231,7 @@ type PasteTranslation any
 // Paste is the input for "timeline.paste".
 type Paste struct {
 	// The component the copies go into, by id or name. Default: the active one.
-	Component ComponentRef `json:"component,omitempty"`
+	Component expr.Ref `json:"component,omitempty"`
 	// The placement of that component the copies are authored in, as occurrence ids. Default: the active placement for the active component, else the component's only placement.
 	ComponentPath PastePath `json:"component_path,omitempty"`
 	// True pastes the sketch features of the clipboard snapshot of another design, with their parameters. Default: false, the features copied in this design.
@@ -287,7 +283,7 @@ type Redefine struct {
 	// The command that makes the feature, as `timeline.inspect` and the timeline name it.
 	Command string `json:"command"`
 	// The feature, by id or name.
-	Feature FeatureRef `json:"feature"`
+	Feature expr.Ref `json:"feature"`
 	// That command's parameters. Body and feature patterns also accept `body_name_start`, an integer >= 0 (default 1), and `body_name_template`, a nonempty string. `body_name_template` cannot be used with `body_names`. Default: none.
 	Params CommandParams `json:"params,omitempty"`
 }
@@ -305,7 +301,7 @@ func (Redefine) GetLabel() string {
 // Rename is the input for "timeline.rename".
 type Rename struct {
 	// The feature, by id or name.
-	Feature FeatureRef `json:"feature"`
+	Feature expr.Ref `json:"feature"`
 	// The new name. Another feature may not have it.
 	Name string `json:"name"`
 }
@@ -323,7 +319,7 @@ func (Rename) GetLabel() string {
 // RenameGroup is the input for "timeline.rename_group".
 type RenameGroup struct {
 	// The folder, by id.
-	Group *int `json:"group"`
+	Group int `json:"group"`
 	// The new name.
 	Name string `json:"name"`
 }
@@ -341,11 +337,11 @@ func (RenameGroup) GetLabel() string {
 // Reorder is the input for "timeline.reorder".
 type Reorder struct {
 	// True: the feature ends up before the history marker. False: behind it. Other features keep their state. Default: the marker stays where it is. `null` is read as absent.
-	Active bool `json:"active,omitempty"`
+	Active *bool `json:"active,omitempty"`
 	// True: make the move even when it breaks features that worked; they are listed in `broken`. Default: false, the move is refused. `null` is read as absent. Anything but true, false or `null` is refused, except when `allow_errors` is not read: when the feature is already at `position` (and `active` is not given) nothing is moved, and a move that would break a timeline folder is refused first.
-	AllowErrors bool `json:"allow_errors,omitempty"`
+	AllowErrors *bool `json:"allow_errors,omitempty"`
 	// The feature to move, by id or name.
-	Feature FeatureRef `json:"feature"`
+	Feature expr.Ref `json:"feature"`
 	// Its new index in the timeline, from 0. A number below 0 is 0, a fraction is cut to a whole number, and a number past the end is the last slot (the reply's `note` says so).
 	Position SlotNumber `json:"position"`
 }
@@ -366,9 +362,9 @@ type FeatureListNonEmpty []any
 // ReorderMany is the input for "timeline.reorder_many".
 type ReorderMany struct {
 	// True: the moved features end up before the history marker. False: behind it. Other features keep their state. Default: the marker stays where it is. `null` is read as absent.
-	Active bool `json:"active,omitempty"`
+	Active *bool `json:"active,omitempty"`
 	// True: make the move even when it breaks features that worked; they are listed in `broken`. Default: false, the move is refused. `null` is read as absent.
-	AllowErrors bool `json:"allow_errors,omitempty"`
+	AllowErrors *bool `json:"allow_errors,omitempty"`
 	// The features to move, by id or name: at least one.
 	Features FeatureListNonEmpty `json:"features"`
 	// Where the block goes: the insertion slot among the timeline's features, counted before the block is taken out. A number below 0 is 0, a fraction is cut to a whole number, and a number past the end is the end.
@@ -391,9 +387,9 @@ type MarkerPosition any
 // RollTo is the input for "timeline.roll_to".
 type RollTo struct {
 	// Put the marker right after this feature, by id or name. When given, `position` is ignored; `null` is refused.
-	Feature FeatureRef `json:"feature,omitempty"`
+	Feature *expr.Ref `json:"feature,omitempty"`
 	// How many features stay active, or "end". Default: end, also when `null`. Ignored when `feature` is given.
-	Position MarkerPosition `json:"position,omitempty"`
+	Position *MarkerPosition `json:"position,omitempty"`
 }
 
 // GetID returns the command id "timeline.roll_to".
@@ -409,9 +405,9 @@ func (RollTo) GetLabel() string {
 // Rollback is the input for "timeline.rollback".
 type Rollback struct {
 	// Put the marker right after this feature, by id or name. When given, `position` is ignored; `null` is refused.
-	Feature FeatureRef `json:"feature,omitempty"`
+	Feature *expr.Ref `json:"feature,omitempty"`
 	// How many features stay active, or "end". Default: end, also when `null`. Ignored when `feature` is given.
-	Position MarkerPosition `json:"position,omitempty"`
+	Position *MarkerPosition `json:"position,omitempty"`
 }
 
 // GetID returns the command id "timeline.rollback".
@@ -430,13 +426,13 @@ type FeatureSelection any
 // Suppress is the input for "timeline.suppress".
 type Suppress struct {
 	// One feature, by id or name. `null` is read as absent.
-	Feature FeatureRef `json:"feature,omitempty"`
+	Feature *expr.Ref `json:"feature,omitempty"`
 	// Features, by id or name: one, or a list. `null` is read as absent.
-	Features FeatureSelection `json:"features,omitempty"`
+	Features *FeatureSelection `json:"features,omitempty"`
 	// Timeline folders, by id: every feature and joint in them and in their nested folders. With no `feature` or `features`, only those. `null` is refused.
-	Groups FolderIds `json:"groups,omitempty"`
+	Groups *FolderIds `json:"groups,omitempty"`
 	// True to suppress, false to bring back. Default: toggle: all of them are suppressed unless all already are, then all are brought back. `null` is read as absent.
-	Suppressed bool `json:"suppressed,omitempty"`
+	Suppressed *bool `json:"suppressed,omitempty"`
 }
 
 // GetID returns the command id "timeline.suppress".
@@ -457,7 +453,7 @@ type Ungroup struct {
 	// One folder to remove, by id. Ignored when `groups` is given; `null` is refused.
 	Group *int `json:"group,omitempty"`
 	// Folders to remove, by id: 1 to 10000. `null` is refused.
-	Groups FoldersToRemove `json:"groups,omitempty"`
+	Groups *FoldersToRemove `json:"groups,omitempty"`
 }
 
 // GetID returns the command id "timeline.ungroup".

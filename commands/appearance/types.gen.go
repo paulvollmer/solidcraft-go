@@ -2,8 +2,7 @@
 
 package appearance
 
-// StringList. A name, or a list of names.
-type StringList any
+import "github.com/paulvollmer/solidcraft-go/expr"
 
 // Color. A colour: "#rrggbb" or [r, g, b] with values 0–255.
 type Color any
@@ -21,23 +20,23 @@ type PbrParameters struct {
 // Assign is the input for "appearance.assign".
 type Assign struct {
 	// A library appearance's name or a starter recipe's name or stable `starter.*` id (see `appearance.library`). In the app, also a look's name or entry ID in the local library the Appearance panel keeps; a name several of its looks share is refused. With `color` too, that colour under this name. A recipe that needs refraction (the glass ones) is refused.
-	Appearance *string `json:"appearance,omitempty"`
+	Appearance string `json:"appearance,omitempty"`
 	// Bodies, by name (a placed copy's name, `KB (K:2)`, means the body it shows).
-	Bodies StringList `json:"bodies,omitempty"`
+	Bodies expr.StringList `json:"bodies,omitempty"`
 	// The body the `faces` points are on, for points that don't name one. Default: the nearest body with a face there.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// The colour, `"#rrggbb"` or `[r, g, b]` (0–255); with `appearance`, it replaces the recipe's colour. `null` (without `appearance`) clears the targets' looks.
-	Color Color `json:"color,omitempty"`
+	Color *Color `json:"color,omitempty"`
 	// Components, by name or id, or a placement's name (`K:2`).
-	Components StringList `json:"components,omitempty"`
+	Components expr.StringList `json:"components,omitempty"`
 	// Faces, by a point on each or by name (as `model.faces` lists it), at most 10000.
 	Faces FaceSpots `json:"faces,omitempty"`
 	// A label for a copied look: needs `color`, not with `appearance`.
 	Name string `json:"name,omitempty"`
 	// 0 (clear) to 1 (opaque). Default: 1, or the appearance's own. With `color` alone it must be within 0–1; with `appearance` it is clamped there.
-	Opacity *any `json:"opacity,omitempty"`
+	Opacity any `json:"opacity,omitempty"`
 	// The opaque PBR response (needs `color` or `appearance`, and opacity 1). Left out, a recipe keeps its own; `null` clears it.
-	Pbr PbrParameters `json:"pbr,omitempty"`
+	Pbr *PbrParameters `json:"pbr,omitempty"`
 }
 
 // GetID returns the command id "appearance.assign".
@@ -88,13 +87,13 @@ func (Copy) GetLabel() string {
 // FavoriteLook is a command input object. The look `appearance.favorite` asks about: the same five keys `appearance.assign` and `appearance.paint` take, read by the same parser (`cmd::appearance_look`), so a call either names a library appearance or a starter recipe, or describes a look by `color`.
 type FavoriteLook struct {
 	// A library appearance's name or a starter recipe's name or stable `starter.*` id (see `appearance.library`). With `color` too, that colour under this name.
-	Appearance *string `json:"appearance,omitempty"`
+	Appearance string `json:"appearance,omitempty"`
 	// The colour, `"#rrggbb"` or `[r, g, b]` (0–255); with `appearance`, it replaces the recipe's colour.
 	Color Color `json:"color,omitempty"`
 	// A label for the look: needs `color`, not with `appearance`.
 	Name string `json:"name,omitempty"`
 	// 0 (clear) to 1 (opaque). Default: 1, or the appearance's own.
-	Opacity *any `json:"opacity,omitempty"`
+	Opacity any `json:"opacity,omitempty"`
 	// The opaque PBR response (needs `color` or `appearance`, and opacity 1).
 	Pbr PbrParameters `json:"pbr,omitempty"`
 }
@@ -122,7 +121,7 @@ type List struct {
 	// When `true`, include only overrides whose body or component exists in the active model (excluding removed, suppressed, rolled-back or orphaned targets). Default: `false`.
 	ActiveOnly *bool `json:"active_only,omitempty"`
 	// A body (or a placed copy's name, `KB (K:2)`, for the body it shows): the reply adds `body`, its resolved look and its faces' looks.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 }
 
 // GetID returns the command id "appearance.list".
@@ -138,7 +137,7 @@ func (List) GetLabel() string {
 // Paint is the input for "appearance.paint".
 type Paint struct {
 	// A library appearance's name or a starter recipe's name or stable `starter.*` id (see `appearance.library`). With `color` too, that colour under this name.
-	Appearance *string `json:"appearance,omitempty"`
+	Appearance string `json:"appearance,omitempty"`
 	// The colour, `"#rrggbb"` or `[r, g, b]` (0–255); with `appearance`, it replaces the recipe's colour.
 	Color Color `json:"color,omitempty"`
 	// `true` ends the UI's paint tool; no look is read.
@@ -146,7 +145,7 @@ type Paint struct {
 	// A label for the look: needs `color`, not with `appearance`.
 	Name string `json:"name,omitempty"`
 	// 0 (clear) to 1 (opaque). Default: 1, or the appearance's own.
-	Opacity *any `json:"opacity,omitempty"`
+	Opacity any `json:"opacity,omitempty"`
 	// The opaque PBR response (needs `color` or `appearance`, and opacity 1).
 	Pbr PbrParameters `json:"pbr,omitempty"`
 }
@@ -164,11 +163,11 @@ func (Paint) GetLabel() string {
 // Paste is the input for "appearance.paste".
 type Paste struct {
 	// Bodies, by name (a placed copy's name, `KB (K:2)`, means the body it shows).
-	Bodies StringList `json:"bodies,omitempty"`
+	Bodies expr.StringList `json:"bodies,omitempty"`
 	// The body the `faces` points are on, for points that don't name one. Default: the nearest body with a face there.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// Components, by name or id, or a placement's name (`K:2`).
-	Components StringList `json:"components,omitempty"`
+	Components expr.StringList `json:"components,omitempty"`
 	// Faces, by a point on each or by name (as `model.faces` lists it), at most 10000.
 	Faces FaceSpots `json:"faces,omitempty"`
 }

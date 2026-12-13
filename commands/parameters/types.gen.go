@@ -7,7 +7,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // Add is the input for "parameters.add".
 type Add struct {
 	// A note to show with it.
-	Comment *string `json:"comment,omitempty"`
+	Comment string `json:"comment,omitempty"`
 	// The value: a number, or an expression as text (`25 mm`, `W / 2`). For a text parameter, its text; quotes round it are optional.
 	Expression expr.Expr `json:"expression,omitempty"`
 	// List it with the favourites, first. Default: false.
@@ -15,7 +15,7 @@ type Add struct {
 	// The new parameter's name: a letter or `_`, then letters, digits or `_`; not a unit's, function's or constant's name, nor another parameter's.
 	Name string `json:"name"`
 	// The unit: a unit expressions know (`mm`, `in`, `deg`, `kg`, `mm³`, `m²`…; each is listed in docs/book/src/guide/parameters.md), `""` (no unit) or `text` (a text parameter, whose expression is its text, or a words expression it is built from, such as `'STRIP-' + number(k, 0)`). Default: the expression's own unit, a length in the design's units.
-	Unit *string `json:"unit,omitempty"`
+	Unit string `json:"unit,omitempty"`
 	// Another name for `expression`, read when `expression` isn't a number or text.
 	Value expr.Expr `json:"value,omitempty"`
 }
@@ -35,9 +35,9 @@ type Change struct {
 	// Several existing parameters at once, `{name: expression}`: they are checked together and the design is rebuilt once, all or nothing. Renaming isn't done this way. When given, no other key is read.
 	Changes map[string]any `json:"changes,omitempty"`
 	// A note to show with the parameter.
-	Comment *string `json:"comment,omitempty"`
+	Comment string `json:"comment,omitempty"`
 	// Delete this user parameter (refused while something uses it). When given as text, no other key but `changes` is read.
-	Delete *string `json:"delete,omitempty"`
+	Delete string `json:"delete,omitempty"`
 	// The new value: a number, or an expression as text (`25 mm`, `W / 2`). A text parameter's expression is its text, quotes round it optional, or a words expression it is built from (`'STRIP-' + number(k, 0)`). `name = value` renames the parameter to `name` and sets the value (or sets `name` when the value is just `name`). Needed unless `new_name`, `favorite` or `comment` is given.
 	Expression expr.Expr `json:"expression,omitempty"`
 	// List it with the favourites, first, or not.
@@ -45,9 +45,9 @@ type Change struct {
 	// The parameter to change, by name: a user parameter, a sketch dimension or a feature's named input. Spaces at either end are dropped.
 	Name string `json:"name,omitempty"`
 	// Rename the parameter: the expressions, feature inputs and dimensions that use it follow. With an `expression` the new value is set too.
-	NewName *string `json:"new_name,omitempty"`
+	NewName string `json:"new_name,omitempty"`
 	// The unit: a unit expressions know (`mm`, `in`, `deg`, `kg`, `mm³`, `m²`…; each is listed in docs/book/src/guide/parameters.md), `""` (no unit) or `text`. Default: the parameter's own, or for a new one its value's kind's unit, a length in the design's units.
-	Unit *string `json:"unit,omitempty"`
+	Unit string `json:"unit,omitempty"`
 	// Another name for `expression`, read when `expression` isn't a number or text.
 	Value expr.Expr `json:"value,omitempty"`
 }
@@ -83,7 +83,7 @@ func (Comment) GetLabel() string {
 // Complete is the input for "parameters.complete".
 type Complete struct {
 	// The text before the cursor; the word being typed is its trailing letters, digits and underscores. Default: empty, which lists every parameter, function and constant.
-	Prefix *string `json:"prefix,omitempty"`
+	Prefix string `json:"prefix,omitempty"`
 }
 
 // GetID returns the command id "parameters.complete".
@@ -115,9 +115,9 @@ func (Delete) GetLabel() string {
 // Export is the input for "parameters.export".
 type Export struct {
 	// `csv` or `json`, ignoring case. Default: `json` when `path` ends in `.json`, else `csv`.
-	Format *string `json:"format,omitempty"`
+	Format string `json:"format,omitempty"`
 	// A file to write the text to. Default: none is written.
-	Path *string `json:"path,omitempty"`
+	Path string `json:"path,omitempty"`
 }
 
 // GetID returns the command id "parameters.export".
@@ -171,7 +171,7 @@ type List struct {
 	// Only the favourites. When true, `filter` isn't read. Default: false.
 	Favorites *bool `json:"favorites,omitempty"`
 	// Which parameters, ignoring case: `all`, `user`, `sketch` (dimensions), `driven` (read-only driven sketch dimensions), `feature` (inputs), `model` (every one but the user's) or `favorites`. Anything else lists all. Default: all.
-	Filter *string `json:"filter,omitempty"`
+	Filter string `json:"filter,omitempty"`
 }
 
 // GetID returns the command id "parameters.list".
@@ -187,9 +187,9 @@ func (List) GetLabel() string {
 // Move is the input for "parameters.move".
 type Move struct {
 	// Another user parameter, by name: the parameter is listed just after it.
-	After *string `json:"after,omitempty"`
+	After string `json:"after,omitempty"`
 	// Another user parameter, by name: the parameter is listed just before it.
-	Before *string `json:"before,omitempty"`
+	Before string `json:"before,omitempty"`
 	// The user parameter, by name.
 	Name string `json:"name"`
 }
@@ -211,7 +211,7 @@ type NameDriven struct {
 	// The name to give it, as for a new parameter. Spaces at either end are dropped.
 	Name string `json:"name"`
 	// The sketch feature's id.
-	Sketch *int `json:"sketch"`
+	Sketch uint64 `json:"sketch"`
 }
 
 // GetID returns the command id "parameters.name_driven".

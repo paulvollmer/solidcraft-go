@@ -5,7 +5,7 @@ package select_
 // All is the input for "select.all".
 type All struct {
 	// With a drawing open and the model not focused: the sheet, by its id or its one name. Default: the drawing's first sheet. Refused otherwise.
-	Sheet *string `json:"sheet,omitempty"`
+	Sheet string `json:"sheet,omitempty"`
 }
 
 // GetID returns the command id "select.all".
@@ -47,9 +47,9 @@ type EdgeLoop struct {
 	// The name of a body in the design. Given with `edge`; default: the body of the last selected edge.
 	Body string `json:"body,omitempty"`
 	// The index of an edge of that body. Given with `body`; default: the last selected edge.
-	Edge *int `json:"edge,omitempty"`
+	Edge *uint64 `json:"edge,omitempty"`
 	// The index of the face whose loop is selected: one of the edge's faces.
-	Face *int `json:"face,omitempty"`
+	Face *uint64 `json:"face,omitempty"`
 }
 
 // GetID returns the command id "select.edge_loop".
@@ -118,9 +118,9 @@ func (Mode) GetLabel() string {
 // ParallelEdges is the input for "select.parallel_edges".
 type ParallelEdges struct {
 	// The name of a solid body in the design. Default: the body of the selected edge.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// The index of a straight edge of that body. Default: the selected edge.
-	Edge *int `json:"edge,omitempty"`
+	Edge *uint64 `json:"edge,omitempty"`
 }
 
 // GetID returns the command id "select.parallel_edges".
@@ -138,7 +138,7 @@ type SameLook struct {
 	// The name of a body in the design. Default: the body of the current selection.
 	Body string `json:"body,omitempty"`
 	// Which face of that body to take the appearance from. Default: the face of the current selection, when the call doesn't name another body.
-	Face *int `json:"face,omitempty"`
+	Face *uint64 `json:"face,omitempty"`
 }
 
 // GetID returns the command id "select.same_look".
@@ -177,9 +177,9 @@ type SharpEdges struct {
 	// Add to the current selection instead of replacing it. Default: false.
 	Add *bool `json:"add,omitempty"`
 	// The threshold in degrees, 1 to 179: an edge is selected where its faces' normals turn by more than this. Default: 30.
-	AngleDeg *any `json:"angle_deg,omitempty"`
+	AngleDeg any `json:"angle_deg,omitempty"`
 	// The name of a solid body in the design. Default: every shown solid body.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 }
 
 // GetID returns the command id "select.sharp_edges".

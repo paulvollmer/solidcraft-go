@@ -2,6 +2,8 @@
 
 package plugin
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // Check is the input for "plugin.check".
 type Check struct {
 	// A package folder (`plugin.json` and its component; its `tests` folder is left out) or a plugin `.zip`; subject to the caller's file scope.
@@ -65,31 +67,31 @@ type InstallApproval struct {
 	CommandGroups []any            `json:"command_groups,omitempty"`
 	Folders       []ApprovedFolder `json:"folders,omitempty"`
 	// Fuel to allow above Max plugin fuel: exactly the manifest's `runtime.limits.fuel`, at most 10,000,000,000,000. Omitted: the plugin runs under the app's default limit.
-	Fuel *int `json:"fuel,omitempty"`
+	Fuel *uint64 `json:"fuel,omitempty"`
 	// Let an importer read the other files in the folder of the file it opens; only when its manifest asks for `input_folder`.
 	InputFolder bool `json:"input_folder,omitempty"`
 	// Memory in MiB to allow above the app's ceiling for plugins: exactly the manifest's `runtime.limits.memory_mib`. Omitted: the plugin runs under the app's ceiling.
-	MemoryMib *int `json:"memory_mib,omitempty"`
+	MemoryMib *uint64 `json:"memory_mib,omitempty"`
 }
 
 // Install is the input for "plugin.install".
 type Install struct {
 	// Exact manifest-and-component hash from a reviewed dry run; a mismatch refuses installation.
-	Approval *string `json:"approval,omitempty"`
+	Approval string `json:"approval,omitempty"`
 	// Permissions approved by the host user. Omission grants nothing, even on replacement.
 	Approve InstallApproval `json:"approve,omitempty"`
 	// Exact `.zip` hash (`archive`) from a reviewed dry run; any changed file in the archive refuses installation.
-	Archive *string `json:"archive,omitempty"`
+	Archive string `json:"archive,omitempty"`
 	// Check the `.zip` and describe the plugin; write nothing.
 	DryRun bool `json:"dry_run,omitempty"`
 	// The `.zip` to install; subject to the caller's file scope.
-	Path *string `json:"path,omitempty"`
+	Path string `json:"path,omitempty"`
 	// Replace an installed plugin with the same id. Without it, that is refused.
 	Replace bool `json:"replace,omitempty"`
 	// Preserve the reviewed GitHub owner/repo when installing an update from a local archive.
-	Repository *string `json:"repository,omitempty"`
+	Repository string `json:"repository,omitempty"`
 	// `owner/repo[@ref]`, or an HTTPS repository or release URL on github.com. Exactly one of path and url is required.
-	Url *string `json:"url,omitempty"`
+	Url string `json:"url,omitempty"`
 }
 
 // GetID returns the command id "plugin.install".
@@ -161,7 +163,7 @@ type DesignToken struct {
 // FormGuard is a command input object.
 type FormGuard struct {
 	DocumentID string `json:"document_id"`
-	Revision   *int   `json:"revision"`
+	Revision   uint64 `json:"revision"`
 }
 
 // EventKind is the value of "event" for "plugin.run".
@@ -192,9 +194,9 @@ type Run struct {
 	Approval string `json:"approval"`
 	Entry    string `json:"entry"`
 	// Refuse an edit unless this is still the design state the caller computed against.
-	ExpectedDesign *DesignToken `json:"expected_design,omitempty"`
+	ExpectedDesign DesignToken `json:"expected_design,omitempty"`
 	// Populated forms require explicit acknowledgement of this document revision.
-	FormGuard *FormGuard `json:"form_guard,omitempty"`
+	FormGuard FormGuard `json:"form_guard,omitempty"`
 	// Called by name (`<plugin>.<entry>`, as a tool): a missing grant or a read entry's refusal comes back naming the plugin, the grant and how to approve it, or the refused import.
 	Named  bool   `json:"named,omitempty"`
 	Params any    `json:"params,omitempty"`
@@ -202,7 +204,7 @@ type Run struct {
 	// Run the entry as a live preview: `plugin.preview` answers true inside it. A dialog's preview sets it on its scratch design; a script sets it to try that path.
 	Preview bool `json:"preview,omitempty"`
 	// Explicit panel action notification, separate from the entry's ordinary arguments.
-	UiEvent *UiEvent `json:"ui_event,omitempty"`
+	UiEvent UiEvent `json:"ui_event,omitempty"`
 }
 
 // GetID returns the command id "plugin.run".
@@ -215,17 +217,14 @@ func (Run) GetLabel() string {
 	return "Run Plugin"
 }
 
-// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
-type Point3 any
-
 // Screen is the input for "plugin.screen".
 type Screen struct {
 	// The body the face is on, by name. Omit with `point` to clear the plugin's screen.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// The plugin, by id.
 	Plugin string `json:"plugin"`
 	// A point on the face, in mm.
-	Point Point3 `json:"point,omitempty"`
+	Point expr.Point3 `json:"point,omitempty"`
 }
 
 // GetID returns the command id "plugin.screen".
@@ -268,7 +267,7 @@ func (ScreenRun) GetLabel() string {
 // Tools is the input for "plugin.tools".
 type Tools struct {
 	// Only this tool (`<plugin>.<entry>`), with its `approval`. Without it every tool is listed, without approvals, and no component is read.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 }
 
 // GetID returns the command id "plugin.tools".

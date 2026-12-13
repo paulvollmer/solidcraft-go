@@ -2,6 +2,8 @@
 
 package browser
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // FoldPath. A placement, by the occurrence ids from the design down.
 type FoldPath []any
 
@@ -94,7 +96,7 @@ const (
 // Group is the input for "browser.group".
 type Group struct {
 	// The component whose folder it is. Default: 0, the design.
-	Component *int `json:"component,omitempty"`
+	Component *uint64 `json:"component,omitempty"`
 	// The folder: bodies, sketches or construction. Needed unless `parent` gives it.
 	Folder BrowserFolder `json:"folder,omitempty"`
 	// The items to put in it, by key; they leave the other groups they were in.
@@ -142,7 +144,7 @@ type Move struct {
 	// Put them before this item key or group id, in the list they go into. Default: the end.
 	Before BeforeEntry `json:"before,omitempty"`
 	// The component whose folder it is. Default: 0, the design.
-	Component *int          `json:"component,omitempty"`
+	Component *uint64       `json:"component,omitempty"`
 	Folder    BrowserFolder `json:"folder"`
 	// The group to move them into. Default: the folder's top level.
 	Group *int `json:"group,omitempty"`
@@ -171,7 +173,7 @@ type Opacity struct {
 	Bodies OpacityBodies `json:"bodies,omitempty"`
 	// Exact placements, each by its occurrence ids: each with everything in it.
 	Paths   PlacementPaths `json:"paths,omitempty"`
-	Percent *int           `json:"percent"`
+	Percent int            `json:"percent"`
 }
 
 // GetID returns the command id "browser.opacity".
@@ -200,7 +202,7 @@ const (
 // Order is the input for "browser.order".
 type Order struct {
 	// The component whose folder it is. Default: 0, the design.
-	Component *int        `json:"component,omitempty"`
+	Component *uint64     `json:"component,omitempty"`
 	Folder    OrderFolder `json:"folder"`
 	// The display order: item keys (strings) and top-level group ids (numbers); for `components`, the ids of the components placed in it. Empty or left out: the folder goes back to its default order.
 	Order OrderEntries `json:"order,omitempty"`
@@ -218,7 +220,7 @@ func (Order) GetLabel() string {
 
 // RenameGroup is the input for "browser.rename_group".
 type RenameGroup struct {
-	Group *int `json:"group"`
+	Group int `json:"group"`
 	// The new name, 1 to 128 characters once surrounding spaces are cut.
 	Name string `json:"name"`
 }
@@ -233,22 +235,19 @@ func (RenameGroup) GetLabel() string {
 	return "Rename Group"
 }
 
-// IdOrName. A feature's id (a number) or its name.
-type IdOrName any
-
 // PlacementRef. A placement: an occurrence id, or its path of occurrence ids from the top of the design.
 type PlacementRef any
 
 // Reparent is the input for "browser.reparent".
 type Reparent struct {
 	// The bodies to move, by name.
-	Bodies *[]any `json:"bodies,omitempty"`
+	Bodies []any `json:"bodies,omitempty"`
 	// The component they go to, by id or name. Default: the active component.
-	Component IdOrName `json:"component,omitempty"`
+	Component expr.Ref `json:"component,omitempty"`
 	// The placement of that component to place them by, as occurrence ids from the top.
-	ComponentPath *[]any `json:"component_path,omitempty"`
+	ComponentPath []any `json:"component_path,omitempty"`
 	// The features to move, by id or name.
-	Features []IdOrName `json:"features,omitempty"`
+	Features []expr.Ref `json:"features,omitempty"`
 	// The placements to move.
 	Occurrences []PlacementRef `json:"occurrences,omitempty"`
 }
@@ -283,7 +282,7 @@ func (ShowHiddenAt) GetLabel() string {
 
 // Ungroup is the input for "browser.ungroup".
 type Ungroup struct {
-	Group *int `json:"group"`
+	Group int `json:"group"`
 }
 
 // GetID returns the command id "browser.ungroup".

@@ -2,13 +2,12 @@
 
 package pointcloud
 
-// IdOrName. A feature's id (a number) or its name.
-type IdOrName any
+import "github.com/paulvollmer/solidcraft-go/expr"
 
 // Delete is the input for "pointcloud.delete".
 type Delete struct {
 	// The point cloud, by id or name.
-	Cloud IdOrName `json:"cloud"`
+	Cloud expr.Ref `json:"cloud"`
 }
 
 // GetID returns the command id "pointcloud.delete".
@@ -26,19 +25,19 @@ type Deviation struct {
 	// The body to measure against, by name. A mesh body is refused: its triangles are not exact faces.
 	Body string `json:"body"`
 	// The point cloud, by id or name.
-	Cloud IdOrName `json:"cloud"`
+	Cloud expr.Ref `json:"cloud"`
 	// Measure against only these faces of the body, by index as `model.faces` lists them. Default: every face. Distances to a face set are always unsigned.
-	Faces *[]any `json:"faces,omitempty"`
+	Faces []any `json:"faces,omitempty"`
 	// The most points measured: 1 to 2000000 (default 100000). A cloud with more points is sampled at every n-th point, with n the smallest whole number that keeps the count within this limit, starting at the first point.
-	MaxSamples *any `json:"max_samples,omitempty"`
+	MaxSamples any `json:"max_samples,omitempty"`
 	// `true` adds `distances`: one entry per measured point, in the order the points were measured. Default: false.
 	PerPoint *bool `json:"per_point,omitempty"`
 	// `true` gives each distance a sign: positive outside the body's material, negative inside it, zero on its boundary. Only a body that encloses a volume, measured on all its faces, has an inside; `true` is refused for any other. Default: `true` when the body encloses a volume and `faces` is not given, else `false`.
 	Signed *bool `json:"signed,omitempty"`
 	// A point within this distance of the body counts as within tolerance, in mm: 0.0001 to 1000 (default 0.1).
-	Tolerance *any `json:"tolerance,omitempty"`
+	Tolerance any `json:"tolerance,omitempty"`
 	// How many of the farthest points to list in `worst`: 0 to 1000 (default 10).
-	Worst *any `json:"worst,omitempty"`
+	Worst any `json:"worst,omitempty"`
 }
 
 // GetID returns the command id "pointcloud.deviation".
@@ -91,21 +90,21 @@ const (
 // Edit is the input for "pointcloud.edit".
 type Edit struct {
 	// The point cloud, by id or name.
-	Cloud IdOrName `json:"cloud"`
+	Cloud expr.Ref `json:"cloud"`
 	// The one colour of every point. Given on its own it colours the points with it; `null` means the file's colours.
-	Color CloudColor `json:"color,omitempty"`
+	Color *CloudColor `json:"color,omitempty"`
 	// How the points are coloured.
 	ColorBy string `json:"color_by,omitempty"`
 	// The range the colour ramp runs between. `null` works the range out.
-	ColorRange CloudRange `json:"color_range,omitempty"`
+	ColorRange *CloudRange `json:"color_range,omitempty"`
 	// Which elements are shown: only what every filter keeps. `null` removes the cloud's filters.
-	Filters CloudFilters `json:"filters,omitempty"`
+	Filters *CloudFilters `json:"filters,omitempty"`
 	// The same as `color_range`, which is read first when both are given.
 	HeightRange CloudRange `json:"height_range,omitempty"`
 	// Where the cloud sits: a rigid row-major 3×4 or 4×4 matrix, as `occurrence.move` takes it. `null` leaves the placement as it is.
-	Matrix MoveMatrix `json:"matrix,omitempty"`
+	Matrix *MoveMatrix `json:"matrix,omitempty"`
 	// Its new name. Another cloud may not already have it.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The size of a point on screen, in pixels.
 	PointSize CloudPointSize `json:"point_size,omitempty"`
 	// With `matrix`: the largest accepted |RᵀR − I| per entry. Default: 1e-9. Read only with it.
@@ -133,19 +132,19 @@ type Insert struct {
 	// `true` moves the cloud so the middle of its base sits at the origin. Default: false.
 	Center *bool `json:"center,omitempty"`
 	// The one colour of every point. Given on its own it colours the points with it; `null` means the file's colours.
-	Color CloudColor `json:"color,omitempty"`
+	Color *CloudColor `json:"color,omitempty"`
 	// How the points are coloured. Default: the file's colours.
 	ColorBy string `json:"color_by,omitempty"`
 	// The range the colour ramp runs between. `null` works the range out.
-	ColorRange CloudRange `json:"color_range,omitempty"`
+	ColorRange *CloudRange `json:"color_range,omitempty"`
 	// Which elements are shown: only what every filter keeps. `null` means no filters.
-	Filters CloudFilters `json:"filters,omitempty"`
+	Filters *CloudFilters `json:"filters,omitempty"`
 	// The same as `color_range`, which is read first when both are given.
 	HeightRange CloudRange `json:"height_range,omitempty"`
 	// The most points kept; a file with more is thinned evenly. Default: 5000000.
 	MaxPoints *int `json:"max_points,omitempty"`
 	// The cloud's name in the design. Default: the file's name without its extension, with ` (2)` and so on added when another cloud already has that name.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The file to read: a `.ply`, `.pcd`, `.e57`, `.xyz`, `.pts` or `.asc` file. Any other file is refused.
 	Path string `json:"path"`
 	// The size of a point on screen, in pixels. Default: 2.
@@ -169,7 +168,7 @@ func (Insert) GetLabel() string {
 // Reload is the input for "pointcloud.reload".
 type Reload struct {
 	// The point cloud, by id or name.
-	Cloud IdOrName `json:"cloud"`
+	Cloud expr.Ref `json:"cloud"`
 }
 
 // GetID returns the command id "pointcloud.reload".

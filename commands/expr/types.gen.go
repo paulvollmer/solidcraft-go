@@ -9,9 +9,9 @@ type Evaluate struct {
 	// The expression: text (`25 mm`, `W / 2`, `name = 3 * W`) or a number. With unit `text`, the text a text parameter would hold.
 	Expression scxexpr.Expr `json:"expression"`
 	// What it must evaluate to: `length`, `angle`, `mass`, `volume`, `area` or `unitless` (`number` too). Default: the unit's kind, or what the expression is. Not read when `unit` is `text`.
-	Kind *string `json:"kind,omitempty"`
+	Kind string `json:"kind,omitempty"`
 	// The unit the answer is shown in, and what bare numbers mean: a unit expressions know (`mm`, `in`, `deg`, `kg`, `mm³`, `m²`…; each is listed in docs/book/src/guide/parameters.md), `""` (none) or `text` (a text parameter's text). Default: none; bare numbers follow the design's length unit.
-	Unit *string `json:"unit,omitempty"`
+	Unit string `json:"unit,omitempty"`
 }
 
 // GetID returns the command id "expr.evaluate".

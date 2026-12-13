@@ -4,19 +4,13 @@ package sketch
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// SnapPoint. A sketch point: [x, y] in mm (a coordinate may be an expression), an existing point's id ("l1.end"), {ref} or {at}, a snap as text ("mid:<line>", "on:<curve>:x,y", "x:<a>+<b>:x,y", "vertex:x,y,z"), or a model {vertex} or {on_edge}.
-type SnapPoint any
-
-// SketchTarget. The sketch: its feature id or its name (default: the one being edited).
-type SketchTarget any
-
 // Sweep. The angle the arc turns through, in degrees: positive counter-clockwise from `start`, negative clockwise. Not 0, and less than 360 in size.
 type Sweep any
 
 // ArcCenterPoint is the input for "sketch.arc.center_point".
 type ArcCenterPoint struct {
 	// The centre of the arc.
-	Center SnapPoint `json:"center"`
+	Center expr.Snap `json:"center"`
 	// With `end`: go clockwise from `start` to `end`. Default: false, counter-clockwise.
 	Clockwise *bool `json:"clockwise,omitempty"`
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
@@ -24,13 +18,13 @@ type ArcCenterPoint struct {
 	// Draw construction geometry, which is not part of a profile. Default: false.
 	Construction *bool `json:"construction,omitempty"`
 	// A point in the direction of the arc's end from `center`: the arc ends on the ray through it, at the radius. Give `end` or `sweep`; `sweep` wins.
-	End SnapPoint `json:"end,omitempty"`
+	End expr.Snap `json:"end,omitempty"`
 	// An id for the arc. Default: one of the sketch's own.
 	ID string `json:"id,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Where the arc starts. Its distance from `center` is the radius.
-	Start SnapPoint `json:"start"`
+	Start expr.Snap `json:"start"`
 	// The angle to turn through from `start`, in degrees, instead of `end`.
 	Sweep Sweep `json:"sweep,omitempty"`
 }
@@ -54,11 +48,11 @@ type SketchPoint any
 // ArcTangent is the input for "sketch.arc.tangent".
 type ArcTangent struct {
 	// The curve to be tangent to. Default: the first drawn curve that ends at `start`.
-	Curve *string `json:"curve,omitempty"`
+	Curve string `json:"curve,omitempty"`
 	// Where it ends.
 	End ArcEnd `json:"end"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Where the arc starts: the end point of a drawn line, arc or spline, by id (`l1.end`).
 	Start SketchPoint `json:"start"`
 }
@@ -80,15 +74,15 @@ type ArcThreePoint struct {
 	// Draw construction geometry, which is not part of a profile. Default: false.
 	Construction *bool `json:"construction,omitempty"`
 	// The other end of the arc.
-	End SnapPoint `json:"end"`
+	End expr.Snap `json:"end"`
 	// An id for the arc. Default: one of the sketch's own.
 	ID string `json:"id,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// One end of the arc.
-	Start SnapPoint `json:"start"`
+	Start expr.Snap `json:"start"`
 	// A point the arc passes through, between the ends. One that is an existing point's id stays on the arc. The three may not be in a line.
-	Through SnapPoint `json:"through"`
+	Through expr.Snap `json:"through"`
 }
 
 // GetID returns the command id "sketch.arc.three_point".
@@ -101,19 +95,16 @@ func (ArcThreePoint) GetLabel() string {
 	return "3-Point Arc"
 }
 
-// PointExpr3. A point: [x, y, z] or {"x", "y", "z"}, each a number in mm or a length expression.
-type PointExpr3 any
-
 // Arc3d is the input for "sketch.arc3d".
 type Arc3d struct {
 	// The arc's other end, as a world point [x, y, z] in mm.
-	End PointExpr3 `json:"end"`
+	End expr.Point3 `json:"end"`
 	// The sketch to draw in: its feature id or its name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The arc's first end, as a world point [x, y, z] in mm.
-	Start PointExpr3 `json:"start"`
+	Start expr.Point3 `json:"start"`
 	// A point the arc bends through, between its two ends, as a world point [x, y, z] in mm.
-	Through PointExpr3 `json:"through"`
+	Through expr.Point3 `json:"through"`
 }
 
 // GetID returns the command id "sketch.arc3d".
@@ -129,15 +120,15 @@ func (Arc3d) GetLabel() string {
 // AutoConstrain is the input for "sketch.auto_constrain".
 type AutoConstrain struct {
 	// How far a line may be from horizontal or vertical, or a joint from tangent, in degrees (a number of 0 or less, or of 1e9 or more, is read as the default). Default: 1.
-	AngleTolerance *any `json:"angle_tolerance,omitempty"`
+	AngleTolerance any `json:"angle_tolerance,omitempty"`
 	// The point the position dimensions are measured from: a point id or a name the sketch resolves (as `sketch.auto_constrain_from_datum` takes it). Default: the sketch origin.
-	Datum *string `json:"datum,omitempty"`
+	Datum string `json:"datum,omitempty"`
 	// Add dimensions (lengths, radii, diameters, distances from the datum). Default: true.
 	Dimensions *bool `json:"dimensions,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// How close two points must be to be made coincident, in mm (a number of 0 or less, or of 1e9 or more, is read as the default). Default: 0.01.
-	Tolerance *any `json:"tolerance,omitempty"`
+	Tolerance any `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "sketch.auto_constrain".
@@ -153,15 +144,15 @@ func (AutoConstrain) GetLabel() string {
 // AutoConstrainFromDatum is the input for "sketch.auto_constrain_from_datum".
 type AutoConstrainFromDatum struct {
 	// How far a line may be from horizontal or vertical, or a joint from tangent, in degrees (a number of 0 or less, or of 1e9 or more, is read as the default). Default: 1.
-	AngleTolerance *any `json:"angle_tolerance,omitempty"`
+	AngleTolerance any `json:"angle_tolerance,omitempty"`
 	// The point the position dimensions are measured from: a point id or a name the sketch resolves. Default: the sketch origin.
-	Datum *string `json:"datum,omitempty"`
+	Datum string `json:"datum,omitempty"`
 	// Add dimensions (lengths, radii, diameters, distances from the datum). Default: true.
 	Dimensions *bool `json:"dimensions,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// How close two points must be to be made coincident, in mm (a number of 0 or less, or of 1e9 or more, is read as the default). Default: 0.01.
-	Tolerance *any `json:"tolerance,omitempty"`
+	Tolerance any `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "sketch.auto_constrain_from_datum".
@@ -201,7 +192,7 @@ type BlendCurve struct {
 	// g1 (the default), g2, g3 or g4.
 	Continuity string `json:"continuity,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.blend_curve".
@@ -221,7 +212,7 @@ type BlendCurve3d struct {
 	// The end the new curve ends on, named the same way, such as `w2.start`.
 	B string `json:"b"`
 	// The sketch the curves are in: its feature id or its name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.blend_curve3d".
@@ -234,19 +225,16 @@ func (BlendCurve3d) GetLabel() string {
 	return "3D Blend Curve"
 }
 
-// Point2. A sketch point in mm: [x, y] or {"x", "y"}.
-type Point2 any
-
 // Break is the input for "sketch.break".
 type Break struct {
 	// A point on the piece to split out, in mm. Each side ends at the nearest crossing or point constrained onto the curve. A drawn 3D line or arc splits at its point over this place instead. Used when `points` is not given.
-	At Point2 `json:"at,omitempty"`
+	At expr.Point2 `json:"at,omitempty"`
 	// The curve to break, by id.
 	Curve string `json:"curve"`
 	// Positions to break at, 1 to 1000, in mm, projected onto the curve; duplicates are merged. When this key is there, `at` is not used.
-	Points []Point2 `json:"points,omitempty"`
+	Points []expr.Point2 `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.break".
@@ -267,7 +255,7 @@ type BreakLink struct {
 	// The ids of linked curves or points: each one's whole link is broken. Default: none.
 	Entities EntityIds `json:"entities,omitempty"`
 	// A link's id (`j1`). Text only; anything else is read as left out.
-	Link *string `json:"link,omitempty"`
+	Link string `json:"link,omitempty"`
 }
 
 // GetID returns the command id "sketch.break_link".
@@ -286,13 +274,13 @@ type DrawnPoints []any
 // Brush3D is the input for "sketch.brush_3d".
 type Brush3D struct {
 	// Opaque sRGB color as three bytes. Defaults to the theme's sketch color.
-	Color *[]any `json:"color,omitempty"`
+	Color []any `json:"color,omitempty"`
 	// Brush diameter in millimetres. Defaults to 1 mm.
-	Diameter *any `json:"diameter,omitempty"`
+	Diameter any `json:"diameter,omitempty"`
 	// The sampled world points [x, y, z] in mm, 2 to 500.
 	Points DrawnPoints `json:"points"`
 	// Feature id or name of the sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.brush_3d".
@@ -329,7 +317,7 @@ type Centerline struct {
 	// The lines, by id.
 	Curves LineIds `json:"curves"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// True makes them centerlines, false ordinary lines. Default: each line switches.
 	Value *bool `json:"value,omitempty"`
 }
@@ -349,7 +337,7 @@ type Chain struct {
 	// The curve, by id.
 	Curve string `json:"curve"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.chain".
@@ -380,7 +368,7 @@ type ChamferDistanceAngle struct {
 	// Several corners in one go, 1 to 500, all cut alike: each a point reference or `{a, b}` (an object with `point`, `a` or `b`). When it is a list, `point`, `a` and `b` are not used.
 	Points []SketchCorner `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.chamfer.distance_angle".
@@ -406,7 +394,7 @@ type ChamferEqualDistance struct {
 	// Several corners in one go, 1 to 500, all cut alike: each a point reference or `{a, b}` (an object with `point`, `a` or `b`). When it is a list, `point`, `a` and `b` are not used.
 	Points []SketchCorner `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.chamfer.equal_distance".
@@ -434,7 +422,7 @@ type ChamferTwoDistance struct {
 	// Several corners in one go, 1 to 500, all cut alike: each a point reference or `{a, b}` (an object with `point`, `a` or `b`). When it is a list, `point`, `a` and `b` are not used.
 	Points []SketchCorner `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.chamfer.two_distance".
@@ -450,7 +438,7 @@ func (ChamferTwoDistance) GetLabel() string {
 // CircleCenter is the input for "sketch.circle.center".
 type CircleCenter struct {
 	// The centre. A point's id or `{ref}` makes that point the centre, so the circle follows it.
-	Center SnapPoint `json:"center"`
+	Center expr.Snap `json:"center"`
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// Draw construction geometry, which is not part of a profile. Default: false.
@@ -462,9 +450,9 @@ type CircleCenter struct {
 	// The radius, in mm: a number, or an expression over the design's parameters, which makes the radius a dimension driven by them. Wins over `diameter`. Give one of the two.
 	Radius expr.Expr `json:"radius,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// A point the circle passes through, kept on it. With a placed centre and an existing point, that point and `radius` both fix the radius.
-	Through SnapPoint `json:"through,omitempty"`
+	Through expr.Snap `json:"through,omitempty"`
 }
 
 // GetID returns the command id "sketch.circle.center".
@@ -484,13 +472,13 @@ type CircleThreePoint struct {
 	// Draw construction geometry, which is not part of a profile. Default: false.
 	Construction *bool `json:"construction,omitempty"`
 	// A point on the circle. One that is an existing point's id stays on the circle.
-	P0 SnapPoint `json:"p0"`
+	P0 expr.Snap `json:"p0"`
 	// A second point on the circle.
-	P1 SnapPoint `json:"p1"`
+	P1 expr.Snap `json:"p1"`
 	// A third point on the circle. The three may not be in a line.
-	P2 SnapPoint `json:"p2"`
+	P2 expr.Snap `json:"p2"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.circle.three_point".
@@ -511,9 +499,9 @@ type CircleThreeTangent struct {
 	// The three curves, by id: lines, circles or arcs of the sketch.
 	Curves CurveIds3 `json:"curves"`
 	// Which of the solutions: the circle whose centre is nearest this point, [x, y] in mm.
-	Near Point2 `json:"near"`
+	Near expr.Point2 `json:"near"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.circle.three_tangent".
@@ -533,11 +521,11 @@ type CircleTwoPoint struct {
 	// Draw construction geometry, which is not part of a profile. Default: false.
 	Construction *bool `json:"construction,omitempty"`
 	// One end of the diameter, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	P0 Point2 `json:"p0"`
+	P0 expr.Point2 `json:"p0"`
 	// The other end of the diameter. Not the same point as `p0`.
-	P1 Point2 `json:"p1"`
+	P1 expr.Point2 `json:"p1"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.circle.two_point".
@@ -563,11 +551,11 @@ type CircleTwoTangent struct {
 	// The diameter in mm, a number; used when there is no `radius`.
 	Diameter Diameter `json:"diameter,omitempty"`
 	// Which of the solutions: the circle whose centre is nearest this point, [x, y] in mm.
-	Near Point2 `json:"near"`
+	Near expr.Point2 `json:"near"`
 	// The radius: a number in mm or a length expression. Wins over `diameter`.
 	Radius expr.Expr `json:"radius,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.circle.two_tangent".
@@ -586,17 +574,17 @@ type Rho any
 // Conic is the input for "sketch.conic".
 type Conic struct {
 	// The apex, where the tangents at both ends meet: a point, not the start or end.
-	Apex SnapPoint `json:"apex"`
+	Apex expr.Snap `json:"apex"`
 	// Make it construction geometry. Default: false.
 	Construction *bool `json:"construction,omitempty"`
 	// The conic's end: a point, not the start.
-	End SnapPoint `json:"end"`
+	End expr.Snap `json:"end"`
 	// How full the curve is. Default: 0.5 (a parabola).
 	Rho Rho `json:"rho,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The conic's start: a point.
-	Start SnapPoint `json:"start"`
+	Start expr.Snap `json:"start"`
 }
 
 // GetID returns the command id "sketch.conic".
@@ -609,17 +597,14 @@ func (Conic) GetLabel() string {
 	return "Conic Curve"
 }
 
-// NameList. A name, or a list of names (at most 10000).
-type NameList any
-
 // Constrainer is the input for "sketch.constrainer".
 type Constrainer struct {
 	// One or two sketch entity ids (curves or points): one line, or two entities.
-	Entities NameList `json:"entities"`
+	Entities expr.StringList `json:"entities"`
 	// `refuse` (any case) refuses the constraint when the others already determine it. Anything else keeps it, shown dimmed as redundant. Read only then.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constrainer".
@@ -632,19 +617,16 @@ func (Constrainer) GetLabel() string {
 	return "Sketch Constrainer"
 }
 
-// SketchRef. A sketch's feature id (a number) or its name.
-type SketchRef any
-
 // ConstraintAlongAxis is the input for "sketch.constraint.along_axis".
 type ConstraintAlongAxis struct {
 	// The axis of the sketch's 3D space (its component's, for a sketch in a component).
 	Axis string `json:"axis"`
 	// A drawn 3D line's id.
-	Line *string `json:"line,omitempty"`
+	Line string `json:"line,omitempty"`
 	// Several drawn 3D lines' ids, each made parallel to the axis.
-	Lines *[]any `json:"lines,omitempty"`
+	Lines []any `json:"lines,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.along_axis".
@@ -660,9 +642,6 @@ func (ConstraintAlongAxis) GetLabel() string {
 // CoincidentOperand. A sketch point, curve or axis by its id, a model edge or vertex (projected into the sketch first), or a line's middle {"midpoint": line_id} or a model edge's middle {"midpoint": {"edge": [x, y, z], "body"?}}.
 type CoincidentOperand any
 
-// SketchKey. A sketch's feature id (a whole number, 0 or more) or its name.
-type SketchKey any
-
 // ConstraintCoincident is the input for "sketch.constraint.coincident".
 type ConstraintCoincident struct {
 	// A point, a curve or axis (`x` / `y`: the sketch's own axes, unless a curve has that id; an axis becomes a linked construction line on it, reported in `created`), a line's middle `{midpoint: line_id}` or a model edge or vertex.
@@ -670,9 +649,9 @@ type ConstraintCoincident struct {
 	// The other one, as `a`. Two lines become collinear; two circles or arcs make the second lie on the first.
 	B CoincidentOperand `json:"b"`
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when a constraint is added for a point and a point, a point and a curve or two lines, and it turns out redundant.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.coincident".
@@ -695,9 +674,9 @@ type ConstraintCollinear struct {
 	// The other line, as `a`.
 	B SketchOperand `json:"b"`
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when the constraint turns out redundant.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.collinear".
@@ -717,9 +696,9 @@ type ConstraintConcentric struct {
 	// The other circle or arc, or the sketch point, as `a`.
 	B SketchOperand `json:"b"`
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when the constraint turns out redundant.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.concentric".
@@ -742,9 +721,9 @@ type ConstraintCurvature struct {
 	// The second curve's id.
 	B CurveId `json:"b"`
 	// `refuse` (any case) refuses the constraint when the others already determine it. Anything else keeps it, shown dimmed as redundant. Read only then.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.curvature".
@@ -767,11 +746,11 @@ type ConstraintEqual struct {
 	// The other line, circle, arc or ellipse, of the same kind as `a` (a circle and an arc go together). Read when `curves` is not given.
 	B SketchOperand `json:"b,omitempty"`
 	// 2 to 200 lines, circles or arcs, or ellipses (ids or external edges/curves projected into the sketch first), each made equal to the first. When the key is given (`null` too), `a` and `b` are ignored, and so is `if_redundant`.
-	Curves EqualCurves `json:"curves,omitempty"`
+	Curves *EqualCurves `json:"curves,omitempty"`
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only with `a` and `b`, and when the constraint turns out redundant.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.equal".
@@ -792,11 +771,11 @@ type ConstraintFix struct {
 	// Points and curves (ids): one, or a list of up to 10000. `entity` or `entities` must name at least one.
 	Entities SketchNames `json:"entities,omitempty"`
 	// One point or curve (an id). Goes first among `entities`.
-	Entity *string `json:"entity,omitempty"`
+	Entity string `json:"entity,omitempty"`
 	// `true` fixes them all, `false` releases them all. Default: fix them, unless all are fixed already, then release them.
 	Fixed *bool `json:"fixed,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.fix".
@@ -815,13 +794,13 @@ type AlignPoint any
 // ConstraintHorizontal is the input for "sketch.constraint.horizontal".
 type ConstraintHorizontal struct {
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when the constraint turns out redundant.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// A line's id. Read when `points` is not a list; ignored when it is.
 	Line string `json:"line,omitempty"`
 	// Exactly two points: ids, or a line's middle as `{midpoint: line_id}`. When it is a list, `line` is ignored; anything else is ignored, as if the key were left out.
 	Points []AlignPoint `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.horizontal".
@@ -837,15 +816,15 @@ func (ConstraintHorizontal) GetLabel() string {
 // ConstraintHorizontalVertical is the input for "sketch.constraint.horizontal_vertical".
 type ConstraintHorizontalVertical struct {
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when the constraint turns out redundant.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// A line's id. Read when `points` is not a list; ignored when it is.
 	Line string `json:"line,omitempty"`
 	// `horizontal` or `vertical` (in any case). Default, and for any other text: horizontal when the line or the two points are further apart across than up, else vertical.
-	Mode *string `json:"mode,omitempty"`
+	Mode string `json:"mode,omitempty"`
 	// Exactly two points: ids, or a line's middle as `{midpoint: line_id}`. When it is a list, `line` is ignored; anything else is ignored, as if the key were left out.
 	Points []AlignPoint `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.horizontal_vertical".
@@ -861,17 +840,17 @@ func (ConstraintHorizontalVertical) GetLabel() string {
 // ConstraintMidpoint is the input for "sketch.constraint.midpoint".
 type ConstraintMidpoint struct {
 	// A point or a line or arc, in pick order (a point and a line or arc either way round, or two lines). When `a` or `b` is given (`null` too), `point` and `line` are ignored.
-	A SketchOperand `json:"a,omitempty"`
+	A *SketchOperand `json:"a,omitempty"`
 	// The other one, as `a`.
 	B SketchOperand `json:"b,omitempty"`
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when the constraint turns out redundant.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// The line or arc it goes to the middle of. Read when neither `a` nor `b` is given.
 	Line SketchOperand `json:"line,omitempty"`
 	// The point. Read when neither `a` nor `b` is given.
 	Point SketchOperand `json:"point,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.midpoint".
@@ -892,11 +871,11 @@ type ConstraintOnPlane struct {
 	// The plane: an origin plane of the sketch's 3D space, a construction plane, or a planar model face.
 	Plane PlaneTarget `json:"plane"`
 	// A 3D point ref: `<curve>.start`, `.end`, `.through`, `.<n>`, or a 3D point's id.
-	Point *string `json:"point,omitempty"`
+	Point string `json:"point,omitempty"`
 	// Several 3D point refs, each held on the plane.
-	Points *[]any `json:"points,omitempty"`
+	Points []any `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.on_plane".
@@ -919,9 +898,9 @@ type ConstraintParallel struct {
 	// The other line or plane, as `a`.
 	B ParallelOperand `json:"b"`
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when the constraint turns out redundant.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.parallel".
@@ -941,9 +920,9 @@ type ConstraintPerpendicular struct {
 	// The other line, as `a`.
 	B SketchOperand `json:"b"`
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when the constraint turns out redundant.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.perpendicular".
@@ -967,11 +946,11 @@ type ConstraintPierce struct {
 	// The pierced curve: `{sketch, curve}`, an earlier sketch (its id or name) and the id of one of its curves.
 	Curve ConstraintPierceCurve `json:"curve"`
 	// `refuse` (any case) refuses the constraint when the others already determine it. Anything else keeps it, shown dimmed as redundant. Read only then.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// The point of this sketch (its id, or `<curve>.start` / `.end` / `.center`).
 	Point string `json:"point"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.pierce".
@@ -987,9 +966,9 @@ func (ConstraintPierce) GetLabel() string {
 // ConstraintPolygon is the input for "sketch.constraint.polygon".
 type ConstraintPolygon struct {
 	// The ids of the lines of the closed chain: 3 to 200 of them, each a line whose end points are shared with its neighbours.
-	Lines NameList `json:"lines"`
+	Lines expr.StringList `json:"lines"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.polygon".
@@ -1021,9 +1000,9 @@ type ConstraintSymmetry struct {
 	// Defaults to `endpoints`. Use `lines` with two lines and a symmetry line or sketch axis.
 	Mode SymmetryMode `json:"mode,omitempty"`
 	// The point the symmetry is about. When the key is given (`null` too), `line` is ignored.
-	Point SketchOperand `json:"point,omitempty"`
+	Point *SketchOperand `json:"point,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.symmetry".
@@ -1043,9 +1022,9 @@ type ConstraintTangent struct {
 	// The other curve or end point, as `a`.
 	B SketchOperand `json:"b"`
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when the constraint turns out redundant.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.tangent".
@@ -1061,13 +1040,13 @@ func (ConstraintTangent) GetLabel() string {
 // ConstraintVertical is the input for "sketch.constraint.vertical".
 type ConstraintVertical struct {
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when the constraint turns out redundant.
-	IfRedundant *string `json:"if_redundant,omitempty"`
+	IfRedundant string `json:"if_redundant,omitempty"`
 	// A line's id. Read when `points` is not a list; ignored when it is.
 	Line string `json:"line,omitempty"`
 	// Exactly two points: ids, or a line's middle as `{midpoint: line_id}`. When it is a list, `line` is ignored; anything else is ignored, as if the key were left out.
 	Points []AlignPoint `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.constraint.vertical".
@@ -1090,7 +1069,7 @@ type Construction struct {
 	// The points, by id (`p3`, `l1.end`).
 	Points SketchEntityIds `json:"points,omitempty"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// True makes them construction, false makes them normal. Default: construction unless all of them already are.
 	Value bool `json:"value,omitempty"`
 }
@@ -1144,9 +1123,9 @@ type ConstructionLine struct {
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
-	Solution *int `json:"solution,omitempty"`
+	Solution *uint64 `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
 }
@@ -1184,9 +1163,9 @@ type ConstructionLineAngle struct {
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
-	Solution *int `json:"solution,omitempty"`
+	Solution *uint64 `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
 }
@@ -1224,9 +1203,9 @@ type ConstructionLineBisector struct {
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
-	Solution *int `json:"solution,omitempty"`
+	Solution *uint64 `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
 }
@@ -1264,9 +1243,9 @@ type ConstructionLineHorizontal struct {
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
-	Solution *int `json:"solution,omitempty"`
+	Solution *uint64 `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
 }
@@ -1304,9 +1283,9 @@ type ConstructionLineParallel struct {
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
-	Solution *int `json:"solution,omitempty"`
+	Solution *uint64 `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
 }
@@ -1344,9 +1323,9 @@ type ConstructionLinePerpendicular struct {
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
-	Solution *int `json:"solution,omitempty"`
+	Solution *uint64 `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
 }
@@ -1384,9 +1363,9 @@ type ConstructionLineTangentAt struct {
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
-	Solution *int `json:"solution,omitempty"`
+	Solution *uint64 `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
 }
@@ -1424,9 +1403,9 @@ type ConstructionLineTangentExternal struct {
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
-	Solution *int `json:"solution,omitempty"`
+	Solution *uint64 `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
 }
@@ -1464,9 +1443,9 @@ type ConstructionLineTangentTwo struct {
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
-	Solution *int `json:"solution,omitempty"`
+	Solution *uint64 `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
 }
@@ -1504,9 +1483,9 @@ type ConstructionLineVertical struct {
 	// Positive distance from the reference, on the side of `at`. For a parallel line that is the picked line; for a horizontal line, the sketch X axis; for a vertical line, the sketch Y axis. A typed value becomes a driving dimension.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Zero-based index in the deterministic list of solutions.
-	Solution *int `json:"solution,omitempty"`
+	Solution *uint64 `json:"solution,omitempty"`
 	// Second point of a two-point construction line.
 	Through any `json:"through,omitempty"`
 }
@@ -1521,15 +1500,12 @@ func (ConstructionLineVertical) GetLabel() string {
 	return "Vertical Construction Line"
 }
 
-// StringList. A name, or a list of names.
-type StringList any
-
 // Copy is the input for "sketch.copy".
 type Copy struct {
 	// Curve or point ids (default: the selected sketch geometry).
-	Entities StringList `json:"entities,omitempty"`
+	Entities expr.StringList `json:"entities,omitempty"`
 	// The sketch they are in (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.copy".
@@ -1548,9 +1524,6 @@ type InsidePlane any
 // Flip. false keeps the plane's own side; true turns it about its y axis (about x when y does not point upward) so the sketch's y axis stays upward; "x" or "y" (any case) turns it about that axis of the plane.
 type Flip any
 
-// SketchPlane. A plane: XY, XZ or YZ (or Top, Front or Right; any case), a construction plane's name or feature id, a picked planar face {"face": [x, y, z], "body"?, "index"?, "path"?, "fixed"?}, or an explicit plane {"origin"?, "x_dir", "y_dir"}: two directions [x, y, z] that aren't parallel and an origin in mm, each coordinate a number or a length expression (default: the origin); an origin with parameters in it is kept, and the sketch follows them.
-type SketchPlane any
-
 // Frame is the value of "frame" for "sketch.create".
 type Frame string
 
@@ -1568,19 +1541,19 @@ type Create struct {
 	// Not on a face: sketch the plane from its other side, so the normal and the default extrude direction are reversed. Default: false.
 	Flip Flip `json:"flip,omitempty"`
 	// Which coordinates an explicit plane is in. Default: world. Only for an explicit plane `{origin, x_dir, y_dir}`; the reply's `frame` says which, with a `note` when the active component is moved or turned.
-	Frame *Frame `json:"frame,omitempty"`
+	Frame Frame `json:"frame,omitempty"`
 	// The sketch's name. Default: numbered.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// Move the plane this far along its normal (mm or a length expression), before `flip`.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// Refused: it belongs inside `plane`.
 	Origin InsidePlane `json:"origin,omitempty"`
 	// The plane to sketch on: XY, XZ or YZ (also Top, Front, Right), a construction plane's name or id, a picked planar face `{face: [x, y, z], body?, index?, path?, fixed?}`, or an explicit plane `{origin?, x_dir, y_dir}` in mm. Default: XY. On XY, the sketch's x and y run along world +X and +Y; on XZ, +X and -Z; on YZ, +Y and +Z. A face of a sheet metal body attaches to its panel instead, in the flat pattern's coordinates; `fixed: true` keeps the plane where the face is now. A named plane is the active component's own.
-	Plane SketchPlane `json:"plane,omitempty"`
+	Plane expr.Plane `json:"plane,omitempty"`
 	// Only on a picked face: project the face's edges into the sketch. Default: the session's Auto Project setting.
 	ProjectEdges *bool `json:"project_edges,omitempty"`
 	// Open Model view to edit in; defaults to the focused or most recent Model view.
-	View *int `json:"view,omitempty"`
+	View *uint64 `json:"view,omitempty"`
 	// Refused: it belongs inside `plane`.
 	XDir InsidePlane `json:"x_dir,omitempty"`
 	// Refused: it belongs inside `plane`.
@@ -1600,9 +1573,9 @@ func (Create) GetLabel() string {
 // Create3d is the input for "sketch.create3d".
 type Create3d struct {
 	// The sketch's name. Default: numbered.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// Open Model view to edit in; defaults to the focused or most recent Model view.
-	View *int `json:"view,omitempty"`
+	View *uint64 `json:"view,omitempty"`
 }
 
 // GetID returns the command id "sketch.create3d".
@@ -1618,7 +1591,7 @@ func (Create3d) GetLabel() string {
 // Crosshairs is the input for "sketch.crosshairs".
 type Crosshairs struct {
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.crosshairs".
@@ -1634,9 +1607,9 @@ func (Crosshairs) GetLabel() string {
 // Cut is the input for "sketch.cut".
 type Cut struct {
 	// Curve or point ids (default: the selected sketch geometry).
-	Entities StringList `json:"entities,omitempty"`
+	Entities expr.StringList `json:"entities,omitempty"`
 	// The sketch they are in (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.cut".
@@ -1656,7 +1629,7 @@ type Delete struct {
 	// Keep identifiable surviving projection edges linked. Default: false, break the remaining link.
 	PreserveProjectionLink bool `json:"preserve_projection_link,omitempty"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.delete".
@@ -1685,7 +1658,7 @@ type DetachPoint struct {
 	// The shared or coincident point id (`p3`, `l1.end`, `origin`).
 	Point string `json:"point"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.detach_point".
@@ -1725,9 +1698,9 @@ type Dimension struct {
 	// When this is the sketch's first length dimension and nothing in the sketch fixes a size (no other driving length dimension, nothing fixed or projected), scale the whole sketch to the value instead of distorting it (the reply's `scaled` is the factor). A free drawing uses its own centre. A drawing tied to the origin scales about the origin. Default: false. Not read for a driven dimension.
 	ScaleSketch bool `json:"scale_sketch,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Where the dimension's text goes, in sketch coordinates [x, y] (mm): with type auto it also chooses what is measured (horizontal or vertical distance, an angle's sector, an ellipse's half-axis).
-	TextAt Point2 `json:"text_at,omitempty"`
+	TextAt expr.Point2 `json:"text_at,omitempty"`
 	// The dimension's tolerance or ISO 286 fit code (RFC 0025): `{plus, minus}` deviations or `{upper, lower}` limits in the design's units (degrees for an angle), or `{fit: "H7"}`.
 	Tolerance ToleranceParam `json:"tolerance,omitempty"`
 	// What to measure, in any case: auto (the default: from the entities and where `text_at` is), distance (or aligned), horizontal (or distance_x), vertical (or distance_y), length, radius, diameter, major or minor (an ellipse's half-axis), angle, sweep (an arc's angle), arc_length (arclength), overall_length (a slot's overall length), offset. Other text is no known type: the entities' default measure (a length or a radius), with no choice by `text_at`.
@@ -1749,13 +1722,13 @@ func (Dimension) GetLabel() string {
 // DimensionText is the input for "sketch.dimension_text".
 type DimensionText struct {
 	// Where the text's centre goes, in sketch coordinates (mm). Not read with `reset: true`.
-	At Point2 `json:"at,omitempty"`
+	At expr.Point2 `json:"at,omitempty"`
 	// The dimension: a constraint id, or the name of the parameter it drives.
 	Dimension string `json:"dimension"`
 	// True puts the text back in its default place; `at` is then not read. Default: false.
 	Reset bool `json:"reset,omitempty"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.dimension_text".
@@ -1780,15 +1753,15 @@ const (
 // DimensionTolerance is the input for "sketch.dimension_tolerance".
 type DimensionTolerance struct {
 	// How many like features it measures (`4×`), 2 to 10000, or null for one. Left out: unchanged.
-	Count *int `json:"count,omitempty"`
+	Count *uint64 `json:"count,omitempty"`
 	// The dimension: its constraint id or its parameter name.
 	Dimension string `json:"dimension"`
 	// `normal`, `auxiliary` (shown in parentheses) or `exact` (basic, in a box); an auxiliary or exact dimension takes no tolerance. Left out: unchanged.
-	Role *RoleParam `json:"role,omitempty"`
+	Role RoleParam `json:"role,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// `{plus, minus}` deviations or `{upper, lower}` limits in the design's units (degrees for an angle), `{fit: "H7"}`, or null to take the tolerance away. Left out: unchanged.
-	Tolerance ToleranceParam `json:"tolerance,omitempty"`
+	Tolerance *ToleranceParam `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "sketch.dimension_tolerance".
@@ -1809,13 +1782,13 @@ type Drag struct {
 	// The point or curve to drag, by id.
 	Entity string `json:"entity"`
 	// Where it was grabbed, in sketch coordinates (mm). Default: `to`.
-	From Point2 `json:"from,omitempty"`
+	From expr.Point2 `json:"from,omitempty"`
 	// One frame of an interactive drag: the sketch is solved and shown, and the features after it stay as they were until `sketch.drag_end`. Default: false.
 	Live bool `json:"live,omitempty"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Where it is dragged to, in sketch coordinates (mm).
-	To Point2 `json:"to"`
+	To expr.Point2 `json:"to"`
 	// Other points and curves that move with the entity, as one translation (circles keep their radii).
 	With DragWith `json:"with,omitempty"`
 }
@@ -1843,7 +1816,7 @@ type DragEnd struct {
 	// The constraint to add, `{command, params}`. Default: none.
 	Constraint DragConstraint `json:"constraint,omitempty"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.drag_end".
@@ -1949,16 +1922,13 @@ func (DrawingBounds) GetLabel() string {
 // EditMarker. A timeline position to restore when the edit ends (null: the end), or false to leave the timeline in place.
 type EditMarker any
 
-// IdOrName. A feature's id (a number) or its name.
-type IdOrName any
-
 // Edit is the input for "sketch.edit".
 type Edit struct {
 	// A position (or null, the end of the timeline): temporarily roll to this sketch and restore that position when the edit ends. Left out, a sketch with features after it is rolled to and the current position restored, so those features rebuild once, when the edit ends (#14010). `false` leaves the timeline in place, rebuilding them after every sketch command.
-	RestoreMarker EditMarker `json:"restore_marker,omitempty"`
-	Sketch        IdOrName   `json:"sketch"`
+	RestoreMarker *EditMarker `json:"restore_marker,omitempty"`
+	Sketch        expr.Ref    `json:"sketch"`
 	// Open Model view to edit in; defaults to the focused or most recent Model view.
-	View *int `json:"view,omitempty"`
+	View *uint64 `json:"view,omitempty"`
 }
 
 // GetID returns the command id "sketch.edit".
@@ -1973,8 +1943,8 @@ func (Edit) GetLabel() string {
 
 // InkStroke is a command input object.
 type InkStroke struct {
-	Sketch SketchTarget `json:"sketch"`
-	Wire   string       `json:"wire"`
+	Sketch expr.Ref `json:"sketch"`
+	Wire   string   `json:"wire"`
 }
 
 // EditInk is the input for "sketch.edit_ink".
@@ -2096,11 +2066,11 @@ type Ellipse struct {
 	// The end of the major axis, [x, y] in mm, as `center` is given; not the centre.
 	Major CornerPoint `json:"major"`
 	// Without `minor_radius`: a point [x, y] in mm the ellipse passes through on its minor side; it must lie within the span of the major axis.
-	Minor Point2 `json:"minor,omitempty"`
+	Minor expr.Point2 `json:"minor,omitempty"`
 	// The minor radius in mm: a number, or an expression over the design's parameters, which makes it a dimension driven by them. Wins over `minor`, which is then not read.
 	MinorRadius expr.Expr `json:"minor_radius,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.ellipse".
@@ -2133,7 +2103,7 @@ type EquationCurve struct {
 	// The explicit form, y = f(x): `y` is a formula of x and `x` is left out. Default false.
 	Explicit *bool `json:"explicit,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Where the variable starts: a number, an angle (giving its number of radians), or a length (giving its number in the design's unit). Required.
 	Start expr.Expr `json:"start,omitempty"`
 	// How far (mm) the curve may stray from its formulas. Default 0.01.
@@ -2167,7 +2137,7 @@ type EquationCurveEdit struct {
 	// The explicit form, y = f(x). Kept when left out; false needs `x` (given or kept).
 	Explicit *bool `json:"explicit,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Where the variable starts. Kept when left out.
 	Start expr.Expr `json:"start,omitempty"`
 	// How far (mm) the curve may stray from its formulas. Kept when left out.
@@ -2214,15 +2184,15 @@ type ExportDxf struct {
 	// `true` writes closed loops as LWPOLYLINE with arc bulges. Default: false (LINE and ARC).
 	Join *bool `json:"join,omitempty"`
 	// The layer of the profiles (blank: the default). Default: `0`.
-	Layer *string `json:"layer,omitempty"`
+	Layer string `json:"layer,omitempty"`
 	// `single` (any case, the default): everything on `layer`; `roles`: outer loops on `OUTLINE` and holes on `CUT`.
-	Layers *string `json:"layers,omitempty"`
+	Layers string `json:"layers,omitempty"`
 	// The file to write. Default (also when blank): none, and the DXF text is returned.
-	Path *string `json:"path,omitempty"`
+	Path string `json:"path,omitempty"`
 	// The sketch: its feature id or its name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The drawing's units (any case): `design` (the design's length unit), `mm`, `in` or `inch`, `cm`, `m` or `ft`. Default: mm.
-	Units *string `json:"units,omitempty"`
+	Units string `json:"units,omitempty"`
 }
 
 // GetID returns the command id "sketch.export_dxf".
@@ -2238,11 +2208,11 @@ func (ExportDxf) GetLabel() string {
 // ExportSvg is the input for "sketch.export_svg".
 type ExportSvg struct {
 	// The file to write. Default (also when blank): none, and the SVG text is returned.
-	Path *string `json:"path,omitempty"`
+	Path string `json:"path,omitempty"`
 	// The sketch: its feature id or its name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The drawing's unit (any case): `mm`, `cm`, or `in` or `inch`. Default: mm.
-	Units *string `json:"units,omitempty"`
+	Units string `json:"units,omitempty"`
 }
 
 // GetID returns the command id "sketch.export_svg".
@@ -2267,7 +2237,7 @@ type Extend struct {
 	// Two lines or arcs of the sketch to grow until they meet, 2 ids, joined where they meet. Not with `curve`.
 	Curves []any `json:"curves,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.extend".
@@ -2295,7 +2265,7 @@ type Fillet struct {
 	// The radius: a number in mm or a length expression, above 0.
 	Radius expr.Expr `json:"radius"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.fillet".
@@ -2327,15 +2297,15 @@ func (Finish) GetLabel() string {
 // FinishAutoConstrain is the input for "sketch.finish_auto_constrain".
 type FinishAutoConstrain struct {
 	// How far a line may be from horizontal or vertical, or a joint from tangent, in degrees (a number of 0 or less, or of 1e9 or more, is read as the default). Default: 1.
-	AngleTolerance *any `json:"angle_tolerance,omitempty"`
+	AngleTolerance any `json:"angle_tolerance,omitempty"`
 	// The point the position dimensions are measured from: a point id or a name the sketch resolves. Default: the sketch origin.
-	Datum *string `json:"datum,omitempty"`
+	Datum string `json:"datum,omitempty"`
 	// Add dimensions (lengths, radii, diameters, distances from the datum). Default: true.
 	Dimensions *bool `json:"dimensions,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// How close two points must be to be made coincident, in mm (a number of 0 or less, or of 1e9 or more, is read as the default). Default: 0.01.
-	Tolerance *any `json:"tolerance,omitempty"`
+	Tolerance any `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "sketch.finish_auto_constrain".
@@ -2372,11 +2342,11 @@ type FreezeLink struct {
 	// Curves or points (or 3D curves) of links: the links they belong to.
 	Entities IdList `json:"entities,omitempty"`
 	// One link, by id.
-	Link *string `json:"link,omitempty"`
+	Link string `json:"link,omitempty"`
 	// Links, by id.
 	Links IdList `json:"links,omitempty"`
 	// The sketch. Default: the sketch being edited.
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.freeze_link".
@@ -2392,7 +2362,7 @@ func (FreezeLink) GetLabel() string {
 // Glyphs is the input for "sketch.glyphs".
 type Glyphs struct {
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.glyphs".
@@ -2408,9 +2378,9 @@ func (Glyphs) GetLabel() string {
 // GroupClose is the input for "sketch.group.close".
 type GroupClose struct {
 	// The group's id. Default: the sketch's open group.
-	Group *string `json:"group,omitempty"`
+	Group string `json:"group,omitempty"`
 	// The sketch: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.group.close".
@@ -2434,17 +2404,17 @@ const (
 // GroupMake is the input for "sketch.group.make".
 type GroupMake struct {
 	// The curves of the group, by id; a member spline brings its guide lines. Refused: curves already in a group, projected curves, text, offset outputs and pattern geometry.
-	Curves NameList `json:"curves"`
+	Curves expr.StringList `json:"curves"`
 	// The group's name, at most 200 characters. Default: none (it is named by its id).
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// A point the group origin goes on, by id: a member point, or another point, which the origin is then made coincident with. Default: the centre of the curves' bounding box. The axis runs along sketch +X for half the box's diagonal, rounded to 1, 2 or 5 times a power of ten.
-	Origin *string `json:"origin,omitempty"`
+	Origin string `json:"origin,omitempty"`
 	// fixed (default) or free.
 	Scale GroupScale `json:"scale,omitempty"`
 	// Draw the constraints and dimensions the group holds while it is closed. Default: false (they are hidden: the group shows its curves, axis and glyph).
 	ShowConstraints *bool `json:"show_constraints,omitempty"`
 	// The sketch: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.group.make".
@@ -2462,7 +2432,7 @@ type GroupOpen struct {
 	// The group's id.
 	Group string `json:"group"`
 	// The sketch: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.group.open".
@@ -2478,19 +2448,19 @@ func (GroupOpen) GetLabel() string {
 // GroupProperties is the input for "sketch.group.properties".
 type GroupProperties struct {
 	// Curves to add to the group, by id.
-	Add NameList `json:"add,omitempty"`
+	Add expr.StringList `json:"add,omitempty"`
 	// The group's id.
 	Group string `json:"group"`
 	// The group's new name; empty text removes it. Default: as it is.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// Members to take out of the group, by id.
-	Remove NameList `json:"remove,omitempty"`
+	Remove expr.StringList `json:"remove,omitempty"`
 	// fixed or free. Default: as it is.
 	Scale GroupScale `json:"scale,omitempty"`
 	// Draw the constraints and dimensions the group holds while it is closed (true) or hide them (false). Default: as it is. Given alone, it changes nothing else, and an open group takes it too.
 	ShowConstraints *bool `json:"show_constraints,omitempty"`
 	// The sketch: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.group.properties".
@@ -2508,7 +2478,7 @@ type GroupUngroup struct {
 	// The group's id.
 	Group string `json:"group"`
 	// The sketch: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.group.ungroup".
@@ -2551,7 +2521,7 @@ type Infinite struct {
 	// The lines, by id.
 	Curves LineIds `json:"curves"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// True makes them infinite, false ordinary lines. Default: each line switches.
 	Value *bool `json:"value,omitempty"`
 }
@@ -2580,7 +2550,7 @@ type InsertAirfoil struct {
 	// A turn in degrees about the pivot, counter-clockwise in the sketch. Default: 0.
 	Angle AngleDegrees `json:"angle,omitempty"`
 	// The sketch point, in mm, [x, y], where the pivot goes. Default: [0, 0].
-	At Point2 `json:"at,omitempty"`
+	At expr.Point2 `json:"at,omitempty"`
 	// The chord in mm, above 0: the file's `x` from 0 to 1 becomes 0 to `chord`.
 	Chord PositiveMm `json:"chord"`
 	// `true` mirrors the section across its chord line (the upper side goes to negative y), before the turn. Default: false.
@@ -2596,11 +2566,11 @@ type InsertAirfoil struct {
 	// Read only when no sketch is being edited: the plane of the new sketch, as `sketch.create` takes it. Default: XY. Ignored (and not checked) while a sketch is being edited.
 	Plane any `json:"plane,omitempty"`
 	// The sketch to insert into: its feature id or its name. Default: the one being edited (a new one when none is).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The file itself, as text. Wins over `path`. At most 1 MiB (`MAX_AIRFOIL_BYTES`).
 	Text string `json:"text,omitempty"`
 	// The distance in mm within which points of the file become one sketch point, 1e-9 to 10 (a value outside is brought inside; one that is not above 0 reads as the default). Within it the trailing edge counts as closed. Default: 0.0001.
-	Tolerance *any `json:"tolerance,omitempty"`
+	Tolerance any `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "sketch.insert_airfoil".
@@ -2636,9 +2606,9 @@ type InsertDxf struct {
 	// A turn in degrees, about the drawing's origin (with `align` "center": about its middle). Default: 0.
 	Angle AngleDegrees `json:"angle,omitempty"`
 	// An offset, in mm, [x, y]. Default: [0, 0]. With `align` "origin" it is where the file's origin goes; with "center", where the drawing's middle goes.
-	At Point2 `json:"at,omitempty"`
+	At expr.Point2 `json:"at,omitempty"`
 	// The dots per inch an SVG's pixels (its user units, and lengths without a unit) are read at, 1 to 10000: a file drawn at 72 dpi comes in at the size it was drawn at with 72. Lengths with their own unit (`mm`, `in`, `pt`) keep it. Default: 96, as CSS has it. For SVG drawings; a DXF has no pixels.
-	Dpi *any `json:"dpi,omitempty"`
+	Dpi any `json:"dpi,omitempty"`
 	// `true` puts a Fix constraint on every point the drawing adds (as `sketch.constraint.fix` does), so it stays where it is put; a circle's or ellipse's radius stays free, and text and the points the sketch already had are not touched. With `group`, only the group's two axis ends are fixed (and any point no curve holds), which holds the whole group; Ungroup Group then leaves its curves free and only the axis line fixed. Default: false.
 	Fixed *bool `json:"fixed,omitempty"`
 	// `true` makes the curves the drawing adds one group, as `sketch.group.make` makes one, with Fixed scale: they keep their shape and move and turn as one. The group's origin goes where `at` puts the file's origin (with `align` "center", the drawing's middle; with `size_from` "viewbox" as well, the sheet's middle) and its axis runs along `angle`, about as long as the drawing is large. Text stays outside the group (groups of text are not supported yet). The reply's `group` gives the group. Default: false.
@@ -2654,15 +2624,15 @@ type InsertDxf struct {
 	// A size factor, 1e-9 to 1e6 (a value outside is read as 1). Default: 1. Used only when neither `width` nor `height` is given.
 	Scale any `json:"scale,omitempty"`
 	// How far in mm a removed vertex may lie from the outline kept, measured on the drawing as it is drawn (the same at any `scale`), 0 to 100 (a value outside is brought inside, and never more than a hundredth of the drawing). Runs of consecutive lines that meet end to end are replaced by fewer lines that follow them within it, so a dense drawing comes in with fewer curves; arcs, circles, ellipses, splines, conics and text stay as drawn. Default: 0, every edge as drawn.
-	Simplify *any `json:"simplify,omitempty"`
+	Simplify any `json:"simplify,omitempty"`
 	// What `width`, `height` and the middle of `align` "center" refer to: the bounds of the drawn geometry ("geometry") or the SVG sheet ("viewbox": its viewBox, else its width and height). Default: geometry. "viewbox" is for SVG drawings that have a sheet; a DXF has none.
 	SizeFrom DrawingSizeFrom `json:"size_from,omitempty"`
 	// The sketch to insert into: its feature id or its name. Default: the one being edited (a new one when none is).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The drawing itself, as text. Wins over `path`. At most 64 MiB (`MAX_DRAWING_BYTES`).
 	Text string `json:"text,omitempty"`
 	// The distance in mm within which ends join into one point, 1e-9 to 10 (a value outside is brought inside; one that is not above 0 reads as the default). Default: 0.0001.
-	Tolerance *any `json:"tolerance,omitempty"`
+	Tolerance any `json:"tolerance,omitempty"`
 	// The drawing's width in mm after sizing, before rotation; the aspect ratio is kept. Wins over `height` and `scale`. The drawing must have a width.
 	Width PositiveMm `json:"width,omitempty"`
 }
@@ -2684,9 +2654,9 @@ type InsertSvg struct {
 	// A turn in degrees, about the drawing's origin (with `align` "center": about its middle). Default: 0.
 	Angle AngleDegrees `json:"angle,omitempty"`
 	// An offset, in mm, [x, y]. Default: [0, 0]. With `align` "origin" it is where the file's origin goes; with "center", where the drawing's middle goes.
-	At Point2 `json:"at,omitempty"`
+	At expr.Point2 `json:"at,omitempty"`
 	// The dots per inch an SVG's pixels (its user units, and lengths without a unit) are read at, 1 to 10000: a file drawn at 72 dpi comes in at the size it was drawn at with 72. Lengths with their own unit (`mm`, `in`, `pt`) keep it. Default: 96, as CSS has it. For SVG drawings; a DXF has no pixels.
-	Dpi *any `json:"dpi,omitempty"`
+	Dpi any `json:"dpi,omitempty"`
 	// `true` puts a Fix constraint on every point the drawing adds (as `sketch.constraint.fix` does), so it stays where it is put; a circle's or ellipse's radius stays free, and text and the points the sketch already had are not touched. With `group`, only the group's two axis ends are fixed (and any point no curve holds), which holds the whole group; Ungroup Group then leaves its curves free and only the axis line fixed. Default: false.
 	Fixed *bool `json:"fixed,omitempty"`
 	// `true` makes the curves the drawing adds one group, as `sketch.group.make` makes one, with Fixed scale: they keep their shape and move and turn as one. The group's origin goes where `at` puts the file's origin (with `align` "center", the drawing's middle; with `size_from` "viewbox" as well, the sheet's middle) and its axis runs along `angle`, about as long as the drawing is large. Text stays outside the group (groups of text are not supported yet). The reply's `group` gives the group. Default: false.
@@ -2702,15 +2672,15 @@ type InsertSvg struct {
 	// A size factor, 1e-9 to 1e6 (a value outside is read as 1). Default: 1. Used only when neither `width` nor `height` is given.
 	Scale any `json:"scale,omitempty"`
 	// How far in mm a removed vertex may lie from the outline kept, measured on the drawing as it is drawn (the same at any `scale`), 0 to 100 (a value outside is brought inside, and never more than a hundredth of the drawing). Runs of consecutive lines that meet end to end are replaced by fewer lines that follow them within it, so a dense drawing comes in with fewer curves; arcs, circles, ellipses, splines, conics and text stay as drawn. Default: 0, every edge as drawn.
-	Simplify *any `json:"simplify,omitempty"`
+	Simplify any `json:"simplify,omitempty"`
 	// What `width`, `height` and the middle of `align` "center" refer to: the bounds of the drawn geometry ("geometry") or the SVG sheet ("viewbox": its viewBox, else its width and height). Default: geometry. "viewbox" is for SVG drawings that have a sheet; a DXF has none.
 	SizeFrom DrawingSizeFrom `json:"size_from,omitempty"`
 	// The sketch to insert into: its feature id or its name. Default: the one being edited (a new one when none is).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The drawing itself, as text. Wins over `path`. At most 64 MiB (`MAX_DRAWING_BYTES`).
 	Text string `json:"text,omitempty"`
 	// The distance in mm within which ends join into one point, 1e-9 to 10 (a value outside is brought inside; one that is not above 0 reads as the default). Default: 0.0001.
-	Tolerance *any `json:"tolerance,omitempty"`
+	Tolerance any `json:"tolerance,omitempty"`
 	// The drawing's width in mm after sizing, before rotation; the aspect ratio is kept. Wins over `height` and `scale`. The drawing must have a width.
 	Width PositiveMm `json:"width,omitempty"`
 }
@@ -2728,7 +2698,7 @@ func (InsertSvg) GetLabel() string {
 // Inspect is the input for "sketch.inspect".
 type Inspect struct {
 	// The sketch. Default (also `null`): the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch *expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.inspect".
@@ -2746,7 +2716,7 @@ type Intersect struct {
 	// Make the created curves construction geometry (dashed, left out of profiles; they stay linked). Default: the "Project references as construction geometry" preference, off.
 	Construction bool `json:"construction,omitempty"`
 	// Keep the geometry linked to its source (true), or make it normal sketch geometry at once (false: the reply's `link` is then null). Default: true.
-	ProjectionLink bool `json:"projection_link,omitempty"`
+	ProjectionLink *bool `json:"projection_link,omitempty"`
 	// The same as `refs`, used only when `refs` is not given.
 	Ref ProjectRefs `json:"ref,omitempty"`
 	// What to intersect with the sketch plane: one reference or a list (`{body}`, `{face}`, `{edge}` or `{sketch, curve}` are the forms that make sense here).
@@ -2792,17 +2762,14 @@ func (IntersectionCurve) GetLabel() string {
 // IsoDirection. u or v (any case): along the face's parametric direction; or a direction [x, y, z].
 type IsoDirection any
 
-// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
-type Point3 any
-
 // IsoparametricCurve is the input for "sketch.isoparametric_curve".
 type IsoparametricCurve struct {
 	// The face's body. Default: any body the point is on. Text only; anything else is read as left out.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// Which way the curve runs: u or v, or a direction [x, y, z]. Default: u.
 	Direction IsoDirection `json:"direction,omitempty"`
 	// A point [x, y, z] in mm on the face: the curve passes through it.
-	Face Point3 `json:"face"`
+	Face expr.Point3 `json:"face"`
 }
 
 // GetID returns the command id "sketch.isoparametric_curve".
@@ -2836,7 +2803,7 @@ type Line struct {
 	// The points to run through, in order: one segment between each two. A point that is an existing point's id (or `{ref}`) shares that point, so the line starts or ends there.
 	Points LinePoints `json:"points"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.line".
@@ -2854,11 +2821,11 @@ type LineMidpoint struct {
 	// Make it construction geometry. Default: false.
 	Construction *bool `json:"construction,omitempty"`
 	// One end of the line, [x, y] in mm.
-	End Point2 `json:"end"`
+	End expr.Point2 `json:"end"`
 	// The line's middle: a point.
-	Mid SnapPoint `json:"mid"`
+	Mid expr.Snap `json:"mid"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.line.midpoint".
@@ -2876,7 +2843,7 @@ type Line3d struct {
 	// The world points [x, y, z] in mm, 2 to 500: one line per segment between neighbours.
 	Points DrawnPoints `json:"points"`
 	// The sketch to draw in: its feature id or its name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.line3d".
@@ -2894,11 +2861,11 @@ type LinkVisibility struct {
 	// Curves or points (or 3D curves) of links: the links they belong to.
 	Entities IdList `json:"entities,omitempty"`
 	// One link, by id.
-	Link *string `json:"link,omitempty"`
+	Link string `json:"link,omitempty"`
 	// Links, by id.
 	Links IdList `json:"links,omitempty"`
 	// The sketch. Default: the sketch being edited.
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Shown (true) or hidden (false). Default: shown if any of them is hidden, else hidden.
 	Visible *bool `json:"visible,omitempty"`
 }
@@ -2915,7 +2882,7 @@ func (LinkVisibility) GetLabel() string {
 
 // LooseEnds is the input for "sketch.loose_ends".
 type LooseEnds struct {
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.loose_ends".
@@ -2934,8 +2901,8 @@ type PointIds []any
 // LooseEndsTie is the input for "sketch.loose_ends.tie".
 type LooseEndsTie struct {
 	// The untied ends to tie, by point id (default: every untied end). An id that isn't an untied end is left as it is.
-	Points PointIds     `json:"points,omitempty"`
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Points PointIds `json:"points,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.loose_ends.tie".
@@ -2951,9 +2918,9 @@ func (LooseEndsTie) GetLabel() string {
 // MergeLines is the input for "sketch.merge_lines".
 type MergeLines struct {
 	// The lines, by id: at least two, joined end to end on one straight line. The first keeps its id and runs the whole length; the others go.
-	Curves NameList `json:"curves,omitempty"`
+	Curves expr.StringList `json:"curves,omitempty"`
 	// The sketch: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.merge_lines".
@@ -2972,11 +2939,11 @@ type MirrorLine any
 // Mirror is the input for "sketch.mirror".
 type Mirror struct {
 	// The curves and points to mirror, by id (one id is taken as a list of one).
-	Entities StringList `json:"entities"`
+	Entities expr.StringList `json:"entities"`
 	// The mirror line.
 	Line MirrorLine `json:"line"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.mirror".
@@ -3001,15 +2968,15 @@ type Move struct {
 	// Make copies and leave the originals where they are. Default: false.
 	Copy *bool `json:"copy,omitempty"`
 	// The curves and points to move or copy, by id (one id is taken as a list of one). With `copy`, also drawn 3D curves, which keep their exact arcs and height above the plane.
-	Entities StringList `json:"entities"`
+	Entities expr.StringList `json:"entities"`
 	// Turn the constraints tied to the sketch axes with the geometry; false keeps constraints unchanged. Default: true. Not used with `copy`.
 	RotateConstraints *bool `json:"rotate_constraints,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The move, `[dx, dy]` in mm. Default: none.
 	Translate Move2 `json:"translate,omitempty"`
 	// How far along the sketch's normal, in mm, within 1 km: in a 3D sketch the moved lines and fit-point splines (or their copies) become drawn 3D curves that far off the plane. Default: 0.
-	Z *any `json:"z,omitempty"`
+	Z any `json:"z,omitempty"`
 }
 
 // GetID returns the command id "sketch.move".
@@ -3025,15 +2992,15 @@ func (Move) GetLabel() string {
 // Move3d is the input for "sketch.move3d".
 type Move3d struct {
 	// How far the fit point moves, as a world offset [dx, dy, dz] in mm. Used when `to` is not given.
-	By Point3 `json:"by,omitempty"`
+	By expr.Point3 `json:"by,omitempty"`
 	// Which fit point of the curve, or control point of a control point spline (0 is the first), below 500. Default: 0.
 	Index *int `json:"index,omitempty"`
 	// Instead of `wire`: a point on the sketch plane (`l1.end`, `p3`: a line's or an arc's end, a fit point of a spline, a lone point). The lines, arcs and fit-point splines through it, or the lone point, become drawn 3D curves through the same places first (an arc an exact 3D arc); their constraints and dimensions go. Needs 3D Sketch on.
 	Point string `json:"point,omitempty"`
 	// The sketch the curve is in: its feature id or its name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Where the fit point goes, as a world point [x, y, z] in mm. Wins over `by`. The schema requires `to` or `by`; the handler refuses a call with neither.
-	To Point3 `json:"to,omitempty"`
+	To expr.Point3 `json:"to,omitempty"`
 	// The drawn 3D curve or point to move, by id.
 	Wire string `json:"wire,omitempty"`
 }
@@ -3073,9 +3040,9 @@ type MovePoint struct {
 	// The point, by id (`p3`, `l1.end`, `origin`).
 	Point string `json:"point"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Where to move it, in sketch coordinates (mm).
-	To Point2 `json:"to"`
+	To expr.Point2 `json:"to"`
 }
 
 // GetID returns the command id "sketch.move_point".
@@ -3090,10 +3057,10 @@ func (MovePoint) GetLabel() string {
 
 // MoveOne is a command input object. One point of the move: where it goes, and either its id or a position whose nearest sketch point is meant.
 type MoveOne struct {
-	Near Point2 `json:"near,omitempty"`
+	Near expr.Point2 `json:"near,omitempty"`
 	// The point, by id (`p3`, `l1.end`, `origin`).
-	Point string `json:"point,omitempty"`
-	To    Point2 `json:"to"`
+	Point string      `json:"point,omitempty"`
+	To    expr.Point2 `json:"to"`
 }
 
 // MovePoints is the input for "sketch.move_points".
@@ -3101,7 +3068,7 @@ type MovePoints struct {
 	// The points to move, each `{point | near, to}`.
 	Moves []MoveOne `json:"moves"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// How close a sketch point must be to `near` to be the one moved, mm (default 0.1).
 	Tolerance any `json:"tolerance,omitempty"`
 }
@@ -3123,9 +3090,9 @@ type Offset struct {
 	// Make the offset curves construction geometry, which is not part of a profile. Default: false.
 	Construction *bool `json:"construction,omitempty"`
 	// The curves to offset, 1 to 500 ids (one id is taken as a list of one).
-	Curves StringList `json:"curves"`
+	Curves expr.StringList `json:"curves"`
 	// `one_side` (the default) or `symmetric` (the same distance each way; no `side`). Read without regard to case. Text that is not one of these, and `negative`, `reverse` and `flip`, which mean nothing here, are refused; a value that is not text is ignored.
-	Direction *string `json:"direction,omitempty"`
+	Direction string `json:"direction,omitempty"`
 	// The distance: a number in mm or a length expression (it creates an editable dimension). Positive is left of the chain, or toward `side`; negative is the other way.
 	Distance expr.Expr `json:"distance"`
 	// An independent distance the other way, as for `solid.extrude`: a number in mm or a positive length expression. Not with `symmetric`.
@@ -3135,9 +3102,9 @@ type Offset struct {
 	// How many offsets stand one behind the other, 1 to 100 (a whole number or a unitless expression). Each instance after the first offsets the one before it by the same distance again. Default: 1.
 	Instances expr.Expr `json:"instances,omitempty"`
 	// A point on the side to offset toward, in mm. Not with `symmetric`.
-	Side Point2 `json:"side,omitempty"`
+	Side expr.Point2 `json:"side,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The same distance each way, as `direction: symmetric` does; read unless `direction` is `symmetric`. Default: false.
 	Symmetric *bool `json:"symmetric,omitempty"`
 }
@@ -3157,7 +3124,7 @@ type OffsetBreak struct {
 	// A curve the offset made, by id.
 	Curve string `json:"curve"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.offset.break".
@@ -3189,7 +3156,7 @@ type Options struct {
 	// Show projected geometry.
 	ShowProjected bool `json:"show_projected,omitempty"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Make it a 3D sketch: drawing may leave the sketch plane.
 	Sketch3D bool `json:"sketch_3d,omitempty"`
 	// Cut away the model in front of the sketch plane while editing.
@@ -3211,11 +3178,11 @@ func (Options) GetLabel() string {
 // Paste is the input for "sketch.paste".
 type Paste struct {
 	// The sketch point the copy's centre goes to. Takes the place of `translate`.
-	At Point2 `json:"at,omitempty"`
+	At expr.Point2 `json:"at,omitempty"`
 	// The sketch to paste into (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// How far to move the copy from where it was (mm).
-	Translate Point2 `json:"translate,omitempty"`
+	Translate expr.Point2 `json:"translate,omitempty"`
 }
 
 // GetID returns the command id "sketch.paste".
@@ -3237,8 +3204,8 @@ type CopiedInk struct {
 
 // PasteInk is the input for "sketch.paste_ink".
 type PasteInk struct {
-	Sketch  SketchTarget `json:"sketch,omitempty"`
-	Strokes []CopiedInk  `json:"strokes"`
+	Sketch  expr.Ref    `json:"sketch,omitempty"`
+	Strokes []CopiedInk `json:"strokes"`
 }
 
 // GetID returns the command id "sketch.paste_ink".
@@ -3271,13 +3238,13 @@ type PatternCircular struct {
 	// How many, the original included: a whole number from 2 to 500 or a unitless expression (kept as an expression). Left out only with `pattern`.
 	Count expr.Expr `json:"count,omitempty"`
 	// The curves and points to copy, by id (one id is taken as a list of one). Left out only with `pattern`.
-	Entities StringList `json:"entities,omitempty"`
+	Entities expr.StringList `json:"entities,omitempty"`
 	// The id of an existing circular pattern to edit instead of making a new one.
-	Pattern *string `json:"pattern,omitempty"`
+	Pattern string `json:"pattern,omitempty"`
 	// Flip the direction, and the extra side for an even total with `center`. Default: false.
 	Reversed bool `json:"reversed,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.pattern.circular".
@@ -3350,27 +3317,27 @@ type PatternRectangular struct {
 	// The second direction as a vector [x, y]. Default: perpendicular to the first.
 	Dir2 Direction2 `json:"dir2,omitempty"`
 	// A sketch line the first direction follows (a live reference), by id.
-	Direction *string `json:"direction,omitempty"`
+	Direction string `json:"direction,omitempty"`
 	// A sketch line the second direction follows (a live reference), by id.
-	Direction2 *string `json:"direction2,omitempty"`
+	Direction2 string `json:"direction2,omitempty"`
 	// What sets the copies along the first direction, as a solid Rectangular Pattern's distance type does: `count_spacing` (`count` and `spacing`), `count_extent` (`count` copies spread evenly over `extent1`), `spacing_extent` (as many copies `spacing` apart as fit in `extent1`) or `count_list` (`count` copies with the gaps of `spacing_list1`). The count or spacing a type works out is not read. Default: count_spacing.
 	Distance1 PatternRectangularDistance1 `json:"distance1,omitempty"`
 	// What sets the copies along the second direction, as a solid Rectangular Pattern's distance type does: `count_spacing` (`count2` and `spacing2`), `count_extent` (`count2` copies spread evenly over `extent2`), `spacing_extent` (as many copies `spacing2` apart as fit in `extent2`) or `count_list` (`count2` copies with the gaps of `spacing_list2`). The count or spacing a type works out is not read. Default: count_spacing.
 	Distance2 PatternRectangularDistance2 `json:"distance2,omitempty"`
 	// The curves and points to copy, by id (one id is taken as a list of one). Left out only with `pattern`.
-	Entities StringList `json:"entities,omitempty"`
+	Entities expr.StringList `json:"entities,omitempty"`
 	// The distance from the original to the last copy along the first direction, in mm: a number or a length expression, greater than zero. Needed by `count_extent` and `spacing_extent`.
 	Extent1 expr.Expr `json:"extent1,omitempty"`
 	// The distance from the original to the last copy along the second direction, in mm: a number or a length expression, greater than zero. Needed by `count_extent` and `spacing_extent`.
 	Extent2 expr.Expr `json:"extent2,omitempty"`
 	// The id of an existing rectangular pattern to edit instead of making a new one.
-	Pattern *string `json:"pattern,omitempty"`
+	Pattern string `json:"pattern,omitempty"`
 	// Reverse the placement along the first direction, and the extra side of an even total with `center`. Default: false.
 	Reversed bool `json:"reversed,omitempty"`
 	// The same along the second direction. Default: false.
 	Reversed2 bool `json:"reversed2,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The distance between copies along the first direction, in mm: a number or a length expression. Left out only with `pattern`, or when `distance1` works it out.
 	Spacing expr.Expr `json:"spacing,omitempty"`
 	// The distance between copies along the second direction, in mm. Default: `spacing`.
@@ -3403,7 +3370,7 @@ type Point struct {
 	// Where the point goes, or the snap that makes it.
 	Point PointOrSnap `json:"point"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.point".
@@ -3419,13 +3386,13 @@ func (Point) GetLabel() string {
 // PointDivide is the input for "sketch.point.divide".
 type PointDivide struct {
 	// A curve to divide, by id. At least one of `curve` and `curves` must name a curve.
-	Curve NameList `json:"curve,omitempty"`
+	Curve expr.StringList `json:"curve,omitempty"`
 	// Curves to divide, by id; each is divided on its own, at most 200 in all.
-	Curves NameList `json:"curves,omitempty"`
+	Curves expr.StringList `json:"curves,omitempty"`
 	// The pieces each curve is divided into. An open curve gets this many minus one points, a closed one this many.
-	Segments *int `json:"segments"`
+	Segments int `json:"segments"`
 	// The sketch: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.point.divide".
@@ -3441,9 +3408,9 @@ func (PointDivide) GetLabel() string {
 // Point3d is the input for "sketch.point3d".
 type Point3d struct {
 	// The world point [x, y, z] in mm.
-	Point PointExpr3 `json:"point"`
+	Point expr.Point3 `json:"point"`
 	// The sketch to draw in: its feature id or its name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.point3d".
@@ -3461,7 +3428,7 @@ type PolygonCircumscribed struct {
 	// The direction of the middle of the first side from the centre, in degrees counter-clockwise from the sketch's x axis. Default: 90 (straight up).
 	Angle any `json:"angle,omitempty"`
 	// The centre, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	Center Point2 `json:"center"`
+	Center expr.Point2 `json:"center"`
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// Twice the distance from the centre to the middle of each side (the width across flats), in mm, as `radius` is given. Used when `radius` is not.
@@ -3471,7 +3438,7 @@ type PolygonCircumscribed struct {
 	// The number of sides: a whole number from 3 to 200, or an expression over the design's parameters that comes to one. It is read when the polygon is drawn and does not follow a later change of the parameter. Default: 6.
 	Sides expr.Expr `json:"sides,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.polygon.circumscribed".
@@ -3489,13 +3456,13 @@ type PolygonEdge struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// One end of the side, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	P0 Point2 `json:"p0"`
+	P0 expr.Point2 `json:"p0"`
 	// The other end of the side. Not the same point as `p0`.
-	P1 Point2 `json:"p1"`
+	P1 expr.Point2 `json:"p1"`
 	// The number of sides: a whole number from 3 to 200. Default: 6.
 	Sides any `json:"sides,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.polygon.edge".
@@ -3513,7 +3480,7 @@ type PolygonInscribed struct {
 	// The direction of the first corner from the centre, in degrees counter-clockwise from the sketch's x axis. Default: 90 (straight up).
 	Angle any `json:"angle,omitempty"`
 	// The centre, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	Center Point2 `json:"center"`
+	Center expr.Point2 `json:"center"`
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// Twice the distance from the centre to each corner, in mm. Used when `radius` is not.
@@ -3523,7 +3490,7 @@ type PolygonInscribed struct {
 	// The number of sides: a whole number from 3 to 200. Default: 6.
 	Sides any `json:"sides,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.polygon.inscribed".
@@ -3541,13 +3508,13 @@ type Project struct {
 	// Make the created curves construction geometry (dashed, left out of profiles; they stay linked). Default: the "Project references as construction geometry" preference, off.
 	Construction bool `json:"construction,omitempty"`
 	// Keep the geometry linked to its source (true), or make it normal sketch geometry at once (false: the replies' `link` is then null). Default: true.
-	ProjectionLink bool `json:"projection_link,omitempty"`
+	ProjectionLink *bool `json:"projection_link,omitempty"`
 	// The same as `refs`, used only when `refs` is not given.
 	Ref ProjectRefs `json:"ref,omitempty"`
 	// What to project: one reference or a list.
 	Refs ProjectRefs `json:"refs,omitempty"`
 	// The sketch to project into, by id or name (default: the one being edited), such as a model annotation plane's (RFC 0025), which is never opened for editing.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Require a path for repeated sketch sources and refuse another placement of the receiving component or a part inside it. Default: false, keep main's ordinary link for these inputs.
 	StrictOccurrenceReferences bool `json:"strict_occurrence_references,omitempty"`
 }
@@ -3568,13 +3535,13 @@ type SurfaceCurves []any
 // ProjectToSurface is the input for "sketch.project_to_surface".
 type ProjectToSurface struct {
 	// The face's body. Default: any body the point is on. Text only; anything else is read as left out.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// The curves to project: 1 to 500 of `{"sketch": id or name, "curve": id}`, curves of other sketches.
 	Curves SurfaceCurves `json:"curves"`
 	// Which normal the curves are projected along: `sketch` (default), the active sketch's; `curve`, that of the sketch each curve is drawn in.
 	Direction string `json:"direction,omitempty"`
 	// A point [x, y, z] in mm on the target face.
-	Face Point3 `json:"face"`
+	Face expr.Point3 `json:"face"`
 }
 
 // GetID returns the command id "sketch.project_to_surface".
@@ -3587,25 +3554,22 @@ func (ProjectToSurface) GetLabel() string {
 	return "Project To Surface"
 }
 
-// CornerOrSnap. A corner: [x, y] or {x, y} in mm, or [x, y] where a coordinate is an expression over the design's parameters and the sketch's other points ("p1.x"), such as ["w / 2", 5]: the corner is then fixed and follows the parameters; text naming no parameter, such as "5", is just that number, in the design's length unit (a JSON number is mm), and does not itself fix the corner. Or a snap that holds the corner there: "mid:<line>" (the line's midpoint), "on:<curve>:x,y" (on the curve, near x,y), "x:<a>+<b>:x,y" (at the crossing of two curves, near x,y), "vertex:x,y,z" or {vertex: [x,y,z]} (a model vertex, projected) or {on_edge: [x,y,z]} (a point on a model edge, projected). Not a point's id.
-type CornerOrSnap any
-
 // RectangleCenter is the input for "sketch.rectangle.center".
 type RectangleCenter struct {
 	// The centre. A coordinate typed as an expression holds the centre where the parameters put it; a snap holds it on the curve, midpoint, crossing or model vertex it names.
-	Center CornerOrSnap `json:"center"`
+	Center expr.Corner `json:"center"`
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// Draw construction geometry, which is not part of a profile. Default: false.
 	Construction *bool `json:"construction,omitempty"`
 	// One corner, in any quadrant round the centre, given as `center` is. It must differ from `center` in both x and y, or in at least one coordinate when `equal` is true.
-	Corner CornerOrSnap `json:"corner"`
+	Corner expr.Corner `json:"corner"`
 	// Make the initial rectangle square and keep adjacent sides equal. Default: false. The larger center-to-corner offset sets half the side length, retaining its quadrant. The equality is retained with either value of `rotatable`.
 	Equal *bool `json:"equal,omitempty"`
 	// Hold the sides parallel and perpendicular, with only the bottom side horizontal, so that deleting that one constraint lets the rectangle turn (#21467). Default: false, each side held horizontal or vertical.
 	Rotatable *bool `json:"rotatable,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.rectangle.center".
@@ -3621,19 +3585,19 @@ func (RectangleCenter) GetLabel() string {
 // RectangleEdgeCenter is the input for "sketch.rectangle.edge_center".
 type RectangleEdgeCenter struct {
 	// The middle of the first edge. An existing point's id, or a snap such as `"mid:l1"` (the middle of line `l1`, whose direction the edge then takes unless `direction` or `line` is given).
-	Anchor SnapPoint `json:"anchor"`
+	Anchor expr.Snap `json:"anchor"`
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// Draw construction geometry, which is not part of a profile. Default: false.
 	Construction *bool `json:"construction,omitempty"`
 	// A corner of the opposite edge, in mm. Its distance from the first edge is the width; its offset along the first edge is half the edge's length.
-	Corner Point2 `json:"corner"`
+	Corner expr.Point2 `json:"corner"`
 	// The direction the first edge runs, `[dx, dy]`, any length but not zero. Wins over `line`.
 	Direction Direction2 `json:"direction,omitempty"`
 	// A line the first edge runs parallel to, by id. Used when `direction` is not given. One of `direction`, `line` or a `"mid:<line>"` anchor is needed.
-	Line *string `json:"line,omitempty"`
+	Line string `json:"line,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.rectangle.edge_center".
@@ -3661,7 +3625,7 @@ type RectangleRounded struct {
 	// The corner radius, in mm: a number or an expression over the design's parameters. Positive and less than half the shorter side. One radius dimension holds it; the other arcs are equal to it.
 	Radius expr.Expr `json:"radius"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.rectangle.rounded".
@@ -3683,13 +3647,13 @@ type RectangleThreePoint struct {
 	// Make the initial rectangle square and keep adjacent sides equal. Default: false. The first edge keeps its length and direction; `p2` chooses the side of that edge.
 	Equal *bool `json:"equal,omitempty"`
 	// One end of the first edge, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	P0 Point2 `json:"p0"`
+	P0 expr.Point2 `json:"p0"`
 	// The other end of the first edge. Not the same point as `p0`.
-	P1 Point2 `json:"p1"`
+	P1 expr.Point2 `json:"p1"`
 	// A point on the opposite edge: its distance from the first edge is the rectangle's width. Not on the first edge's line, unless `equal` is true (then a point on the line selects the left side, looking from `p0` to `p1`).
-	P2 Point2 `json:"p2"`
+	P2 expr.Point2 `json:"p2"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.rectangle.three_point".
@@ -3711,13 +3675,13 @@ type RectangleTwoPoint struct {
 	// Make the initial rectangle square and keep adjacent sides equal. Default: false. The larger pointer extent sets the square size, retaining its quadrant. The equality is retained with either value of `rotatable`.
 	Equal *bool `json:"equal,omitempty"`
 	// One corner. A coordinate typed as an expression holds the corner where the parameters put it; a snap holds it on the curve, midpoint, crossing or model vertex it names.
-	P0 CornerOrSnap `json:"p0"`
+	P0 expr.Corner `json:"p0"`
 	// The opposite corner, given as `p0` is. It must differ from `p0` in both x and y, or in at least one coordinate when `equal` is true.
-	P1 CornerOrSnap `json:"p1"`
+	P1 expr.Corner `json:"p1"`
 	// Hold the sides parallel and perpendicular, with only the bottom side horizontal, so that deleting that one constraint lets the rectangle turn (#21467). Default: false, each side held horizontal or vertical.
 	Rotatable *bool `json:"rotatable,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.rectangle.two_point".
@@ -3752,15 +3716,15 @@ type Redefine struct {
 	// The placement the sketch is authored in, as occurrence ids from the outermost down. Default: the sketch's saved one, else the active occurrence, else the component's only placement; a component sketch in a design with several placements needs it.
 	AuthorPath AuthorPath `json:"author_path,omitempty"`
 	// Not on a face: `true`, `"x"` or `"y"` turns the new plane half way about that in-plane axis (as `sketch.create`'s `flip`), `false` keeps the new plane's own side. Default: when the new plane faces the other way, it is turned so the sketch keeps facing the way it did and stays upright (the reply's `flip` says about which axis).
-	Flip *SketchFlip `json:"flip,omitempty"`
+	Flip SketchFlip `json:"flip,omitempty"`
 	// For an explicit plane `{origin, x_dir, y_dir}`: whether it is in the world's or the component's own coordinates. Default: world. A named plane or a face takes none.
-	Frame *PlaneFrame `json:"frame,omitempty"`
+	Frame PlaneFrame `json:"frame,omitempty"`
 	// Move the plane this far along its normal (mm or a length expression). Default: 0.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The new plane, as `sketch.create` takes it. A picked face is read as it reads one.
 	Plane CanvasPlane `json:"plane"`
 	// The sketch to move, by feature id or name.
-	Sketch SketchKey `json:"sketch"`
+	Sketch expr.Ref `json:"sketch"`
 }
 
 // GetID returns the command id "sketch.redefine".
@@ -3776,7 +3740,7 @@ func (Redefine) GetLabel() string {
 // References is the input for "sketch.references".
 type References struct {
 	// The sketch. Default: the sketch being edited, else every sketch with references.
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.references".
@@ -3794,11 +3758,11 @@ type RemoveLink struct {
 	// Curves or points (or 3D curves) of links: the links they belong to.
 	Entities IdList `json:"entities,omitempty"`
 	// One link, by id.
-	Link *string `json:"link,omitempty"`
+	Link string `json:"link,omitempty"`
 	// Links, by id.
 	Links IdList `json:"links,omitempty"`
 	// The sketch. Default: the sketch being edited.
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.remove_link".
@@ -3814,7 +3778,7 @@ func (RemoveLink) GetLabel() string {
 // RepairLink is the input for "sketch.repair_link".
 type RepairLink struct {
 	// The body whose placement a pick is read in (read by the engine's frame mapping, before the command runs). Usually given inside `ref` instead.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// The link to repair.
 	Link string `json:"link"`
 	// The new source, as one entry of `sketch.project`'s `refs` takes it (`{edge: [x,y,z], body?, path?}`, `{face: …}`, `{vertex: …}`, `{body}`, `{sketch, curve}`, …); `path` names the exact occurrence placement by occurrence ids.
@@ -3834,13 +3798,13 @@ func (RepairLink) GetLabel() string {
 // Replace is the input for "sketch.replace".
 type Replace struct {
 	// A design file `from` is in (default: this design).
-	File *string `json:"file,omitempty"`
+	File string `json:"file,omitempty"`
 	// The sketch whose curves, points, constraints, dimensions and texts take its place.
-	From SketchRef `json:"from"`
+	From expr.Ref `json:"from"`
 	// Give the new curves and points the ids they have in `from` (default: new ids, so nothing that named the old contents finds a new, unrelated curve). Use it to bring an edited copy of the same sketch back, so the features built on its curves still find them.
 	KeepIds bool `json:"keep_ids,omitempty"`
 	// The sketch to replace (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.replace".
@@ -3858,11 +3822,11 @@ type ResumeLink struct {
 	// Curves or points (or 3D curves) of links: the links they belong to.
 	Entities IdList `json:"entities,omitempty"`
 	// One link, by id.
-	Link *string `json:"link,omitempty"`
+	Link string `json:"link,omitempty"`
 	// Links, by id.
 	Links IdList `json:"links,omitempty"`
 	// The sketch. Default: the sketch being edited.
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.resume_link".
@@ -3880,11 +3844,11 @@ type Scale struct {
 	// What stays put: a point [x, y] in mm or a point's id. Default: the sketch origin.
 	Base SketchPointOrId `json:"base,omitempty"`
 	// The curves and points to scale, by id (one id is taken as a list of one).
-	Entities StringList `json:"entities"`
+	Entities expr.StringList `json:"entities"`
 	// The factor, a number above 1e-9 and below 1e6.
 	Factor any `json:"factor"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.scale".
@@ -3919,9 +3883,9 @@ type Color any
 // SetColor is the input for "sketch.set_color".
 type SetColor struct {
 	// The colour, `"#rrggbb"` or `[r, g, b]` (0–255). `null`, or left out, takes the sketch's own colour away: it is drawn in the theme's colours again.
-	Color Color `json:"color,omitempty"`
+	Color *Color `json:"color,omitempty"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.set_color".
@@ -3937,13 +3901,13 @@ func (SetColor) GetLabel() string {
 // SlotArcCenter is the input for "sketch.slot.arc_center".
 type SlotArcCenter struct {
 	// The centre of the arcs, [x, y] in mm.
-	Center Point2 `json:"center"`
+	Center expr.Point2 `json:"center"`
 	// Without `sweep`: a point in the direction of the centre arc's end from `center` (the arc runs counter-clockwise from `start` to it), [x, y] in mm.
-	End Point2 `json:"end,omitempty"`
+	End expr.Point2 `json:"end,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The centre arc's start, [x, y] in mm; its distance from `center` is the arc's radius.
-	Start Point2 `json:"start"`
+	Start expr.Point2 `json:"start"`
 	// How far the centre arc turns counter-clockwise, in degrees (0 to 360, not including either). Wins over `end`, which is then not read.
 	Sweep Sweep `json:"sweep,omitempty"`
 	// The slot's width, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
@@ -3963,13 +3927,13 @@ func (SlotArcCenter) GetLabel() string {
 // SlotArcThreePoint is the input for "sketch.slot.arc_three_point".
 type SlotArcThreePoint struct {
 	// The centre arc's end, [x, y] in mm.
-	End Point2 `json:"end"`
+	End expr.Point2 `json:"end"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The centre arc's start, [x, y] in mm.
-	Start Point2 `json:"start"`
+	Start expr.Point2 `json:"start"`
 	// A point the centre arc passes through, [x, y] in mm.
-	Through Point2 `json:"through"`
+	Through expr.Point2 `json:"through"`
 	// The slot's width, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
 	Width expr.Expr `json:"width"`
 }
@@ -3987,13 +3951,13 @@ func (SlotArcThreePoint) GetLabel() string {
 // SlotCenterPoint is the input for "sketch.slot.center_point".
 type SlotCenterPoint struct {
 	// The slot's centre, [x, y] in mm.
-	Center Point2 `json:"center"`
+	Center expr.Point2 `json:"center"`
 	// Join the new points to the existing points they land on. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// The centre of one end arc, [x, y] in mm; the other end is its mirror image through `center`.
-	End Point2 `json:"end"`
+	End expr.Point2 `json:"end"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The slot's width, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
 	Width expr.Expr `json:"width"`
 }
@@ -4013,11 +3977,11 @@ type SlotCenterToCenter struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// The centre of one round end, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	P0 Point2 `json:"p0"`
+	P0 expr.Point2 `json:"p0"`
 	// The centre of the other round end. Not the same point as `p0`.
-	P1 Point2 `json:"p1"`
+	P1 expr.Point2 `json:"p1"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The width of the slot, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
 	Width expr.Expr `json:"width"`
 }
@@ -4037,11 +4001,11 @@ type SlotOverall struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// The outer end of one round end, on the slot's axis, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	P0 Point2 `json:"p0"`
+	P0 expr.Point2 `json:"p0"`
 	// The outer end of the other round end. The distance from `p0` must be more than `width`.
-	P1 Point2 `json:"p1"`
+	P1 expr.Point2 `json:"p1"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The width of the slot, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
 	Width expr.Expr `json:"width"`
 }
@@ -4059,11 +4023,11 @@ func (SlotOverall) GetLabel() string {
 // Snap is the input for "sketch.snap".
 type Snap struct {
 	// The click, [x, y] in the sketch's coordinates, in mm.
-	At Point2 `json:"at"`
+	At expr.Point2 `json:"at"`
 	// The previous click, [x, y]: horizontal and vertical alignment with it is offered. Default: none.
-	From Point2 `json:"from,omitempty"`
+	From expr.Point2 `json:"from,omitempty"`
 	// The snap distance in mm (a number of 0 or less, or of 1e9 or more, is read as the default). Default: 1.
-	Radius *any `json:"radius,omitempty"`
+	Radius any `json:"radius,omitempty"`
 }
 
 // GetID returns the command id "sketch.snap".
@@ -4079,7 +4043,7 @@ func (Snap) GetLabel() string {
 // Solve is the input for "sketch.solve".
 type Solve struct {
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.solve".
@@ -4100,13 +4064,13 @@ type SplineControlKnots struct {
 	// Make it construction geometry. Default: false.
 	Construction *bool `json:"construction,omitempty"`
 	// The degree: 1 to 9.
-	Degree *int `json:"degree"`
+	Degree uint64 `json:"degree"`
 	// The clamped knot vector: points + degree + 1 non-decreasing numbers, the first and last degree + 1 equal to the domain's ends, no interior knot repeated more than degree times.
 	Knots []any `json:"knots"`
 	// The control points.
 	Points SplinePoints `json:"points"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// One positive weight per point; none: all 1. A weighted spline must have degree 2 (a rational quadratic, exact as conics).
 	Weights []any `json:"weights,omitempty"`
 }
@@ -4134,7 +4098,7 @@ type SplineControlPoint struct {
 	// The control points.
 	Points SplinePoints `json:"points"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.spline.control_point".
@@ -4158,7 +4122,7 @@ type SplineControlPoint5 struct {
 	// The control points.
 	Points SplinePoints `json:"points"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.spline.control_point_5".
@@ -4176,7 +4140,7 @@ type SplineControlPolygon struct {
 	// The spline's curve id.
 	Curve string `json:"curve"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.spline.control_polygon".
@@ -4198,7 +4162,7 @@ type SplineFitPoint struct {
 	// The points the spline passes through.
 	Points SplinePoints `json:"points"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.spline.fit_point".
@@ -4223,7 +4187,7 @@ type SplineFitTolerance struct {
 	// The contour's points, in order along it.
 	Points ContourPoints `json:"points"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// How far (mm) any given point may stray from the spline. Default: 0.01.
 	Tolerance EquationTolerance `json:"tolerance,omitempty"`
 }
@@ -4243,7 +4207,7 @@ type SplineHandles struct {
 	// The spline's curve id.
 	Curve string `json:"curve"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.spline.handles".
@@ -4267,13 +4231,13 @@ const (
 // SplineInsertPoint is the input for "sketch.spline.insert_point".
 type SplineInsertPoint struct {
 	// Where the curve is to run through the new point: `[x, y]` or `{x, y}` in mm. Without `end`, the nearest place along the curve; with it, the new end's place.
-	At Point2 `json:"at"`
+	At expr.Point2 `json:"at"`
 	// The spline's curve id.
 	Curve string `json:"curve"`
 	// `start` or `end`: `at` becomes the spline's new first or last point instead, and the curve runs on to it.
 	End SplineInsertPointEnd `json:"end,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.spline.insert_point".
@@ -4293,7 +4257,7 @@ type SplineRemovePoint struct {
 	// One of the spline's points: a point id, or the curve's `start` or `end` (`s1.end`).
 	Point string `json:"point"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.spline.remove_point".
@@ -4311,7 +4275,7 @@ type SplineResetHandles struct {
 	// The spline's curve id.
 	Curve string `json:"curve"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.spline.reset_handles".
@@ -4329,7 +4293,7 @@ type SplineReverse struct {
 	// The spline's curve id.
 	Curve string `json:"curve"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.spline.reverse".
@@ -4347,7 +4311,7 @@ type Spline3d struct {
 	// The world fit points [x, y, z] in mm, 2 to 500, which the curve passes through.
 	Points DrawnPoints `json:"points"`
 	// The sketch to draw in: its feature id or its name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.spline3d".
@@ -4368,7 +4332,7 @@ type Spline3dControlPoint struct {
 	// The world control points [x, y, z] in mm, 3 to 500. The curve passes through the first and the last only.
 	Points ControlPoints `json:"points"`
 	// The sketch to draw in: its feature id or its name. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.spline3d.control_point".
@@ -4450,7 +4414,7 @@ type ToggleDiameter struct {
 	// `true` for a diameter, `false` for a radius (default: the other one).
 	Diameter *bool `json:"diameter,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchRef `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.toggle_diameter".
@@ -4470,9 +4434,9 @@ type ToggleDriven struct {
 	// `true` for driven, `false` for driving. Default: the other one from now.
 	Driven *bool `json:"driven,omitempty"`
 	// Optional read-only parameter name for a driven dimension (#14426).
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.toggle_driven".
@@ -4492,7 +4456,7 @@ type Transform struct {
 	// What the scale and the turn keep in place: a point [x, y] in mm or a point's id. Default: the sketch origin.
 	Center SketchPointOrId `json:"center,omitempty"`
 	// The curves and points to transform, by id (one id is taken as a list of one).
-	Entities StringList `json:"entities"`
+	Entities expr.StringList `json:"entities"`
 	// The factor, a number above 1e-9 and below 1e6. Default: 1, which leaves every size as it is.
 	Factor any `json:"factor,omitempty"`
 	// The width factor, along the sketch's X axis, a number above 1e-9 and below 1e6. Default: `factor`. With `scale_x` and `scale_y` apart, a circle becomes an ellipse, an ellipse stays one and an arc becomes the exact rational spline the stretch makes of it (the relations naming them as curves, and any other the stretch breaks, are let go); texts, groups and driving dimensions inside the selection are refused and nothing changes.
@@ -4500,7 +4464,7 @@ type Transform struct {
 	// The height factor, along the sketch's Y axis, as `scale_x`. Default: `factor`.
 	ScaleY any `json:"scale_y,omitempty"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The move, `[dx, dy]` in mm, applied after the scale and the turn. Default: none.
 	Translate Move2 `json:"translate,omitempty"`
 }
@@ -4525,7 +4489,7 @@ type Trim struct {
 	// The curve to trim, by id.
 	Curve string `json:"curve"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.trim".
@@ -4543,9 +4507,9 @@ type TrimPath struct {
 	// Report what would be trimmed without changing the design. Default: false.
 	DryRun *bool `json:"dry_run,omitempty"`
 	// The path: 2 to 2000 positions in mm.
-	Points []Point2 `json:"points"`
+	Points []expr.Point2 `json:"points"`
 	// The sketch (default: the one being edited).
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.trim.path".
@@ -4573,7 +4537,7 @@ type UnlinkCurveGroup struct {
 	// Which constraint group kind to unlink (`equal` or `parallel`).
 	Kind CurveGroupKind `json:"kind"`
 	// The sketch. Default: the one being edited.
-	Sketch SketchTarget `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.unlink_curve_group".
@@ -4595,7 +4559,7 @@ type UpdateReferences struct {
 	// Also read the frozen projections where their sources are now, once: a stale or partly orphaned one gets its missing and moved edges back, its healthy curves keep their ids and the constraints on them. They stay frozen afterwards. Default: false.
 	Reproject *bool `json:"reproject,omitempty"`
 	// The sketch. Default: the sketch being edited, else every sketch with references.
-	Sketch SketchKey `json:"sketch,omitempty"`
+	Sketch expr.Ref `json:"sketch,omitempty"`
 }
 
 // GetID returns the command id "sketch.update_references".

@@ -12,7 +12,7 @@ type Axis struct {
 	// What to build it from, one to three references in any order.
 	Refs []GeoRef `json:"refs"`
 	// The method's other parameters (`offset`, `angle`, `t`, `name`…): only a method that takes them all is used.
-	With *map[string]any `json:"with,omitempty"`
+	With map[string]any `json:"with,omitempty"`
 }
 
 // GetID returns the command id "construct.axis".
@@ -25,17 +25,14 @@ func (Axis) GetLabel() string {
 	return "Axis"
 }
 
-// StringList. A name, or a list of names.
-type StringList any
-
 // AxisEdge is the input for "construct.axis.edge".
 type AxisEdge struct {
 	// The line: a straight edge, a sketch line, X, Y, Z or a construction axis (a cylinder, cone or torus face gives its axis).
 	Edge GeoRef `json:"edge"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "construct.axis.edge".
@@ -53,9 +50,9 @@ type AxisNormalToFace struct {
 	// The face: a plane, or a planar, cylindrical, conical, spherical or toroidal face.
 	Face GeoRef `json:"face"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// The point the axis goes through, square to the face where the face is nearest it: a vertex, a construction point, a sketch point, a fixed point, or the centre of a circular edge, a sketch circle or arc, or a spherical or toroidal face. Not on the axis of a round face.
 	Point GeoRef `json:"point"`
 }
@@ -75,9 +72,9 @@ type AxisThroughCylinder struct {
 	// The face or circular edge whose axis it is. Any line works: a straight edge or sketch line, X, Y, Z or a construction axis gives itself.
 	Face GeoRef `json:"face"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "construct.axis.through_cylinder".
@@ -97,9 +94,9 @@ type AxisTwoPlanes struct {
 	// The second plane or planar face, not parallel to the first.
 	B GeoRef `json:"b"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "construct.axis.two_planes".
@@ -119,9 +116,9 @@ type AxisTwoPoints struct {
 	// The second point, somewhere else.
 	B GeoRef `json:"b"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "construct.axis.two_points".
@@ -139,7 +136,7 @@ type Plane struct {
 	// What to build it from, one to three references in any order.
 	Refs []GeoRef `json:"refs"`
 	// The method's other parameters (`offset`, `angle`, `t`, `name`…): only a method that takes them all is used.
-	With *map[string]any `json:"with,omitempty"`
+	With map[string]any `json:"with,omitempty"`
 }
 
 // GetID returns the command id "construct.plane".
@@ -168,7 +165,7 @@ type PlaneAlongPath struct {
 	// Which way the plane stands: `across` the path, square to it (the default), or `along` it, holding the path's tangent (its x axis) and square to the path's own plane, facing out of the way the path turns. On a body's edge beside an upright wall (a face within 60° of the plane's normal) it touches the wall and faces out of the material as the wall does, on a hole's rim too. A straight path has no plane of its own, so `along` needs a curved path or a chain of edges.
 	Orientation PathPlaneOrientation `json:"orientation,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// The path: an edge or a sketch curve, with some length.
 	Path GeoRef `json:"path"`
 	// How far along the path, as a fraction of its length: 0 at its start, 1 at its end (a value outside is taken as the nearer end). Default: 0.5.
@@ -203,9 +200,9 @@ type PlaneAtAngle struct {
 	DirectionOnly *bool  `json:"direction_only,omitempty"`
 	Name          string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// Pivot for `direction_only`: a vertex, sketch point, construction point or fixed point. Omit to use the base plane's origin. `null` counts as not given.
-	Pivot GeoRef `json:"pivot,omitempty"`
+	Pivot *GeoRef `json:"pivot,omitempty"`
 	// Bring `base` onto the axis first (moved along its normal, tilted when the axis is not parallel to it), so the plane goes through the whole axis even when it is off the base. Not with `direction_only`. Default false: `base` turns about the axis where it is.
 	ThroughAxis *bool `json:"through_axis,omitempty"`
 }
@@ -226,7 +223,7 @@ type PlaneAxisPoint struct {
 	Axis GeoRef `json:"axis"`
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// A vertex, sketch point, construction point or fixed point, not on the axis.
 	Point GeoRef `json:"point"`
 }
@@ -249,7 +246,7 @@ type PlaneMidplane struct {
 	B    GeoRef `json:"b"`
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "construct.plane.midplane".
@@ -275,9 +272,9 @@ type PlaneOffset struct {
 	// How far from `base`, along its normal (negative: the other way). Required unless `through` is given; not with `through` (`null` counts as not given).
 	Offset expr.Expr `json:"offset,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// A point the plane goes through instead: a vertex, a construction point, a sketch point, a fixed point, or the centre of a circular edge, a sketch circle or arc, or a spherical or toroidal face. `null` counts as not given.
-	Through GeoRef `json:"through,omitempty"`
+	Through *GeoRef `json:"through,omitempty"`
 }
 
 // GetID returns the command id "construct.plane.offset".
@@ -296,7 +293,7 @@ type PlanePerpendicular struct {
 	Line GeoRef `json:"line"`
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// The plane or planar face the new plane is square to.
 	Plane GeoRef `json:"plane"`
 }
@@ -317,7 +314,7 @@ type PlaneSquareToLine struct {
 	Line GeoRef `json:"line"`
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// The point the new plane passes through: a vertex, sketch point, construction point or fixed point, on the line or off it.
 	Point GeoRef `json:"point"`
 }
@@ -332,20 +329,17 @@ func (PlaneSquareToLine) GetLabel() string {
 	return "Plane Through Point, Square To Line"
 }
 
-// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
-type Point3 any
-
 // PlaneTangent is the input for "construct.plane.tangent".
 type PlaneTangent struct {
 	// With `reference`, how far the plane is turned from it about the face's axis. Not on a sphere. Default: 0 deg.
 	Angle expr.Expr `json:"angle,omitempty"`
 	// Where the plane touches the face, in mm: the point of the face nearest it. Not on the axis of a round face. Default, for a face picked by a point: that point; required otherwise.
-	At Point3 `json:"at,omitempty"`
+	At expr.Point3 `json:"at,omitempty"`
 	// The face: a plane or any face of a body. On a cylindrical, conical, spherical or toroidal face the plane touches the whole surface the face lies on; on any other curved face (a loft's, a sweep's, a patch's, an extruded spline's) it touches the face itself, with the face's exact normal there.
 	Face GeoRef `json:"face"`
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// A plane or planar face to line the plane up with: it touches where the face turns towards the reference, parallel to it, on the side of `at`. On a planar, cylindrical, conical, spherical or toroidal face only.
 	Reference GeoRef `json:"reference,omitempty"`
 }
@@ -370,7 +364,7 @@ type PlaneThreePoints struct {
 	C    GeoRef `json:"c"`
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "construct.plane.three_points".
@@ -391,7 +385,7 @@ type PlaneTwoEdges struct {
 	B    GeoRef `json:"b"`
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "construct.plane.two_edges".
@@ -409,7 +403,7 @@ type Point struct {
 	// What to build it from, one to three references in any order.
 	Refs []GeoRef `json:"refs"`
 	// The method's other parameters (`offset`, `angle`, `t`, `name`…): only a method that takes them all is used.
-	With *map[string]any `json:"with,omitempty"`
+	With map[string]any `json:"with,omitempty"`
 }
 
 // GetID returns the command id "construct.point".
@@ -427,9 +421,9 @@ type PointAlongPath struct {
 	// Whether the path brings what continues it tangentially, so `t` runs along the whole chain: an edge the edges Fillet's Tangent chain takes, a sketch curve the curves of its sketch (#26900). Default: false.
 	Chain bool `json:"chain,omitempty"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// The path: an edge or a sketch curve, with some length.
 	Path GeoRef `json:"path"`
 	// How far along the path, as a fraction of its length: 0 at its start, 1 at its end (a value outside is taken as the nearer end). Default: 0.5.
@@ -449,9 +443,9 @@ func (PointAlongPath) GetLabel() string {
 // PointAverage is the input for "construct.point.average".
 type PointAverage struct {
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// The points, in any order: vertices, construction points, sketch points, fixed points, or the centres of circular edges, sketch circles or arcs, or spherical or toroidal faces. The new point stays at their average as they move.
 	Points []GeoRef `json:"points"`
 }
@@ -469,11 +463,11 @@ func (PointAverage) GetLabel() string {
 // PointCenter is the input for "construct.point.center".
 type PointCenter struct {
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// A circular edge, a sketch circle or arc, or a spherical or toroidal face.
 	Of GeoRef `json:"of"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "construct.point.center".
@@ -491,9 +485,9 @@ type PointEdgePlane struct {
 	// The line: a straight edge, a sketch line, X, Y, Z or a construction axis (a circular edge or a cylinder, cone or torus face gives its axis), not parallel to the plane. Or a curve (a sketch arc, circle or spline, or another curved model edge) that meets the plane at one point.
 	Edge GeoRef `json:"edge"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// The plane or planar face.
 	Plane GeoRef `json:"plane"`
 }
@@ -517,9 +511,9 @@ type PointThreePlanes struct {
 	// The third plane or planar face, not parallel to the line where the first two meet.
 	C GeoRef `json:"c"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "construct.point.three_planes".
@@ -539,9 +533,9 @@ type PointTwoEdges struct {
 	// The second line, not parallel to the first.
 	B GeoRef `json:"b"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 }
 
 // GetID returns the command id "construct.point.two_edges".
@@ -557,9 +551,9 @@ func (PointTwoEdges) GetLabel() string {
 // PointVertex is the input for "construct.point.vertex".
 type PointVertex struct {
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// The point: a vertex, a construction point, a sketch point, a fixed point, or the centre of a circular edge, a sketch circle or arc, or a spherical or toroidal face.
 	Point GeoRef `json:"point"`
 }

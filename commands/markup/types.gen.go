@@ -2,11 +2,7 @@
 
 package markup
 
-// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
-type Point3 any
-
-// FeatureRef. A feature of the timeline: its id, or its name.
-type FeatureRef any
+import "github.com/paulvollmer/solidcraft-go/expr"
 
 // OccurrencePath. A component path: occurrence ids from the top of the assembly down, 1 to 64 of them.
 type OccurrencePath []any
@@ -24,25 +20,25 @@ type MarkupView struct {
 // Add is the input for "markup.add".
 type Add struct {
 	// A point (mm). Alone: the face of a body it lies on, found exactly, else the point in space.
-	At Point3 `json:"at,omitempty"`
+	At expr.Point3 `json:"at,omitempty"`
 	// The body a `face` or `edge` is on; alone, the body itself; with `at`, the face of it the point lies on.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// Who marks it: the reviewer. Default: `agent`.
-	By *string `json:"by,omitempty"`
+	By string `json:"by,omitempty"`
 	// An edge by its name, as `model.edges` lists it. With several edges between the same faces, `at` says which.
-	Edge *string `json:"edge,omitempty"`
+	Edge string `json:"edge,omitempty"`
 	// A face by its lasting name, as `model.faces` lists it. With `at`, the point marked on it, which must lie on the face. Without `body`, the one body with a face of that name.
-	Face *string `json:"face,omitempty"`
+	Face string `json:"face,omitempty"`
 	// A feature of the timeline, by id or name.
-	Feature FeatureRef `json:"feature,omitempty"`
+	Feature expr.Ref `json:"feature,omitempty"`
 	// A placed component, by its occurrence path.
 	Occurrence OccurrencePath `json:"occurrence,omitempty"`
 	// The set's file (`…markups.json`). Default: the one beside the design's file.
-	Set *string `json:"set,omitempty"`
+	Set string `json:"set,omitempty"`
 	// The note (1 to 4,000 characters).
 	Text string `json:"text"`
 	// The camera it was marked from, for Go there.
-	View *MarkupView `json:"view,omitempty"`
+	View MarkupView `json:"view,omitempty"`
 }
 
 // GetID returns the command id "markup.add".
@@ -63,7 +59,7 @@ type Delete struct {
 	// The markup.
 	Markup MarkupRef `json:"markup"`
 	// The set's file. Default: the one beside the design's file.
-	Set *string `json:"set,omitempty"`
+	Set string `json:"set,omitempty"`
 }
 
 // GetID returns the command id "markup.delete".
@@ -79,27 +75,27 @@ func (Delete) GetLabel() string {
 // Edit is the input for "markup.edit".
 type Edit struct {
 	// Pin it again at this point, as in `markup.add`.
-	At Point3 `json:"at,omitempty"`
+	At expr.Point3 `json:"at,omitempty"`
 	// Pin it again on this body, as in `markup.add`.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// Who changes it. Default: `agent`.
-	By *string `json:"by,omitempty"`
+	By string `json:"by,omitempty"`
 	// Pin it again on this edge, as in `markup.add`.
-	Edge *string `json:"edge,omitempty"`
+	Edge string `json:"edge,omitempty"`
 	// Pin it again on this face, as in `markup.add`.
-	Face *string `json:"face,omitempty"`
+	Face string `json:"face,omitempty"`
 	// Pin it again on this feature.
-	Feature FeatureRef `json:"feature,omitempty"`
+	Feature expr.Ref `json:"feature,omitempty"`
 	// The markup.
 	Markup MarkupRef `json:"markup"`
 	// Pin it again on this placed component.
 	Occurrence OccurrencePath `json:"occurrence,omitempty"`
 	// The set's file. Default: the one beside the design's file.
-	Set *string `json:"set,omitempty"`
+	Set string `json:"set,omitempty"`
 	// The note's new text (1 to 4,000 characters). Only the markup's maker (`by`) changes it.
-	Text *string `json:"text,omitempty"`
+	Text string `json:"text,omitempty"`
 	// The new camera.
-	View *MarkupView `json:"view,omitempty"`
+	View MarkupView `json:"view,omitempty"`
 }
 
 // GetID returns the command id "markup.edit".
@@ -115,17 +111,17 @@ func (Edit) GetLabel() string {
 // Image is the input for "markup.image".
 type Image struct {
 	// Who attaches it. Default: `agent`.
-	By *string `json:"by,omitempty"`
+	By string `json:"by,omitempty"`
 	// A picture file to attach.
-	File *string `json:"file,omitempty"`
+	File string `json:"file,omitempty"`
 	// The markup.
 	Markup MarkupRef `json:"markup"`
 	// The name the picture is shown with. Default: the file's name.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// A picture's entry (`<guid>.png` or `.jpg`, as `markup.list` gives it) to take off.
-	Remove *string `json:"remove,omitempty"`
+	Remove string `json:"remove,omitempty"`
 	// The set's file. Default: the one beside the design's file.
-	Set *string `json:"set,omitempty"`
+	Set string `json:"set,omitempty"`
 }
 
 // GetID returns the command id "markup.image".
@@ -141,9 +137,9 @@ func (Image) GetLabel() string {
 // List is the input for "markup.list".
 type List struct {
 	// The set's file (`…markups.json`). Default: the one beside the design's file.
-	Set *string `json:"set,omitempty"`
+	Set string `json:"set,omitempty"`
 	// Only the markups with this status: `open`, `resolved` or `rejected`. Default: all.
-	Status *string `json:"status,omitempty"`
+	Status string `json:"status,omitempty"`
 }
 
 // GetID returns the command id "markup.list".
@@ -159,13 +155,13 @@ func (List) GetLabel() string {
 // Reject is the input for "markup.reject".
 type Reject struct {
 	// Who closes it. Default: `agent`.
-	By *string `json:"by,omitempty"`
+	By string `json:"by,omitempty"`
 	// The markup.
 	Markup MarkupRef `json:"markup"`
 	// What was done, or why it was not.
 	Reason string `json:"reason"`
 	// The set's file. Default: the one beside the design's file.
-	Set *string `json:"set,omitempty"`
+	Set string `json:"set,omitempty"`
 }
 
 // GetID returns the command id "markup.reject".
@@ -181,13 +177,13 @@ func (Reject) GetLabel() string {
 // Reopen is the input for "markup.reopen".
 type Reopen struct {
 	// Who opens it. Default: `agent`.
-	By *string `json:"by,omitempty"`
+	By string `json:"by,omitempty"`
 	// The markup.
 	Markup MarkupRef `json:"markup"`
 	// Why, added to the thread. Default: nothing added.
-	Reason *string `json:"reason,omitempty"`
+	Reason string `json:"reason,omitempty"`
 	// The set's file. Default: the one beside the design's file.
-	Set *string `json:"set,omitempty"`
+	Set string `json:"set,omitempty"`
 }
 
 // GetID returns the command id "markup.reopen".
@@ -203,11 +199,11 @@ func (Reopen) GetLabel() string {
 // Reply is the input for "markup.reply".
 type Reply struct {
 	// Who says it. Default: `agent`.
-	By *string `json:"by,omitempty"`
+	By string `json:"by,omitempty"`
 	// The markup.
 	Markup MarkupRef `json:"markup"`
 	// The set's file. Default: the one beside the design's file.
-	Set *string `json:"set,omitempty"`
+	Set string `json:"set,omitempty"`
 	// The message: at most 280 characters from anyone but the markup's maker (a longer one is refused whole), 4,000 from its maker.
 	Text string `json:"text"`
 }
@@ -225,13 +221,13 @@ func (Reply) GetLabel() string {
 // Resolve is the input for "markup.resolve".
 type Resolve struct {
 	// Who closes it. Default: `agent`.
-	By *string `json:"by,omitempty"`
+	By string `json:"by,omitempty"`
 	// The markup.
 	Markup MarkupRef `json:"markup"`
 	// What was done, or why it was not.
 	Reason string `json:"reason"`
 	// The set's file. Default: the one beside the design's file.
-	Set *string `json:"set,omitempty"`
+	Set string `json:"set,omitempty"`
 }
 
 // GetID returns the command id "markup.resolve".

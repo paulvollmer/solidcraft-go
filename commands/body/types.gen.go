@@ -4,15 +4,12 @@ package body
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// IdOrName. A feature's id (a number) or its name.
-type IdOrName any
-
 // Collision is the input for "body.collision".
 type Collision struct {
 	// The body, by name. Give this or `component`.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// The component whose bodies to set, by id or name. Give this or `body`.
-	Component IdOrName `json:"component,omitempty"`
+	Component expr.Ref `json:"component,omitempty"`
 	// `auto` (the export decides), `mesh`, `box`, `cylinder`, `sphere` or `none`.
 	Shape string `json:"shape"`
 }
@@ -30,9 +27,9 @@ func (Collision) GetLabel() string {
 // EdgeLines is the input for "body.edge_lines".
 type EdgeLines struct {
 	// Several bodies, by name. Give this or `body`.
-	Bodies *[]any `json:"bodies,omitempty"`
+	Bodies []any `json:"bodies,omitempty"`
 	// The body, by name. Give this or `bodies`.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// `false` draws the bodies without their edge lines; `true` (the default) draws them as the visual style says.
 	Show *bool `json:"show,omitempty"`
 }
@@ -47,15 +44,12 @@ func (EdgeLines) GetLabel() string {
 	return "Edge Lines"
 }
 
-// Point3. A point in mm: [x, y, z] or {"x", "y", "z"}.
-type Point3 any
-
 // PrintFace is the input for "body.print_face".
 type PrintFace struct {
 	// The body, by name. Solid bodies only: a mesh body can't have a print face yet.
 	Body string `json:"body"`
 	// A point on the flat face to mark, in mm. Default: none, which clears the body's print face.
-	Point Point3 `json:"point,omitempty"`
+	Point expr.Point3 `json:"point,omitempty"`
 }
 
 // GetID returns the command id "body.print_face".
@@ -68,13 +62,10 @@ func (PrintFace) GetLabel() string {
 	return "Print Face"
 }
 
-// StringList. A name, or a list of names.
-type StringList any
-
 // PrintFaces is the input for "body.print_faces".
 type PrintFaces struct {
 	// The bodies to check: a name or a list of names. Default: every body of the design.
-	Bodies StringList `json:"bodies,omitempty"`
+	Bodies expr.StringList `json:"bodies,omitempty"`
 }
 
 // GetID returns the command id "body.print_faces".
@@ -130,15 +121,15 @@ type Repair struct {
 	// The part (body name).
 	Body string `json:"body"`
 	// The new body's name.
-	BodyName *string `json:"body_name,omitempty"`
+	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
-	BodyNames StringList `json:"body_names,omitempty"`
+	BodyNames expr.StringList `json:"body_names,omitempty"`
 	// The widest gap between two free edges that is sewn, more than 0 and at most 1 mm. Default: 0.2 mm.
 	Gap expr.Expr `json:"gap,omitempty"`
 	// The feature's name in the timeline.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
-	Participants StringList `json:"participants,omitempty"`
+	Participants expr.StringList `json:"participants,omitempty"`
 	// Patch each loop of free edges no pair explains (a missing face) and sew the patch in: the plane of the faces around it where they are all that plane, else a patch tangent to them (G1). Default: false (the reply offers the patches).
 	PatchHoles *bool `json:"patch_holes,omitempty"`
 }
@@ -156,9 +147,9 @@ func (Repair) GetLabel() string {
 // TriangleEdges is the input for "body.triangle_edges".
 type TriangleEdges struct {
 	// Several mesh bodies, by name. Give this or `body`.
-	Bodies *[]any `json:"bodies,omitempty"`
+	Bodies []any `json:"bodies,omitempty"`
 	// The mesh body, by name. Give this or `bodies`.
-	Body *string `json:"body,omitempty"`
+	Body string `json:"body,omitempty"`
 	// `true` (the default) draws each side of the bodies' triangles as a faint line, in every visual style and with their edge lines hidden too; `false` draws only their outlines.
 	Show *bool `json:"show,omitempty"`
 }

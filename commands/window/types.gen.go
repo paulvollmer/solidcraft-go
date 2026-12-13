@@ -4,7 +4,7 @@ package window
 
 // OptionsUseAsDefault is the input for "window.options.use_as_default".
 type OptionsUseAsDefault struct {
-	Window *int `json:"window,omitempty"`
+	Window *uint64 `json:"window,omitempty"`
 }
 
 // GetID returns the command id "window.options.use_as_default".

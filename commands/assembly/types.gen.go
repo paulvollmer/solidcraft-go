@@ -16,18 +16,18 @@ const (
 // Bom is the input for "assembly.bom".
 type Bom struct {
 	// The component, by id or name (default: the design).
-	Component *any `json:"component,omitempty"`
+	Component any `json:"component,omitempty"`
 	// With `path`: `csv` or `json`, in any case (default: from the path's extension).
-	Format  *string `json:"format,omitempty"`
-	GroupBy any     `json:"group_by,omitempty"`
+	Format  string `json:"format,omitempty"`
+	GroupBy any    `json:"group_by,omitempty"`
 	// A component with a part number is one row, the parts placed inside it listed under it as `children` rather than as rows of their own (default false).
 	GroupChildren *bool `json:"group_children,omitempty"`
 	// `flat` (the default): every part at any depth, counted through its subassemblies; `top`: the component's direct children, subassemblies as one row each; `all`: as top, each subassembly's own rows listed after it, to any depth.
-	Levels *BomLevels `json:"levels,omitempty"`
+	Levels BomLevels `json:"levels,omitempty"`
 	// Measure each part: `mass_g` on its row, and `total_mass_g` (default false).
 	Mass *bool `json:"mass,omitempty"`
 	// Also write the bill of materials to this `.csv` or `.json` file (children as items 1.1, 1.2…).
-	Path *string `json:"path,omitempty"`
+	Path string `json:"path,omitempty"`
 	// In all levels, a purchased part's contents listed under it too (default false).
 	ShowPurchasedContents *bool `json:"show_purchased_contents,omitempty"`
 	// A part a configuration switches off (no bodies, a suppressed feature of its own) listed as placed (default false: it counts nowhere).
@@ -58,7 +58,7 @@ type ConstraintCreate struct {
 	// Turn b over: its reference along a's instead of the way the rule puts it. Default: a mate is against, a flush along, the others as the parts face now.
 	Flip *bool `json:"flip,omitempty"`
 	// The constraint's name. Default: the rule and the first free number (Mate1).
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The gap from a's reference to b's, in mm or an expression (a mate's or flush's gap, a distance; needed for distance). Default: 0.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
@@ -77,19 +77,16 @@ func (ConstraintCreate) GetLabel() string {
 	return "Constrain"
 }
 
-// IdOrName. A feature's id (a number) or its name.
-type IdOrName any
-
 // ConstraintEdit is the input for "assembly.constraint.edit".
 type ConstraintEdit struct {
 	// An angle rule's angle: an angle, or an expression. Needed to change to angle.
 	Angle expr.Expr `json:"angle,omitempty"`
 	// The constraint, by id or name.
-	Constraint IdOrName `json:"constraint"`
+	Constraint expr.Ref `json:"constraint"`
 	// True turns b over: from the new rule's way after a type change, else from how it faces now.
 	Flip *bool `json:"flip,omitempty"`
 	// The constraint's new name, at most 128 characters once surrounding spaces are cut (the constraint's own name is taken whatever its length). Blank text changes nothing.
-	Name *string `json:"name,omitempty"`
+	Name string `json:"name,omitempty"`
 	// The gap: a length, or an expression the constraint follows. Default: the gap it has.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// Leave out the degrees of freedom and the fixed occurrences in the reply.
@@ -131,7 +128,7 @@ type Propagate struct {
 	// Open and evaluate every design, report what a real run would find, and write nothing to the designs. Each parent is evaluated against its children as they are on disk, not as the run would update them, so above the first level the `updated` lists can be shorter than a real run's. Default true: give false to update and save the designs.
 	DryRun *bool `json:"dry_run,omitempty"`
 	// How many levels of parents to follow: 1 is the designs that link `path` themselves. Default 32.
-	MaxDepth *int `json:"max_depth,omitempty"`
+	MaxDepth *uint64 `json:"max_depth,omitempty"`
 	// The design that changed, as a path (`.sc`). A relative path is read from the app's working folder.
 	Path string `json:"path"`
 	// The folder scanned recursively for the designs above it, as `inspect.where_used` reads it: inside the folders the caller may read and write.
@@ -151,7 +148,7 @@ func (Propagate) GetLabel() string {
 // ContactParam is a command input object. One place the assembly touches the ground.
 type ContactParam struct {
 	// The occurrence the contact belongs to: its `point` moves with it.
-	Occurrence IdOrName `json:"occurrence,omitempty"`
+	Occurrence expr.Ref `json:"occurrence,omitempty"`
 	// The contact point, mm: in the occurrence's own frame with `occurrence`, world without.
 	Point []any `json:"point"`
 }
@@ -161,9 +158,9 @@ type PayloadParam struct {
 	// Mass in kg (> 0).
 	MassKg any `json:"mass_kg"`
 	// The occurrence the payload sits on: its `point` moves with it.
-	Occurrence IdOrName `json:"occurrence,omitempty"`
+	Occurrence expr.Ref `json:"occurrence,omitempty"`
 	// Where the payload sits, mm: in the occurrence's own frame with `occurrence`, world without.
-	Point *[]any `json:"point,omitempty"`
+	Point []any `json:"point,omitempty"`
 }
 
 // Stability is the input for "assembly.stability".
@@ -173,9 +170,9 @@ type Stability struct {
 	// A payload mass that joins the answer: {mass_kg, occurrence?, point} (the point in that occurrence's own frame when `occurrence` is given, else world, mm).
 	Payload PayloadParam `json:"payload,omitempty"`
 	// Samples along the study (3…1000, default the study's steps + 1).
-	Samples *any `json:"samples,omitempty"`
+	Samples any `json:"samples,omitempty"`
 	// A motion study: the margin at every sample of it (default: the pose now).
-	Study IdOrName `json:"study,omitempty"`
+	Study expr.Ref `json:"study,omitempty"`
 }
 
 // GetID returns the command id "assembly.stability".

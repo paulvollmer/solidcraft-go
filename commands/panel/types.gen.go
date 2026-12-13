@@ -7,10 +7,10 @@ type Target any
 
 // Action is the input for "panel.action".
 type Action struct {
-	Action           string `json:"action"`
-	ExpectedRevision *int   `json:"expected_revision,omitempty"`
-	ID               string `json:"id,omitempty"`
-	Target           Target `json:"target,omitempty"`
+	Action           string  `json:"action"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
+	ID               string  `json:"id,omitempty"`
+	Target           Target  `json:"target,omitempty"`
 }
 
 // GetID returns the command id "panel.action".
@@ -25,7 +25,7 @@ func (Action) GetLabel() string {
 
 // Activate is the input for "panel.activate".
 type Activate struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 	// Compatibility selector: exact instance, or a single-instance canonical kind.
 	ID     string `json:"id,omitempty"`
 	Target Target `json:"target,omitempty"`
@@ -43,7 +43,7 @@ func (Activate) GetLabel() string {
 
 // Close is the input for "panel.close".
 type Close struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 	// Compatibility selector: exact instance, or a single-instance canonical kind.
 	ID     string `json:"id,omitempty"`
 	Target Target `json:"target,omitempty"`
@@ -61,10 +61,10 @@ func (Close) GetLabel() string {
 
 // Collapse is the input for "panel.collapse".
 type Collapse struct {
-	Collapsed        bool   `json:"collapsed"`
-	ExpectedRevision *int   `json:"expected_revision,omitempty"`
-	ID               string `json:"id,omitempty"`
-	Target           Target `json:"target,omitempty"`
+	Collapsed        bool    `json:"collapsed"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
+	ID               string  `json:"id,omitempty"`
+	Target           Target  `json:"target,omitempty"`
 }
 
 // GetID returns the command id "panel.collapse".
@@ -79,7 +79,7 @@ func (Collapse) GetLabel() string {
 
 // Dismiss is the input for "panel.dismiss".
 type Dismiss struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 }
 
 // GetID returns the command id "panel.dismiss".
@@ -99,7 +99,7 @@ type Placement any
 type Float struct {
 	Activate         bool      `json:"activate,omitempty"`
 	Destination      Placement `json:"destination"`
-	ExpectedRevision *int      `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64   `json:"expected_revision,omitempty"`
 	ID               string    `json:"id,omitempty"`
 	Target           Target    `json:"target,omitempty"`
 }
@@ -116,7 +116,7 @@ func (Float) GetLabel() string {
 
 // Focus is the input for "panel.focus".
 type Focus struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 	// Compatibility selector: exact instance, or a single-instance canonical kind.
 	ID     string `json:"id,omitempty"`
 	Target Target `json:"target,omitempty"`
@@ -134,7 +134,7 @@ func (Focus) GetLabel() string {
 
 // FocusNext is the input for "panel.focus.next".
 type FocusNext struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 }
 
 // GetID returns the command id "panel.focus.next".
@@ -149,7 +149,7 @@ func (FocusNext) GetLabel() string {
 
 // FocusPrevious is the input for "panel.focus.previous".
 type FocusPrevious struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 }
 
 // GetID returns the command id "panel.focus.previous".
@@ -166,7 +166,7 @@ func (FocusPrevious) GetLabel() string {
 type Move struct {
 	Activate         bool      `json:"activate,omitempty"`
 	Destination      Placement `json:"destination"`
-	ExpectedRevision *int      `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64   `json:"expected_revision,omitempty"`
 	ID               string    `json:"id,omitempty"`
 	Target           Target    `json:"target,omitempty"`
 }
@@ -183,7 +183,7 @@ func (Move) GetLabel() string {
 
 // MoveNextZone is the input for "panel.move.next_zone".
 type MoveNextZone struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 }
 
 // GetID returns the command id "panel.move.next_zone".
@@ -198,7 +198,7 @@ func (MoveNextZone) GetLabel() string {
 
 // NativeClose is the input for "panel.native_close".
 type NativeClose struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 	// Compatibility selector: exact instance, or a single-instance canonical kind.
 	ID     string `json:"id,omitempty"`
 	Target Target `json:"target,omitempty"`
@@ -217,7 +217,7 @@ func (NativeClose) GetLabel() string {
 // Open is the input for "panel.open".
 type Open struct {
 	Destination      Placement `json:"destination,omitempty"`
-	ExpectedRevision *int      `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64   `json:"expected_revision,omitempty"`
 	Instance         string    `json:"instance"`
 	Kind             string    `json:"kind"`
 }
@@ -234,7 +234,7 @@ func (Open) GetLabel() string {
 
 // Peek is the input for "panel.peek".
 type Peek struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 	// Compatibility selector: exact instance, or a single-instance canonical kind.
 	ID     string `json:"id,omitempty"`
 	Target Target `json:"target,omitempty"`
@@ -254,7 +254,7 @@ func (Peek) GetLabel() string {
 type Popout struct {
 	Activate         bool      `json:"activate,omitempty"`
 	Destination      Placement `json:"destination"`
-	ExpectedRevision *int      `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64   `json:"expected_revision,omitempty"`
 	ID               string    `json:"id,omitempty"`
 	Target           Target    `json:"target,omitempty"`
 }
@@ -271,9 +271,9 @@ func (Popout) GetLabel() string {
 
 // ResetPair is the input for "panel.reset_pair".
 type ResetPair struct {
-	ExpectedRevision *int   `json:"expected_revision,omitempty"`
-	First            string `json:"first"`
-	Second           string `json:"second"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
+	First            string  `json:"first"`
+	Second           string  `json:"second"`
 }
 
 // GetID returns the command id "panel.reset_pair".
@@ -294,7 +294,7 @@ type OuterSize struct {
 
 // Resize is the input for "panel.resize".
 type Resize struct {
-	ExpectedRevision *int      `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64   `json:"expected_revision,omitempty"`
 	ID               string    `json:"id,omitempty"`
 	Size             OuterSize `json:"size"`
 	Target           Target    `json:"target,omitempty"`
@@ -314,7 +314,7 @@ func (Resize) GetLabel() string {
 
 // ResizePair is the input for "panel.resize_pair".
 type ResizePair struct {
-	ExpectedRevision *int      `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64   `json:"expected_revision,omitempty"`
 	First            string    `json:"first"`
 	FirstSize        OuterSize `json:"first_size"`
 	Second           string    `json:"second"`
@@ -333,7 +333,7 @@ func (ResizePair) GetLabel() string {
 
 // SashDown is the input for "panel.sash.down".
 type SashDown struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 }
 
 // GetID returns the command id "panel.sash.down".
@@ -348,7 +348,7 @@ func (SashDown) GetLabel() string {
 
 // SashLeft is the input for "panel.sash.left".
 type SashLeft struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 }
 
 // GetID returns the command id "panel.sash.left".
@@ -363,7 +363,7 @@ func (SashLeft) GetLabel() string {
 
 // SashReset is the input for "panel.sash.reset".
 type SashReset struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 }
 
 // GetID returns the command id "panel.sash.reset".
@@ -378,7 +378,7 @@ func (SashReset) GetLabel() string {
 
 // SashRight is the input for "panel.sash.right".
 type SashRight struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 }
 
 // GetID returns the command id "panel.sash.right".
@@ -393,7 +393,7 @@ func (SashRight) GetLabel() string {
 
 // SashUp is the input for "panel.sash.up".
 type SashUp struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 }
 
 // GetID returns the command id "panel.sash.up".
@@ -408,7 +408,7 @@ func (SashUp) GetLabel() string {
 
 // Toggle is the input for "panel.toggle".
 type Toggle struct {
-	ExpectedRevision *int `json:"expected_revision,omitempty"`
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 }
 
 // GetID returns the command id "panel.toggle".

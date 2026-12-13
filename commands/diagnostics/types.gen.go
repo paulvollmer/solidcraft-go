@@ -21,7 +21,7 @@ func (CrashReport) GetLabel() string {
 // CrashReports is the input for "diagnostics.crash_reports".
 type CrashReports struct {
 	// How many reports to list, newest first. Default: 20; at most 1000 are listed, whatever the limit.
-	Limit *int `json:"limit,omitempty"`
+	Limit *uint64 `json:"limit,omitempty"`
 }
 
 // GetID returns the command id "diagnostics.crash_reports".
@@ -37,7 +37,7 @@ func (CrashReports) GetLabel() string {
 // CrashReportsClear is the input for "diagnostics.crash_reports.clear".
 type CrashReportsClear struct {
 	// The report to delete, as `diagnostics.crash_reports` lists it. Default: every report. An id that names no report deletes nothing.
-	ID *string `json:"id,omitempty"`
+	ID string `json:"id,omitempty"`
 }
 
 // GetID returns the command id "diagnostics.crash_reports.clear".
@@ -84,9 +84,9 @@ type Profile struct {
 	// Forget what was recorded, after the report is taken.
 	Reset *bool `json:"reset,omitempty"`
 	// How many rows to return, the most self time first (default 20; 0: all of them).
-	Top *int `json:"top,omitempty"`
+	Top *uint64 `json:"top,omitempty"`
 	// Write the recorded spans here as a Chrome trace-event file (chrome://tracing, Perfetto).
-	Trace *string `json:"trace,omitempty"`
+	Trace string `json:"trace,omitempty"`
 }
 
 // GetID returns the command id "diagnostics.profile".
@@ -111,11 +111,11 @@ const (
 // ReportIssue is the input for "diagnostics.report_issue".
 type ReportIssue struct {
 	// The app the ticket is for, by slug. Default: solidcraft.
-	App *string `json:"app,omitempty"`
+	App string `json:"app,omitempty"`
 	// Ask to attach the latest crash report. Default: false. Only the person can agree to it.
 	Crash *bool `json:"crash,omitempty"`
 	// What happened and what was expected (Markdown).
-	Description *string `json:"description,omitempty"`
+	Description string `json:"description,omitempty"`
 	// Ask to attach the design file. Default: the person's saved choice (the report dialog's model box as they left it). Only the person can agree to it: by that saved choice, or in the report dialog, which asking for it opens when they have not.
 	Design *bool `json:"design,omitempty"`
 	// Attach the last lines of the log. Default: true.
@@ -129,7 +129,7 @@ type ReportIssue struct {
 	// A short title for the problem.
 	Title string `json:"title"`
 	// bug (default), feature or question.
-	Type *ReportKind `json:"type,omitempty"`
+	Type ReportKind `json:"type,omitempty"`
 }
 
 // GetID returns the command id "diagnostics.report_issue".
@@ -170,7 +170,7 @@ const (
 // Validation is the input for "diagnostics.validation".
 type Validation struct {
 	// The mode to compute features under from now on. Default: leave it as it is. The results already there stand until their features are computed again (`timeline.compute_all`).
-	Mode *ValidationMode `json:"mode,omitempty"`
+	Mode ValidationMode `json:"mode,omitempty"`
 	// Check the bodies now: the faces built with Certify Geometry off are proved first, and the reply says what the proofs gave (`proved`). Default false.
 	Prove bool `json:"prove,omitempty"`
 }
