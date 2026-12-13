@@ -37,3 +37,60 @@ func Pt2(x, y Expr) Point2 { return expr.Pt2(x, y) }
 
 // Point2inMM is a shorthand for a 2D point in millimeters.
 func Point2inMM(x, y float64) Point2 { return expr.Pt2MM(x, y) }
+
+// Pt2MM is a shorthand for a 2D point in millimeters.
+func Pt2MM(x, y float64) Point2 { return expr.Pt2MM(x, y) }
+
+// Point3 is a 3D point or direction whose coordinates are numbers or expressions.
+type Point3 = expr.Point3
+
+// Pt3 creates a 3D point from three expressions.
+func Pt3(x, y, z Expr) Point3 { return expr.Pt3(x, y, z) }
+
+// Pt3MM is a shorthand for a 3D point in millimeters.
+func Pt3MM(x, y, z float64) Point3 { return expr.Pt3MM(x, y, z) }
+
+// StringList is one name or a list of names.
+type StringList = expr.StringList
+
+// Names builds a StringList. One name stays a string on the wire.
+func Names(names ...string) StringList { return expr.Names(names...) }
+
+// Ref is a feature id or a name.
+type Ref = expr.Ref
+
+// Name refers to a feature by name.
+func Name(s string) Ref { return expr.Name(s) }
+
+// Num refers to a feature by numeric id.
+func Num(n uint64) Ref { return expr.Num(n) }
+
+// Snap is a sketch point: a coordinate pair, a point id, or {"ref": id}.
+type Snap = expr.Snap
+
+// SnapID holds a corner on an existing sketch point or snap id.
+func SnapID(id string) Snap { return expr.SnapID(id) }
+
+// SnapRef holds a corner on an existing point named by id.
+func SnapRef(id string) Snap { return expr.SnapRef(id) }
+
+// Corner is a rectangle corner.
+type Corner = expr.Corner
+
+// CornerSnap holds a corner on a curve snap such as "mid:l1".
+func CornerSnap(s string) Corner { return expr.CornerSnap(s) }
+
+// Plane is a sketch plane name, a face pick, or an explicit plane.
+type Plane = expr.Plane
+
+// Edge is an edge pick.
+type Edge = expr.Edge
+
+// EdgeIndex picks an edge by body name and index.
+func EdgeIndex(body string, index uint64) Edge { return expr.EdgeIndex(body, index) }
+
+// Face is a face pick.
+type Face = expr.Face
+
+// FaceName picks a face by the name model.faces lists.
+func FaceName(name string) Face { return expr.FaceName(name) }

@@ -1,7 +1,9 @@
 package solidcraft
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 const (
-	PlaneXY = "XY"
-	PlaneXZ = "XZ"
-	PlaneYZ = "YZ"
+	PlaneXY = expr.PlaneXY
+	PlaneXZ = expr.PlaneXZ
+	PlaneYZ = expr.PlaneYZ
 )

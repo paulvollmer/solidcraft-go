@@ -8,7 +8,7 @@ import (
 func NewParameter(name, expression, comment string, favorite bool) *parameters.Add {
 	p := &parameters.Add{Name: name}
 	if comment != "" {
-		p.Comment = &comment
+		p.Comment = comment
 	}
 	if expression != "" {
 		p.Expression = expr.Formula(expression)
