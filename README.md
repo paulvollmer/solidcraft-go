@@ -60,12 +60,13 @@ func main() {
 }
 ```
 
-The same program is in `examples/simple`. A parametric DIN 125 washer (typed command structs, named body, Steel) is in `examples/DIN-125`. A NEMA 17 stepper envelope is in `examples/nema17`.
+The same program is in `examples/simple`. A parametric DIN 125 washer (typed command structs, named body, Steel) is in `examples/DIN-125`. A NEMA 17 stepper envelope is in `examples/nema17`. A GT2 20-tooth pulley with a 5 mm bore and two set screws is in `examples/gt2-20t`.
 
 ```bash
 go run ./examples/simple
 go run ./examples/DIN-125
 go run ./examples/nema17
+go run ./examples/gt2-20t
 ```
 
 ## Packages
