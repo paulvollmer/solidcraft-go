@@ -76,7 +76,7 @@ go run ./examples/nema17-gt2
 
 | Package | Role |
 | --- | --- |
-| `github.com/paulvollmer/solidcraft-go` | Expression helpers, `NewParameter`, and the live control session |
+| `github.com/paulvollmer/solidcraft-go` | Expression helpers, `NewParameter`, `Render`, and the live control session |
 | `github.com/paulvollmer/solidcraft-go/design` | `Design` builder and one method per engine command |
 | `github.com/paulvollmer/solidcraft-go/commands/<group>` | Input structs for that command group |
 
@@ -101,7 +101,16 @@ part := design.NewDesign().
 	})
 ```
 
-`JSON` returns the script. `Commands` returns a copy of the queue. Set `CLIBin` to point `Build` at a `solidcraft-cli` that is not on `PATH`.
+`JSON` returns the script. `Commands` returns a copy of the queue.
+
+`Render` writes a PNG of a design with `solidcraft-cli render`. The path must end in `.png`, and an existing file is replaced. A nil `RenderOptions` uses the CLI default size, 1024 by 768.
+
+```go
+err := sc.Render(plate, "mounting_plate.png", &sc.RenderOptions{
+	Width:  960,
+	Height: 600,
+})
+```
 
 ## Expressions and parameters
 
