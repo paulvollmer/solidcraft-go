@@ -20,6 +20,7 @@ import (
 	"math"
 
 	sc "github.com/paulvollmer/solidcraft-go"
+	"github.com/paulvollmer/solidcraft-go-materials/metals"
 	"github.com/paulvollmer/solidcraft-go/commands/document"
 	"github.com/paulvollmer/solidcraft-go/commands/material"
 	"github.com/paulvollmer/solidcraft-go/commands/parameters"
@@ -72,8 +73,8 @@ func Pulley() *design.Design {
 	shoulder := sc.Formula("R_flange - chamfer_ax * tan(chamfer_angle)")
 	beltEnd := sc.Formula("X_belt + W_belt")
 
-	materialAluminium6061T6 := aluminum()
-	blackOxideSteel := blackOxide()
+	materialAluminium6061T6 := metals.Aluminum6061()
+	steelA2 := metals.SteelA2Tool()
 
 	part := design.NewDesign().
 		DocumentMetadataSet(document.MetadataSet{
@@ -207,15 +208,15 @@ func Pulley() *design.Design {
 			Count:     sc.MM(2),
 			Angle:     sc.Deg(90),
 		}).
-		MaterialCreate(aluminum()).
-		MaterialCreate(blackOxide()).
+		MaterialCreate(materialAluminium6061T6).
+		MaterialCreate(steelA2).
 		MaterialAssign(material.Assign{
 			Bodies:   sc.Names("GT2_20T"),
 			Material: materialAluminium6061T6.Name,
 		}).
 		MaterialAssign(material.Assign{
 			Bodies:   sc.Names("SetScrew1", "SetScrew2"),
-			Material: blackOxideSteel.Name,
+			Material: steelA2.Name,
 		})
 
 	return part
@@ -272,32 +273,4 @@ func holeMouth() sc.Point3 {
 // screwRim is a point on the outer circular edge of the first set screw.
 func screwRim() sc.Point3 {
 	return sc.Pt3MM(setscrewX, boreD/2+screwLen, setscrewD/2)
-}
-
-func aluminum() material.Create {
-	color := material.Color([]int{195, 201, 210})
-	return material.Create{
-		Name:        "6061-T6 Aluminum",
-		DensityGCm3: 2.7,
-		Color:       &color,
-		Pbr: &material.PbrParameters{
-			DielectricIor: 1.5,
-			Metallic:      1.0,
-			Roughness:     0.58,
-		},
-	}
-}
-
-func blackOxide() material.Create {
-	color := material.Color([]int{20, 20, 22})
-	return material.Create{
-		Name:        "Black Oxide Steel",
-		DensityGCm3: 7.85,
-		Color:       &color,
-		Pbr: &material.PbrParameters{
-			DielectricIor: 1.5,
-			Metallic:      0.85,
-			Roughness:     0.42,
-		},
-	}
 }
