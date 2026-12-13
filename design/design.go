@@ -41,8 +41,8 @@ func (d *Design) Commands() []Command {
 	return append([]Command(nil), d.commands...)
 }
 
-// Add appends a raw command and its parameters.
-func (d *Design) Add(cmd string, params map[string]any) *Design {
+// add appends a raw command and its parameters.
+func (d *Design) add(cmd string, params map[string]any) *Design {
 	if params == nil {
 		params = map[string]any{}
 	}
@@ -53,13 +53,13 @@ func (d *Design) Add(cmd string, params map[string]any) *Design {
 	return d
 }
 
-// AddStruct appends a command whose parameters are a generated struct.
+// addStruct appends a command whose parameters are a generated struct.
 // Encoding uses the struct's json tags. A nil Expr is omitted.
 // A value that implements expr.Expr contributes Wire instead of its struct fields,
 // so a *parameters.Add stored in an expression field is sent as its name.
-func (d *Design) AddStruct(cmd string, params any) *Design {
+func (d *Design) addStruct(cmd string, params any) *Design {
 	if params == nil {
-		return d.Add(cmd, nil)
+		return d.add(cmd, nil)
 	}
 
 	encoded, err := encodeParams(params)
@@ -67,13 +67,13 @@ func (d *Design) AddStruct(cmd string, params any) *Design {
 		panic(fmt.Errorf("solidcraft: marshal %s params: %w", cmd, err))
 	}
 	if encoded == nil {
-		return d.Add(cmd, nil)
+		return d.add(cmd, nil)
 	}
 	m, ok := encoded.(map[string]any)
 	if !ok {
 		panic(fmt.Errorf("solidcraft: %s params must encode as a JSON object: got %T", cmd, encoded))
 	}
-	return d.Add(cmd, m)
+	return d.add(cmd, m)
 }
 
 // AddParam defines a parametric variable (e.g., "width", "50 mm").
