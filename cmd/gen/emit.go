@@ -236,19 +236,19 @@ func writeMethod(b *strings.Builder, pkg string, it genItem) {
 	switch {
 	case it.cmd.MapParams:
 		fmt.Fprintf(b, "func (d *Design) %s(p map[string]any) *Design {\n", it.method)
-		fmt.Fprintf(b, "\treturn d.Add(%q, p)\n", it.cmd.ID)
+		fmt.Fprintf(b, "\treturn d.add(%q, p)\n", it.cmd.ID)
 		b.WriteString("}\n\n")
 	case it.cmd.HandStruct != "":
 		fmt.Fprintf(b, "func (d *Design) %s(p %s.%s) *Design {\n", it.method, pkg, it.structName)
-		fmt.Fprintf(b, "\treturn d.AddStruct(p.GetID(), p)\n")
+		fmt.Fprintf(b, "\treturn d.addStruct(p.GetID(), p)\n")
 		b.WriteString("}\n\n")
 	case it.cmd.NoParams || len(it.cmd.Params) == 0:
 		fmt.Fprintf(b, "func (d *Design) %s() *Design {\n", it.method)
-		fmt.Fprintf(b, "\treturn d.Add(%q, nil)\n", it.cmd.ID)
+		fmt.Fprintf(b, "\treturn d.add(%q, nil)\n", it.cmd.ID)
 		b.WriteString("}\n\n")
 	default:
 		fmt.Fprintf(b, "func (d *Design) %s(p %s.%s) *Design {\n", it.method, pkg, it.structName)
-		fmt.Fprintf(b, "\treturn d.AddStruct(p.GetID(), p)\n")
+		fmt.Fprintf(b, "\treturn d.addStruct(p.GetID(), p)\n")
 		b.WriteString("}\n\n")
 	}
 }
