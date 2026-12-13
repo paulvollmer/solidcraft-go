@@ -69,6 +69,9 @@ func generate(cmds []genCommand, prefix, modulePath, importBase string) (generat
 		if strings.HasPrefix(c.ID, "ui.") || strings.HasPrefix(c.ID, "view.") {
 			continue
 		}
+		if c.Planned != "" {
+			continue
+		}
 
 		pkg, rest, err := splitID(c.ID)
 		if err != nil {
@@ -85,7 +88,10 @@ func generate(cmds []genCommand, prefix, modulePath, importBase string) (generat
 		methods[method] = c.ID
 
 		structName := ""
-		if !c.MapParams && !c.NoParams && len(c.Params) > 0 {
+		switch {
+		case c.HandStruct != "":
+			structName = c.HandStruct
+		case !c.MapParams && !c.NoParams && len(c.Params) > 0:
 			structName = toPascalCase(rest)
 			if structName == "" {
 				return generated{}, fmt.Errorf("command id %q has an empty Go struct name", c.ID)
@@ -107,7 +113,7 @@ func generate(cmds []genCommand, prefix, modulePath, importBase string) (generat
 		items := groups[pkg]
 		seenStruct := map[string]string{}
 		for _, it := range items {
-			if it.structName == "" {
+			if it.structName == "" || it.cmd.HandStruct != "" {
 				continue
 			}
 			if prev, ok := seenStruct[it.structName]; ok {
@@ -173,7 +179,7 @@ func renderTypes(pkg, modulePath string, items []genItem) string {
 
 	written := map[string]bool{}
 	for _, it := range items {
-		if it.structName == "" {
+		if it.structName == "" || it.cmd.HandStruct != "" {
 			continue
 		}
 		writeAliases(&b, it.cmd.Params, written)
@@ -222,11 +228,19 @@ func writeMethod(b *strings.Builder, pkg string, it genItem) {
 	} else {
 		b.WriteString(".\n")
 	}
+	if it.cmd.ParamsText != "" && (it.cmd.MapParams || it.cmd.HandStruct != "") {
+		b.WriteString("//\n")
+		writeWrapped(b, "// ", it.cmd.ParamsText)
+	}
 
 	switch {
 	case it.cmd.MapParams:
 		fmt.Fprintf(b, "func (d *Design) %s(p map[string]any) *Design {\n", it.method)
 		fmt.Fprintf(b, "\treturn d.Add(%q, p)\n", it.cmd.ID)
+		b.WriteString("}\n\n")
+	case it.cmd.HandStruct != "":
+		fmt.Fprintf(b, "func (d *Design) %s(p %s.%s) *Design {\n", it.method, pkg, it.structName)
+		fmt.Fprintf(b, "\treturn d.AddStruct(p.GetID(), p)\n")
 		b.WriteString("}\n\n")
 	case it.cmd.NoParams || len(it.cmd.Params) == 0:
 		fmt.Fprintf(b, "func (d *Design) %s() *Design {\n", it.method)
@@ -239,7 +253,10 @@ func writeMethod(b *strings.Builder, pkg string, it genItem) {
 	}
 }
 
-// applyNullDefaults turns a field into a pointer when its schema default is null.
+// applyNullDefaults pointers a field when null is a distinct wire value,
+// when an optional bool defaults to true or null (so false can be sent),
+// or when the description says null clears a value.
+// A null default on a string or map stays a plain value with omitempty.
 // A type that is already a pointer, such as *int, is left as it is.
 func applyNullDefaults(items []genItem) {
 	for i := range items {
@@ -254,7 +271,12 @@ func applyNullFields(params []genParam) {
 			applyNullFields(p.Struct.Fields)
 		}
 		// A nil expr.Expr is already omitted. Do not also emit *expr.Expr.
-		if p.NullDefault && !p.Expr {
+		if p.Expr {
+			continue
+		}
+		// A null default on a bool means absence is not false, so false must still be sendable.
+		nullBool := p.NullDefault && !p.Required && (p.GoType == "bool" || p.GoType == "*bool")
+		if p.DistinctNull || (p.DefaultTrue && !p.Required) || nullBool {
 			p.GoType = pointerType(p.GoType)
 		}
 	}
@@ -274,7 +296,7 @@ func applyExprQualifier(pkg string, items []genItem) {
 func rewriteExprQualifier(params []genParam) {
 	for i := range params {
 		p := &params[i]
-		p.GoType = strings.ReplaceAll(p.GoType, "expr.Expr", "scxexpr.Expr")
+		p.GoType = strings.ReplaceAll(p.GoType, "expr.", "scxexpr.")
 		if p.Struct != nil {
 			rewriteExprQualifier(p.Struct.Fields)
 		}
@@ -293,7 +315,7 @@ func itemsUseExpr(items []genItem) bool {
 func paramsUseExpr(params []genParam) bool {
 	for i := range params {
 		p := &params[i]
-		if p.Expr {
+		if p.Expr || strings.Contains(p.GoType, "expr.") {
 			return true
 		}
 		if p.Struct != nil && paramsUseExpr(p.Struct.Fields) {
@@ -628,6 +650,28 @@ func writeFieldEnums(b *strings.Builder, params []genParam, id string, written m
 		written[typeName] = true
 		writeEnum(b, typeName, id, p)
 	}
+}
+
+func writeWrapped(b *strings.Builder, prefix, text string) {
+	words := strings.Fields(cleanComment(text))
+	if len(words) == 0 {
+		return
+	}
+	line := prefix
+	for _, word := range words {
+		if len(line) > len(prefix) && len(line)+1+len(word) > 100 {
+			b.WriteString(line)
+			b.WriteByte('\n')
+			line = prefix
+		}
+		if len(line) == len(prefix) {
+			line += word
+			continue
+		}
+		line += " " + word
+	}
+	b.WriteString(line)
+	b.WriteByte('\n')
 }
 
 func baseTypeName(goType string) string {

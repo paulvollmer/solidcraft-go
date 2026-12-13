@@ -269,8 +269,11 @@ func TestRefObjectBecomesStruct(t *testing.T) {
 	if !strings.Contains(src, "From BlendSide `json:\"from\"`") || !strings.Contains(src, "To BlendSide `json:\"to,omitempty\"`") {
 		t.Fatalf("ref fields:\n%s", src)
 	}
-	if !strings.Contains(src, "type SketchPlane any\n") || !strings.Contains(src, "Plane SketchPlane `json:\"plane,omitempty\"`") {
-		t.Fatalf("named union ref:\n%s", src)
+	if !strings.Contains(src, "Plane expr.Plane `json:\"plane,omitempty\"`") || strings.Contains(src, "type SketchPlane any") {
+		t.Fatalf("sketch plane uses expr.Plane:\n%s", src)
+	}
+	if !strings.Contains(src, "\"example.com/mod/expr\"\n") {
+		t.Fatalf("expr import:\n%s", src)
 	}
 	if !strings.Contains(src, "ID string `json:\"id,omitempty\"`") {
 		t.Fatalf("string ref:\n%s", src)
@@ -318,7 +321,7 @@ func TestRecursiveRefDefs(t *testing.T) {
 	if !strings.Contains(src, "Bound LimitBound `json:\"bound\"`") || !strings.Contains(src, "LimitBoundMin LimitBound = \"min\"") {
 		t.Fatalf("const oneOf enum:\n%s", src)
 	}
-	if !strings.Contains(src, "Joint IdOrName `json:\"joint\"`") || !strings.Contains(src, "type IdOrName any\n") {
+	if !strings.Contains(src, "Joint expr.Ref `json:\"joint\"`") || strings.Contains(src, "type IdOrName any") {
 		t.Fatalf("number-or-string ref:\n%s", src)
 	}
 	if !strings.Contains(src, "ReturnSpring ReturnSpringParam `json:\"return_spring,omitempty\"`") {
@@ -349,19 +352,19 @@ func TestNullDefaultIsPointer(t *testing.T) {
 	}
 	src := files.Types["sketch"]
 	if !strings.Contains(src, "Closed *bool `json:\"closed,omitempty\"`") {
-		t.Fatalf("null default bool:\n%s", src)
+		t.Fatalf("null default bool stays a pointer so false can be sent:\n%s", src)
 	}
 	if !strings.Contains(src, "Start string `json:\"start,omitempty\"`") {
 		t.Fatalf("nullable type without a null default stays a value:\n%s", src)
 	}
 	if !strings.Contains(src, "View *int `json:\"view,omitempty\"`") || strings.Contains(src, "**int") {
-		t.Fatalf("null default integer stays one pointer:\n%s", src)
+		t.Fatalf("optional integer stays one pointer:\n%s", src)
 	}
 	if !strings.Contains(src, "Note string `json:\"note,omitempty\"`") {
 		t.Fatalf("non-null default:\n%s", src)
 	}
-	if !strings.Contains(src, "Mode *LineMode `json:\"mode,omitempty\"`") {
-		t.Fatalf("null default enum:\n%s", src)
+	if !strings.Contains(src, "Mode LineMode `json:\"mode,omitempty\"`") || strings.Contains(src, "*LineMode") {
+		t.Fatalf("null default enum without a documented null stays a value:\n%s", src)
 	}
 }
 
@@ -507,8 +510,8 @@ func TestExpressionFieldIsExpr(t *testing.T) {
 	if strings.Contains(src, "*expr.Expr") || strings.Contains(src, "type LengthExpr any") {
 		t.Fatalf("expression became a pointer or a named any:\n%s", src)
 	}
-	if !strings.Contains(src, "Joint IdOrName `json:\"joint\"`") || !strings.Contains(src, "type IdOrName any\n") {
-		t.Fatalf("id or name stays a named any:\n%s", src)
+	if !strings.Contains(src, "Joint expr.Ref `json:\"joint\"`") || strings.Contains(src, "type IdOrName any") {
+		t.Fatalf("id or name uses expr.Ref:\n%s", src)
 	}
 	if !strings.Contains(src, "type MarkerPosition any\n") || !strings.Contains(src, "Marker MarkerPosition ") {
 		t.Fatalf("marker stays a named any:\n%s", src)
@@ -526,6 +529,73 @@ func TestExpressionFieldIsExpr(t *testing.T) {
 	}
 	if strings.Contains(eval, "type ExpressionText any") {
 		t.Fatalf("expression text stayed a named any:\n%s", eval)
+	}
+}
+
+func TestSharedPointAndIntegerFormat(t *testing.T) {
+	raw := []byte(`[
+		{"id":"solid.box","label":"Box","input":{
+			"type":"object",
+			"$defs":{
+				"PointExpr3":{"description":"A point: [x, y, z], each a number or a length expression.","anyOf":[
+					{"type":"array","items":{"type":["number","string"]},"minItems":3,"maxItems":3}
+				]},
+				"StringList":{"description":"A name, or a list of names.","anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}
+			},
+			"properties":{
+				"center":{"$ref":"#/$defs/PointExpr3"},
+				"body_name":{"type":"string","default":null,"description":"The new body's name."},
+				"clear":{"type":"string","default":null,"description":"null clears the note."},
+				"axes":{"type":"boolean","default":true,"description":"Draw the axes. Default: true."},
+				"index":{"type":"integer","format":"uint64"},
+				"count":{"type":"integer","format":"uint64"}
+			},
+			"required":["count"]
+		}},
+		{"id":"solid.hole","label":"Hole","params":"position: [x,y,z]"},
+		{"id":"drawing.view.base.planned","label":"Base View","planned":"4816","params":"hidden"},
+		{"id":"inspect.compare_picture","label":"Compare Picture","params":"reference: path to a PNG"}
+	]`)
+	cmds, err := parseCommands(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := generate(cmds, "", "example.com/mod", "example.com/mod/commands")
+	if err != nil {
+		t.Fatal(err)
+	}
+	solid := files.Types["solid"]
+	if !strings.Contains(solid, "Center expr.Point3 `json:\"center,omitempty\"`") || strings.Contains(solid, "type PointExpr3 any") {
+		t.Fatalf("point expr:\n%s", solid)
+	}
+	if !strings.Contains(solid, "BodyName string `json:\"body_name,omitempty\"`") {
+		t.Fatalf("plain null default stays a string:\n%s", solid)
+	}
+	if !strings.Contains(solid, "Clear *string `json:\"clear,omitempty\"`") {
+		t.Fatalf("documented null stays a pointer:\n%s", solid)
+	}
+	if !strings.Contains(solid, "Axes *bool `json:\"axes,omitempty\"`") {
+		t.Fatalf("bool default true:\n%s", solid)
+	}
+	if !strings.Contains(solid, "Index *uint64 `json:\"index,omitempty\"`") || !strings.Contains(solid, "Count uint64 `json:\"count\"`") {
+		t.Fatalf("uint64 format:\n%s", solid)
+	}
+	if strings.Contains(solid, "type Hole struct") {
+		t.Fatalf("hand struct was emitted:\n%s", solid)
+	}
+	methods := files.Methods["solid"]
+	if !strings.Contains(methods, "func (d *Design) SolidHole(p solid.Hole) *Design") {
+		t.Fatalf("hand method:\n%s", methods)
+	}
+	if !strings.Contains(methods, "position: [x,y,z]") {
+		t.Fatalf("hand method keeps the params note:\n%s", methods)
+	}
+	if _, ok := files.Methods["drawing"]; ok {
+		t.Fatalf("planned command was emitted:\n%s", files.Methods["drawing"])
+	}
+	inspect := files.Methods["inspect"]
+	if !strings.Contains(inspect, "func (d *Design) InspectComparePicture(p map[string]any) *Design") || !strings.Contains(inspect, "reference: path to a PNG") {
+		t.Fatalf("schemaless params note:\n%s", inspect)
 	}
 }
 

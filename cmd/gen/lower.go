@@ -22,7 +22,18 @@ func parseCommands(raw []byte) ([]genCommand, error) {
 }
 
 func lowerCommand(doc registryCommand) genCommand {
-	g := genCommand{ID: doc.ID, Label: doc.Label, Desc: cleanComment(doc.Label)}
+	g := genCommand{
+		ID:         doc.ID,
+		Label:      doc.Label,
+		Desc:       cleanComment(doc.Label),
+		Planned:    doc.Planned,
+		ParamsText: paramsText(doc.Params),
+	}
+
+	if name, ok := handStructName(doc.ID); ok && doc.Input == nil {
+		g.HandStruct = name
+		return g
+	}
 
 	if doc.Input != nil {
 		return lowerSchema(g, *doc.Input)
@@ -79,12 +90,14 @@ func lowerProp(cmdID, name string, raw json.RawMessage, defs map[string]json.Raw
 	}
 
 	param := genParam{
-		Name:        field,
-		JSONName:    name,
-		GoType:      goTypeFromSchema(raw, defs, 0),
-		Desc:        propDescription(raw),
-		Required:    required,
-		NullDefault: nullDefault(raw),
+		Name:         field,
+		JSONName:     name,
+		GoType:       goTypeFromSchema(raw, defs, 0),
+		Desc:         propDescription(raw),
+		Required:     required,
+		NullDefault:  nullDefault(raw),
+		DistinctNull: nullIsDistinct(propDescription(raw)),
+		DefaultTrue:  defaultTrue(raw),
 	}
 	if spec, ok := enumFromSchema(raw, defs); ok {
 		param.Enum = &spec
@@ -109,6 +122,9 @@ func lowerProp(cmdID, name string, raw json.RawMessage, defs map[string]json.Raw
 	}
 	markExpression(&param, raw, defs)
 	attachAlias(&param, raw, defs)
+	if !param.Expr {
+		param.GoType = optionalIntPointer(param.GoType, required)
+	}
 	return param, true
 }
 
@@ -152,6 +168,17 @@ func attachAlias(param *genParam, raw json.RawMessage, defs map[string]json.RawM
 	}
 	defName, desc, ok := schemaDefName(target, defs, 0)
 	if !ok {
+		return
+	}
+	if shared, ok := sharedGoType(defName); ok {
+		param.Alias = nil
+		param.Struct = nil
+		param.Enum = nil
+		param.GoType = shared
+		if element && !strings.HasPrefix(shared, "[]") {
+			param.Slice = true
+			param.GoType = "[]" + shared
+		}
 		return
 	}
 	pascal := toPascalCase(defName)

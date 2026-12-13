@@ -21,6 +21,7 @@ type propSchema struct {
 	Type        any               `json:"type"`
 	Description string            `json:"description"`
 	Enum        []any             `json:"enum"`
+	Format      string            `json:"format"`
 	Ref         string            `json:"$ref"`
 	AnyOf       []json.RawMessage `json:"anyOf"`
 	OneOf       []json.RawMessage `json:"oneOf"`
@@ -52,7 +53,7 @@ func goTypeFromSchema(raw json.RawMessage, defs map[string]json.RawMessage, dept
 
 	types := withoutNull(schemaTypes(p.Type))
 	if len(types) == 1 {
-		return scalarGoType(types[0])
+		return scalarGoType(types[0], p.Format)
 	}
 
 	if len(types) > 1 {
@@ -142,7 +143,7 @@ func isNullSchema(raw json.RawMessage) bool {
 	return len(p.Enum) == 1 && p.Enum[0] == nil
 }
 
-func scalarGoType(t string) string {
+func scalarGoType(t, format string) string {
 	switch strings.ToLower(t) {
 	case "string":
 		return "string"
@@ -151,7 +152,12 @@ func scalarGoType(t string) string {
 		return "bool"
 
 	case "integer", "int":
-		return "*int"
+		switch strings.ToLower(format) {
+		case "uint", "uint8", "uint32", "uint64":
+			return "uint64"
+		default:
+			return "int"
+		}
 
 	case "number", "float", "length", "angle", "expression":
 		// Callers pass either a number (mm) or an expression string ("width / 2").
@@ -471,6 +477,92 @@ func isIDName(name, desc string) bool {
 	}
 	d := strings.ToLower(desc)
 	return strings.Contains(d, "id or name") || strings.Contains(d, "by id") || strings.Contains(d, "id (a number) or")
+}
+
+// nullIsDistinct reports whether the description treats JSON null as a value
+// the caller must be able to send, rather than as "leave the field out".
+func nullIsDistinct(desc string) bool {
+	return strings.Contains(strings.ToLower(desc), "null")
+}
+
+// defaultTrue reports whether the property schema sets "default" to true.
+func defaultTrue(raw json.RawMessage) bool {
+	var probe struct {
+		Default json.RawMessage `json:"default"`
+	}
+	if err := json.Unmarshal(raw, &probe); err != nil || len(probe.Default) == 0 {
+		return false
+	}
+	return bytes.Equal(bytes.TrimSpace(probe.Default), []byte("true"))
+}
+
+// paramsText reads the registry params field when it is a documentation string.
+func paramsText(raw json.RawMessage) string {
+	raw = bytes.TrimSpace(raw)
+	if len(raw) == 0 || raw[0] != '"' {
+		return ""
+	}
+	var text string
+	if err := json.Unmarshal(raw, &text); err != nil {
+		return ""
+	}
+	return text
+}
+
+// sharedGoType maps a repeated $def name onto a type in package expr.
+// A leading "[]" means the definition is already a list.
+func sharedGoType(defName string) (string, bool) {
+	switch defName {
+	case "PointExpr3", "Point3", "Direction3", "WorldPoint":
+		return "expr.Point3", true
+	case "Point2":
+		return "expr.Point2", true
+	case "StringList", "NameList":
+		return "expr.StringList", true
+	case "IdOrName", "SketchTarget", "SketchRef", "SketchKey", "ComponentRef", "FeatureRef", "JointKey", "PartRef":
+		return "expr.Ref", true
+	case "SnapPoint":
+		return "expr.Snap", true
+	case "CornerOrSnap":
+		return "expr.Corner", true
+	case "SketchPlane":
+		return "expr.Plane", true
+	case "EdgeRef":
+		return "expr.Edge", true
+	case "FaceRef":
+		return "expr.Face", true
+	case "EdgeRefs":
+		return "[]expr.Edge", true
+	case "FaceRefs":
+		return "[]expr.Face", true
+	default:
+		return "", false
+	}
+}
+
+// handStructName is a struct maintained by hand for a command with no input schema.
+func handStructName(id string) (string, bool) {
+	switch id {
+	case "solid.hole":
+		return "Hole", true
+	case "solid.loft":
+		return "Loft", true
+	default:
+		return "", false
+	}
+}
+
+// optionalIntPointer makes an optional integer a pointer so zero can be sent.
+// Required integers stay int or uint64 values.
+func optionalIntPointer(goType string, required bool) string {
+	if required || goType == "" || strings.HasPrefix(goType, "[]") {
+		return goType
+	}
+	base := strings.TrimPrefix(goType, "*")
+	if base == "int" || base == "uint64" {
+		return "*" + base
+	}
+	return goType
 }
 
 func mapGoType(p ParamDef) string {

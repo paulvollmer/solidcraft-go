@@ -11,6 +11,12 @@ type genCommand struct {
 	MapParams bool
 	// NoParams is set when the schema lists no properties.
 	NoParams bool
+	// Planned is the registry's planned marker. Those commands are not emitted.
+	Planned string
+	// ParamsText is the registry's params string, kept for commands with no input schema.
+	ParamsText string
+	// HandStruct is a Go struct written by hand for a command that has no input schema.
+	HandStruct string
 }
 
 type genParam struct {
@@ -20,8 +26,13 @@ type genParam struct {
 	Desc     string
 	Required bool
 	// NullDefault is set when the schema default is JSON null.
-	// The emitted Go type is then a pointer.
 	NullDefault bool
+	// DistinctNull is set when the description says null is a value of its own,
+	// such as clearing a field. The emitted type is then a pointer.
+	DistinctNull bool
+	// DefaultTrue is set when a bool defaults to true.
+	// An optional field is then a pointer, so false is sent.
+	DefaultTrue bool
 	// Enum is set when the field is a string or integer enum.
 	Enum *genEnum
 	// Struct is set when the field is an object reached through $ref or $defs.
