@@ -4,7 +4,7 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/joint"
 
-// JointAsBuilt queues "joint.as_built". Add a joint between two occurrences that stay where they are: its frame is a joint origin (`at`, default b's origin), and the joint starts with the origins coinciding as they are. An origin on a or b is kept on its face or hole there, so the joint follows it as the design changes. One undo step.
+// JointAsBuilt queues "joint.as_built". Add a joint between two occurrences that stay where they are: its frame is a joint origin (`at`, default b's origin), and the joint starts with the origins coinciding as they are. An origin on a or b is kept on its face or hole there, so the joint follows it as the design changes; a circle's also takes the other part's hole or pin centred there on the same axis, when it has one, so the joint follows both. One undo step.
 func (d *Design) JointAsBuilt(p joint.AsBuilt) *Design {
 	return d.addStruct(p.GetID(), p)
 }

@@ -203,6 +203,39 @@ func (PrototypeInsertPoints) GetLabel() string {
 	return "Insert Form Points"
 }
 
+// PlaneOrFace. A plane, or a planar face of a body {"face": [x, y, z] in world coordinates, "body"?, "index"?, "path"?, "fixed"?}, which the plane follows as the model changes ("fixed": true keeps it where the face is now). "body" (the picked body's world name) and "index" (the face's index in it) pick the face exactly and go together; "path" is the occurrence path of the body's placement, at most 64 ids.
+type PlaneOrFace any
+
+// MirrorKeep is the value of "keep" for "form.prototype.make_symmetric".
+type MirrorKeep string
+
+const (
+	MirrorKeepPositive MirrorKeep = "positive"
+	MirrorKeepNegative MirrorKeep = "negative"
+	MirrorKeepAverage  MirrorKeep = "average"
+)
+
+// PrototypeMakeSymmetric is the input for "form.prototype.make_symmetric".
+type PrototypeMakeSymmetric struct {
+	// One of the Form's own mirror planes: 0 (YZ), 1 (XZ), 2 (XY). Give this or `plane`.
+	Axis *uint64    `json:"axis,omitempty"`
+	Keep MirrorKeep `json:"keep,omitempty"`
+	// Any other plane: an origin plane, a construction plane, {origin?, normal} or a picked planar face {face, body?, index?}.
+	Plane PlaneOrFace `json:"plane,omitempty"`
+	// In mm (0.01): the report counts differences larger than this. It changes nothing else.
+	Tolerance any `json:"tolerance,omitempty"`
+}
+
+// GetID returns the command id "form.prototype.make_symmetric".
+func (PrototypeMakeSymmetric) GetID() string {
+	return "form.prototype.make_symmetric"
+}
+
+// GetLabel returns the command label "Make Form Symmetric".
+func (PrototypeMakeSymmetric) GetLabel() string {
+	return "Make Form Symmetric"
+}
+
 // FormContinuity. A continuity: `g0`, `g1` or `g2`, or its number (0, 1 or 2).
 type FormContinuity any
 
@@ -369,6 +402,17 @@ func (PrototypeSymmetry) GetLabel() string {
 // FormObject is a command input value.
 type FormObject any
 
+// MakeSymmetric is a command input object.
+type MakeSymmetric struct {
+	// One of the Form's own mirror planes: 0 (YZ), 1 (XZ), 2 (XY). Give this or `plane`.
+	Axis *uint64    `json:"axis,omitempty"`
+	Keep MirrorKeep `json:"keep,omitempty"`
+	// Any other plane: an origin plane, a construction plane, {origin?, normal} or a picked planar face {face, body?, index?}.
+	Plane PlaneOrFace `json:"plane,omitempty"`
+	// In mm (0.01): the report counts differences larger than this. It changes nothing else.
+	Tolerance any `json:"tolerance,omitempty"`
+}
+
 // Match is a command input object.
 type Match struct {
 	AdjacentFaces     bool           `json:"adjacent_faces,omitempty"`
@@ -465,13 +509,14 @@ type Weld struct {
 
 // PrototypeToolPreview is the input for "form.prototype.tool.preview".
 type PrototypeToolPreview struct {
-	Matching Match                       `json:"matching,omitempty"`
-	Pipe     PrototypeToolPreviewPipe    `json:"pipe,omitempty"`
-	Project  Project                     `json:"project,omitempty"`
-	Surface  PrototypeToolPreviewSurface `json:"surface,omitempty"`
-	Topology Topology                    `json:"topology,omitempty"`
-	Unweld   Unweld                      `json:"unweld,omitempty"`
-	Weld     Weld                        `json:"weld,omitempty"`
+	MakeSymmetric MakeSymmetric               `json:"make_symmetric,omitempty"`
+	Matching      Match                       `json:"matching,omitempty"`
+	Pipe          PrototypeToolPreviewPipe    `json:"pipe,omitempty"`
+	Project       Project                     `json:"project,omitempty"`
+	Surface       PrototypeToolPreviewSurface `json:"surface,omitempty"`
+	Topology      Topology                    `json:"topology,omitempty"`
+	Unweld        Unweld                      `json:"unweld,omitempty"`
+	Weld          Weld                        `json:"weld,omitempty"`
 }
 
 // GetID returns the command id "form.prototype.tool.preview".

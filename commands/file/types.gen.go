@@ -22,6 +22,14 @@ func (Copy) GetLabel() string {
 	return "Copy Design File"
 }
 
+// FlatFacesParam is the value of "flat_faces" for "file.export".
+type FlatFacesParam string
+
+const (
+	FlatFacesParamShaped  FlatFacesParam = "shaped"
+	FlatFacesParamCompact FlatFacesParam = "compact"
+)
+
 // ObjectsParam is the value of "objects" for "file.export".
 type ObjectsParam string
 
@@ -83,6 +91,8 @@ type Export struct {
 	ExactBrep *bool `json:"exact_brep,omitempty"`
 	// URDF, MJCF and SDF only: read the designs linked components name and put their links, joints, motion links, joint dynamics and physical overrides into the robot, in place of one welded block each (SDF: implies `kinematics`). Default: false.
 	ExpandLinked *bool `json:"expand_linked,omitempty"`
+	// STL, 3MF and OBJ only: how the faces on a plane are meshed, shaped (as every curved face) or compact (from the face's boundary alone; a box is 12 triangles); refused for the other formats. Default: shaped.
+	FlatFaces FlatFacesParam `json:"flat_faces,omitempty"`
 	// The format: stl, stla, obj, step, 3mf, 3mf-tagged, glb, usd, 3dm, urdf, mjcf, sdf or json, or a file name whose extension names it (a `.xml` path alone is not MJCF), or an installed exporter plugin as `plugin_id.entry` (`plugin.list`'s `exporters`). Default: from the path's extension; an extension SolidCraft does not write goes to the exporter plugin that claims it.
 	Format string `json:"format,omitempty"`
 	// SDF only: false writes `<gravity>false</gravity>` on every link. Default: true.
@@ -151,6 +161,8 @@ type Export3mf struct {
 	Bodies expr.StringList `json:"bodies,omitempty"`
 	// Instead of `quality`: one chord tolerance for every body, in mm, from 0.001 to 1000 (the farthest a facet may stand off a curved face; coarser gives fewer triangles). Refused with `quality`. Default: none, `quality` decides.
 	Chord any `json:"chord,omitempty"`
+	// How the faces on a plane are meshed: shaped (as every curved face) or compact (from the face's boundary alone; a box is 12 triangles). Default: shaped.
+	FlatFaces FlatFacesParam `json:"flat_faces,omitempty"`
 	// As `file.export_stl`'s: true writes each body with a print face laid on it. A body that is one of the parts of an object (`objects: component`) stays as it lies, so the object keeps its shape. Default: false.
 	LayOnPrintFaces *bool `json:"lay_on_print_faces,omitempty"`
 	// What each object in the file holds. Default: body.
@@ -197,6 +209,8 @@ type ExportObj struct {
 	Bodies expr.StringList `json:"bodies,omitempty"`
 	// Instead of `quality`: one chord tolerance for every body, in mm, from 0.001 to 1000 (the farthest a facet may stand off a curved face; coarser gives fewer triangles). Refused with `quality`. Default: none, `quality` decides.
 	Chord any `json:"chord,omitempty"`
+	// How the faces on a plane are meshed: shaped (as every curved face) or compact (from the face's boundary alone; a box is 12 triangles). Default: shaped.
+	FlatFaces FlatFacesParam `json:"flat_faces,omitempty"`
 	// The file to write.
 	Path string `json:"path"`
 	// How closely the mesh follows curved faces. Default: standard.
@@ -257,6 +271,8 @@ type ExportStep struct {
 	FaceNames map[string]any `json:"face_names,omitempty"`
 	// The file to write.
 	Path string `json:"path"`
+	// Name every exported face that `face_names` leaves out by its persistent name, the one `model.faces` lists. Default: false.
+	PersistentFaceNames *bool `json:"persistent_face_names,omitempty"`
 	// Write the model annotations' datums, geometric tolerances and dimensions as AP242 semantic PMI on the faces and edges they control (a flat export: an assembly needs `bodies`). What can't be written yet is listed in the reply's `pmi.not_written`. Default: false, no PMI.
 	Pmi *bool `json:"pmi,omitempty"`
 	// Add the design's provenance stamp to the header's FILE_DESCRIPTION, for `file.verify_export`. Default: false, the header as before.
@@ -281,6 +297,8 @@ type ExportStl struct {
 	Bodies expr.StringList `json:"bodies,omitempty"`
 	// Instead of `quality`: one chord tolerance for every body, in mm, from 0.001 to 1000 (the farthest a facet may stand off a curved face; coarser gives fewer triangles). Refused with `quality`. Default: none, `quality` decides.
 	Chord any `json:"chord,omitempty"`
+	// How the faces on a plane are meshed: shaped (as every curved face) or compact (from the face's boundary alone; a box is 12 triangles). Default: shaped.
+	FlatFaces FlatFacesParam `json:"flat_faces,omitempty"`
 	// True writes each body with a print face (`body.print_face`) laid on it, as a slicer export lays it: turned so the face points down at Z = 0, its centre of mass over the origin. Each body is laid on its own, so several land on the origin together. Default: false, every body as it lies in the design.
 	LayOnPrintFaces *bool `json:"lay_on_print_faces,omitempty"`
 	// The file to write.
@@ -387,7 +405,7 @@ type Camera struct {
 	Distance any `json:"distance"`
 	// Vertical field of view; 0 is orthographic. Default: 0.
 	Fov any `json:"fov,omitempty"`
-	// The design's own frame the angles are in (#6455): {front, top}, two world axes at right angles. Omitted or null: the up axis. A frame that is not two principal axes at right angles reads as none.
+	// The design's own frame the angles are in (#6455): {front, top}, two principal world axes at right angles, or null for none (the up axis). Every camera the view commands and `ui.camera` give back has it, null for none. Given to a command that takes this camera: omitted or null is the up axis, and a frame that is not two principal axes at right angles reads as none.
 	Frame *map[string]any `json:"frame,omitempty"`
 	// Elevation above the ground plane, from -π/2 (looking up) to π/2 (looking down).
 	Pitch any `json:"pitch"`
@@ -813,6 +831,15 @@ func (Package) GetLabel() string {
 	return "Package"
 }
 
+// SaveAlsoExport is the value of "also_export" for "file.save".
+type SaveAlsoExport string
+
+const (
+	SaveAlsoExportStl    SaveAlsoExport = "stl"
+	SaveAlsoExportCmd3mf SaveAlsoExport = "3mf"
+	SaveAlsoExportStep   SaveAlsoExport = "step"
+)
+
 // SaveCompression is the value of "compression" for "file.save".
 type SaveCompression string
 
@@ -831,6 +858,8 @@ const (
 
 // Save is the input for "file.save".
 type Save struct {
+	// Once the design file is written, also export the design beside it with the same base name (`part.sc` → `part.stl`, `part.3mf`, `part.step`), as `file.export` writes it with nothing selected and its default options. A file already there is replaced; each is written atomically. An export that fails is listed in the reply's `also_exported` with its error and does not fail the save. A design with no bodies writes none. Default: the design's own choice (its `also_export` property), none when it has none; an empty list writes none.
+	AlsoExport []SaveAlsoExport `json:"also_export,omitempty"`
 	// Keep the evaluated model in the file, so the design opens without rebuilding. Default: true. Plain json has no room for it.
 	Cache *bool `json:"cache,omitempty"`
 	// How hard this save compresses the saved model (the evaluated bodies kept in a container): a whole number from 1 (fastest) to 9 (smallest). Default: 6. Only the size of the file and the time to save change; every release opens any level. The handler refuses a number outside the range.
@@ -863,6 +892,15 @@ func (Save) GetLabel() string {
 	return "Save"
 }
 
+// SaveAsAlsoExport is the value of "also_export" for "file.save_as".
+type SaveAsAlsoExport string
+
+const (
+	SaveAsAlsoExportStl    SaveAsAlsoExport = "stl"
+	SaveAsAlsoExportCmd3mf SaveAsAlsoExport = "3mf"
+	SaveAsAlsoExportStep   SaveAsAlsoExport = "step"
+)
+
 // SaveAsCompression is the value of "compression" for "file.save_as".
 type SaveAsCompression string
 
@@ -881,6 +919,8 @@ const (
 
 // SaveAs is the input for "file.save_as".
 type SaveAs struct {
+	// Once the design file is written, also export the design beside it with the same base name (`part.sc` → `part.stl`, `part.3mf`, `part.step`), as `file.export` writes it with nothing selected and its default options. A file already there is replaced; each is written atomically. An export that fails is listed in the reply's `also_exported` with its error and does not fail the save. A design with no bodies writes none. Default: the design's own choice (its `also_export` property), none when it has none; an empty list writes none.
+	AlsoExport []SaveAsAlsoExport `json:"also_export,omitempty"`
 	// Keep the evaluated model in the file, so the design opens without rebuilding. Default: true. Plain json has no room for it.
 	Cache *bool `json:"cache,omitempty"`
 	// How hard this save compresses the saved model (the evaluated bodies kept in a container): a whole number from 1 (fastest) to 9 (smallest). Default: 6. Only the size of the file and the time to save change; every release opens any level. The handler refuses a number outside the range.
@@ -930,6 +970,8 @@ type SaveMesh struct {
 	Ascii any `json:"ascii,omitempty"`
 	// The bodies to save, by name. Default: every body.
 	Bodies MeshBodies `json:"bodies,omitempty"`
+	// How the faces on a plane are meshed: shaped (as every curved face) or compact (from the face's boundary alone; a box is 12 triangles). Default: shaped.
+	FlatFaces FlatFacesParam `json:"flat_faces,omitempty"`
 	// The file format, in any case: `stl`, `3mf`, or `3mf-tagged` (3MF with a face tag on each triangle, docs/formats/3mf-face-tags.md). Default: from the extension of `path` (`.3mf` gives 3mf), else stl.
 	Format string `json:"format,omitempty"`
 	// True saves each body with a print face (`body.print_face`) laid on it, as a slicer export lays it: turned so the face points down at Z = 0, its centre of mass over the origin. Each body is laid on its own, so several land on the origin together; a part of a 3MF object (`objects: component`) stays as it lies. A file sent to `slicer` is laid on them whatever this says. Default: false.

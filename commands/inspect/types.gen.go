@@ -439,6 +439,9 @@ func (Holes) GetLabel() string {
 	return "Inspect Holes"
 }
 
+// ExcludedPair. [a, b]: a pair left out; [a, b, reason]: an overlap declared intended, with why.
+type ExcludedPair any
+
 // InterferenceSkipWithin is the value of "skip_within" for "inspect.interference".
 type InterferenceSkipWithin string
 
@@ -449,7 +452,7 @@ const (
 
 // Interference is the input for "inspect.interference".
 type Interference struct {
-	// Only pairs with one body in `bodies` and the other here, as in `inspect.clearance`. A name that is no body is refused. Default (or `null`): every pair of `bodies`.
+	// Only pairs with one body in `bodies` and the other here, as in `inspect.clearance`. A name that is no body is refused. `"*"`: every body, so `bodies` are checked against the rest of the design (a step's delta hints this for the bodies it made or moved). Default (or `null`): every pair of `bodies`.
 	Against *expr.StringList `json:"against,omitempty"`
 	// The bodies to check, by name. Default (or `null`): every body (but those in `against`, when it is given). A name that is no body is refused.
 	Bodies *expr.StringList `json:"bodies,omitempty"`
@@ -457,8 +460,8 @@ type Interference struct {
 	BudgetS *any `json:"budget_s,omitempty"`
 	// Component envelopes (`solid.bounding_solid` with `component`) are left out unless named (the default, false); true checks each one instead of the bodies inside it, and a body named inside one means it. An envelope is never paired with a body inside it.
 	Envelopes *bool `json:"envelopes,omitempty"`
-	// Pairs left out, such as a pin in its hole: `[a, b]`, each side a body's world name or an occurrence's id or name, matching every body under it. Default: none.
-	ExcludePairs []any `json:"exclude_pairs,omitempty"`
+	// Pairs left out, such as a pin in its hole: `[a, b]`, each side a body's world name or an occurrence's id or name, matching every body under it. `[a, b, reason]` also declares the overlap intended for the rest of the session: later checks call it `intended: declared (reason)` and a step's `delta` leaves it out. Default: none.
+	ExcludePairs []ExcludedPair `json:"exclude_pairs,omitempty"`
 	// True leaves out of `interferences` a threaded part in a tapped hole of its own thread (same designation, same axis, threads overlapping along it): the screw of the library and its tapped hole share the thread's volume by design. They stay listed in `thread_engagements`. Default false: they are reported as any other pair.
 	IgnoreThreadEngagement *bool `json:"ignore_thread_engagement,omitempty"`
 	// Pairs not to check: of bodies of one occurrence (`occurrence`), or inside one placed component, its subcomponents included (`component`), as in `inspect.clearance`. Default (or `null`): every pair.

@@ -44,6 +44,150 @@ func (Apply) GetLabel() string {
 	return "Apply Local Library Entry"
 }
 
+// CreateProvenance is a command input object. Where its entries come from, saved in the library's manifest. Default: user-provided.
+type CreateProvenance struct {
+	// Who made it: 1 to 256 bytes, without surrounding spaces or control characters.
+	Author string `json:"author,omitempty"`
+	// Its licence, such as an SPDX expression: 1 to 128 bytes, without surrounding spaces or control characters.
+	License string `json:"license"`
+	// Where it was published: 1 to 2048 bytes, without surrounding spaces or control characters.
+	SourceUrl string `json:"source_url,omitempty"`
+}
+
+// Create is the input for "library.create".
+type Create struct {
+	// The library's name: 1 to 128 bytes, without surrounding spaces or control characters.
+	Name string `json:"name"`
+	// A listed place's folder, as `library.places.list` gives it. In a folder place the library gets a new subfolder named after it; a library place's own folder must be empty.
+	Place string `json:"place"`
+	// Where its entries come from, saved in the library's manifest. Default: user-provided.
+	Provenance CreateProvenance `json:"provenance,omitempty"`
+}
+
+// GetID returns the command id "library.create".
+func (Create) GetID() string {
+	return "library.create"
+}
+
+// GetLabel returns the command label "New Library".
+func (Create) GetLabel() string {
+	return "New Library"
+}
+
+// EntryAddProvenance is a command input object. Where it comes from. Default: user-provided.
+type EntryAddProvenance struct {
+	// Who made it: 1 to 256 bytes, without surrounding spaces or control characters.
+	Author string `json:"author,omitempty"`
+	// Its licence, such as an SPDX expression: 1 to 128 bytes, without surrounding spaces or control characters.
+	License string `json:"license"`
+	// Where it was published: 1 to 2048 bytes, without surrounding spaces or control characters.
+	SourceUrl string `json:"source_url,omitempty"`
+}
+
+// EntryAdd is the input for "library.entry.add".
+type EntryAdd struct {
+	// What the entry holds.
+	Definition any `json:"definition"`
+	// The library's id.
+	Library string `json:"library"`
+	// Where it comes from. Default: user-provided.
+	Provenance EntryAddProvenance `json:"provenance,omitempty"`
+}
+
+// GetID returns the command id "library.entry.add".
+func (EntryAdd) GetID() string {
+	return "library.entry.add"
+}
+
+// GetLabel returns the command label "Add Library Entry".
+func (EntryAdd) GetLabel() string {
+	return "Add Library Entry"
+}
+
+// EntryCopy is the input for "library.entry.copy".
+type EntryCopy struct {
+	// The entry's id, in any library, the built-in one too.
+	Entry string `json:"entry"`
+	// The id of the library it is copied to.
+	To string `json:"to"`
+}
+
+// GetID returns the command id "library.entry.copy".
+func (EntryCopy) GetID() string {
+	return "library.entry.copy"
+}
+
+// GetLabel returns the command label "Copy Library Entry".
+func (EntryCopy) GetLabel() string {
+	return "Copy Library Entry"
+}
+
+// EntryEditProvenance is a command input object. Where a library entry comes from. Information only: the source URL is never fetched.
+type EntryEditProvenance struct {
+	// Who made it: 1 to 256 bytes, without surrounding spaces or control characters.
+	Author string `json:"author,omitempty"`
+	// Its licence, such as an SPDX expression: 1 to 128 bytes, without surrounding spaces or control characters.
+	License string `json:"license"`
+	// Where it was published: 1 to 2048 bytes, without surrounding spaces or control characters.
+	SourceUrl string `json:"source_url,omitempty"`
+}
+
+// EntryEdit is the input for "library.entry.edit".
+type EntryEdit struct {
+	// What the entry holds now; its kind can't change.
+	Definition any `json:"definition"`
+	// The entry's id, as `library.entry.list` gives it.
+	Entry string `json:"entry"`
+	// Where it comes from now. Default: as it was.
+	Provenance EntryEditProvenance `json:"provenance,omitempty"`
+	// The revision read with it: 64 hex digits. A file that holds another is refused.
+	Revision string `json:"revision"`
+}
+
+// GetID returns the command id "library.entry.edit".
+func (EntryEdit) GetID() string {
+	return "library.entry.edit"
+}
+
+// GetLabel returns the command label "Change Library Entry".
+func (EntryEdit) GetLabel() string {
+	return "Change Library Entry"
+}
+
+// EntryList is the input for "library.entry.list".
+type EntryList struct {
+	// The library's id, as `library.places.list` gives it.
+	Library string `json:"library"`
+}
+
+// GetID returns the command id "library.entry.list".
+func (EntryList) GetID() string {
+	return "library.entry.list"
+}
+
+// GetLabel returns the command label "List Library Entries".
+func (EntryList) GetLabel() string {
+	return "List Library Entries"
+}
+
+// EntryRemove is the input for "library.entry.remove".
+type EntryRemove struct {
+	// The entry's id, as `library.entry.list` gives it.
+	Entry string `json:"entry"`
+	// The revision read with it: 64 hex digits.
+	Revision string `json:"revision"`
+}
+
+// GetID returns the command id "library.entry.remove".
+func (EntryRemove) GetID() string {
+	return "library.entry.remove"
+}
+
+// GetLabel returns the command label "Remove Library Entry".
+func (EntryRemove) GetLabel() string {
+	return "Remove Library Entry"
+}
+
 // ExportProvenance is a command input object. Where the entries come from, saved with each entry.
 type ExportProvenance struct {
 	// Who made it: 1 to 256 bytes, without surrounding spaces or control characters.
@@ -102,4 +246,87 @@ func (Inspect) GetID() string {
 // GetLabel returns the command label "Inspect Local Library".
 func (Inspect) GetLabel() string {
 	return "Inspect Local Library"
+}
+
+// PlacesAddKind is the value of "kind" for "library.places.add".
+type PlacesAddKind string
+
+const (
+	PlacesAddKindLibrary PlacesAddKind = "library"
+	PlacesAddKindFolder  PlacesAddKind = "folder"
+)
+
+// PlacesAdd is the input for "library.places.add".
+type PlacesAdd struct {
+	// Where in the list it goes, from 0. Default: the end.
+	At *uint64 `json:"at,omitempty"`
+	// `library`: the folder is one library folder. `folder`: its subfolders are library folders.
+	Kind PlacesAddKind `json:"kind"`
+	// The place's folder: an absolute path, at most 4096 bytes.
+	Path string `json:"path"`
+	// Whether SolidCraft may not change the libraries there. Default: a network folder is read-only, any other is not.
+	ReadOnly bool `json:"read_only,omitempty"`
+}
+
+// GetID returns the command id "library.places.add".
+func (PlacesAdd) GetID() string {
+	return "library.places.add"
+}
+
+// GetLabel returns the command label "Add Library Place".
+func (PlacesAdd) GetLabel() string {
+	return "Add Library Place"
+}
+
+// PlacesRefresh is the input for "library.places.refresh".
+type PlacesRefresh struct {
+	// Scan only the places whose files changed since their last scan, judged by each file's length and time (opening the window, and its focus). Default: scan in full (the Refresh button), which also reads an edit that kept a file's length and time.
+	ChangedOnly bool `json:"changed_only,omitempty"`
+	// The place's folder, as listed. Default: every place.
+	Path string `json:"path,omitempty"`
+}
+
+// GetID returns the command id "library.places.refresh".
+func (PlacesRefresh) GetID() string {
+	return "library.places.refresh"
+}
+
+// GetLabel returns the command label "Rescan Library Places".
+func (PlacesRefresh) GetLabel() string {
+	return "Rescan Library Places"
+}
+
+// PlacesRemove is the input for "library.places.remove".
+type PlacesRemove struct {
+	// The place's folder, as listed.
+	Path string `json:"path"`
+}
+
+// GetID returns the command id "library.places.remove".
+func (PlacesRemove) GetID() string {
+	return "library.places.remove"
+}
+
+// GetLabel returns the command label "Remove Library Place".
+func (PlacesRemove) GetLabel() string {
+	return "Remove Library Place"
+}
+
+// PlacesSet is the input for "library.places.set".
+type PlacesSet struct {
+	// Where in the list it moves to, from 0.
+	At *uint64 `json:"at,omitempty"`
+	// The place's folder, as listed.
+	Path     string `json:"path"`
+	ReadOnly bool   `json:"read_only,omitempty"`
+}
+
+// GetID returns the command id "library.places.set".
+func (PlacesSet) GetID() string {
+	return "library.places.set"
+}
+
+// GetLabel returns the command label "Change Library Place".
+func (PlacesSet) GetLabel() string {
+	return "Change Library Place"
 }

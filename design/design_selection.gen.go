@@ -4,7 +4,7 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/selection"
 
-// SelectionDelete queues "selection.delete". Delete what is selected, in one undo step: sketch entities (while sketching), timeline features and sketches (with the features that depend on them), construction planes and axes, bodies (a Remove feature from here on in the timeline), occurrences and components, canvases, point clouds and joints. `dry_run` reports what would go and what would fail without changing anything. Give something to delete in `items` or one of the lists; otherwise the call is refused. With a drawing open, `items` may instead name its views, dimensions, balloons, notes and placed symbols (`{"type": "drawing", "drawing": id, "object": id}`), deleted apart from the model.
+// SelectionDelete queues "selection.delete". Delete what is selected, in one undo step: sketch entities (while sketching), timeline features and sketches (with the features that depend on them), construction planes and axes, bodies (a Remove feature from here on in the timeline), occurrences and components, canvases, point clouds and joints. `dry_run` reports what would go and what would fail without changing anything. Give something to delete in `items` or one of the lists; otherwise the call is refused. With a drawing open, `items` may instead name its views, dimensions, balloons, notes, tables, placed symbols and placed images (`{"type": "drawing", "drawing": id, "object": id}`), deleted apart from the model.
 func (d *Design) SelectionDelete(p selection.Delete) *Design {
 	return d.addStruct(p.GetID(), p)
 }

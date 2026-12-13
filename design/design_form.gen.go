@@ -69,6 +69,11 @@ func (d *Design) FormPrototypeInspect() *Design {
 	return d.add("form.prototype.inspect", nil)
 }
 
+// FormPrototypeMakeSymmetric queues "form.prototype.make_symmetric". Make Form Symmetric
+func (d *Design) FormPrototypeMakeSymmetric(p form.PrototypeMakeSymmetric) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // FormPrototypeMatch queues "form.prototype.match". Match Form Boundary
 func (d *Design) FormPrototypeMatch(p form.PrototypeMatch) *Design {
 	return d.addStruct(p.GetID(), p)

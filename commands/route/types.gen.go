@@ -63,6 +63,18 @@ type RouteAnchorParam struct {
 	Slides bool `json:"slides,omitempty"`
 }
 
+// RouteWallParam is a command input object. A planar wall the cable leans on, anchored to a part.
+type RouteWallParam struct {
+	// The plane's normal, `[x, y, z]` of any length above 0, naming the cable's own side of the wall. Read where `point` is.
+	Normal []any `json:"normal"`
+	// An occurrence or component id or name (0 or "root": root), or the full occurrence path (up to 64 ids; [] is root). When saving an anchor, the reference must resolve to one placement; use an occurrence id or full path to resolve ambiguity. An ad-hoc check uses the first placement.
+	Occurrence any `json:"occurrence"`
+	// The traced point, in world coordinates (mm) where the parts are placed now: [x, y, z] or {x, y, z}, smaller than 1e7 mm from the origin.
+	Point any `json:"point"`
+	// A rounded wall: the cylinder of this radius (mm, above 0) about the axis `normal` through `point`, the cable outside it — the cylinder runs its whole axis, so keep the cable near the corner's plane. Without it the wall is a plane. A rounded wall props the cable's bend open where it touches: the cable's centreline keeps at least the wall's radius there, plus the cable's own.
+	Radius any `json:"radius,omitempty"`
+}
+
 // Check is the input for "route.check".
 type Check struct {
 	// Check clearance against these parts and their descendants. Give `od` or use the saved route's outside diameter. Leave `against` out to skip clearance.
@@ -95,6 +107,8 @@ type Check struct {
 	Study any `json:"study,omitempty"`
 	// With `joint`: the value the motion ends at.
 	To expr.Expr `json:"to,omitempty"`
+	// A wall the cable leans on: a plane through `point` with `normal` (any length above 0), or with `radius` a rounded one — a cylinder of that radius about the axis `normal` through `point`, the cable outside it. Both are read where the part `occurrence` places them and turn with it; the cable's own side of a plane is the one `normal` names. The solve at each pose the motion reaches finds the cable's equilibrium leaning on the wall: one touch, pushed and never pulled. Where the cable would take the wall along a stretch (a contact interval), the pose says so and is never passed off as clear. A rounded wall props the cable's bend open where it touches: the cable's centreline keeps at least the wall's radius there, plus the cable's own. Needs the route's `lengths` and an `od`; the bends, the self-contact and `solved_against` all read the leaned shape.
+	Wall RouteWallParam `json:"wall,omitempty"`
 }
 
 // GetID returns the command id "route.check".

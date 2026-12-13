@@ -136,7 +136,7 @@ func (d *Design) InspectMeasure(p inspect.Measure) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectMinimumRadius queues "inspect.minimum_radius". The smallest radius of curvature of each sketch curve, edge or face, and where it is. With none of `curves`, `edges` and `faces`: every face of every body.
+// InspectMinimumRadius queues "inspect.minimum_radius". The smallest radius of curvature of each sketch curve, edge or face, and where it is. With none of `curves`, `edges` and `faces`: every face of every shown body. A pick finds only a shown body's edge or face.
 func (d *Design) InspectMinimumRadius(p inspect.MinimumRadius) *Design {
 	return d.addStruct(p.GetID(), p)
 }

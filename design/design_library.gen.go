@@ -9,6 +9,36 @@ func (d *Design) LibraryApply(p library.Apply) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// LibraryCreate queues "library.create". Make a new library in a listed place.
+func (d *Design) LibraryCreate(p library.Create) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// LibraryEntryAdd queues "library.entry.add". Add an entry to a library, under a new id made from its name.
+func (d *Design) LibraryEntryAdd(p library.EntryAdd) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// LibraryEntryCopy queues "library.entry.copy". Copy an entry into a library, under a new id there.
+func (d *Design) LibraryEntryCopy(p library.EntryCopy) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// LibraryEntryEdit queues "library.entry.edit". Change an entry, when its file still holds the revision the caller read.
+func (d *Design) LibraryEntryEdit(p library.EntryEdit) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// LibraryEntryList queues "library.entry.list". List one library's entries, refused ones included. Reads no files: it answers from what the session holds.
+func (d *Design) LibraryEntryList(p library.EntryList) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// LibraryEntryRemove queues "library.entry.remove". Move an entry's file to its library's `.removed` folder, when it still holds the revision read. Nothing is deleted.
+func (d *Design) LibraryEntryRemove(p library.EntryRemove) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // LibraryExport queues "library.export". Write the looks assigned in this design and its own physical materials to a library file. The design is never changed.
 func (d *Design) LibraryExport(p library.Export) *Design {
 	return d.addStruct(p.GetID(), p)
@@ -16,5 +46,30 @@ func (d *Design) LibraryExport(p library.Export) *Design {
 
 // LibraryInspect queues "library.inspect". Read a local library file and check it, without changing the design.
 func (d *Design) LibraryInspect(p library.Inspect) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// LibraryPlacesAdd queues "library.places.add". Add a library place. The app keeps the list: the engine checks the change and echoes it.
+func (d *Design) LibraryPlacesAdd(p library.PlacesAdd) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// LibraryPlacesList queues "library.places.list". List the library places: the built-in library, My Library and the user's places, in the order their libraries are used. Reads no files: it answers from what the session holds.
+func (d *Design) LibraryPlacesList() *Design {
+	return d.add("library.places.list", nil)
+}
+
+// LibraryPlacesRefresh queues "library.places.refresh". Scan library places again: one place, or every place.
+func (d *Design) LibraryPlacesRefresh(p library.PlacesRefresh) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// LibraryPlacesRemove queues "library.places.remove". Remove a library place from the list. Its files are left as they are.
+func (d *Design) LibraryPlacesRemove(p library.PlacesRemove) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// LibraryPlacesSet queues "library.places.set". Change a library place: whether it is read-only, and where it is in the list.
+func (d *Design) LibraryPlacesSet(p library.PlacesSet) *Design {
 	return d.addStruct(p.GetID(), p)
 }

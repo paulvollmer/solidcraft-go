@@ -102,7 +102,7 @@ type Rename struct {
 	// Several bodies renamed together, in place of `body` (#12341).
 	Bodies BodyNames `json:"bodies,omitempty"`
 	Body   string    `json:"body,omitempty"`
-	// The new name, 1 to 128 characters once surrounding spaces are cut; no other body may have it.
+	// The new name, 1 to 128 characters once surrounding spaces are cut, without control characters; no other body may have it.
 	Name string `json:"name"`
 }
 

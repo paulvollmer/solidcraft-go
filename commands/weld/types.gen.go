@@ -86,12 +86,14 @@ type Create struct {
 	BothSides *bool `json:"both_sides,omitempty"`
 	// Material density in kg/m³, as a number or unitless expression. Omitted: no mass.
 	Density expr.Expr `json:"density,omitempty"`
-	// different halves. Default: false.
+	// Each half of a fillet's face set on its own (face2, size h2). Default: false.
 	DifferentHalves *bool `json:"different_halves,omitempty"`
 	// End treatment: square (default), tapered or rounded.
 	Ends string `json:"ends,omitempty"`
 	// Face: flat, convex or concave. Default: flat for butt/plug, convex otherwise.
 	Face string `json:"face,omitempty"`
+	// A fillet's second half's face, with different_halves: flat, convex or concave. Default: face.
+	Face2 string `json:"face2,omitempty"`
 	// field weld. Default: false.
 	FieldWeld *bool `json:"field_weld,omitempty"`
 	// Filler metal designation, one line of at most 128 bytes.
@@ -132,7 +134,7 @@ type Create struct {
 	SheetPicked *bool `json:"sheet_picked,omitempty"`
 	// Semantic side: arrow (default) or other.
 	Side string `json:"side,omitempty"`
-	// Type-specific positive sizes: a,z,z1,z2,h,s,d,w,t,l,e (length expressions), n (unitless positive integer).
+	// Type-specific positive sizes: a,z,z1,z2,h,h2,s,d,w,t,l,e (length expressions), n (unitless positive integer). h2: a fillet's second half's face height, with different_halves.
 	Size map[string]any `json:"size,omitempty"`
 	// size by leg. Default: false.
 	SizeByLeg *bool `json:"size_by_leg,omitempty"`
@@ -186,6 +188,26 @@ func (Delete) GetID() string {
 // GetLabel returns the command label "Delete Weld".
 func (Delete) GetLabel() string {
 	return "Delete Weld"
+}
+
+// Edit is the input for "weld.edit".
+type Edit struct {
+	// Names of those fields to remove.
+	Clear []any `json:"clear,omitempty"`
+	// The welds, by the identities weld.create returned, each once; 1 to 1000.
+	Ids []any `json:"ids"`
+	// Fields to set, each as weld.create takes it: process, position, quality, wps, filler, tail_text, ndt. A null removes the field.
+	Set *map[string]any `json:"set,omitempty"`
+}
+
+// GetID returns the command id "weld.edit".
+func (Edit) GetID() string {
+	return "weld.edit"
+}
+
+// GetLabel returns the command label "Edit Welds".
+func (Edit) GetLabel() string {
+	return "Edit Welds"
 }
 
 // ExecutionClass is the input for "weld.execution_class".
@@ -320,12 +342,14 @@ type WeldToMeasure struct {
 	BothSides *bool `json:"both_sides,omitempty"`
 	// Material density in kg/m³, as a number or unitless expression. Omitted: no mass.
 	Density expr.Expr `json:"density,omitempty"`
-	// different halves. Default: false.
+	// Each half of a fillet's face set on its own (face2, size h2). Default: false.
 	DifferentHalves *bool `json:"different_halves,omitempty"`
 	// End treatment: square (default), tapered or rounded.
 	Ends string `json:"ends,omitempty"`
 	// Face: flat, convex or concave. Default: flat for butt/plug, convex otherwise.
 	Face string `json:"face,omitempty"`
+	// A fillet's second half's face, with different_halves: flat, convex or concave. Default: face.
+	Face2 string `json:"face2,omitempty"`
 	// field weld. Default: false.
 	FieldWeld *bool `json:"field_weld,omitempty"`
 	// Filler metal designation, one line of at most 128 bytes.

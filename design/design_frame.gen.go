@@ -24,6 +24,11 @@ func (d *Design) FrameEndPlateInspect(p frame.EndPlateInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// FrameEndPlateSplit queues "frame.end_plate.split". Split Endplate Connector
+func (d *Design) FrameEndPlateSplit(p frame.EndPlateSplit) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // FrameExportCopeDxf queues "frame.export_cope_dxf". `frame.export_cope_dxf`: a retained cope as a 1:1 DXF template of the tube's outside.
 func (d *Design) FrameExportCopeDxf(p frame.ExportCopeDxf) *Design {
 	return d.addStruct(p.GetID(), p)

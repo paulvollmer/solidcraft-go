@@ -324,7 +324,7 @@ const (
 
 // Visibility is the input for "browser.visibility".
 type Visibility struct {
-	// With `tree_folders` of groups or Sketches folders only: also the groups inside them and every item in them, in one step. Default: false.
+	// With `tree_folders` of groups, Bodies folders or Sketches folders only: also the groups inside them and every item in them, in one step. Default: false.
 	Contents *bool `json:"contents,omitempty"`
 	// Features, by id or name: the bodies they made. Sketches go in `items`.
 	Features ShownFeatures `json:"features,omitempty"`

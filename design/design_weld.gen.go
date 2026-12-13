@@ -14,6 +14,11 @@ func (d *Design) WeldDelete(p weld.Delete) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// WeldEdit queues "weld.edit". Edit the manufacturing data of several welds at once (#24180 W65).
+func (d *Design) WeldEdit(p weld.Edit) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // WeldExecutionClass queues "weld.execution_class". Set, clear or read the design's execution class to EN 1090-2 (#24180 W43).
 func (d *Design) WeldExecutionClass(p weld.ExecutionClass) *Design {
 	return d.addStruct(p.GetID(), p)

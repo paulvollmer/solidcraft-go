@@ -135,6 +135,18 @@ type HoleParams struct {
 	Y        expr.Expr `json:"y"`
 }
 
+// MatingParams is a command input object. The Mating Surface: holes cut through the member face each end plate bolts to, at the plate's hole positions.
+type MatingParams struct {
+	// The hole diameter; default (or null): the end plate's.
+	Hole expr.Expr `json:"hole,omitempty"`
+	// The chamfer where the hole leaves the member (default 0).
+	HoleBottom expr.Expr `json:"hole_bottom,omitempty"`
+	// The chamfer on the face against the end plate (default 0).
+	HoleTop expr.Expr `json:"hole_top,omitempty"`
+	// The slot length, centre to centre (default 0: round holes).
+	Slot expr.Expr `json:"slot,omitempty"`
+}
+
 // PlateParams is a command input object. The end plate: its outline from the profile's centre along its x and y, thickness, hole diameter and chamfers.
 type PlateParams struct {
 	// A plate's chamfers (default 0: none).
@@ -167,6 +179,8 @@ type EndPlate struct {
 	Holes []HoleParams `json:"holes,omitempty"`
 	// The type's mark (default: the next free `EP-n`).
 	Mark string `json:"mark,omitempty"`
+	// Default none; a redefine that leaves it out keeps the type's, unless it gives a face plate.
+	Mating MatingParams `json:"mating,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
@@ -190,6 +204,8 @@ func (EndPlate) GetLabel() string {
 // EndPlateInspect is the input for "frame.end_plate.inspect".
 type EndPlateInspect struct {
 	Feature expr.Ref `json:"feature"`
+	// The kind of mating face (its place in the reply's `mating`) to give scan lines and hole clearances for; none: no kind's.
+	MatingKind *uint64 `json:"mating_kind,omitempty"`
 }
 
 // GetID returns the command id "frame.end_plate.inspect".
@@ -200,6 +216,23 @@ func (EndPlateInspect) GetID() string {
 // GetLabel returns the command label "Inspect Endplate Connector".
 func (EndPlateInspect) GetLabel() string {
 	return "Inspect Endplate Connector"
+}
+
+// EndPlateSplit is the input for "frame.end_plate.split".
+type EndPlateSplit struct {
+	// The numbers of the ends to move to the new type.
+	Ends    []any    `json:"ends"`
+	Feature expr.Ref `json:"feature"`
+}
+
+// GetID returns the command id "frame.end_plate.split".
+func (EndPlateSplit) GetID() string {
+	return "frame.end_plate.split"
+}
+
+// GetLabel returns the command label "Split Endplate Connector".
+func (EndPlateSplit) GetLabel() string {
+	return "Split Endplate Connector"
 }
 
 // ExportCopeDxf is the input for "frame.export_cope_dxf".

@@ -4,7 +4,7 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/select_"
 
-// SelectAll queues "select.all". `select.all`: in an open sketch it selects every curve of that sketch, construction curves too, and every point of it that is on no curve; projected geometry and the sketch's origin are left out. With a drawing open and the model not focused it selects the views, dimensions, balloons and notes on one of its sheets. Otherwise it selects every shown body. It replaces the selection; refused when that would be more than 10,000 items. Not an undo step. Ctrl+A (Cmd+A).
+// SelectAll queues "select.all". `select.all`: in an open sketch it selects every curve of that sketch, construction curves too, and every point of it that is on no curve; projected geometry and the sketch's origin are left out. With a drawing open and the model not focused it selects the views, dimensions, balloons, notes and tables on one of its sheets; placed images require explicit selection. Otherwise it selects every shown body. It replaces the selection; refused when that would be more than 10,000 items. Not an undo step. Ctrl+A (Cmd+A).
 func (d *Design) SelectAll(p select_.All) *Design {
 	return d.addStruct(p.GetID(), p)
 }

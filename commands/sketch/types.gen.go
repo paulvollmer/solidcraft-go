@@ -231,7 +231,7 @@ type Break struct {
 	At expr.Point2 `json:"at,omitempty"`
 	// The curve to break, by id.
 	Curve string `json:"curve"`
-	// Positions to break at, 1 to 1000, in mm, projected onto the curve; duplicates are merged. When this key is there, `at` is not used.
+	// Positions to break at, 1 to 1000, in mm, projected onto the curve; duplicates are merged. A position on a point already held on the curve, such as a Divide Curve point, ends both pieces on that point; on a line or arc this includes a point held at another line's middle, such as a center rectangle's centre. When this key is there, `at` is not used.
 	Points []expr.Point2 `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch expr.Ref `json:"sketch,omitempty"`
@@ -514,16 +514,19 @@ func (CircleThreeTangent) GetLabel() string {
 	return "3-Tangent Circle"
 }
 
+// CornerPoint. A corner: [x, y] or {x, y} in mm, or [x, y] where a coordinate is an expression over the design's parameters and the sketch's other points ("p1.x"), such as ["w / 2", 5]: the corner is then fixed and follows the parameters; text naming no parameter, such as "5", is just that number, in the design's length unit (a JSON number is mm), and does not itself fix the corner. Not a point's id or a snap.
+type CornerPoint any
+
 // CircleTwoPoint is the input for "sketch.circle.two_point".
 type CircleTwoPoint struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// Draw construction geometry, which is not part of a profile. Default: false.
 	Construction *bool `json:"construction,omitempty"`
-	// One end of the diameter, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	P0 expr.Point2 `json:"p0"`
-	// The other end of the diameter. Not the same point as `p0`.
-	P1 expr.Point2 `json:"p1"`
+	// One end of the diameter, as [x, y] or {x, y} in mm. A coordinate typed as an expression over the design's parameters makes the ends points of their own on a construction diameter, fixed where the parameters put them, so the circle follows them. A point's id or a snap is not taken.
+	P0 CornerPoint `json:"p0"`
+	// The other end of the diameter, given as `p0` is. Not the same point as `p0`.
+	P1 CornerPoint `json:"p1"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch expr.Ref `json:"sketch,omitempty"`
 }
@@ -997,7 +1000,7 @@ type ConstraintSymmetry struct {
 	B SketchOperand `json:"b"`
 	// The symmetry line's id, or `x` / `y` for the sketch's own axis (a curve with that id wins; an axis becomes a linked construction line, reported in `created`). A point's id (or `origin`) instead makes the symmetry about that point. Read when `point` is not given.
 	Line SketchOperand `json:"line,omitempty"`
-	// Defaults to `endpoints`. Use `lines` with two lines and a symmetry line or sketch axis.
+	// Use `lines` with two lines and a symmetry line or sketch axis. Left out: `endpoints`, except that two lines whose ends cannot mirror (such as lines that keep different lengths) are tried as `lines` before the call is refused.
 	Mode SymmetryMode `json:"mode,omitempty"`
 	// The point the symmetry is about. When the key is given (`null` too), `line` is ignored.
 	Point *SketchOperand `json:"point,omitempty"`
@@ -1683,6 +1686,8 @@ type Dimension struct {
 	Driven bool `json:"driven,omitempty"`
 	// The entities to dimension, one or two.
 	Entities DimensionEntities `json:"entities"`
+	// Ids from `entities` of circles or arcs to measure to their far edge, the side that faces away from the other entity (#26202): from a line, the distance to the far edge; between two circles, the far edge of each one named (both: the overall extent); a slot's two caps both named: the slot's overall length. Default: none, the near edges.
+	Far []any `json:"far,omitempty"`
 	// For an ellipse with type auto: true gives the half-axis `text_at` picks, false the minor radius wherever `text_at` is. Default: true.
 	HalfAxes bool `json:"half_axes,omitempty"`
 	// `driven` (any case): when the sketch already determines the dimension, place it as a driven (reference) dimension instead of refusing it; the reply then has `redundant` and `determined_by`. Any other text refuses it. Read only when the dimension turns out to be determined, and not for a driven dimension.
@@ -2051,9 +2056,6 @@ func (EditText) GetID() string {
 func (EditText) GetLabel() string {
 	return "Edit Text"
 }
-
-// CornerPoint. A corner: [x, y] or {x, y} in mm, or [x, y] where a coordinate is an expression over the design's parameters and the sketch's other points ("p1.x"), such as ["w / 2", 5]: the corner is then fixed and follows the parameters; text naming no parameter, such as "5", is just that number, in the design's length unit (a JSON number is mm), and does not itself fix the corner. Not a point's id or a snap.
-type CornerPoint any
 
 // Ellipse is the input for "sketch.ellipse".
 type Ellipse struct {
@@ -3101,6 +3103,10 @@ type Offset struct {
 	Flip *bool `json:"flip,omitempty"`
 	// How many offsets stand one behind the other, 1 to 100 (a whole number or a unitless expression). Each instance after the first offsets the one before it by the same distance again. Default: 1.
 	Instances expr.Expr `json:"instances,omitempty"`
+	// The name of the parameter that holds `distance` and drives the offset. Default: a generated name.
+	Param string `json:"param,omitempty"`
+	// The name of the parameter that holds `distance2`, which it needs. Default: a generated name.
+	Param2 string `json:"param2,omitempty"`
 	// A point on the side to offset toward, in mm. Not with `symmetric`.
 	Side expr.Point2 `json:"side,omitempty"`
 	// The sketch (default: the one being edited).
@@ -3427,8 +3433,8 @@ func (Point3d) GetLabel() string {
 type PolygonCircumscribed struct {
 	// The direction of the middle of the first side from the centre, in degrees counter-clockwise from the sketch's x axis. Default: 90 (straight up).
 	Angle any `json:"angle,omitempty"`
-	// The centre, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	Center expr.Point2 `json:"center"`
+	// The centre, as [x, y] or {x, y} in mm. A coordinate typed as an expression over the design's parameters fixes the centre where they put it, so the polygon follows them. A point's id or a snap is not taken.
+	Center CornerPoint `json:"center"`
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// Twice the distance from the centre to the middle of each side (the width across flats), in mm, as `radius` is given. Used when `radius` is not.
@@ -3479,8 +3485,8 @@ func (PolygonEdge) GetLabel() string {
 type PolygonInscribed struct {
 	// The direction of the first corner from the centre, in degrees counter-clockwise from the sketch's x axis. Default: 90 (straight up).
 	Angle any `json:"angle,omitempty"`
-	// The centre, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	Center expr.Point2 `json:"center"`
+	// The centre, as [x, y] or {x, y} in mm. A coordinate typed as an expression over the design's parameters fixes the centre where they put it, so the polygon follows them. A point's id or a snap is not taken.
+	Center CornerPoint `json:"center"`
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
 	// Twice the distance from the centre to each corner, in mm. Used when `radius` is not.
@@ -3950,12 +3956,12 @@ func (SlotArcThreePoint) GetLabel() string {
 
 // SlotCenterPoint is the input for "sketch.slot.center_point".
 type SlotCenterPoint struct {
-	// The slot's centre, [x, y] in mm.
-	Center expr.Point2 `json:"center"`
+	// The slot's centre, [x, y] in mm. A coordinate typed as an expression over the design's parameters fixes the centre where they put it, so the slot follows them.
+	Center CornerPoint `json:"center"`
 	// Join the new points to the existing points they land on. Default: true.
 	Connect *bool `json:"connect,omitempty"`
-	// The centre of one end arc, [x, y] in mm; the other end is its mirror image through `center`.
-	End expr.Point2 `json:"end"`
+	// The centre of one end arc, [x, y] in mm, given as `center` is; the other end is its mirror image through `center`.
+	End CornerPoint `json:"end"`
 	// The sketch (default: the one being edited).
 	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The slot's width, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
@@ -3976,10 +3982,10 @@ func (SlotCenterPoint) GetLabel() string {
 type SlotCenterToCenter struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
-	// The centre of one round end, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	P0 expr.Point2 `json:"p0"`
-	// The centre of the other round end. Not the same point as `p0`.
-	P1 expr.Point2 `json:"p1"`
+	// The centre of one round end, as [x, y] or {x, y} in mm. A coordinate typed as an expression over the design's parameters fixes the centre where they put it, so it follows them. A point's id or a snap is not taken.
+	P0 CornerPoint `json:"p0"`
+	// The centre of the other round end, given as `p0` is. Not the same point as `p0`.
+	P1 CornerPoint `json:"p1"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The width of the slot, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.
@@ -4000,10 +4006,10 @@ func (SlotCenterToCenter) GetLabel() string {
 type SlotOverall struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
-	// The outer end of one round end, on the slot's axis, as [x, y] or {x, y} in mm. An expression, a point's id or a snap is not taken.
-	P0 expr.Point2 `json:"p0"`
-	// The outer end of the other round end. The distance from `p0` must be more than `width`.
-	P1 expr.Point2 `json:"p1"`
+	// The outer end of one round end, on the slot's axis, as [x, y] or {x, y} in mm. A coordinate typed as an expression over the design's parameters adds a point there, on the round end and the slot's centre line, fixed where the parameters put it, so the slot follows them. A point's id or a snap is not taken.
+	P0 CornerPoint `json:"p0"`
+	// The outer end of the other round end, given as `p0` is. The distance from `p0` must be more than `width`.
+	P1 CornerPoint `json:"p1"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The width of the slot, in mm: a number, or an expression over the design's parameters, which makes the width a dimension driven by them. Positive.

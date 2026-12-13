@@ -4,7 +4,7 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/config"
 
-// ConfigActivate queues "config.activate". Switch to a configuration row: its parameter values, suppressions, materials and appearances are set, and its rules run. Refused, with nothing changed, when a feature that builds now would fail in it.
+// ConfigActivate queues "config.activate". Switch to a configuration row: its parameter values, suppressions, materials and appearances are set, and its rules run. Always switched to, so a row can be opened and fixed whatever fails in it (#28994): failing features in `errors`, and on the row (`failures`, `warnings`, `sketches`) also the joints it breaks, the face colours it can't place, and sketches that keep their last shape. `refuse_failures` refuses such a row instead, changing nothing.
 func (d *Design) ConfigActivate(p config.Activate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -19,9 +19,14 @@ func (d *Design) ConfigConfigure(p config.Configure) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// ConfigPreview queues "config.preview". Switch to a configuration row: its parameter values, suppressions, materials and appearances are set, and its rules run. Refused, with nothing changed, when a feature that builds now would fail in it.
+// ConfigPreview queues "config.preview". Switch to a configuration row: its parameter values, suppressions, materials and appearances are set, and its rules run. Always switched to, so a row can be opened and fixed whatever fails in it (#28994): failing features in `errors`, and on the row (`failures`, `warnings`, `sketches`) also the joints it breaks, the face colours it can't place, and sketches that keep their last shape. `refuse_failures` refuses such a row instead, changing nothing.
 func (d *Design) ConfigPreview(p config.Preview) *Design {
 	return d.addStruct(p.GetID(), p)
+}
+
+// ConfigRebuildAll queues "config.rebuild_all". Rebuild every configuration row on a copy of the design, one after another, and remember on each row the features and sketches that fail in it (the table's `failures`). The design and its history are unchanged.
+func (d *Design) ConfigRebuildAll() *Design {
+	return d.add("config.rebuild_all", nil)
 }
 
 // ConfigRow queues "config.row". Add a row to the configuration table, change one, rename it or delete it. A new row starts from `from`'s cells, or the design's current values; `values` then sets cells. Rows are checked against the table's rules, and a parameter value against the parameters it drives, before anything changes. The design keeps its active row's values until a row is activated. One undo step.

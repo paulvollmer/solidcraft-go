@@ -211,7 +211,7 @@ func (BreakPreview) GetLabel() string {
 	return "Preview View Breaks"
 }
 
-// DrawingDimensionCorner. A corner: a point [x, y, z] in the design's frame, or {point}, {edges: [2 to 16 edges that meet there]}, {centre: an edge that is a circle or an arc} for its centre (a hole's), or {intersection: {a, b}} for the virtual sharp where two lines meet (each line {edge: an edge} or {axis: a cylinder or cone face}, with its own path?), with path? as an edge's.
+// DrawingDimensionCorner. A corner: a point [x, y, z] in the design's frame, or {point}, {edges: [2 to 16 edges that meet there, or one edge: its end that no other edge reaches, as a dome's tip on its axis]}, {centre: an edge that is a circle or an arc} for its centre (a hole's), or {intersection: {a, b}} for the virtual sharp where two lines meet (each line {edge: an edge} or {axis: a cylinder or cone face}, with its own path?), with path? as an edge's.
 type DrawingDimensionCorner any
 
 // CenterLineAdd is the input for "drawing.center_line.add".
@@ -427,6 +427,8 @@ type Create struct {
 	TangentEdges TangentEdges `json:"tangent_edges,omitempty"`
 	// A built-in's name (`drawing.template.list`) or a .scdwgt template file (`drawing.template.save`; a .scdwg drawing file or a .json template file is read too): the design's kind's built-in when not given.
 	Template string `json:"template,omitempty"`
+	// The height its dimension texts are set at, in millimetres (the template's when not given).
+	TextHeight any `json:"text_height,omitempty"`
 	// "follow_model" (the model's unit), or one length unit such as "mm".
 	Units string `json:"units,omitempty"`
 }
@@ -452,8 +454,12 @@ type DimensionAdd struct {
 	// 0 to 6.
 	Decimals *uint64 `json:"decimals,omitempty"`
 	// True to answer what it would add, adding nothing: no id is taken and no undo step made. Default: false.
-	DryRun bool      `json:"dry_run,omitempty"`
-	Kind   KindParam `json:"kind"`
+	DryRun bool `json:"dry_run,omitempty"`
+	// For `fractional_inch`: 2, 4, 8, 16, 32 or 64, the fraction its length is rounded to (16 when not given, or the drawing's when the drawing is fractional too).
+	FractionDenominator *uint64   `json:"fraction_denominator,omitempty"`
+	Kind                KindParam `json:"kind"`
+	// How it writes its length, `decimal` (with its own `decimals`) or `fractional_inch` (where the drawing's unit is the inch); the drawing's when not given.
+	LengthFormat string `json:"length_format,omitempty"`
 	// A point its dimension line, arc or leader passes through, as `text_to_mm` and as edit's drag takes it: it sets `offset_mm`, or a radial one's `text`.
 	LineThroughMm expr.Point2 `json:"line_through_mm,omitempty"`
 	// The dimension line's distance on paper from what it measures, in millimetres; the sign says on which side.
@@ -462,6 +468,8 @@ type DimensionAdd struct {
 	OverrideText string `json:"override_text,omitempty"`
 	// `centred` on the dimension line (the default), or `{at: [x, y]}` on paper from the view's centre.
 	Text any `json:"text,omitempty"`
+	// The height its text is set at, in millimetres, 1 to 50; the drawing's when not given.
+	TextHeight any `json:"text_height,omitempty"`
 	// Where its text's centre goes, in paper mm from the sheet's lower-left corner, as edit's drag takes it: it sets `offset_mm` and `text`, so the Dimension tool places a new one where the pointer is.
 	TextToMm expr.Point2 `json:"text_to_mm,omitempty"`
 	// Tolerance or ISO 286 fit code: `{plus, minus}` deviations, `{upper, lower}` limits (in the drawing's units, or degrees for an angle), or `{fit: "H7"}`.
@@ -494,6 +502,10 @@ type DimensionSet struct {
 	Diameter bool `json:"diameter,omitempty"`
 	// A linear, length, chain or set dimension's.
 	Direction any `json:"direction,omitempty"`
+	// For `fractional_inch`: 2, 4, 8, 16, 32 or 64. Given alone, it changes the fraction of a dimension that is written as fractional inches.
+	FractionDenominator *uint64 `json:"fraction_denominator,omitempty"`
+	// How it writes its length, `decimal` or `fractional_inch`, or `null` to write it as the drawing does again.
+	LengthFormat *string `json:"length_format,omitempty"`
 	// A drag: a point the dimension line passes through, as `text_to_mm` (a baseline set's nearest line, or the end of an ordinate set's leaders). It sets `offset_mm`, or a radial one's `text`, which turns with its leader.
 	LineThroughMm expr.Point2 `json:"line_through_mm,omitempty"`
 	OffsetMm      any         `json:"offset_mm,omitempty"`
@@ -505,6 +517,8 @@ type DimensionSet struct {
 	// A set's targets: some taken out by number, then some added after the rest. It stays the one dimension.
 	Targets TargetsSet `json:"targets,omitempty"`
 	Text    any        `json:"text,omitempty"`
+	// The height its text is set at, in millimetres, 1 to 50, or `null` to set it at the drawing's text height again.
+	TextHeight *any `json:"text_height,omitempty"`
 	// A drag: where the text's centre goes, in paper mm from the sheet's lower-left corner. It sets `offset_mm` and `text`.
 	TextToMm expr.Point2 `json:"text_to_mm,omitempty"`
 	// Tolerance or ISO 286 fit code (`{plus, minus}`, `{upper, lower}`, or `{fit: "H7"}`), or `null` to remove it.
@@ -587,6 +601,18 @@ func (DimensionRepair) GetLabel() string {
 // ExportFormat. A sheet export's file format.
 type ExportFormat any
 
+// LineColours is a command input object. A person's own colour for each kind of line on white paper, as opaque sRGB bytes; a kind not given keeps SolidCraft's (hidden magenta, centre red, dimension lines green, their words blue).
+type LineColours struct {
+	// Centre lines and other chain lines.
+	Centre []any `json:"centre,omitempty"`
+	// Hidden lines.
+	Hidden []any `json:"hidden,omitempty"`
+	// Dimension, extension and leader lines and arrowheads.
+	Line []any `json:"line,omitempty"`
+	// The words and numbers of dimensions, notes and balloons.
+	Text []any `json:"text,omitempty"`
+}
+
 // ExportColour is the value of "colour" for "drawing.export".
 type ExportColour string
 
@@ -595,6 +621,14 @@ const (
 	ExportColourBlackWhite  ExportColour = "black_white"
 	ExportColourRgb         ExportColour = "rgb"
 	ExportColourTransparent ExportColour = "transparent"
+)
+
+// ExportLines is the value of "lines" for "drawing.export".
+type ExportLines string
+
+const (
+	ExportLinesKinds ExportLines = "kinds"
+	ExportLinesBlack ExportLines = "black"
 )
 
 // ExportPaper is the value of "paper" for "drawing.export".
@@ -622,6 +656,12 @@ type Export struct {
 	Dpi any `json:"dpi,omitempty"`
 	// The file format (svg when not given).
 	Format ExportFormat `json:"format,omitempty"`
+	// Your own colours for kinds of line, used when `lines` is kinds; each kind not given keeps SolidCraft's.
+	LineColours LineColours `json:"line_colours,omitempty"`
+	// How the lines are coloured on white paper (all black when not given; `kinds` for each kind in its own colour). A blue paper, a grey or black and white PNG and a DXF are one ink either way.
+	Lines ExportLines `json:"lines,omitempty"`
+	// With a path, refuse an existing destination when true (false when not given).
+	NewFile bool `json:"new_file,omitempty"`
 	// The paper (white when not given), which the lines, dimensions and text suit. A blue paper's PNG is rgb.
 	Paper ExportPaper `json:"paper,omitempty"`
 	// The file to write, ending in the format's extension. Required for a PNG or PDF; an SVG's or DXF's text is in the reply when not given.
@@ -1079,6 +1119,8 @@ type NoteAdd struct {
 	// The height of its capitals on paper, in millimetres: 0.5 to 100.
 	CapMm   any         `json:"cap_mm,omitempty"`
 	Content NoteContent `json:"content"`
+	// The width its lines wrap to on paper, in millimetres: 1 to 5000. A line longer than that breaks between words; a word wider stands on a line of its own. None: each line is as long as its text.
+	WrapMm any `json:"wrap_mm,omitempty"`
 }
 
 // GetID returns the command id "drawing.note.add".
@@ -1134,6 +1176,8 @@ type NoteSet struct {
 	// Its text height, or `null` for the drawing's.
 	CapMm   *any        `json:"cap_mm,omitempty"`
 	Content NoteContent `json:"content,omitempty"`
+	// The width its lines wrap to, or `null` for lines as long as its text.
+	WrapMm *any `json:"wrap_mm,omitempty"`
 }
 
 // NoteEdit is the input for "drawing.note.edit".
@@ -1236,6 +1280,10 @@ func (PatternInspect) GetLabel() string {
 
 // Print is the input for "drawing.print".
 type Print struct {
+	// Your own colours for kinds of line, used when `lines` is kinds; each kind not given keeps SolidCraft's.
+	LineColours LineColours `json:"line_colours,omitempty"`
+	// How the lines are coloured (all black when not given; `kinds` for each kind in its own colour).
+	Lines ExportLines `json:"lines,omitempty"`
 	// The .pdf file to write. The app's own print takes the PDF's bytes in-process instead.
 	Path string `json:"path,omitempty"`
 }
@@ -1515,6 +1563,8 @@ type Set struct {
 	RevisionNumbering SetRevisionNumbering `json:"revision_numbering,omitempty"`
 	// Whether its views draw tangent edges unless a view chooses: hide or show.
 	TangentEdges TangentEdges `json:"tangent_edges,omitempty"`
+	// The height its dimension texts are set at, in millimetres; a dimension may still set its own.
+	TextHeight any `json:"text_height,omitempty"`
 	// "follow_model" (the model's unit), or one length unit such as "mm".
 	Units string `json:"units,omitempty"`
 	// When its views follow a changed model: automatic, or deferred (only on drawing.update).
@@ -2126,7 +2176,7 @@ type ViewBase struct {
 	Overlays []ViewPose `json:"overlays,omitempty"`
 	// The position of its assembly it draws (designed when not given).
 	Pose ViewPose `json:"pose,omitempty"`
-	// Where its centre goes, in paper millimetres from the sheet's lower-left corner (the sheet's centre when not given).
+	// Where its centre goes, in paper millimetres from the sheet's lower-left corner (when not given, the sheet's centre; with its scale fitted, the middle of the room above, below or beside the title block when that holds it at a larger preset).
 	PositionMm          expr.Point2 `json:"position_mm,omitempty"`
 	ReferenceHidesModel bool        `json:"reference_hides_model,omitempty"`
 	// How far the view's boundary grows from the model's box towards the box that also holds its reference parts, each side on its own: 0 to 100 (0 when not given).
@@ -2322,7 +2372,7 @@ const (
 type ViewFlat struct {
 	// The sheet-metal body, by name (the last one made when not given).
 	Body string `json:"body,omitempty"`
-	// Where its centre goes, in paper millimetres from the sheet's lower-left corner (the sheet's centre when not given).
+	// Where its centre goes, in paper millimetres from the sheet's lower-left corner (when not given, the sheet's centre; with its scale fitted, the middle of the room above, below or beside the title block when that holds it at a larger preset).
 	PositionMm expr.Point2 `json:"position_mm,omitempty"`
 	// Its scale (when not given, the largest preset at which it keeps the room two rows of dimensions take to the sheet's drawing border and title block); saved either way.
 	Scale string `json:"scale,omitempty"`

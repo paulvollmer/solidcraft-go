@@ -4,7 +4,7 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/solid"
 
-// SolidAlign queues "solid.align". Move bodies so that a point, face, plane or frame on them meets another one, as a feature in the timeline (one undo step). Each side is one of: a point (`from`, `to`), a planar face picked by a point on it (`from_face`, `to_face`), a plane (`from_plane`, `to_plane`) or a frame (`from_frame`, `to_frame`); give one key for each side. A plane or a frame is worked out again whenever the design changes, so the bodies follow it. Faces, planes and frames also turn the bodies so that they meet (the first side's face against the second's, or with `flip` side by side); a point onto a plane moves along the plane's normal. `axes` keeps the move to some world axes and only goes with two points. Align makes no body, so `body_name` and `body_names` do nothing here (as for Remove), and `participants` changes nothing in the result.
+// SolidAlign queues "solid.align". Move bodies so that a point, face, plane or frame on them meets another one, as a feature in the timeline (one undo step). Each side is one of: a point (`from`, `to`), a planar face picked by a point on it (`from_face`, `to_face`), a plane (`from_plane`, `to_plane`) or a frame (`from_frame`, `to_frame`); give one key for each side. A plane or a frame is worked out again whenever the design changes, so the bodies follow it. What a side picks decides the way it faces: a face or a face centre snap its outward normal, a circle centre snap the circle's axis out of its body, a plane its normal and a frame its z; a vertex, an edge midpoint, the origin and a bare point face no way. Two sides that face a way turn the bodies so that they meet (the first against the second, or with `flip` the same way); with one, the bodies keep their turn and `flip` turns them half round about an axis square to that side's way; with neither, `flip` is refused. A point onto a plane moves along the plane's normal; against a plane or a frame it does not turn, unless `flip` turns it over. `axes` keeps the move to some world axes and only goes with two sides that face no way. Align makes no body, so `body_name` and `body_names` do nothing here (as for Remove), and `participants` changes nothing in the result.
 func (d *Design) SolidAlign(p solid.Align) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -131,21 +131,21 @@ func (d *Design) SolidFingerJoint(p solid.FingerJoint) *Design {
 // measured from the snapped entry face by default, not from `position`: the face it enters, or for
 // a sketch point inside a body the sketch plane; with measure_from: "position", from `position`
 // itself along the hole's axis) | to?: [x,y,z] (To Object: drill to that face or point), or a plane
-// or construction point the hole follows when it moves: {plane: XY|name} or a plane's name (drills
-// to where the hole's axis meets it; a plane the hole runs along is refused), {construct_point:
-// name} (drills level with it, along the axis); measure_from?: "entry_face" (default) | "position"
-// (where `depth`, `cb_depth` start: the face the hole enters, or the explicit `position` along the
-// axis, which may then lie above the face (the depths reach that much less far into the material)
-// or inside the body (that much further), with `direction` given for a position off every face; a
-// depth that would end at or above the entry face is refused; `thread_depth` still counts from the
-// wall's entry; with `to` the hole ends at the To Object and cb_depth is still measured from
-// position; among several bodies the entry is the nearest face the axis meets from the position;
-// not with `references`); references?: [{edge: [x,y,z] on a straight edge of the face, distance:
-// expr}] (at most two; the centre goes that far from each edge's line, in the face's plane, and
-// follows the edges; with a numeric position only), or [{circle: [x,y,z] on a circle or arc edge,
-// offset?: [x,y] lengths}] (the only reference: the centre goes on the circle's centre, put on the
-// hole's face (the circle may lie at another height), moved X and Y square to its axis (X along
-// world X projected, else world Y), and follows the edge); type?:
+// or point the hole follows when it moves: {plane: XY|name} or a plane's name (drills to where the
+// hole's axis meets it; a plane the hole runs along is refused), {construct_point: name} or a
+// sketch point {sketch, point} (drills level with it, along the axis); measure_from?: "entry_face"
+// (default) | "position" (where `depth`, `cb_depth` start: the face the hole enters, or the
+// explicit `position` along the axis, which may then lie above the face (the depths reach that much
+// less far into the material) or inside the body (that much further), with `direction` given for a
+// position off every face; a depth that would end at or above the entry face is refused;
+// `thread_depth` still counts from the wall's entry; with `to` the hole ends at the To Object and
+// cb_depth is still measured from position; among several bodies the entry is the nearest face the
+// axis meets from the position; not with `references`); references?: [{edge: [x,y,z] on a straight
+// edge of the face, distance: expr}] (at most two; the centre goes that far from each edge's line,
+// in the face's plane, and follows the edges; with a numeric position only), or [{circle: [x,y,z]
+// on a circle or arc edge, offset?: [x,y] lengths}] (the only reference: the centre goes on the
+// circle's centre, put on the hole's face (the circle may lie at another height), moved X and Y
+// square to its axis (X along world X projected, else world Y), and follows the edge); type?:
 // simple|drilled|counterbore|countersink; tip_angle?; cb_diameter?, cb_depth? (measured from the
 // same place as depth: the snapped entry face by default, `position` with measure_from), bridge?:
 // length (counterbore: two 3D-printing bridge layers this thick below its floor, a slot along X
@@ -173,22 +173,22 @@ func (d *Design) SolidFingerJoint(p solid.FingerJoint) *Design {
 // where ISO 965 gives the size them; Unified: 2B and 3B, and 1B for UNC and UNF from 1/4 in; Acme:
 // 2G, 3G, 4G and, from 1/2 in, 2C to 6C); a thread the service gives no class (G, Rp, Rc, NPT, Pg,
 // BA, the knuckle thread) takes none; empty for none; needs thread); thread_depth?: positive length
-// independent of drill depth (default: full useful cylindrical wall; must fit that wall); modeled?:
-// bool (needs thread: the tapped thread cut into the wall as solid.thread's modelled one, the wall
-// first set to the thread's minor diameter (the middle of thread_class's limits, else the basic
-// one; a taper thread's wall stays as drilled), then the groove between its teeth, the thread
-// service's (at the middle of the class with one); a knuckle thread is refused, its round form
-// being no polygon: it is cosmetic only; default false: listed only); ease_out?:
-// expr|standard|short (modelled tapped threads: the inner end, towards the bottom, fades out over
-// this length, ISO 3508's runout, standard 2.5 P, short 1.25 P; without it the groove stops square
-// at thread_depth, or clear of a blind hole's bottom); targets?: [body] (the bodies to drill; holes
-// at the points of a sketch on a body's face default to that body, found along the holes' direction
-// on it alone; explicit targets or participants override, ["*"] every body); old_surface_start?:
-// bool (sketch points: a point inside a body starts the hole at the body's surface whatever plane
-// the sketch lies on, as designs saved before #11538 drilled; set on those holes, keeps them as
-// they were when edited); mirror_outward?: bool (a direction that leaves the face the hole starts
-// on is mirrored into it, as designs saved before an explicit direction was kept drilled; set on
-// those holes, keeps them as they were when edited)
+// independent of drill depth (default: full useful cylindrical wall; a depth past the wall it
+// reaches threads that whole wall, with a warning); modeled?: bool (needs thread: the tapped thread
+// cut into the wall as solid.thread's modelled one, the wall first set to the thread's minor
+// diameter (the middle of thread_class's limits, else the basic one; a taper thread's wall stays as
+// drilled), then the groove between its teeth, the thread service's (at the middle of the class
+// with one); a knuckle thread is refused, its round form being no polygon: it is cosmetic only;
+// default false: listed only); ease_out?: expr|standard|short (modelled tapped threads: the inner
+// end, towards the bottom, fades out over this length, ISO 3508's runout, standard 2.5 P, short
+// 1.25 P; without it the groove stops square at thread_depth, or clear of a blind hole's bottom);
+// targets?: [body] (the bodies to drill; holes at the points of a sketch on a body's face default
+// to that body, found along the holes' direction on it alone; explicit targets or participants
+// override, ["*"] every body); old_surface_start?: bool (sketch points: a point inside a body
+// starts the hole at the body's surface whatever plane the sketch lies on, as designs saved before
+// #11538 drilled; set on those holes, keeps them as they were when edited); mirror_outward?: bool
+// (a direction that leaves the face the hole starts on is mirrored into it, as designs saved before
+// an explicit direction was kept drilled; set on those holes, keeps them as they were when edited)
 func (d *Design) SolidHole(p solid.Hole) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -213,11 +213,16 @@ func (d *Design) SolidHole(p solid.Hole) *Design {
 // with two rails each way by their distance that way, and rail_fit only decides a way the two rails
 // do not set; where that sizing cannot keep every such plane and follow the rails the sections turn
 // as described: a rail crossing a kept plane, two rails almost level (under 1/1000 of their
-// distance) along a way they move apart, or two kept planes almost parallel (within 1e-6 rad) that
-// the rails size differently across and along (stretch)); centerline?: {sketch, curves: [ids in
-// order]} (one chain of lines and arcs meeting tangent, crossing or ending on the plane of every
-// section, in the sections' order; it need not pass through the profiles: the loft follows it like
-// a sweep along its path, the sections between staying square to it while they blend from one
+// distance) along a way they move apart, two kept planes almost parallel (within 1e-6 rad) or
+// crossing at under about 1e-3 rad (for a section the rails grow k times, under about 1e-3 times
+// the square root of k) that the rails size differently across and along them, or a section whose
+// sizing would round past 1e-9 of the loft's size (the loft within about 1e-6 rad of square to a
+// kept plane; one rail running ahead of the other, along the line the kept planes run along, by
+// more than about a million times the distance between the section's two guided points across that
+// line; rails that grow the section about a million times or more)); centerline?: {sketch, curves:
+// [ids in order]} (one chain of lines and arcs meeting tangent, crossing or ending on the plane of
+// every section, in the sections' order; it need not pass through the profiles: the loft follows it
+// like a sweep along its path, the sections between staying square to it while they blend from one
 // profile to the next; not with rails, an apex or sections that have holes); connectors?: [[{curve:
 // id, at: 0…1}, …]] (at most 64, each one point on every section in order, on a curve of that
 // section's sketch at the fraction of the curve's own parameter: the walls join these points; the

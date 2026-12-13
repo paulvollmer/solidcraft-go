@@ -29,6 +29,11 @@ func (d *Design) PluginInstall(p plugin.Install) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// PluginLastFailure queues "plugin.last_failure". Ask for the last failed run of the plugin whose run is under way (`plugin.last_failure`).
+func (d *Design) PluginLastFailure() *Design {
+	return d.add("plugin.last_failure", nil)
+}
+
 // PluginList queues "plugin.list". List Plugins
 func (d *Design) PluginList() *Design {
 	return d.add("plugin.list", nil)

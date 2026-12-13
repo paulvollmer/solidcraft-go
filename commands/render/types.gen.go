@@ -48,7 +48,7 @@ type RenderCamera struct {
 	Distance any `json:"distance"`
 	// Vertical field of view in radians; 0 is orthographic, with visible height 0.8 times distance.
 	Fov any `json:"fov"`
-	// The design's own frame the angles are in (#6455): {front, top}, two world axes at right angles. Omitted or null: the up axis. A frame that is not two principal axes at right angles reads as none.
+	// The design's own frame the angles are in (#6455): {front, top}, two principal world axes at right angles, or null for none (the up axis). A render camera is kept as given, not turned into the design's frame, so omitted is null, as in render setups saved before frames. Every camera given back has it. A given camera with a bad `frame` is refused.
 	Frame *map[string]any `json:"frame,omitempty"`
 	// Elevation above the ground plane: π/2 looks straight down.
 	Pitch any `json:"pitch"`

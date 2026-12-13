@@ -20,7 +20,7 @@ type Plane any
 type Align struct {
 	// A turn about the target's direction (a face's normal, a plane's normal or a frame's z) after the move, in degrees or an expression. Needs a face, a plane or a frame as the target. Default: none.
 	Angle expr.Expr `json:"angle,omitempty"`
-	// Which world axes the offset moves along, with a point on each side: [x, y, z] booleans, at least one true. Default: all three. Refused with a face, plane or frame.
+	// Which world axes the offset moves along, with a point on each side: [x, y, z] booleans, at least one true. Default: all three. Refused with a side that faces a way.
 	Axes AlignAxes `json:"axes,omitempty"`
 	// The bodies to move, by name: one, or a list of 1 to 10 000.
 	Bodies any `json:"bodies"`
@@ -28,7 +28,9 @@ type Align struct {
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames expr.StringList `json:"body_names,omitempty"`
-	// With faces, planes or frames: true turns the bodies so that the two normals point the same way, instead of facing each other. Default: false.
+	// True lines up two round sides (circle_center snaps or frames) on the target's axis only: the bodies turn and move across the axis onto it, keeping their place along it. Default: false (the picked rims meet).
+	Coaxial *bool `json:"coaxial,omitempty"`
+	// True turns the bodies over: two sides that face a way point the same way instead of facing each other; with one, the bodies turn half round about an axis square to its way. Refused when neither side faces a way (two points). Default: false.
 	Flip *bool `json:"flip,omitempty"`
 	// Where the move starts, on the bodies. Not read when `from_face` is a point; not with `from_plane` or `from_frame` (the handler refuses both).
 	From AlignPoint `json:"from,omitempty"`
@@ -929,6 +931,15 @@ const (
 	ExtrudeConventionLegacyPerSide ExtrudeConvention = "legacy_per_side"
 )
 
+// DraftCorner is the value of "corner" for "solid.extrude".
+type DraftCorner string
+
+const (
+	DraftCornerPreserveCurvature DraftCorner = "preserve_curvature"
+	DraftCornerTangent           DraftCorner = "tangent"
+	DraftCornerRound             DraftCorner = "round"
+)
+
 // ExtentKeyword is the value of "extent" for "solid.extrude".
 type ExtentKeyword string
 
@@ -990,6 +1001,8 @@ type Extrude struct {
 	ComponentName string `json:"component_name,omitempty"`
 	// How a symmetric distance is read. Default: total_distance.
 	Convention ExtrudeConvention `json:"convention,omitempty"`
+	// How the taper closes a sharp corner of the profile; a rule the kernel cannot build there is refused.
+	Corner DraftCorner `json:"corner,omitempty"`
 	// With `thin`: the curves the wall follows. Default: every drawn curve of the sketch. Not with `profiles`.
 	Curves expr.StringList `json:"curves,omitempty"`
 	// Which way to extrude. Default: positive.
@@ -1104,6 +1117,14 @@ const (
 	FilletFitParamKeepEdge FilletFitParam = "keep_edge"
 )
 
+// FilletOverflowParam is the value of "overflow" for "solid.fillet".
+type FilletOverflowParam string
+
+const (
+	FilletOverflowParamKeepEdges FilletOverflowParam = "keep_edges"
+	FilletOverflowParamRollPast  FilletOverflowParam = "roll_past"
+)
+
 // FilletTurnParam is the value of "turn" for "solid.fillet".
 type FilletTurnParam string
 
@@ -1155,7 +1176,8 @@ type Fillet struct {
 	// `type: variable`: radii between the ends, each `[position, radius]`, the position between 0 and 1 from the start end. At most 100 are read.
 	Mid []any `json:"mid,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
+	Name     string              `json:"name,omitempty"`
+	Overflow FilletOverflowParam `json:"overflow,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
 	// `type: spline`: the control radii after `radius`. At most 100 are read.
@@ -1417,7 +1439,7 @@ type PatternCircular struct {
 	Join bool `json:"join,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
-	// Exact component placement paths from the root to place again.
+	// Exact component placement paths from the root to place again. A new pattern whose paths are each the first, root-level placement of a different component is a pattern of those components (a timeline feature), unless the active component is placed moved or turned. Otherwise they are all placed once, as free placements, and the reply warns.
 	Occurrences []any `json:"occurrences,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
@@ -1476,7 +1498,7 @@ type PatternPath struct {
 	Flip *bool `json:"flip,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
-	// Exact component placement paths from the root to place again.
+	// Exact component placement paths from the root to place again. A new pattern whose paths are each the first, root-level placement of a different component is a pattern of those components (a timeline feature), unless the active component is placed moved or turned. Otherwise they are all placed once, as free placements, and the reply warns.
 	Occurrences []any `json:"occurrences,omitempty"`
 	// How each copy is turned. Default: identical.
 	Orientation PathOrientation `json:"orientation,omitempty"`
@@ -1589,7 +1611,7 @@ type PatternRectangular struct {
 	Join bool `json:"join,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
-	// Exact component placement paths from the root to place again.
+	// Exact component placement paths from the root to place again. A new pattern whose paths are each the first, root-level placement of a different component is a pattern of those components (a timeline feature), unless the active component is placed moved or turned. Otherwise they are all placed once, as free placements, and the reply warns.
 	Occurrences []any `json:"occurrences,omitempty"`
 	// Nonnegative length to leave before `reference1`. Defaults to zero.
 	Offset1 expr.Expr `json:"offset1,omitempty"`
@@ -1777,9 +1799,9 @@ const (
 type Revolve struct {
 	// True with no `targets`: a Join, Cut or Intersect takes every body it touches each time the model rebuilds, hidden or not, without a default of its own: the window's All.
 	AllBodiesTouched bool `json:"all_bodies_touched,omitempty"`
-	// How far to turn: more than 0 and at most 360 degrees. With `angle2`, the angle on the first side, the two adding up to the turn; with `direction: symmetric`, the whole turn, split either side. Default: 360 deg. Not used when `to` is given, though it must still evaluate.
+	// How far to turn: its size is more than 0 and at most 360 degrees, and a negative angle turns the other way. With `angle2`, the angle on the first side, the two adding up to the turn; with `direction: symmetric`, the whole turn, split either side. Default: 360 deg. Not used when `to` is given, though it must still evaluate.
 	Angle expr.Expr `json:"angle,omitempty"`
-	// Two Sides: the angle on the other side, turned back from the profile. Not used when `to` is given; used instead of `direction: symmetric` when both are given.
+	// Two Sides: the angle on the other side, turned back from the profile. With `angle`, it adds up to the turn, whose size is more than 0 and at most 360 degrees; a negative turn goes the other way. Not used when `to` is given; used instead of `direction: symmetric` when both are given.
 	Angle2 expr.Expr `json:"angle2,omitempty"`
 	// The axis to turn about.
 	Axis RevolveAxis `json:"axis"`
@@ -2034,6 +2056,8 @@ type SplitBody struct {
 	Curves []any `json:"curves,omitempty"`
 	// With `sketch`: true (the default) continues an open chain's ends along their tangents past the body; false cuts with the curves exactly as drawn, refused where they do not cut the body through.
 	Extend *bool `json:"extend,omitempty"`
+	// The world point on or inside exactly one piece. That piece keeps the original body's name. Omit this point to use the usual piece order.
+	KeepNameAt expr.Point3 `json:"keep_name_at,omitempty"`
 	// With `sketch`: a curve's id. A straight line splits the body by the plane through it along the sketch's normal; any other curve (an arc, a spline) by the sheet it sweeps along the normal through the body, its open ends continued along their tangents past the body. The split follows the curve when the sketch changes.
 	Line string `json:"line,omitempty"`
 	// The feature's name in the timeline.
@@ -2222,6 +2246,8 @@ type TabSlot struct {
 	EndDistance expr.Expr `json:"end_distance,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
+	// The lowest key a new plate may get. The feature stores it, and Edit Feature sends it back, so an edit never hands out a removed plate's key again. Default: 1.
+	NextPlateKey *uint64 `json:"next_plate_key,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
 	// How far a tab stands out past the slot plate's far face. Default: 0.
@@ -2315,6 +2341,8 @@ type Thread struct {
 	ChamferDepth expr.Expr `json:"chamfer_depth,omitempty"`
 	// The thread's tolerance class: one the thread service gives the thread on the face's side (a shaft's `6g` or `2A`, a hole's `6H` or `2B`). A modelled thread is made at the middle of its tolerances; a cosmetic one carries it for drawings. A class the designation writes after the size (`1/4-20 UNC-2A`) is its class too; given both, they must agree. Blank text is the same as left out. Needs `designation`.
 	Class string `json:"class,omitempty"`
+	// A modelled thread's clearance, radial, in mm: its whole profile moved that far away from the material, so a printed bolt and nut fit. 0 or more, less than the thread's depth; not on a taper pipe thread. Default: 0, the thread's own size.
+	Clearance expr.Expr `json:"clearance,omitempty"`
 	// False keeps the ring older designs cut their chamfered ends with, and so their faces; true cuts them as a Chamfer of the threaded rim does. Default: true.
 	ConeTip bool `json:"cone_tip,omitempty"`
 	// False keeps the older construction: half-turn faces, and the groove cut before the chamfer. Default: true.
@@ -2355,8 +2383,10 @@ type Thread struct {
 	// For buttress threads only, the series buttress_metric and buttress_inch and a custom thread of the S or Butt profile (refused with any other thread): which end of the thread the steep flank of the screw's teeth faces, start or end. Default: end, the way the thread's axis points.
 	SteepFlank ThreadSteepFlank `json:"steep_flank,omitempty"`
 	// Chamfered ends, on any thread, cosmetic or modelled: on a shaft a chamfered end as in ISO 4753, the last teeth tapering into the cone; in a hole a countersunk entry. none; start (the end the thread starts from, which must be free: not with an `offset`, which starts the thread inside the face); or both (each free end the thread reaches). A modelled thread's chamfered end is the same cut as a Chamfer of that rim after the Thread: the cone trims the thread's first teeth. Default: none.
-	Tip  ThreadTip  `json:"tip,omitempty"`
-	UpTo ThreadUpTo `json:"up_to,omitempty"`
+	Tip ThreadTip `json:"tip,omitempty"`
+	// A modelled internal thread only (`modeled: true`): at a blind hole's bottom the groove runs down to the bottom, its last turn trimmed at the bottom's plane, instead of stopping clear of it. A square end only: not with `ease_out`. Default: false.
+	ToBottom *bool      `json:"to_bottom,omitempty"`
+	UpTo     ThreadUpTo `json:"up_to,omitempty"`
 }
 
 // GetID returns the command id "solid.thread".

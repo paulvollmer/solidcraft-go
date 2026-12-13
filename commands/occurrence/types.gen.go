@@ -23,6 +23,8 @@ type OccurrencePaths []any
 type Align struct {
 	// Capture the aligned position immediately (default: `true`); `false` leaves it pending.
 	Capture bool `json:"capture,omitempty"`
+	// Line up two round sides (circle_center snaps) on the target's axis only, keeping the place along it (default: `false`, the picked rims meet).
+	Coaxial bool `json:"coaxial,omitempty"`
 	// Flip face/plane normal alignment so normals point the same way instead of meeting opposite.
 	Flip bool `json:"flip,omitempty"`
 	// Source point (`[x, y, z]`, `"origin"`, or `{snap, at}`).
@@ -150,7 +152,7 @@ type Drag struct {
 	Path OccurrencePath `json:"path,omitempty"`
 	// Where that point goes, in world coordinates (mm).
 	Point expr.Point3 `json:"point,omitempty"`
-	// Turn the placement instead of moving it by `point - at` (the viewport's right-button drag): by `angle` radians about the world line through `origin` along `axis`. Not with `at` and `point`.
+	// Turn the placement instead of moving it by `point - at` (Assemble mode's Alt + left drag): by `angle` radians about the world line through `origin` along `axis`. Not with `at` and `point`.
 	Rotate DragRotate `json:"rotate,omitempty"`
 }
 

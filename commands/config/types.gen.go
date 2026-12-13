@@ -9,6 +9,8 @@ type RowRef any
 
 // Activate is the input for "config.activate".
 type Activate struct {
+	// Refuse the switch, changing nothing, when a feature or sketch that builds now would fail in the row, as switching did before #28994. For a caller that must not leave the design on a row that fails, such as finishing an edit in place.
+	RefuseFailures bool `json:"refuse_failures,omitempty"`
 	// The row, by name or by id.
 	Row RowRef `json:"row"`
 }
@@ -103,6 +105,8 @@ func (Configure) GetLabel() string {
 
 // Preview is the input for "config.preview".
 type Preview struct {
+	// Refuse the switch, changing nothing, when a feature or sketch that builds now would fail in the row, as switching did before #28994. For a caller that must not leave the design on a row that fails, such as finishing an edit in place.
+	RefuseFailures bool `json:"refuse_failures,omitempty"`
 	// The row, by name or by id.
 	Row RowRef `json:"row"`
 }
