@@ -4,9 +4,11 @@
 // examples/gt2-20t. This program does not model either part. It links
 // those two files and seats the pulley with one assembly insert: the
 // pulley's hub-end bore against the circle where the shaft leaves the
-// pilot. The pulley then runs from the pilot face (Z = 2 mm) to Z = 18 mm.
-// The shaft tip stays at Z = 24 mm. The insert is a revolute, so the
-// pulley can still turn on the shaft.
+// pilot. pulley_offset is that insert's gap. The insert axis points
+// into the motor, so the default −3 mm lifts the pulley 3 mm along +Z.
+// The pulley then runs from Z = 5 mm to Z = 21 mm. The shaft tip stays
+// at Z = 24 mm. The insert is a revolute, so the pulley can still turn
+// on the shaft.
 //
 // Build the two parts first:
 //
@@ -18,6 +20,7 @@ import (
 	"log"
 	"path/filepath"
 
+	sc "github.com/paulvollmer/solidcraft-go"
 	"github.com/paulvollmer/solidcraft-go/commands/assembly"
 	"github.com/paulvollmer/solidcraft-go/commands/component"
 	"github.com/paulvollmer/solidcraft-go/commands/document"
@@ -35,18 +38,18 @@ func main() {
 
 // Assembly links the NEMA 17 and the GT2 pulley and inserts the pulley on the shaft.
 func Assembly() *design.Design {
-	nema := filepath.Join("..", "nema17", "NEMA17.sc")
-	pulley := filepath.Join("..", "gt2-20t", "GT2-20T-Pulley-5mm-Bore.sc")
-
 	nema17 := component.InsertDesign{
 		Name: "NEMA17",
-		Path: nema,
+		Path: filepath.Join("..", "nema17", "NEMA17.sc"),
 	}
 
 	gt2 := component.InsertDesign{
 		Name: "GT2-20T",
-		Path: pulley,
+		Path: filepath.Join("..", "gt2-20t", "GT2-20T-Pulley-5mm-Bore.sc"),
 	}
+
+	// Negative lifts the pulley along +Z. −3 mm puts the hub 3 mm above the pilot.
+	pulleyOffset := sc.NewParameter("pulley_offset", "-6 mm", "Insert offset of the pulley on the shaft", true)
 
 	return design.NewDesign().
 		DocumentMetadataSet(document.MetadataSet{
@@ -55,6 +58,7 @@ func Assembly() *design.Design {
 				"description": "NEMA 17 with a GT2 20T pulley on the shaft",
 			},
 		}).
+		AddParams(*pulleyOffset).
 		ComponentInsertDesign(nema17).
 		ComponentInsertDesign(gt2).
 		AssemblyConstraintCreate(assembly.ConstraintCreate{
@@ -70,7 +74,8 @@ func Assembly() *design.Design {
 				"occurrence": gt2.Name,
 				"circle":     []float64{0, 2.5, 0},
 			},
-			// The hub face meets the pilot, and the teeth point out along +Z.
-			Flip: new(true),
+			// The hub faces the pilot. pulley_offset lifts the pulley along +Z when negative.
+			Flip:   new(true),
+			Offset: pulleyOffset,
 		})
 }
