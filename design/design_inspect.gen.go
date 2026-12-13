@@ -40,6 +40,18 @@ func (d *Design) InspectCompare(p inspect.Compare) *Design {
 }
 
 // InspectComparePicture queues "inspect.compare_picture". Compare Picture
+//
+// reference: path to a PNG or JPEG the model should match; view?/camera?/bodies?/rows? as
+// inspect.silhouette; crop_px?: [x, y, w, h] in pixels, or crop_fraction?: [x, y, w, h] as
+// fractions 0..1 of the picture (to take one view off a board); part_fills_crop?: false — with
+// true the crop box is the part itself and no background search runs, for a crop that tightly
+// frames the part; fit?: "width" | "height" | "both" (default "width"): one uniform scale, taken
+// from the named dimension ("both" claims both and scales by width, reporting aspect_mismatch when
+// the shapes differ); overlay?: a .png file to write the overlay to (red model, blue picture) →
+// overlap (0..1), edges: top|bottom|left|right in mm at nine stations (positive where the model
+// reaches past the picture, null where a station misses one of the two), the grid and its
+// mm_per_px, and overlay: the file written, when asked for. The compare is outline only: holes are
+// not compared — both the picture's and the model's holes are filled
 func (d *Design) InspectComparePicture(p map[string]any) *Design {
 	return d.Add("inspect.compare_picture", p)
 }

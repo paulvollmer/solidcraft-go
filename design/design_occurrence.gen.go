@@ -45,6 +45,11 @@ func (d *Design) OccurrenceProperties(p occurrence.Properties) *Design {
 }
 
 // OccurrenceReparent queues "occurrence.reparent". Move to Component
+//
+// occurrence; path?: exact placement; parent: component id or name (0 or "root" for the design);
+// parent_path?: the parent's placement to place it by (default: its only one, else the active one;
+// every instance of the parent gets it). The placement keeps its world position; a move that would
+// break a feature is refused
 func (d *Design) OccurrenceReparent(p map[string]any) *Design {
 	return d.Add("occurrence.reparent", p)
 }

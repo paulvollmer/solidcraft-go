@@ -95,13 +95,149 @@ func (d *Design) SolidFingerJoint(p solid.FingerJoint) *Design {
 }
 
 // SolidHole queues "solid.hole". Hole
-func (d *Design) SolidHole(p map[string]any) *Design {
-	return d.Add("solid.hole", p)
+//
+// position: [x,y,z] (numbers, or length expressions the hole follows) on a face of a body: the hole
+// starts at that face, its depths are measured from it, and material above it (a body over it, a
+// taller wall beside it) is left standing; an outside position with a direction and a depth or to
+// moves along the direction to the first face hit, and depths including cb_depth are measured from
+// that face (the reply says how far it moved); a position on no face is otherwise refused;
+// from_position?: bool (default false; start at position itself, measuring depths from there, with
+// no run-on above it; give a direction, and omit to; refused when position is already on a face) |
+// sketch + points: [sketch point ids] (one hole each, perpendicular to the sketch, into the
+// material on whichever side of the sketch plane it is) | sketch alone (every sketch point:
+// standalone points and circle centres); flip?: bool (sketch points: drill to the other side);
+// single?: bool (with one sketch point: a Single hole that follows the point, drilled into the face
+// there); direction?: [x,y,z], each a number or an expression with no unit ("-sin(t)") the hole
+// follows as the parameters change (default: into the face, against its outward normal; where faces
+// of several bodies meet there, the face of a body in `targets`; one that leaves the face is kept:
+// the hole removes nothing and says so; ignored with sketch points unless single); diameter |
+// thread (a tapped hole: any thread the thread service reads that has an internal side, drilled
+// with the service's drill: the standard's table drill (ISO 2306 for ISO metric, UNC, UNF, G and
+// Rp; the federal handbook H28's for classes 1B and 2B nearest 75% of thread for the Unified
+// series; the Pg rule), else the thread's internal minor diameter to 0.001 mm, a taper thread's at
+// its small end; a `diameter` given with it chooses another drill, one the thread takes as its
+// standards give it: the drilled hole is the internal thread's minor diameter, so within the minor
+// diameter limits of `thread_class` where the class gives them (M8 in 6H: 6.647 to 6.912 mm, ISO
+// 965-1), else from the thread's basic minor diameter to the service's drill (M8: 6.647 to 6.8 mm),
+// a taper thread's from its drill to its minor diameter at the gauge plane) | clearance: "M6" with
+// fit?: close|normal|loose (ISO 273); head?: "ISO 4762" (socket head) | "ISO 7380-1" (button head)
+// | "ISO 10642" (countersunk head) (with clearance: the recess the screw's head sits in. A cap
+// screw's: a counterbore, so type defaults to counterbore; its diameter is the head's dk plus
+// head_gap each side, its depth the head's k plus head_gap; a cb_diameter or cb_depth given keeps
+// its value. A countersunk head's: a countersink, so type defaults to countersink; 90° unless
+// cs_angle is given, its diameter the head's dk plus head_gap each side, so the head sits head_gap
+// below the face; a cs_diameter given keeps its value); head_gap?: length (default 0.5 mm; an
+// expression with parameters is kept, so the recess follows them); depth? (default through all;
+// measured from the snapped entry face by default, not from `position`: the face it enters, or for
+// a sketch point inside a body the sketch plane; with measure_from: "position", from `position`
+// itself along the hole's axis) | to?: [x,y,z] (To Object: drill to that face or point), or a plane
+// or construction point the hole follows when it moves: {plane: XY|name} or a plane's name (drills
+// to where the hole's axis meets it; a plane the hole runs along is refused), {construct_point:
+// name} (drills level with it, along the axis); measure_from?: "entry_face" (default) | "position"
+// (where `depth`, `cb_depth` start: the face the hole enters, or the explicit `position` along the
+// axis, which may then lie above the face (the depths reach that much less far into the material)
+// or inside the body (that much further), with `direction` given for a position off every face; a
+// depth that would end at or above the entry face is refused; `thread_depth` still counts from the
+// wall's entry; with `to` the hole ends at the To Object and cb_depth is still measured from
+// position; among several bodies the entry is the nearest face the axis meets from the position;
+// not with `references`); references?: [{edge: [x,y,z] on a straight edge of the face, distance:
+// expr}] (at most two; the centre goes that far from each edge's line, in the face's plane, and
+// follows the edges; with a numeric position only), or [{circle: [x,y,z] on a circle or arc edge,
+// offset?: [x,y] lengths}] (the only reference: the centre goes on the circle's centre, put on the
+// hole's face (the circle may lie at another height), moved X and Y square to its axis (X along
+// world X projected, else world Y), and follows the edge); type?:
+// simple|drilled|counterbore|countersink; tip_angle?; cb_diameter?, cb_depth? (measured from the
+// same place as depth: the snapped entry face by default, `position` with measure_from), bridge?:
+// length (counterbore: two 3D-printing bridge layers this thick below its floor, a slot along X
+// then a square; e.g. 0.2 mm); cs_diameter?, cs_angle?, head_clearance?: length (countersink:
+// cylindrical access pocket above the cone, from where the hole starts; e.g. 1 mm); far?: {type:
+// counterbore, cb_diameter, cb_depth} | {type: countersink, cs_diameter, cs_angle? (default 90°)}
+// | "same" (the type's own counterbore or countersink) (a seat on the far side, cut into the face
+// where the hole comes out of the part for the last time along its axis; needs Through All, or a
+// depth or `to` that ends on that face); thread?: the tapped thread's designation as the thread
+// service reads it, of any of its series: "M6", "M7x0.9", "1/4-20 UNC", "1/4-32 UNEF", "1/4-20
+// BSW", "G 1/4", "Rp 1/4", "Rc 1/4", "1/4-18 NPT", "Pg 9", "Tr20x4", "1/2-10 ACME", or a custom
+// thread off the standards' lists, "Custom <d>x<P>x<angle>" for a V (20 to 90 degrees) or "Custom
+// <symbol><d>x<P>" for Tr, Acme, S, Butt or Square, in mm ("Custom 10x1.5x60", "Custom Tr20x2.5"),
+// drilled to its basic minor diameter (cosmetic unless modeled; a designation without a class
+// suffix: the class is `thread_class`); series?: the series the thread is of, by its key
+// (iso_metric_coarse, iso_metric_fine, mj, unc, unf, unef, un_constant_pitch, uns, unj, npt, nptf,
+// npsm, npsl, npsh, bspp_g, bspt_r, pg, acme, stub_acme, trapezoidal, square, buttress_metric,
+// buttress_inch, whitworth_bsw, whitworth_bsf, ba, knuckle, sti_inch, sti_metric, camera_filter,
+// custom) or the catalogue's name for it ("UNC", "Whitworth BSW", "Custom"); with it the
+// designation must name a thread of that series; needs thread; hand?: right|left (the tapped
+// thread's hand; default right; needs thread); thread_class?: the tapped thread's tolerance class,
+// saved for drawings, bounding a `diameter` given (within its minor diameter limits) and, with
+// modeled, the size the thread is made at (the middle of its tolerances): one of the internal
+// classes the thread service gives the thread (ISO metric: 4H, 5G, 5H, 6G, 6H, 7G, 7H, 8G or 8H
+// where ISO 965 gives the size them; Unified: 2B and 3B, and 1B for UNC and UNF from 1/4 in; Acme:
+// 2G, 3G, 4G and, from 1/2 in, 2C to 6C); a thread the service gives no class (G, Rp, Rc, NPT, Pg,
+// BA, the knuckle thread) takes none; empty for none; needs thread); thread_depth?: positive length
+// independent of drill depth (default: full useful cylindrical wall; must fit that wall); modeled?:
+// bool (needs thread: the tapped thread cut into the wall as solid.thread's modelled one, the wall
+// first set to the thread's minor diameter (the middle of thread_class's limits, else the basic
+// one; a taper thread's wall stays as drilled), then the groove between its teeth, the thread
+// service's (at the middle of the class with one); a knuckle thread is refused, its round form
+// being no polygon: it is cosmetic only; default false: listed only); ease_out?:
+// expr|standard|short (modelled tapped threads: the inner end, towards the bottom, fades out over
+// this length, ISO 3508's runout, standard 2.5 P, short 1.25 P; without it the groove stops square
+// at thread_depth, or clear of a blind hole's bottom); targets?: [body] (the bodies to drill; holes
+// at the points of a sketch on a body's face default to that body, found along the holes' direction
+// on it alone; explicit targets or participants override, ["*"] every body); old_surface_start?:
+// bool (sketch points: a point inside a body starts the hole at the body's surface whatever plane
+// the sketch lies on, as designs saved before #11538 drilled; set on those holes, keeps them as
+// they were when edited); mirror_outward?: bool (a direction that leaves the face the hole starts
+// on is mirrored into it, as designs saved before an explicit direction was kept drilled; set on
+// those holes, keeps them as they were when edited)
+func (d *Design) SolidHole(p solid.Hole) *Design {
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidLoft queues "solid.loft". Loft
-func (d *Design) SolidLoft(p map[string]any) *Design {
-	return d.Add("solid.loft", p)
+//
+// sections: [{sketch, profiles?} | {sketch, point: id, tip?: pointed|tangent} (the loft closes at
+// the sketch point: pointed, the default, in an apex; tangent in a dome that reaches the point
+// tangent to the plane through it parallel to the profile's sketch plane, not with rails) | {face:
+// [x,y,z], body?} (a planar face of a body: its outline, which follows the face)] (2…50, in
+// order; matching hole counts, no holes at an apex); rails?: [{sketch, curves: [ids in order]}]
+// (1…16 guide rails from the first section to the last, through every section's outline: the loft
+// follows them between the sections, passing through every rail; not with sections that have holes;
+// to an apex too); rail_fit?: scale|stretch (one or two rails; with three or more it has no effect:
+// each section is warped between them to pass through them all; default scale: with one rail the
+// sections grow evenly with the rail's distance from their middle, with two with the distance
+// between the rails; stretch: only that way. A side whose edge lies in one plane in every section
+// (within 1e-9 of the loft's size; a half body's face on its symmetry plane, a flat bottom) stays
+// in that plane when one of one or two rails lies in it (planes in at most two directions): the
+// sections are sized along and across the plane instead of turned: with one rail as rail_fit says
+// (scale: the rail's size both ways; stretch: each way its share of the stretch toward the rail),
+// with two rails each way by their distance that way, and rail_fit only decides a way the two rails
+// do not set; where that sizing cannot keep every such plane and follow the rails the sections turn
+// as described: a rail crossing a kept plane, two rails almost level (under 1/1000 of their
+// distance) along a way they move apart, or two kept planes almost parallel (within 1e-6 rad) that
+// the rails size differently across and along (stretch)); centerline?: {sketch, curves: [ids in
+// order]} (one chain of lines and arcs meeting tangent, crossing or ending on the plane of every
+// section, in the sections' order; it need not pass through the profiles: the loft follows it like
+// a sweep along its path, the sections between staying square to it while they blend from one
+// profile to the next; not with rails, an apex or sections that have holes); connectors?: [[{curve:
+// id, at: 0…1}, …]] (at most 64, each one point on every section in order, on a curve of that
+// section's sketch at the fraction of the curve's own parameter: the walls join these points; the
+// vertices between pair as without them; not on sections with holes, an apex or a centerline);
+// leave?: [null | {angle?: degrees within 85 either way (default 0, positive turns outwards),
+// strength?: above 0 and below 3 (default 1)}, same for the last section] (how the loft leaves its
+// first section and arrives at its last against the loft without it; not with rails, an apex or a
+// centerline); continuity?: [g0|g1|g2|g3, g0|g1|g2|g3] (each end, default g0: how smoothly the loft
+// meets the straight extrusion of its first and last section, square to the section's plane, such
+// as the walls of a body extruded from it — g0 only passes through the section, g1 tangent, g2
+// curvature, g3 the change of curvature; not with rails, an apex, a centerline, connectors or an
+// end angle or strength); operation?: new|join|cut|intersect|new_component (new_component: the new
+// body in a new component under the active one, which stays active; the feature belongs to that
+// component), component_name?: string (with new_component: the component's name; default
+// Component1, Component2…), new_component?: bool (true: as operation new_component; false, in
+// timeline.redefine: take the feature out of the component it started), touching?, keep_removed?:
+// bool (as solid.extrude's), targets? (Join excludes hidden bodies from automatic targets; explicit
+// targets or participants may include them), name?, body_name?
+func (d *Design) SolidLoft(p solid.Loft) *Design {
+	return d.AddStruct(p.GetID(), p)
 }
 
 // SolidLoftHandles queues "solid.loft.handles". `solid.loft.handles` and `surface.loft.handles`: what the app draws to edit a loft's shape, for an existing loft of the query's kind or for the loft its command would make.

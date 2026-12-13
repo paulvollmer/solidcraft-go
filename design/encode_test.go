@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/paulvollmer/solidcraft-go/commands/material"
 	"github.com/paulvollmer/solidcraft-go/commands/parameters"
 	"github.com/paulvollmer/solidcraft-go/commands/sketch"
 	"github.com/paulvollmer/solidcraft-go/commands/solid"
@@ -13,11 +14,10 @@ import (
 )
 
 func TestAddStructParameterValueMatchesJSON(t *testing.T) {
-	comment := "hole"
 	favorite := true
 	p := parameters.Add{
 		Name:     "d2",
-		Comment:  &comment,
+		Comment:  "hole",
 		Favorite: &favorite,
 	}
 
@@ -101,6 +101,61 @@ func TestAddStructKeepsZeroExpr(t *testing.T) {
 	}
 	if script.Commands[0].Params["diameter"] != 0.0 {
 		t.Fatalf("zero expression was omitted: %s", raw)
+	}
+}
+
+func TestPointAndNamesEncoding(t *testing.T) {
+	body := "washer"
+	part := NewDesign().SolidExtrude(solid.Extrude{
+		BodyName: body,
+		Distance: expr.MM(2),
+	}).SolidBox(solid.Box{
+		Center:    expr.Pt3MM(0, 0, 0),
+		Length:    expr.MM(1),
+		Width:     expr.MM(1),
+		Height:    expr.MM(1),
+		Operation: solid.OperationCut,
+	})
+	// An unset point is omitted. A zero millimetre point is sent.
+	raw, err := part.JSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var script Script
+	if err := json.Unmarshal(raw, &script); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := script.Commands[0].Params["center"]; ok {
+		t.Fatalf("unset center was sent: %s", raw)
+	}
+	if script.Commands[0].Params["body_name"] != body {
+		t.Fatalf("body name: %#v", script.Commands[0].Params["body_name"])
+	}
+	center, ok := script.Commands[1].Params["center"].([]any)
+	if !ok || len(center) != 3 || center[0] != 0.0 || center[2] != 0.0 {
+		t.Fatalf("center: %#v\n%s", script.Commands[1].Params["center"], raw)
+	}
+
+	named := NewDesign().MaterialAssign(material.Assign{
+		Bodies:   expr.Names("NEMA17"),
+		Material: "Steel",
+	}).MaterialAssign(material.Assign{
+		Bodies:   expr.Names("a", "b"),
+		Material: "Steel",
+	})
+	raw, err = named.JSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &script); err != nil {
+		t.Fatal(err)
+	}
+	if script.Commands[0].Params["bodies"] != "NEMA17" {
+		t.Fatalf("one name: %#v", script.Commands[0].Params["bodies"])
+	}
+	list, ok := script.Commands[1].Params["bodies"].([]any)
+	if !ok || len(list) != 2 || list[0] != "a" || list[1] != "b" {
+		t.Fatalf("name list: %#v", script.Commands[1].Params["bodies"])
 	}
 }
 

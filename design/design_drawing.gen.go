@@ -4,16 +4,6 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/drawing"
 
-// DrawingAnnotationsAlign queues "drawing.annotations.align". Align Annotations
-func (d *Design) DrawingAnnotationsAlign(p map[string]any) *Design {
-	return d.Add("drawing.annotations.align", p)
-}
-
-// DrawingAnnotationsSpace queues "drawing.annotations.space". Space Annotations
-func (d *Design) DrawingAnnotationsSpace(p map[string]any) *Design {
-	return d.Add("drawing.annotations.space", p)
-}
-
 // DrawingAutoCenterMarkExclude queues "drawing.auto_center_mark.exclude". Exclude Automatic Center Mark
 func (d *Design) DrawingAutoCenterMarkExclude(p drawing.AutoCenterMarkExclude) *Design {
 	return d.AddStruct(p.GetID(), p)
@@ -34,19 +24,9 @@ func (d *Design) DrawingAutoCenterMarkSet(p drawing.AutoCenterMarkSet) *Design {
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingBalloon queues "drawing.balloon". Balloon
-func (d *Design) DrawingBalloon(p map[string]any) *Design {
-	return d.Add("drawing.balloon", p)
-}
-
 // DrawingBalloonAdd queues "drawing.balloon.add". What `drawing.balloon.add` takes.
 func (d *Design) DrawingBalloonAdd(p drawing.BalloonAdd) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingBalloonAuto queues "drawing.balloon.auto". Auto Balloon
-func (d *Design) DrawingBalloonAuto(p map[string]any) *Design {
-	return d.Add("drawing.balloon.auto", p)
 }
 
 // DrawingBalloonDelete queues "drawing.balloon.delete". What `drawing.balloon.delete` takes.
@@ -114,22 +94,14 @@ func (d *Design) DrawingCenterMarkRemove(p drawing.CenterMarkRemove) *Design {
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingCentreMark queues "drawing.centre_mark". Center Mark
-func (d *Design) DrawingCentreMark(p map[string]any) *Design {
-	return d.Add("drawing.centre_mark", p)
-}
-
 // DrawingCheck queues "drawing.check". Check the open drawing, or one of its sheets. Read-only.
 func (d *Design) DrawingCheck(p drawing.Check) *Design {
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingCheckPlanned queues "drawing.check.planned". Check Drawing
-func (d *Design) DrawingCheckPlanned(p map[string]any) *Design {
-	return d.Add("drawing.check.planned", p)
-}
-
 // DrawingClose queues "drawing.close". Close Drawing
+//
+// → closed: the drawing's id, or null when none was open
 func (d *Design) DrawingClose(p map[string]any) *Design {
 	return d.Add("drawing.close", p)
 }
@@ -139,29 +111,17 @@ func (d *Design) DrawingCreate(p drawing.Create) *Design {
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingDatum queues "drawing.datum". Datum Feature
-func (d *Design) DrawingDatum(p map[string]any) *Design {
-	return d.Add("drawing.datum", p)
-}
-
 // DrawingDelete queues "drawing.delete". Delete Drawing
+//
+// drawing: id or name (one only one drawing has) → deleted: its id; closed when it was open (one
+// undo step of the model)
 func (d *Design) DrawingDelete(p map[string]any) *Design {
 	return d.Add("drawing.delete", p)
-}
-
-// DrawingDimension queues "drawing.dimension". Drawing Dimension
-func (d *Design) DrawingDimension(p map[string]any) *Design {
-	return d.Add("drawing.dimension", p)
 }
 
 // DrawingDimensionAdd queues "drawing.dimension.add". What `drawing.dimension.add` takes.
 func (d *Design) DrawingDimensionAdd(p drawing.DimensionAdd) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingDimensionChain queues "drawing.dimension.chain". Chain
-func (d *Design) DrawingDimensionChain(p map[string]any) *Design {
-	return d.Add("drawing.dimension.chain", p)
 }
 
 // DrawingDimensionEdit queues "drawing.dimension.edit". What `drawing.dimension.edit` takes: the dimension, and what to change.
@@ -174,11 +134,6 @@ func (d *Design) DrawingDimensionFromModel(p drawing.DimensionFromModel) *Design
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingDimensionFromModelPlanned queues "drawing.dimension.from_model.planned". Model Dimensions
-func (d *Design) DrawingDimensionFromModelPlanned(p map[string]any) *Design {
-	return d.Add("drawing.dimension.from_model.planned", p)
-}
-
 // DrawingDimensionInspect queues "drawing.dimension.inspect". What `drawing.dimension.inspect` takes.
 func (d *Design) DrawingDimensionInspect(p drawing.DimensionInspect) *Design {
 	return d.AddStruct(p.GetID(), p)
@@ -187,16 +142,6 @@ func (d *Design) DrawingDimensionInspect(p drawing.DimensionInspect) *Design {
 // DrawingDimensionRepair queues "drawing.dimension.repair". What `drawing.dimension.repair` takes: the dimension, which of its references, and what that reference names now.
 func (d *Design) DrawingDimensionRepair(p drawing.DimensionRepair) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingDimensionSuggest queues "drawing.dimension.suggest". Suggest
-func (d *Design) DrawingDimensionSuggest(p map[string]any) *Design {
-	return d.Add("drawing.dimension.suggest", p)
-}
-
-// DrawingDimensionTidy queues "drawing.dimension.tidy". Tidy
-func (d *Design) DrawingDimensionTidy(p map[string]any) *Design {
-	return d.Add("drawing.dimension.tidy", p)
 }
 
 // DrawingExport queues "drawing.export". Write one sheet of the open drawing to a file, or return it; a PDF can hold several sheets.
@@ -222,11 +167,6 @@ func (d *Design) DrawingFillInspect(p drawing.FillInspect) *Design {
 // DrawingFillProfiles queues "drawing.fill.profiles". List Fill Profiles
 func (d *Design) DrawingFillProfiles(p drawing.FillProfiles) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingGdt queues "drawing.gdt". Feature Control Frame
-func (d *Design) DrawingGdt(p map[string]any) *Design {
-	return d.Add("drawing.gdt", p)
 }
 
 // DrawingGdtChoices queues "drawing.gdt.choices". What a pick of `controls` (or frame `frame`'s) may take, for `characteristic`.
@@ -284,24 +224,9 @@ func (d *Design) DrawingHardwareCalloutAdd(p drawing.HardwareCalloutAdd) *Design
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingHatch queues "drawing.hatch". Hatch
-func (d *Design) DrawingHatch(p map[string]any) *Design {
-	return d.Add("drawing.hatch", p)
-}
-
 // DrawingHoleCallout queues "drawing.hole_callout". What a drawing's callout of one Hole feature's hole says, worked out from the model. Read-only: nothing is saved and nothing is placed on a sheet. Works with a drawing open or with none.
 func (d *Design) DrawingHoleCallout(p drawing.HoleCallout) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingHoleCalloutPlanned queues "drawing.hole_callout.planned". Hole Callout
-func (d *Design) DrawingHoleCalloutPlanned(p map[string]any) *Design {
-	return d.Add("drawing.hole_callout.planned", p)
-}
-
-// DrawingImage queues "drawing.image". Insert Image
-func (d *Design) DrawingImage(p map[string]any) *Design {
-	return d.Add("drawing.image", p)
 }
 
 // DrawingImageAdd queues "drawing.image.add". What `drawing.image.add` takes.
@@ -310,38 +235,43 @@ func (d *Design) DrawingImageAdd(p drawing.ImageAdd) *Design {
 }
 
 // DrawingInspect queues "drawing.inspect". Inspect Drawing
+//
+// → {id, name, units, projection, updates: automatic or deferred, language, font, line_group,
+// tangent_edges: hide or show (what its views follow unless one chooses), length_format: "decimal"
+// or {fractional_inch: {denominator}}, view_letters: {reuse, given} (whether a deleted view's
+// letter is given again, and how many letters have been given), font_note: why its text is set in
+// the built-in font instead (the font isn't on this computer, or can't be set on paper), or null,
+// font_fallbacks: which font set each script of its title blocks' text that the drawing's font
+// lacks, as lines such as "Kana set in BIZ UDPGothic", properties, sources: [{id, path?: another
+// design's file, as this design's file keeps it; none for the design itself}], sheets: [{id, name,
+// size_mm, orientation, title_block (its definition, or null), title_block_cells: [{name, text,
+// value?, notes?}] (each text cell as the sheet shows it, a cell that shows a logo, its `image` in
+// `title_block`, left out: its fields' values, nothing for one with none, or the text typed over it
+// with the value it hides as `value`; `notes` are what doesn't fit on paper, each {fit: chars (with
+// count and max), height or width}, shown whole, or {refused: why} for a label or value the
+// drawing's font can't set, left off the sheet), title_block_overrides, dpi, line_group (its own,
+// or null for the drawing's), documents, excluded, views: [{id, kind: base|projected|section,
+// parent?, side?, label, dimensions: [ids], balloons: [ids], notes: [ids]}], base views by id, each
+// followed by those projected or cut from it, notes: [ids] (on the sheet itself), tables, images,
+// revision_tags: [ids], each list by id: what the sheet shows, as the Browser lists it}], symbols:
+// [{id, name, prompts: [keys]}], placed_symbols: [each as saved: {id, symbol, anchor, at, scale,
+// angle in radians, answers?}], revisions: {rows: [{row, revision, description, designer, checker,
+// date, hidden}], the oldest first (the newest is the drawing's revision), next: the revision a new
+// row gets}}. Read-only.
 func (d *Design) DrawingInspect(p map[string]any) *Design {
 	return d.Add("drawing.inspect", p)
 }
 
-// DrawingLeader queues "drawing.leader". Leader Note
-func (d *Design) DrawingLeader(p map[string]any) *Design {
-	return d.Add("drawing.leader", p)
-}
-
-// DrawingLine queues "drawing.line". Drawing Line
-func (d *Design) DrawingLine(p map[string]any) *Design {
-	return d.Add("drawing.line", p)
-}
-
 // DrawingList queues "drawing.list". List Drawings
+//
+// → drawings: [{id, name, sheets (how many), open}], by name, then id
 func (d *Design) DrawingList(p map[string]any) *Design {
 	return d.Add("drawing.list", p)
-}
-
-// DrawingNote queues "drawing.note". Drawing Note
-func (d *Design) DrawingNote(p map[string]any) *Design {
-	return d.Add("drawing.note", p)
 }
 
 // DrawingNoteAdd queues "drawing.note.add". What `drawing.note.add` takes.
 func (d *Design) DrawingNoteAdd(p drawing.NoteAdd) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingNoteChamfer queues "drawing.note.chamfer". Chamfer Note
-func (d *Design) DrawingNoteChamfer(p map[string]any) *Design {
-	return d.Add("drawing.note.chamfer", p)
 }
 
 // DrawingNoteDelete queues "drawing.note.delete". What `drawing.note.delete` takes.
@@ -365,6 +295,9 @@ func (d *Design) DrawingObjectMove(p drawing.ObjectMove) *Design {
 }
 
 // DrawingOpen queues "drawing.open". Open Drawing
+//
+// drawing: id (from drawing.list) or name (one only one drawing has) → as drawing.inspect. The
+// drawing commands then change it; the model's wait until drawing.close
 func (d *Design) DrawingOpen(p map[string]any) *Design {
 	return d.Add("drawing.open", p)
 }
@@ -372,16 +305,6 @@ func (d *Design) DrawingOpen(p map[string]any) *Design {
 // DrawingOpenFile queues "drawing.open_file". Open a drawing file on this design, the design it draws: the drawing opens, and saving the design writes it back to its own file.
 func (d *Design) DrawingOpenFile(p drawing.OpenFile) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingPartsList queues "drawing.parts_list". Parts List
-func (d *Design) DrawingPartsList(p map[string]any) *Design {
-	return d.Add("drawing.parts_list", p)
-}
-
-// DrawingPartsListRenumber queues "drawing.parts_list.renumber". Renumber
-func (d *Design) DrawingPartsListRenumber(p map[string]any) *Design {
-	return d.Add("drawing.parts_list.renumber", p)
 }
 
 // DrawingPatternDelete queues "drawing.pattern.delete". Delete Fill Pattern
@@ -405,43 +328,32 @@ func (d *Design) DrawingPrint(p drawing.Print) *Design {
 }
 
 // DrawingProperties queues "drawing.properties". Drawing Properties
+//
+// → metadata: the drawing's properties as saved (other tools' keys too); properties: project,
+// part_number, revision, author, organization, description, material, finish and license, each its
+// text or null. The design properties' rules (document.metadata).
 func (d *Design) DrawingProperties(p map[string]any) *Design {
 	return d.Add("drawing.properties", p)
 }
 
 // DrawingPropertiesRemove queues "drawing.properties.remove". Remove Drawing Property
+//
+// key, or keys: [keys] → metadata, removed: [keys that were there]
 func (d *Design) DrawingPropertiesRemove(p map[string]any) *Design {
 	return d.Add("drawing.properties.remove", p)
 }
 
 // DrawingPropertiesSet queues "drawing.properties.set". Change Drawing Properties
+//
+// key and value, or values: {key: value, …} (all or nothing, one undo step), as
+// document.metadata.set takes them → metadata, changed: [keys]
 func (d *Design) DrawingPropertiesSet(p map[string]any) *Design {
 	return d.Add("drawing.properties.set", p)
-}
-
-// DrawingReplaceModel queues "drawing.replace_model". Replace Model
-func (d *Design) DrawingReplaceModel(p map[string]any) *Design {
-	return d.Add("drawing.replace_model", p)
-}
-
-// DrawingResources queues "drawing.resources". Browse Drawing Resources
-func (d *Design) DrawingResources(p map[string]any) *Design {
-	return d.Add("drawing.resources", p)
 }
 
 // DrawingRevise queues "drawing.revise". What `drawing.revise` takes.
 func (d *Design) DrawingRevise(p drawing.Revise) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingRevisePlanned queues "drawing.revise.planned". Issue Revision
-func (d *Design) DrawingRevisePlanned(p map[string]any) *Design {
-	return d.Add("drawing.revise.planned", p)
-}
-
-// DrawingRevision queues "drawing.revision". Add Drawing Revision
-func (d *Design) DrawingRevision(p map[string]any) *Design {
-	return d.Add("drawing.revision", p)
 }
 
 // DrawingRevisionAdd queues "drawing.revision.add". What `drawing.revision.add` takes.
@@ -464,11 +376,6 @@ func (d *Design) DrawingRevisionTagAdd(p drawing.RevisionTagAdd) *Design {
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingRevisionTagAddPlanned queues "drawing.revision.tag.add.planned". Revision Tag
-func (d *Design) DrawingRevisionTagAddPlanned(p map[string]any) *Design {
-	return d.Add("drawing.revision.tag.add.planned", p)
-}
-
 // DrawingRevisionTagDelete queues "drawing.revision.tag.delete". What `drawing.revision.tag.delete` takes.
 func (d *Design) DrawingRevisionTagDelete(p drawing.RevisionTagDelete) *Design {
 	return d.AddStruct(p.GetID(), p)
@@ -477,11 +384,6 @@ func (d *Design) DrawingRevisionTagDelete(p drawing.RevisionTagDelete) *Design {
 // DrawingRevisionTagEdit queues "drawing.revision.tag.edit". What `drawing.revision.tag.edit` takes.
 func (d *Design) DrawingRevisionTagEdit(p drawing.RevisionTagEdit) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingRevisionTable queues "drawing.revision_table". Revision Table
-func (d *Design) DrawingRevisionTable(p map[string]any) *Design {
-	return d.Add("drawing.revision_table", p)
 }
 
 // DrawingSaveFile queues "drawing.save_file". Keep a drawing of this design in a drawing file of its own: write it there, and from then on saving the design writes it to that file instead of into the design's own file.
@@ -529,11 +431,6 @@ func (d *Design) DrawingSheetSet(p drawing.SheetSet) *Design {
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingSheetSketch queues "drawing.sheet_sketch". Sheet Sketch
-func (d *Design) DrawingSheetSketch(p map[string]any) *Design {
-	return d.Add("drawing.sheet_sketch", p)
-}
-
 // DrawingSketchCreate queues "drawing.sketch.create". Create Sheet Sketch
 func (d *Design) DrawingSketchCreate(p drawing.SketchCreate) *Design {
 	return d.AddStruct(p.GetID(), p)
@@ -557,11 +454,6 @@ func (d *Design) DrawingSketchInspect(p drawing.SketchInspect) *Design {
 // DrawingStatus queues "drawing.status". Where the drawing open stands. It takes nothing.
 func (d *Design) DrawingStatus() *Design {
 	return d.Add("drawing.status", nil)
-}
-
-// DrawingSurfaceTexture queues "drawing.surface_texture". Surface Texture
-func (d *Design) DrawingSurfaceTexture(p map[string]any) *Design {
-	return d.Add("drawing.surface_texture", p)
 }
 
 // DrawingSymbolDefine queues "drawing.symbol.define". What `drawing.symbol.define` takes.
@@ -614,11 +506,6 @@ func (d *Design) DrawingTableEdit(p drawing.TableEdit) *Design {
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingTableEditPlanned queues "drawing.table.edit.planned". Edit Table
-func (d *Design) DrawingTableEditPlanned(p map[string]any) *Design {
-	return d.Add("drawing.table.edit.planned", p)
-}
-
 // DrawingTableInspect queues "drawing.table.inspect". What `drawing.table.inspect` takes.
 func (d *Design) DrawingTableInspect(p drawing.TableInspect) *Design {
 	return d.AddStruct(p.GetID(), p)
@@ -654,29 +541,14 @@ func (d *Design) DrawingUpdate() *Design {
 	return d.Add("drawing.update", nil)
 }
 
-// DrawingUpdatePlanned queues "drawing.update.planned". Update Drawing
-func (d *Design) DrawingUpdatePlanned(p map[string]any) *Design {
-	return d.Add("drawing.update.planned", p)
-}
-
 // DrawingViewAuxiliary queues "drawing.view.auxiliary". What `drawing.view.auxiliary` takes: its parent, the edge or the face it looks square to (one of them), the side of its parent it sits on, and where.
 func (d *Design) DrawingViewAuxiliary(p drawing.ViewAuxiliary) *Design {
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingViewAuxiliaryPlanned queues "drawing.view.auxiliary.planned". Auxiliary View
-func (d *Design) DrawingViewAuxiliaryPlanned(p map[string]any) *Design {
-	return d.Add("drawing.view.auxiliary.planned", p)
-}
-
 // DrawingViewBase queues "drawing.view.base". What `drawing.view.base` takes: the sheet, which way the view looks, its scale and where its centre goes, and each setting it sets itself (a setting left out follows the default).
 func (d *Design) DrawingViewBase(p drawing.ViewBase) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingViewBasePlanned queues "drawing.view.base.planned". Base View
-func (d *Design) DrawingViewBasePlanned(p map[string]any) *Design {
-	return d.Add("drawing.view.base.planned", p)
 }
 
 // DrawingViewBreak queues "drawing.view.break". Replace the parallel breaks on one saved view. An empty list clears them.
@@ -689,24 +561,9 @@ func (d *Design) DrawingViewCopyToSheet(p drawing.ViewCopyToSheet) *Design {
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingViewCopyToSheetPlanned queues "drawing.view.copy_to_sheet.planned". Copy to sheet
-func (d *Design) DrawingViewCopyToSheetPlanned(p map[string]any) *Design {
-	return d.Add("drawing.view.copy_to_sheet.planned", p)
-}
-
 // DrawingViewDetail queues "drawing.view.detail". What `drawing.view.detail` takes: its parent, the region of the parent it shows (on the parent's plane, or as drawn on the sheet), its scale and where it sits.
 func (d *Design) DrawingViewDetail(p drawing.ViewDetail) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingViewDetailPlanned queues "drawing.view.detail.planned". Detail View
-func (d *Design) DrawingViewDetailPlanned(p map[string]any) *Design {
-	return d.Add("drawing.view.detail.planned", p)
-}
-
-// DrawingViewDraft queues "drawing.view.draft". Draft View
-func (d *Design) DrawingViewDraft(p map[string]any) *Design {
-	return d.Add("drawing.view.draft", p)
 }
 
 // DrawingViewEdit queues "drawing.view.edit". What `drawing.view.edit` takes: the view, and what to change.
@@ -717,11 +574,6 @@ func (d *Design) DrawingViewEdit(p drawing.ViewEdit) *Design {
 // DrawingViewFlat queues "drawing.view.flat". What `drawing.view.flat` takes: the sheet, the sheet-metal body whose flat pattern it draws, its scale, where its centre goes and how far it is turned.
 func (d *Design) DrawingViewFlat(p drawing.ViewFlat) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingViewFlatPattern queues "drawing.view.flat_pattern". Flat Pattern View
-func (d *Design) DrawingViewFlatPattern(p map[string]any) *Design {
-	return d.Add("drawing.view.flat_pattern", p)
 }
 
 // DrawingViewInspect queues "drawing.view.inspect". What `drawing.view.inspect` takes.
@@ -739,24 +591,9 @@ func (d *Design) DrawingViewMoveToSheet(p drawing.ViewMoveToSheet) *Design {
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingViewMoveToSheetPlanned queues "drawing.view.move_to_sheet.planned". Move to sheet
-func (d *Design) DrawingViewMoveToSheetPlanned(p map[string]any) *Design {
-	return d.Add("drawing.view.move_to_sheet.planned", p)
-}
-
-// DrawingViewPictorial queues "drawing.view.pictorial". Pictorial View
-func (d *Design) DrawingViewPictorial(p map[string]any) *Design {
-	return d.Add("drawing.view.pictorial", p)
-}
-
 // DrawingViewProjected queues "drawing.view.projected". What `drawing.view.projected` takes: its parent, the side of it it sits on, and where.
 func (d *Design) DrawingViewProjected(p drawing.ViewProjected) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingViewProjectedPlanned queues "drawing.view.projected.planned". Projected View
-func (d *Design) DrawingViewProjectedPlanned(p map[string]any) *Design {
-	return d.Add("drawing.view.projected.planned", p)
 }
 
 // DrawingViewProjectionFor queues "drawing.view.projection_for". What `drawing.view.projection_for` takes: the parent, a point by its offset from the parent's centre, and the axonometry of a pictorial view there.
@@ -769,11 +606,6 @@ func (d *Design) DrawingViewSection(p drawing.ViewSection) *Design {
 	return d.AddStruct(p.GetID(), p)
 }
 
-// DrawingViewSectionPlanned queues "drawing.view.section.planned". Section View
-func (d *Design) DrawingViewSectionPlanned(p map[string]any) *Design {
-	return d.Add("drawing.view.section.planned", p)
-}
-
 // DrawingViewSnapshot queues "drawing.view.snapshot". What `drawing.view.snapshot` takes: the view's settings, the page it fits on, and where its centre goes.
 func (d *Design) DrawingViewSnapshot(p drawing.ViewSnapshot) *Design {
 	return d.AddStruct(p.GetID(), p)
@@ -782,14 +614,4 @@ func (d *Design) DrawingViewSnapshot(p drawing.ViewSnapshot) *Design {
 // DrawingViewStandard queues "drawing.view.standard". What `drawing.view.standard` takes: the sheet, and how its standard views are drawn and spaced.
 func (d *Design) DrawingViewStandard(p drawing.ViewStandard) *Design {
 	return d.AddStruct(p.GetID(), p)
-}
-
-// DrawingViewsAlign queues "drawing.views.align". Align Views
-func (d *Design) DrawingViewsAlign(p map[string]any) *Design {
-	return d.Add("drawing.views.align", p)
-}
-
-// DrawingWeld queues "drawing.weld". Weld
-func (d *Design) DrawingWeld(p map[string]any) *Design {
-	return d.Add("drawing.weld", p)
 }

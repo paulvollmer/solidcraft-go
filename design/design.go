@@ -10,6 +10,9 @@ import (
 	"path/filepath"
 
 	"github.com/paulvollmer/solidcraft-go/commands/parameters"
+	"github.com/paulvollmer/solidcraft-go/commands/sketch"
+	"github.com/paulvollmer/solidcraft-go/commands/solid"
+	"github.com/paulvollmer/solidcraft-go/expr"
 )
 
 // Command represents a single engine step.
@@ -85,48 +88,53 @@ func (d *Design) AddParams(p ...parameters.Add) *Design {
 	return d
 }
 
-// CreateSketch opens a new sketch on XY, XZ, or YZ (or a custom plane map).
-func (d *Design) CreateSketch(plane any) *Design {
-	return d.Add("sketch.create", map[string]any{"plane": plane})
+// CreateSketch opens a sketch on a named plane, a face, or an explicit plane.
+func (d *Design) CreateSketch(plane expr.Plane) *Design {
+	return d.SketchCreate(sketch.Create{Plane: plane})
 }
 
 // RectTwoPoint draws a 2-point rectangle on the active sketch.
-func (d *Design) RectTwoPoint(x0, y0, x1, y1 float64) *Design {
-	return d.Add("sketch.rectangle.two_point", map[string]any{
-		"p0": [2]float64{x0, y0},
-		"p1": [2]float64{x1, y1},
+// Coordinates are millimetres or expressions. A *parameters.Add contributes its name.
+func (d *Design) RectTwoPoint(x0, y0, x1, y1 expr.Expr) *Design {
+	return d.SketchRectangleTwoPoint(sketch.RectangleTwoPoint{
+		P0: expr.Pt2(x0, y0),
+		P1: expr.Pt2(x1, y1),
 	})
 }
 
-// CircleCenter draws a circle by center and diameter (number or expression string).
-func (d *Design) CircleCenter(cx, cy float64, diameter any) *Design {
-	return d.Add("sketch.circle.center", map[string]any{
-		"center":   [2]float64{cx, cy},
-		"diameter": diameter,
+// CircleCenter draws a circle by center and diameter.
+func (d *Design) CircleCenter(cx, cy, diameter expr.Expr) *Design {
+	return d.SketchCircleCenter(sketch.CircleCenter{
+		Center:   expr.Pt2(cx, cy),
+		Diameter: diameter,
 	})
 }
 
 // FinishSketch closes the active sketch.
 func (d *Design) FinishSketch() *Design {
-	return d.Add("sketch.finish", nil)
+	return d.SketchFinish(sketch.Finish{})
 }
 
-// Extrude extrudes the active/last sketch profile.
-// distance can be float64 (mm) or string expression (e.g., "thickness" or "20 mm").
-func (d *Design) Extrude(distance any, operation string) *Design {
-	params := map[string]any{"distance": distance}
-	if operation != "" {
-		params["operation"] = operation
+// Extrude extrudes the active or last sketch profile.
+// bodyName is the new body's name. An empty name lets the engine number it.
+// operation's zero value leaves the engine default, which is new.
+func (d *Design) Extrude(distance expr.Expr, operation solid.ExtrudeOperation, bodyName string) *Design {
+	return d.SolidExtrude(solid.Extrude{
+		Distance:  distance,
+		Operation: operation,
+		BodyName:  bodyName,
+	})
+}
+
+// Fillet rounds edges identified by a point on each edge.
+func (d *Design) Fillet(radius expr.Expr, edgePoints ...expr.Point3) *Design {
+	edges := make([]expr.Edge, len(edgePoints))
+	for i, point := range edgePoints {
+		edges[i] = point
 	}
-
-	return d.Add("solid.extrude", params)
-}
-
-// Fillet rounds edges identified by world-space points along each edge.
-func (d *Design) Fillet(radius any, edgePoints ...[3]float64) *Design {
-	return d.Add("solid.fillet", map[string]any{
-		"edges":  edgePoints,
-		"radius": radius,
+	return d.SolidFillet(solid.Fillet{
+		Radius: radius,
+		Edges:  edges,
 	})
 }
 

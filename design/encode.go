@@ -32,6 +32,9 @@ func encodeValue(v reflect.Value) (any, error) {
 	if e, ok := asExpr(v); ok {
 		return e.Wire(), nil
 	}
+	if wire, ok := asWire(v); ok {
+		return wire, nil
+	}
 
 	switch v.Kind() {
 	case reflect.Pointer, reflect.Interface:
@@ -151,6 +154,23 @@ func splitJSONTag(tag string) (string, []string, bool) {
 
 var byteSliceType = reflect.TypeOf([]byte(nil))
 
+func asWire(v reflect.Value) (any, bool) {
+	if !v.IsValid() || !v.CanInterface() {
+		return nil, false
+	}
+	switch v.Kind() {
+	case reflect.Pointer, reflect.Interface, reflect.Slice, reflect.Map, reflect.Func, reflect.Chan:
+		if v.IsNil() {
+			return nil, false
+		}
+	}
+	w, ok := v.Interface().(interface{ Wire() any })
+	if !ok || w == nil {
+		return nil, false
+	}
+	return w.Wire(), true
+}
+
 func asExpr(v reflect.Value) (expr.Expr, bool) {
 	if !v.IsValid() || !v.CanInterface() {
 		return nil, false
@@ -167,8 +187,21 @@ func asExpr(v reflect.Value) (expr.Expr, bool) {
 
 // isEmptyValue matches encoding/json's omitempty rules on the Go value.
 // A nil interface is empty. A non-nil Expr is not, even when Wire is 0.
-// An empty struct is not empty.
+// An empty struct is not empty. A point whose coordinates are all nil is empty,
+// so an unset Point3 is left out while Pt3MM(0, 0, 0) is sent.
 func isEmptyValue(v reflect.Value) bool {
+	if v.IsValid() && v.CanInterface() {
+		switch p := v.Interface().(type) {
+		case expr.Point3:
+			if p.IsZero() {
+				return true
+			}
+		case expr.Point2:
+			if p.IsZero() {
+				return true
+			}
+		}
+	}
 	switch v.Kind() {
 	case reflect.Array, reflect.Map, reflect.Slice, reflect.String:
 		return v.Len() == 0

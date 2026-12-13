@@ -30,6 +30,12 @@ func (d *Design) ComponentCopies(p component.Copies) *Design {
 }
 
 // ComponentCopyBodies queues "component.copy_bodies". Paste Bodies
+//
+// bodies: [names, as the Browser shows them: a body seen in another placement of its component
+// (`Cube (B:2)`) is copied from there]; component?: where the copies go (default: the active one);
+// component_path?: its placement to place them by (default: its only one, else the active one; a
+// component placed more than once gets them in every instance). Each copy stays where its body is
+// in the world; the copies' names come back as `bodies`
 func (d *Design) ComponentCopyBodies(p map[string]any) *Design {
 	return d.Add("component.copy_bodies", p)
 }
@@ -130,6 +136,16 @@ func (d *Design) ComponentMoveSketchesToParts(p component.MoveSketchesToParts) *
 }
 
 // ComponentPasteFromDesign queues "component.paste_from_design". Paste from Another Design
+//
+// component?: where it goes (default: the active one); component_path?: its placement (default: the
+// active one, else its only one); placement?: `world` (default) or `origin`, where copied
+// components go: at the same world coordinates, or with the first one's origin on the target's
+// origin, the others kept where they are from it (bodies always keep their world coordinates).
+// Pastes what was copied in another design: its bodies as imported bodies (no history) in one
+// Import feature, or its components as independent copies with their history, appearances, joints
+// and motion (as `component.paste_new`); the user parameters they use come along, renamed `w_2`
+// when taken. A component that uses what isn't in it (another body, sketch or parameter) is
+// refused, saying what. Returns `bodies` and `feature`, or the pasted components' `paths`
 func (d *Design) ComponentPasteFromDesign(p map[string]any) *Design {
 	return d.Add("component.paste_from_design", p)
 }

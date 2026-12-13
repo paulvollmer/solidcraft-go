@@ -10,11 +10,27 @@ func (d *Design) AssemblyBom(p assembly.Bom) *Design {
 }
 
 // AssemblyBomItemSet queues "assembly.bom.item.set". Change Item Number
+//
+// component?, levels?, group_by?, group_children?, show_purchased_contents?,
+// show_suppressed_parts?: the view, as assembly.bom takes them; row: the row's item as the view
+// shows it now ("3", or "1.2" under row 1); item?: 1 to 999999 (a number another row has is
+// allowed: both are marked duplicate); locked?: true|false (a renumber keeps a locked number). A
+// view not numbered yet is numbered first, every row keeping the number it shows. One undo step →
+// the view as assembly.bom gives it, with duplicates: [item numbers used twice at the row's level]
 func (d *Design) AssemblyBomItemSet(p map[string]any) *Design {
 	return d.Add("assembly.bom.item.set", p)
 }
 
 // AssemblyBomRenumber queues "assembly.bom.renumber". Renumber Items
+//
+// component?, levels?, group_by?, group_children?, show_purchased_contents?,
+// show_suppressed_parts?: the view, as assembly.bom takes them; start?: 1; step?: 1 (whole numbers,
+// 1 to 999999); order?: list (default: by part number, as an unnumbered view lists) | item (in
+// item-number order, closing the gaps). Numbers every row from start by step, each level on its own
+// (in all levels, within its parent); locked rows keep their numbers and the others skip them; rows
+// that are gone are forgotten. Saves the view's numbers, with these list options: after it, a row
+// added takes the highest number at its level + 1 and a row removed leaves a gap until the next
+// renumber. One undo step → the view as assembly.bom gives it
 func (d *Design) AssemblyBomRenumber(p map[string]any) *Design {
 	return d.Add("assembly.bom.renumber", p)
 }
