@@ -1,8 +1,20 @@
+# General files
 .DS_Store
 
+# SolidCraft files
 *.sc
 *.sc.bak
 *.sc.lock
 *.step
+
+# solidcraft-cli files
 commands.json
+
+# Codegen binary
+cmd/gen/gen
+
+# ecample binaries
 examples/simple/simple
+examples/DIN-125/DIN-125
+examples/nema17/nema17
+examples/gt2-20t/gt2-20t
