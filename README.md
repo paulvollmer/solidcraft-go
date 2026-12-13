@@ -1,5 +1,7 @@
 # solidcraft-go
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/paulvollmer/solidcraft-go.svg)](https://pkg.go.dev/github.com/paulvollmer/solidcraft-go) [![CI](https://github.com/paulvollmer/solidcraft-go/actions/workflows/ci.yml/badge.svg)](https://github.com/paulvollmer/solidcraft-go/actions/workflows/ci.yml)
+
 > [!WARNING]
 > This library is in an early stage and under active development. The API is not stable, and breaking changes may happen in the near future.
 
