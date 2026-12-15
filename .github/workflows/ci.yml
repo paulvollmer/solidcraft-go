@@ -19,6 +19,31 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Install solidcraft-cli
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^const SolidCraftVersion = "\(.*\)"$/\1/p' version.go)
+          test -n "$version"
+          asset="solidcraft-cli-${version}-linux-x86_64.tar.gz"
+          dir="$RUNNER_TEMP/solidcraft-cli"
+          mkdir -p "$dir" "$HOME/.local/bin"
+          curl -fsSL -o "$dir/$asset" \
+            "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/${asset}"
+          tar -xzf "$dir/$asset" -C "$dir"
+          install -m 755 "$dir/solidcraft-cli-${version}-linux-x86_64/solidcraft-cli" \
+            "$HOME/.local/bin/solidcraft-cli"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Generate
+        run: |
+          set -euo pipefail
+          make gen
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            git diff
+            exit 1
+          fi
+
       - name: Test
         run: make test
 
