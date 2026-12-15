@@ -27,8 +27,7 @@ jobs:
           test -n "$version"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
-      - name: Install solidcraft-cli
-        uses: paulvollmer/solidcraft-actions@ceece62066a1a56ab54a9ef759f6e30bea705abd # main
+      - uses: paulvollmer/solidcraft-actions@ceece62066a1a56ab54a9ef759f6e30bea705abd # main
         with:
           version: ${{ steps.cli-version.outputs.version }}
 
