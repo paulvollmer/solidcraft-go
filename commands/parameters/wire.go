@@ -16,3 +16,11 @@ func (p *Add) Wire() any {
 	}
 	return p.Name
 }
+
+// String returns the parameter name. A nil pointer returns "".
+func (p *Add) String() string {
+	if p == nil {
+		return ""
+	}
+	return p.Name
+}

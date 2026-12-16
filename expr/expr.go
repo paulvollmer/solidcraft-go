@@ -5,6 +5,7 @@ package expr
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 )
 
 // Expr is a number or an expression string on the wire.
@@ -14,6 +15,9 @@ type Expr interface {
 	// Wire is the JSON number or string this value contributes.
 	Wire() any
 
+	// String is the expression text. A number uses the same form as %g.
+	String() string
+
 	MarkExpr()
 }
 
@@ -21,7 +25,13 @@ type numExpr float64
 
 func (n numExpr) MarkExpr() {}
 
-func (n numExpr) Wire() any { return float64(n) }
+func (n numExpr) Wire() any {
+	return float64(n)
+}
+
+func (n numExpr) String() string {
+	return strconv.FormatFloat(float64(n), 'g', -1, 64)
+}
 
 func (n numExpr) MarshalJSON() ([]byte, error) {
 	return json.Marshal(float64(n))
@@ -31,7 +41,13 @@ type strExpr string
 
 func (s strExpr) MarkExpr() {}
 
-func (s strExpr) Wire() any { return string(s) }
+func (s strExpr) Wire() any {
+	return string(s)
+}
+
+func (s strExpr) String() string {
+	return string(s)
+}
 
 func (s strExpr) MarshalJSON() ([]byte, error) {
 	return json.Marshal(string(s))

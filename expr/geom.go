@@ -1,5 +1,7 @@
 package expr
 
+import "strconv"
+
 // Point3 is a 3D point or direction whose coordinates are numbers or expressions.
 // The wire form is [x, y, z]. A zero Point3 is omitted.
 type Point3 [3]Expr
@@ -55,18 +57,22 @@ func (s StringList) Wire() any {
 // Ref is a feature id or a name.
 type Ref interface {
 	Wire() any
+	// String is the feature name, or the decimal id.
+	String() string
 	ref()
 }
 
 type nameRef string
 
-func (n nameRef) Wire() any { return string(n) }
-func (n nameRef) ref()      {}
+func (n nameRef) Wire() any      { return string(n) }
+func (n nameRef) String() string { return string(n) }
+func (n nameRef) ref()           {}
 
 type numRef uint64
 
-func (n numRef) Wire() any { return uint64(n) }
-func (n numRef) ref()      {}
+func (n numRef) Wire() any      { return uint64(n) }
+func (n numRef) String() string { return strconv.FormatUint(uint64(n), 10) }
+func (n numRef) ref()           {}
 
 // Name refers to a feature by name.
 func Name(s string) Ref { return nameRef(s) }
