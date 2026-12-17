@@ -45,6 +45,11 @@ func (d *Design) AssemblyConstraintEdit(p assembly.ConstraintEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// AssemblyDragScope queues "assembly.drag_scope". `assembly.drag_scope`: what a left drag on a part does, in any workspace. A setting the window keeps for the session; the design doesn't change.
+func (d *Design) AssemblyDragScope(p assembly.DragScope) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // AssemblyMassProperties queues "assembly.mass_properties". Mass, centre of mass and inertia tensor of every occurrence of the design and of every rigid group (occurrences joined by rigid joints, which move as one body), from each body's material density. Read-only.
 func (d *Design) AssemblyMassProperties(p assembly.MassProperties) *Design {
 	return d.addStruct(p.GetID(), p)

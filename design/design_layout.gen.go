@@ -4,7 +4,8 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/layout"
 
-// LayoutApply queues "layout.apply". Apply Layout
+// LayoutApply queues "layout.apply".
+// name, expected_revision?: apply preset to current workspace through retained runtime
 func (d *Design) LayoutApply(p layout.Apply) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -14,22 +15,27 @@ func (d *Design) LayoutDelete(p layout.Delete) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// LayoutGet queues "layout.get". Inspect Layout
+// LayoutGet queues "layout.get".
+// {}: committed state and registered workspace summaries
 func (d *Design) LayoutGet() *Design {
 	return d.add("layout.get", nil)
 }
 
-// LayoutReset queues "layout.reset". Reset Layout
+// LayoutReset queues "layout.reset".
+// expected_revision?: restore current workspace's registered default
 func (d *Design) LayoutReset(p layout.Reset) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// LayoutSave queues "layout.save". Save Layout
+// LayoutSave queues "layout.save".
+// name, replace?: false (overwrite accepted for compatibility), expected_revision?: save complete
+// envelope in injected catalogue
 func (d *Design) LayoutSave(p layout.Save) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// LayoutWorkspaceSelect queues "layout.workspace.select". Select Layout Workspace
+// LayoutWorkspaceSelect queues "layout.workspace.select".
+// workspace, expected_revision?: atomically remember outgoing and replace with destination
 func (d *Design) LayoutWorkspaceSelect(p layout.WorkspaceSelect) *Design {
 	return d.addStruct(p.GetID(), p)
 }

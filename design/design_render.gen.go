@@ -14,7 +14,12 @@ func (d *Design) RenderBackends() *Design {
 	return d.add("render.backends", nil)
 }
 
-// RenderBatch queues "render.batch". Render All Shots
+// RenderBatch queues "render.batch".
+// request?: render.start parameters, shared across all saved shots except camera. Default: first
+// saved setup in name order. Captures up to 32 shot cameras and queues sequentially through
+// render.start; returns {queued:n}. Refuses active renders, no shots or stale geometry.
+// render.status (also with {}) and the UI tick advance the queue; Cancel on the active job drops
+// waiting shots. No design/history/revision change.
 func (d *Design) RenderBatch(p render.Batch) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -39,22 +44,34 @@ func (d *Design) RenderCancel(p render.Cancel) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderCoatBind queues "render.coat.bind". Save Clear Coat
+// RenderCoatBind queues "render.coat.bind".
+// name; set?: numerical setup patch; body_index/body_name: exact render.scene identity;
+// expected_revision; coat:{weight:0..1,roughness:0.045..1,ior:1..3}; replace?:false. Stores up to
+// the existing 64 target bound as stable definition/feature/component/occurrence bindings for
+// CPU/GPU. Even zero-weight coats require opaque targets. Same-target Glass refuses. One undo; no
+// geometry, engineering material or appearance mutation.
 func (d *Design) RenderCoatBind(p render.CoatBind) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderCoatUnbind queues "render.coat.unbind". Remove Clear Coat
+// RenderCoatUnbind queues "render.coat.unbind".
+// name; target: exact saved definition/feature/component/occurrence_path; expected_revision.
+// Removes only that stable coat assignment in one undo, without device or file access.
 func (d *Design) RenderCoatUnbind(p render.CoatUnbind) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderCompare queues "render.compare". Compare Images
+// RenderCompare queues "render.compare".
+// left, right: live or retained result index 0..7 (oldest first), distinct and retained; OR
+// off:true. Validated per-document comparison view request; headless echo, no rendering or
+// design/history change.
 func (d *Design) RenderCompare() *Design {
 	return d.add("render.compare", nil)
 }
 
-// RenderCompareDivider queues "render.compare.divider". Move Render Comparison Divider
+// RenderCompareDivider queues "render.compare.divider".
+// position: finite number, clamped to 0.05..0.95. Transient comparison divider request; headless
+// echo only.
 func (d *Design) RenderCompareDivider(p render.CompareDivider) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -64,7 +81,11 @@ func (d *Design) RenderEffectsDescribe() *Design {
 	return d.add("render.effects.describe", nil)
 }
 
-// RenderEnvironmentSet queues "render.environment.set". Set Render Environment
+// RenderEnvironmentSet queues "render.environment.set".
+// name; set?: numerical setup patch; rotation_deg?: finite degrees within +/-1000000, wrapped to
+// [-180,180); intensity?: finite linear intensity 0..64 CPU HDR/constant or 0..100 CPU/GPU Sky and
+// GPU HDR. Edits the existing HDR, sky or constant environment in one undo, without selecting a
+// source, moving the camera or starting a render. Absent environments and raster refuse.
 func (d *Design) RenderEnvironmentSet(p render.EnvironmentSet) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -139,37 +160,73 @@ func (d *Design) RenderLibraryTargets(p render.LibraryTargets) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderLightsAdd queues "render.lights.add". Add Light
+// RenderLightsAdd queues "render.lights.add".
+// name; id except add; settings?: full unsaved RenderSetup; expected_revision?:u64; set for
+// set/add: kind directional/point/spot/area, intensity_ev, temperature_k, softness, azimuth_deg,
+// elevation_deg, distance_mm, size_mm, aim_at, width_mm, height_mm, position_mm, direction,
+// edge_u_mm, edge_v_mm, radiance, colour, reference_distance_mm, minimum_distance_mm. Validated
+// finite light edit in one undo. Existing family caps and backend support apply; refusal is atomic.
+// Names remain defaults.
 func (d *Design) RenderLightsAdd(p render.LightsAdd) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderLightsDuplicate queues "render.lights.duplicate". Duplicate Render Light
+// RenderLightsDuplicate queues "render.lights.duplicate".
+// name; id except add; settings?: full unsaved RenderSetup; expected_revision?:u64; set for
+// set/add: kind directional/point/spot/area, intensity_ev, temperature_k, softness, azimuth_deg,
+// elevation_deg, distance_mm, size_mm, aim_at, width_mm, height_mm, position_mm, direction,
+// edge_u_mm, edge_v_mm, radiance, colour, reference_distance_mm, minimum_distance_mm. Validated
+// finite light edit in one undo. Existing family caps and backend support apply; refusal is atomic.
+// Names remain defaults.
 func (d *Design) RenderLightsDuplicate(p render.LightsDuplicate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderLightsList queues "render.lights.list". List Render Lights
+// RenderLightsList queues "render.lights.list".
+// setup?: saved setup name OR settings?: complete RenderSetup snapshot; neither uses defaults.
+// Returns {lights:[{id,kind,name,name_key,number,implicit,intensity,colour,...spatial fields}]}.
+// IDs are kind:zero-based-source-slot, stable across numerical edits but not family
+// changes/reordering/removal/rig replacement; point and spot share punctual slots. Includes
+// implicit default/preset lights. GPU RGB radiance is factored as colour * intensity; area edges
+// are full world-mm vectors. Read-only, no host, camera change, save, render, model evaluation or
+// undo. See docs/render-settings.md.
 func (d *Design) RenderLightsList(p render.LightsList) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderLightsMute queues "render.lights.mute". Mute Light
+// RenderLightsMute queues "render.lights.mute".
+// id: kind:slot light address; mute:bool. Validates and echoes per-document UI view state, applied
+// to live preview and captured render copies only. Never changes saved settings or history.
 func (d *Design) RenderLightsMute(p render.LightsMute) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderLightsRemove queues "render.lights.remove". Remove Render Light
+// RenderLightsRemove queues "render.lights.remove".
+// name; id except add; settings?: full unsaved RenderSetup; expected_revision?:u64; set for
+// set/add: kind directional/point/spot/area, intensity_ev, temperature_k, softness, azimuth_deg,
+// elevation_deg, distance_mm, size_mm, aim_at, width_mm, height_mm, position_mm, direction,
+// edge_u_mm, edge_v_mm, radiance, colour, reference_distance_mm, minimum_distance_mm. Validated
+// finite light edit in one undo. Existing family caps and backend support apply; refusal is atomic.
+// Names remain defaults.
 func (d *Design) RenderLightsRemove(p render.LightsRemove) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderLightsSet queues "render.lights.set". Set Render Light
+// RenderLightsSet queues "render.lights.set".
+// name; id except add; settings?: full unsaved RenderSetup; expected_revision?:u64; set for
+// set/add: kind directional/point/spot/area, intensity_ev, temperature_k, softness, azimuth_deg,
+// elevation_deg, distance_mm, size_mm, aim_at, width_mm, height_mm, position_mm, direction,
+// edge_u_mm, edge_v_mm, radiance, colour, reference_distance_mm, minimum_distance_mm. Validated
+// finite light edit in one undo. Existing family caps and backend support apply; refusal is atomic.
+// Names remain defaults.
 func (d *Design) RenderLightsSet(p render.LightsSet) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderLightsSolo queues "render.lights.solo". Solo Light
+// RenderLightsSolo queues "render.lights.solo".
+// id?: kind:slot light address; solo:bool. Enabling requires an id; false clears solo. Validates
+// and echoes per-document UI view state. Never saves settings, evaluates geometry, opens an editor
+// or changes history.
 func (d *Design) RenderLightsSolo(p render.LightsSolo) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -194,7 +251,9 @@ func (d *Design) RenderPreflight(p render.Preflight) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderPreflightCopy queues "render.preflight.copy". Copy Render Check Report
+// RenderPreflightCopy queues "render.preflight.copy".
+// text: nonempty report, at most 65536 bytes. Validated clipboard request; headless echo only,
+// never renders or edits a design.
 func (d *Design) RenderPreflightCopy(p render.PreflightCopy) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -314,17 +373,27 @@ func (d *Design) RenderStatus(p render.Status) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderSurfaceImport queues "render.surface.import". Import Surface Maps
+// RenderSurfaceImport queues "render.surface.import".
+// name; set?: typed CPU raytrace or GPU path setup patch; body_index and body_name from
+// render.scene; frame: world-mm origin/u/v physical repeat vectors; maps: explicit
+// base_color_srgb/normal_opengl/roughness_linear/metallic_linear {path,expected_sha256?};
+// provenance:{author,source,license}; normal_strength?:1; flip_v?:false; replace?:false. Captures
+// exact PNG/JPEG bytes and saves definition-local binding in one undo. CPU maps require
+// noninterlaced 8-bit PNG. Saved designs reopen without the source files.
 func (d *Design) RenderSurfaceImport(p render.SurfaceImport) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RenderTextureList queues "render.texture.list". List Embedded Surface Images
+// RenderTextureList queues "render.texture.list".
+// No parameters. Lists bounded design-owned texture digests, byte counts, dimensions, declared
+// provenance and referencing setups; never returns image bytes or source filesystem paths.
 func (d *Design) RenderTextureList() *Design {
 	return d.add("render.texture.list", nil)
 }
 
-// RenderTextureRemove queues "render.texture.remove". Remove Embedded Surface Image
+// RenderTextureRemove queues "render.texture.remove".
+// sha256: exact embedded image digest. Refuses while any saved setup uses the image, listing its
+// users. Removing an unused image is one undo step.
 func (d *Design) RenderTextureRemove(p render.TextureRemove) *Design {
 	return d.addStruct(p.GetID(), p)
 }

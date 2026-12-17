@@ -29,7 +29,7 @@ func (d *Design) ParametersDelete(p parameters.Delete) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// ParametersExport queues "parameters.export". Export the user parameters as CSV or JSON text, and write it to a file when a path is given. Changes nothing in the design.
+// ParametersExport queues "parameters.export". Export parameters as CSV or JSON text, and write it to a file when a path is given. By default the table holds only user parameters, ready for `parameters.import`.
 func (d *Design) ParametersExport(p parameters.Export) *Design {
 	return d.addStruct(p.GetID(), p)
 }

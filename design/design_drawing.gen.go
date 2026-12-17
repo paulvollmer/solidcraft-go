@@ -4,22 +4,44 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/drawing"
 
-// DrawingAutoCenterMarkExclude queues "drawing.auto_center_mark.exclude". Exclude Automatic Center Mark
+// DrawingAutoCenterMarkExclude queues "drawing.auto_center_mark.exclude".
+// view: id; edge: model edge pick with optional occurrence path: a rim of a centre mark, or of a
+// round feature whose centre line it drops. Refused on a view that draws another configuration or
+// position. One undo step.
 func (d *Design) DrawingAutoCenterMarkExclude(p drawing.AutoCenterMarkExclude) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingAutoCenterMarkInclude queues "drawing.auto_center_mark.include". Include Automatic Center Mark
+// DrawingAutoCenterMarkInclude queues "drawing.auto_center_mark.include".
+// view: id; reference: saved exclusion as returned by inspect, even when lost; allowed on a view
+// that draws another configuration or position, to clean up a saved rule. One undo step.
 func (d *Design) DrawingAutoCenterMarkInclude(p drawing.AutoCenterMarkInclude) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingAutoCenterMarkInspect queues "drawing.auto_center_mark.inspect". Inspect Automatic Center Marks
+// DrawingAutoCenterMarkInspect queues "drawing.auto_center_mark.inspect".
+// view: id → {view, enabled, exclusions: [{reference, status, why?, exact, candidates?}],
+// changed, reason?, bolt_circles?: [{centre, diameter, marks}], no_bolt_circle?: [{body?, path?,
+// holes, why}]}: the saved exclusions and their reference statuses, and, when automatic marks are
+// on, why the current model cannot be scanned for them, the bolt circles the view's holes make
+// (model millimetres; read before exclusions, each drawn while any of its marks is) and, for each
+// placed body with none, why (fewer than three hole centres, not on one circle, not evenly round
+// it, or more than 64). All are read from the model and the view's settings as they are now. A
+// deferred drawing's sheet keeps showing the marks and failures it last drew until drawing.update,
+// and drawing.scene lists that view in out_of_date meanwhile.
 func (d *Design) DrawingAutoCenterMarkInspect(p drawing.AutoCenterMarkInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingAutoCenterMarkSet queues "drawing.auto_center_mark.set". Set Automatic Center Marks
+// DrawingAutoCenterMarkSet queues "drawing.auto_center_mark.set".
+// view: id; enabled: bool. Disabling removes the rule and its exclusions; one undo step. Enabling
+// is refused on a view that draws another configuration or position (not supported yet); disabling
+// is always allowed. With the rule on, the view also draws a chain-dashed centre line along the
+// axis of each round feature it sees from the side (a body's cylinder and cone faces on one axis,
+// more than half a turn round it: one line over a stepped shaft or a counterbored hole), 2 mm past
+// each end, which a rim's exclusion drops; and a chain-dashed bolt circle through each body's holes
+// that lie evenly round one circle (three to 64 of them, of any sizes); it stays while any of its
+// holes keeps its mark. The answer is inspect's.
 func (d *Design) DrawingAutoCenterMarkSet(p drawing.AutoCenterMarkSet) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -49,48 +71,106 @@ func (d *Design) DrawingBalloonRepair(p drawing.BalloonRepair) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingBreakPreview queues "drawing.break.preview". Preview View Breaks
+// DrawingBreakPreview queues "drawing.break.preview".
+// angle_rad: cut-line angle; shortening_axis?: [x,y] (default [1,0], normalized independently of
+// the cut); scale: paper:model; breaks: [{start,end,gap_mm}] along the cut normal in original
+// view-plane mm, gaps in paper mm along the shortening axis; lines?: [[[x,y],[x,y]]];
+// paper_points?: [[x,y]] → clipped straight lines, normal-coordinate paper gaps and inverse picks
+// (null inside gaps); read-only preview, no drawing objects
 func (d *Design) DrawingBreakPreview(p drawing.BreakPreview) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingCenterLineAdd queues "drawing.center_line.add". Add Center Line
+// DrawingCenterCircleAdd queues "drawing.center_circle.add".
+// view: saved view id; holes: 3 to 1024 rim edge picks, each a circle seen face-on; overshoot_mm:
+// how far each radial line runs past its hole on paper. The hole centres must lie on one circle
+// within the bodies' tolerance: never a best fit. The view must draw the parts and show the
+// assembled design. One undo step.
+func (d *Design) DrawingCenterCircleAdd(p drawing.CenterCircleAdd) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingCenterCircleEdit queues "drawing.center_circle.edit".
+// circle: id; overshoot_mm: how far each radial line runs past its hole on paper. One undo step if
+// changed.
+func (d *Design) DrawingCenterCircleEdit(p drawing.CenterCircleEdit) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingCenterCircleInspect queues "drawing.center_circle.inspect".
+// circle: id → saved record and the current circle and holes or reference status, with a warning
+// if its view no longer draws a part or draws another configuration or position.
+func (d *Design) DrawingCenterCircleInspect(p drawing.CenterCircleInspect) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingCenterCircleRemove queues "drawing.center_circle.remove".
+// circle: id → removed circle. One undo step.
+func (d *Design) DrawingCenterCircleRemove(p drawing.CenterCircleRemove) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingCenterLineAdd queues "drawing.center_line.add".
+// view: saved view id; a and b: model point picks; overshoot_mm: extension on paper at each end.
+// The view must draw both parts and show the assembled design. One undo step.
 func (d *Design) DrawingCenterLineAdd(p drawing.CenterLineAdd) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingCenterLineEdit queues "drawing.center_line.edit". Edit Center Line
+// DrawingCenterLineEdit queues "drawing.center_line.edit".
+// line: id; overshoot_mm: extension on paper at each end. One undo step if changed.
 func (d *Design) DrawingCenterLineEdit(p drawing.CenterLineEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingCenterLineInspect queues "drawing.center_line.inspect". Inspect Center Line
+// DrawingCenterLineInspect queues "drawing.center_line.inspect".
+// line: id → saved record and current endpoints or reference status, with a warning if its view
+// no longer draws a part or draws another configuration or position.
 func (d *Design) DrawingCenterLineInspect(p drawing.CenterLineInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingCenterLineRemove queues "drawing.center_line.remove". Remove Center Line
+// DrawingCenterLineRemove queues "drawing.center_line.remove".
+// line: id → removed line. One undo step.
 func (d *Design) DrawingCenterLineRemove(p drawing.CenterLineRemove) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingCenterMarkAdd queues "drawing.center_mark.add". Add Center Mark
+// DrawingCenterMarkAdd queues "drawing.center_mark.add".
+// view: saved view id; edge: model edge pick with optional occurrence path; overshoot_mm: extension
+// on paper at each end → mark and resolved circle. The view must draw the part and show the
+// assembled design. One undo step.
 func (d *Design) DrawingCenterMarkAdd(p drawing.CenterMarkAdd) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingCenterMarkEdit queues "drawing.center_mark.edit". Edit Center Mark
+// DrawingCenterMarkEdit queues "drawing.center_mark.edit".
+// mark: id; overshoot_mm: extension on paper at each end. One undo step if changed.
 func (d *Design) DrawingCenterMarkEdit(p drawing.CenterMarkEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingCenterMarkInspect queues "drawing.center_mark.inspect". Inspect Center Mark
+// DrawingCenterMarkInspect queues "drawing.center_mark.inspect".
+// mark: id → saved record and current circle or reference status, with a warning if its view no
+// longer draws the part or draws another configuration or position.
 func (d *Design) DrawingCenterMarkInspect(p drawing.CenterMarkInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingCenterMarkRemove queues "drawing.center_mark.remove". Remove Center Mark
+// DrawingCenterMarkRemove queues "drawing.center_mark.remove".
+// mark: id → removed mark. One undo step.
 func (d *Design) DrawingCenterMarkRemove(p drawing.CenterMarkRemove) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingCenterMarksFromHoles queues "drawing.center_marks.from_holes".
+// view: saved view id; holes: 1 to 1024 rim edge picks, each a circle seen face-on; overshoot_mm:
+// on paper, how far each centre mark and radial line runs past its hole's rim, and a centre line
+// past each hole's centre (its mark's arm already reaches past the rim) → made (mark, line or
+// circle) and the new ids. One hole makes a centre mark; two make a mark on each and a centre line
+// between them; three or more make a pitch circle, as drawing.center_circle.add does. One undo
+// step.
+func (d *Design) DrawingCenterMarksFromHoles(p drawing.CenterMarksFromHoles) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -149,22 +229,30 @@ func (d *Design) DrawingExport(p drawing.Export) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingFillDelete queues "drawing.fill.delete". Delete Sheet Fill
+// DrawingFillDelete queues "drawing.fill.delete".
+// fill: exact fill id. Removes that fill in one drawing undo step.
 func (d *Design) DrawingFillDelete(p drawing.FillDelete) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingFillEdit queues "drawing.fill.edit". Edit Sheet Fill
+// DrawingFillEdit queues "drawing.fill.edit".
+// fill: exact fill id; boundary?, paint?: replacements. A replacement boundary must match one
+// complete current profile. Unchanged edits add no undo step.
 func (d *Design) DrawingFillEdit(p drawing.FillEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingFillInspect queues "drawing.fill.inspect". Inspect Sheet Fill
+// DrawingFillInspect queues "drawing.fill.inspect".
+// fill?: exact fill id, else all fills in the open drawing. Reports complete boundary identity,
+// paint and current, lost-boundary or failed status without changing saved geometry.
 func (d *Design) DrawingFillInspect(p drawing.FillInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingFillProfiles queues "drawing.fill.profiles". List Fill Profiles
+// DrawingFillProfiles queues "drawing.fill.profiles".
+// sketch: exact sheet-sketch id. Lists certified complete outer-and-hole curve identities and
+// counts uncertified profiles. Incomplete or inexact source conversion refuses. Read-only; ordinary
+// sketch inspection remains available separately.
 func (d *Design) DrawingFillProfiles(p drawing.FillProfiles) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -174,47 +262,73 @@ func (d *Design) DrawingGdtChoices(p drawing.GdtChoices) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingGdtDatumAdd queues "drawing.gdt.datum.add". Add Datum Feature
+// DrawingGdtDatumAdd queues "drawing.gdt.datum.add".
+// view: id; controls; at: [x, y] the middle of the box's lower side, paper mm from the view's
+// centre; letters?: one or two capitals without I, O and Q, not already used (default: the next
+// free letter); dry_run? → the datum feature. One undo step.
 func (d *Design) DrawingGdtDatumAdd(p drawing.GdtDatumAdd) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingGdtDatumEdit queues "drawing.gdt.datum.edit". Edit Datum Feature
+// DrawingGdtDatumEdit queues "drawing.gdt.datum.edit".
+// datum: id; set: {controls?, at?, letters?}; dry_run? → what changed, and needs_attention: the
+// frames that name its old letters, which no datum feature has now. Frames are never changed by it.
+// One undo step if changed.
 func (d *Design) DrawingGdtDatumEdit(p drawing.GdtDatumEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingGdtDatumInspect queues "drawing.gdt.datum.inspect". Inspect Datum Feature
+// DrawingGdtDatumInspect queues "drawing.gdt.datum.inspect".
+// datum: id → the saved record, its reference's status, the frames that name its letters.
 func (d *Design) DrawingGdtDatumInspect(p drawing.GdtDatumInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingGdtDatumRemove queues "drawing.gdt.datum.remove". Remove Datum Feature
+// DrawingGdtDatumRemove queues "drawing.gdt.datum.remove".
+// datum: id → removed, and needs_attention: the frames that name its letters, which stay and need
+// attention. One undo step.
 func (d *Design) DrawingGdtDatumRemove(p drawing.GdtDatumRemove) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingGdtFrameAdd queues "drawing.gdt.frame.add". Add Feature Control Frame
+// DrawingGdtFrameAdd queues "drawing.gdt.frame.add".
+// view: id; controls; at: [x, y] the frame's lower-left corner, paper mm from the view's centre;
+// characteristic:
+// straightness|flatness|roundness|cylindricity|line_profile|surface_profile|parallelism|perpendicularity|angularity|position|concentricity|symmetry|circular_runout|total_runout;
+// tolerance_mm; diameter?: bool; material?: none|maximum|least; projected_height_mm?; datums?:
+// [{letters, material?}] primary to tertiary, letters of the drawing's datum features; dry_run? →
+// the frame, its text and status. The drawing's standard (drawing.gdt.standard) and the pick decide
+// what is allowed (drawing.gdt.choices): an edge or a face is a surface, a size dimension a feature
+// of size. One undo step.
 func (d *Design) DrawingGdtFrameAdd(p drawing.GdtFrameAdd) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingGdtFrameEdit queues "drawing.gdt.frame.edit". Edit Feature Control Frame
+// DrawingGdtFrameEdit queues "drawing.gdt.frame.edit".
+// frame: id; set: {controls?, at?, characteristic?, tolerance_mm?, diameter?, material?,
+// projected_height_mm? (0 removes it), datums?}; dry_run? → what changed. The frame after the
+// change keeps the add rules. One undo step if changed.
 func (d *Design) DrawingGdtFrameEdit(p drawing.GdtFrameEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingGdtFrameInspect queues "drawing.gdt.frame.inspect". Inspect Feature Control Frame
+// DrawingGdtFrameInspect queues "drawing.gdt.frame.inspect".
+// frame: id → the saved record, its text, its reference's status and why it needs attention (a
+// datum letter no datum feature has, a grammar the standard or pick refuses, a lost reference).
 func (d *Design) DrawingGdtFrameInspect(p drawing.GdtFrameInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingGdtFrameRemove queues "drawing.gdt.frame.remove". Remove Feature Control Frame
+// DrawingGdtFrameRemove queues "drawing.gdt.frame.remove".
+// frame: id → removed. One undo step.
 func (d *Design) DrawingGdtFrameRemove(p drawing.GdtFrameRemove) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingGdtStandard queues "drawing.gdt.standard". Set GD&T Standard
+// DrawingGdtStandard queues "drawing.gdt.standard".
+// standard: iso|asme → the drawing's GD&T standard, saved with it, and needs_attention: frames it
+// refuses (concentricity and symmetry are ISO only). Unset, a drawing on an ISO 216 A-size first
+// sheet reads as ISO, any other as ASME. One undo step if changed.
 func (d *Design) DrawingGdtStandard(p drawing.GdtStandard) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -236,28 +350,30 @@ func (d *Design) DrawingImageAdd(p drawing.ImageAdd) *Design {
 
 // DrawingInspect queues "drawing.inspect". Inspect Drawing
 //
-// → {id, name, units, projection, updates: automatic or deferred, language, font, line_group,
-// tangent_edges: hide or show (what its views follow unless one chooses), length_format: "decimal"
-// or {fractional_inch: {denominator}}, view_letters: {reuse, given} (whether a deleted view's
-// letter is given again, and how many letters have been given), font_note: why its text is set in
-// the built-in font instead (the font isn't on this computer, or can't be set on paper), or null,
-// font_fallbacks: which font set each script of its title blocks' text that the drawing's font
-// lacks, as lines such as "Kana set in BIZ UDPGothic", properties, sources: [{id, path?: another
-// design's file, as this design's file keeps it; none for the design itself}], sheets: [{id, name,
-// size_mm, orientation, title_block (its definition, or null), title_block_cells: [{name, text,
-// value?, notes?}] (each text cell as the sheet shows it, a cell that shows a logo, its `image` in
-// `title_block`, left out: its fields' values, nothing for one with none, or the text typed over it
-// with the value it hides as `value`; `notes` are what doesn't fit on paper, each {fit: chars (with
-// count and max), height or width}, shown whole, or {refused: why} for a label or value the
-// drawing's font can't set, left off the sheet), title_block_overrides, dpi, line_group (its own,
-// or null for the drawing's), documents, excluded, views: [{id, kind: base|projected|section,
-// parent?, side?, label, dimensions: [ids], balloons: [ids], notes: [ids]}], base views by id, each
-// followed by those projected or cut from it, notes: [ids] (on the sheet itself), tables, images,
-// revision_tags: [ids], each list by id: what the sheet shows, as the Browser lists it}], symbols:
-// [{id, name, prompts: [keys]}], placed_symbols: [each as saved: {id, symbol, anchor, at, scale,
-// angle in radians, answers?}], revisions: {rows: [{row, revision, description, designer, checker,
-// date, hidden}], the oldest first (the newest is the drawing's revision), next: the revision a new
-// row gets}}. Read-only.
+// → {id, name, profile (the effective drafting profile, or null if unreadable),
+// profile_differs_from_library: {saved_version, library_version} or null, profile_note: why the
+// saved profile is unreadable, or null, units, projection, updates: automatic or deferred,
+// language, font, line_group, tangent_edges: hide or show (what its views follow unless one
+// chooses), length_format: "decimal" or {fractional_inch: {denominator}}, view_letters: {reuse,
+// given} (whether a deleted view's letter is given again, and how many letters have been given),
+// font_note: why its text is set in the built-in font instead (the font isn't on this computer, or
+// can't be set on paper), or null, font_fallbacks: which font set each script of its title blocks'
+// text that the drawing's font lacks, as lines such as "Kana set in BIZ UDPGothic", properties,
+// sources: [{id, path?: another design's file, as this design's file keeps it; none for the design
+// itself}], sheets: [{id, name, size_mm, orientation, title_block (its definition, or null),
+// title_block_cells: [{name, text, value?, notes?}] (each text cell as the sheet shows it, a cell
+// that shows a logo, its `image` in `title_block`, left out: its fields' values, nothing for one
+// with none, or the text typed over it with the value it hides as `value`; `notes` are what doesn't
+// fit on paper, each {fit: chars (with count and max), height or width}, shown whole, or {refused:
+// why} for a label or value the drawing's font can't set, left off the sheet),
+// title_block_overrides, dpi, line_group (its own, or null for the drawing's), documents, excluded,
+// views: [{id, kind: base|projected|section, parent?, side?, label, dimensions: [ids], balloons:
+// [ids], notes: [ids]}], base views by id, each followed by those projected or cut from it, notes:
+// [ids] (on the sheet itself), tables, images, revision_tags: [ids], each list by id: what the
+// sheet shows, as the Browser lists it}], symbols: [{id, name, prompts: [keys]}], placed_symbols:
+// [each as saved: {id, symbol, anchor, at, scale, angle in radians, answers?}], revisions: {rows:
+// [{row, revision, description, designer, checker, date, hidden}], the oldest first (the newest is
+// the drawing's revision), next: the revision a new row gets}}. Read-only.
 func (d *Design) DrawingInspect(p map[string]any) *Design {
 	return d.add("drawing.inspect", p)
 }
@@ -294,12 +410,9 @@ func (d *Design) DrawingObjectMove(p drawing.ObjectMove) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingOpen queues "drawing.open". Open Drawing
-//
-// drawing: id (from drawing.list) or name (one only one drawing has) → as drawing.inspect. The
-// drawing commands then change it; the model's wait until drawing.close
-func (d *Design) DrawingOpen(p map[string]any) *Design {
-	return d.add("drawing.open", p)
+// DrawingOpen queues "drawing.open". Open one of the design's drawings.
+func (d *Design) DrawingOpen(p drawing.Open) *Design {
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingOpenFile queues "drawing.open_file". Open a drawing file on this design, the design it draws: the drawing opens, and saving the design writes it back to its own file.
@@ -307,17 +420,24 @@ func (d *Design) DrawingOpenFile(p drawing.OpenFile) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingPatternDelete queues "drawing.pattern.delete". Delete Fill Pattern
+// DrawingPatternDelete queues "drawing.pattern.delete".
+// pattern: exact pattern id. Refuses while any fill references it. Removes an unused snapshot in
+// one drawing undo step.
 func (d *Design) DrawingPatternDelete(p drawing.PatternDelete) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingPatternImport queues "drawing.pattern.import". Import Fill Pattern
+// DrawingPatternImport queues "drawing.pattern.import".
+// kind: pat with source, units?: mm|inches, scale?: positive multiplier; or kind: builtin with
+// pattern: lines_45|cross_hatch. Stores independent pattern snapshots. Duplicate names retain
+// distinct ids. Import is complete or refused, in one drawing undo step.
 func (d *Design) DrawingPatternImport() *Design {
 	return d.add("drawing.pattern.import", nil)
 }
 
-// DrawingPatternInspect queues "drawing.pattern.inspect". Inspect Fill Pattern
+// DrawingPatternInspect queues "drawing.pattern.inspect".
+// pattern?: exact pattern id, else all snapshots in the open drawing. Lengths are paper
+// millimetres; angles are radians; signed gaps and zero dots remain explicit.
 func (d *Design) DrawingPatternInspect(p drawing.PatternInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -431,22 +551,37 @@ func (d *Design) DrawingSheetSet(p drawing.SheetSet) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingSketchCreate queues "drawing.sketch.create". Create Sheet Sketch
+// DrawingSketchCreate queues "drawing.sketch.create".
+// owner: exact sheet or drawing-view id in the open drawing; name?: text; view?: open Sheet tile
+// displaying the owner's sheet. Hosted calls default to the focused or most recent matching Sheet
+// tile and return sketching_view; headless calls omit view and have no tile owner. Creates and
+// enters one sketch: a sheet's in paper XY millimetres, a drawing view's in model millimetres in
+// its plane; one drawing undo step.
 func (d *Design) DrawingSketchCreate(p drawing.SketchCreate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingSketchEdit queues "drawing.sketch.edit". Edit Sheet Sketch
+// DrawingSketchEdit queues "drawing.sketch.edit".
+// sketch: exact encoded sketch id in the open drawing; view?: matching open Sheet tile (headless
+// calls omit it). Returns sketching_view for hosted edits, distinct from the encoded drawing view
+// in the reply's view field. Enters that sketch (a sheet's in paper XY millimetres, a drawing
+// view's in model millimetres in its plane) without changing its data or the source design.
 func (d *Design) DrawingSketchEdit(p drawing.SketchEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingSketchFill queues "drawing.sketch.fill". Fill Sheet Sketch
+// DrawingSketchFill queues "drawing.sketch.fill".
+// sketch: exact sheet-sketch id; boundary: complete canonical outer and holes curve identities;
+// paint: {kind: solid} or {kind: hatch, pattern: exact pattern id, pen_width_mm}. Saves one fill in
+// paper millimetres, in one drawing undo step.
 func (d *Design) DrawingSketchFill(p drawing.SketchFill) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DrawingSketchInspect queues "drawing.sketch.inspect". Inspect Sheet Sketch
+// DrawingSketchInspect queues "drawing.sketch.inspect".
+// sketch?: exact encoded id, else the active sheet sketch. Reports resolved points in its owner's
+// frame (paper millimetres for a sheet's sketch, model millimetres in the view's plane for a
+// view's) and local entity ids without adopting the solution.
 func (d *Design) DrawingSketchInspect(p drawing.SketchInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }

@@ -69,7 +69,7 @@ func (d *Design) JointMotionLink(p joint.MotionLink) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// JointOrigin queues "joint.origin". Make a named joint origin: a frame on a face, a round edge, an edge, a point, or given outright, that joints can then take for a side by its name. Give one of `face`, `circle`, `edge`, `point` or `frame`; a face or circle given by its name is found again by name, so the origin follows its face as the design changes. Keys that apply only to some of these (`on` and `corner` to an edge; `end` to a circle; `body` to a name) are read only then.
+// JointOrigin queues "joint.origin". Make a named joint origin: a frame on a face, a round edge, an edge, a point, or given outright, that joints can then take for a side by its name. Give one of `face`, `circle`, `edge`, `point` or `frame`; a face or circle given by its name is found again by name, so the origin follows its face as the design changes. Keys that apply only to some of these (`on` and `corner` to an edge; `end` to a circle) are read only then. `body` puts the origin on that body's placement.
 func (d *Design) JointOrigin(p joint.Origin) *Design {
 	return d.addStruct(p.GetID(), p)
 }

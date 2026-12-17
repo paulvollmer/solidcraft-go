@@ -29,6 +29,11 @@ func (d *Design) ModelMesh(p model.Mesh) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// ModelSelect queues "model.select". Find faces or edges of the model by what they are and where they lie, on one consistent state of the design, and return their persistent names. Every filter given must hold; `furthest` applies last, to what the others kept.
+func (d *Design) ModelSelect(p model.Select) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // ModelThreads queues "model.threads". List the design's cosmetic threads.
 func (d *Design) ModelThreads() *Design {
 	return d.add("model.threads", nil)

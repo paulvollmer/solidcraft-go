@@ -4,7 +4,9 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/inspect"
 
-// InspectAccessibility queues "inspect.accessibility". Accessibility Analysis
+// InspectAccessibility queues "inspect.accessibility".
+// direction?: [x,y,z] the tool comes from (default Z, from above); clear?: true turns the analysis
+// off
 func (d *Design) InspectAccessibility(p inspect.Accessibility) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -56,7 +58,18 @@ func (d *Design) InspectComparePicture(p map[string]any) *Design {
 	return d.add("inspect.compare_picture", p)
 }
 
-// InspectContinuity queues "inspect.continuity". Continuity Analysis
+// InspectContinuity queues "inspect.continuity".
+// body?: name (default: the visible bodies); edges?: [x,y,z] points or {"index": i} (default: every
+// edge of the body; a pick must match one body); samples?: 3…257 stations along each edge, ends
+// included (default 33); gap_tolerance_mm? (default 0.001), angle_tolerance_deg? (default 1),
+// curvature_tolerance_per_mm? (default 0.01), curvature_change_tolerance_per_mm2? (default 0.001),
+// curvature_change_rate_tolerance_per_mm3? (default 0.0001); add?: true keeps the seams already
+// shaded and adds these (measuring an edge again replaces it); clear?: true turns the analysis off.
+// → each edge's worst gap (G0), normal angle (G1), curvature jump (G2), jump of the curvature's
+// change across the seam dκ/ds (G3) and of that change's rate d²κ/ds² (G4), from the faces'
+// exact derivatives, as {value, at: [x,y,z], edge_fraction}; its order (g0…g4: the highest every
+// station meets within the tolerances, null where the faces do not meet), its verdict (smooth: g2
+// or better, curvature_jump, sharp or gap) and a summary; the seams are shaded in the viewport
 func (d *Design) InspectContinuity(p inspect.Continuity) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -76,17 +89,21 @@ func (d *Design) InspectCurvatureComb(p inspect.CurvatureComb) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectCurvatureMap queues "inspect.curvature_map". Curvature Map Analysis
+// InspectCurvatureMap queues "inspect.curvature_map".
+// radius?: mm shown red (default: a tenth of the model's size); clear?: true turns the analysis off
 func (d *Design) InspectCurvatureMap(p inspect.CurvatureMap) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectDraft queues "inspect.draft". Draft Analysis
+// InspectDraft queues "inspect.draft".
+// pull?: [x,y,z] direction (default Z); angle?: degrees (default 1); clear?: true turns the
+// analysis off
 func (d *Design) InspectDraft(p inspect.Draft) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectEnvironmentMap queues "inspect.environment_map". Environment Map Analysis
+// InspectEnvironmentMap queues "inspect.environment_map".
+// clear?: true turns the analysis off
 func (d *Design) InspectEnvironmentMap(p inspect.EnvironmentMap) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -141,12 +158,21 @@ func (d *Design) InspectMinimumRadius(p inspect.MinimumRadius) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectOverhang queues "inspect.overhang". Overhang Analysis
+// InspectOverhang queues "inspect.overhang".
+// direction?: X, Y, Z or [x,y,z] build direction (default +Z); angle?: limit in degrees from
+// vertical, 0…90 (default 45); angle_tolerance_deg?: degrees added to the limit (default 0,
+// capped with the limit at 90); clear?: true turns the analysis off
 func (d *Design) InspectOverhang(p inspect.Overhang) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectOverhangReport queues "inspect.overhang.report". Measure Overhangs
+// InspectOverhangReport queues "inspect.overhang.report".
+// body?: a placed body name (default visible bodies); direction?: X, Y, Z or [x,y,z] (default +Z);
+// angle?: degrees from vertical (default 45); angle_tolerance_deg?: degrees added to the limit
+// (default 0, capped with the limit at 90). Measures overhangs above the lowest point of the chosen
+// scope, as numerical estimates from trimmed B-rep faces. Returns the area, steepest angle and its
+// location, and lowest location for each measured face; totals cover the measured faces. Check
+// complete and unchecked to find geometry the report could not measure.
 func (d *Design) InspectOverhangReport(p inspect.OverhangReport) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -161,7 +187,31 @@ func (d *Design) InspectParameterVariants(p inspect.ParameterVariants) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectSection queues "inspect.section". Section Analysis
+// InspectSection queues "inspect.section".
+// plane: XY|XZ|YZ | construction plane name or id | {origin, normal}; offset?: expr, how far the
+// cut moves against the plane's normal as given (before any flip), so a positive distance cuts more
+// away: into the part from a face's outward plane (XY: -Z, XZ: -Y, YZ: -X; negative moves it the
+// other way); at?: expr, the cut's world coordinate on the named plane's axis (XY: Z, XZ: Y, YZ:
+// X), instead of offset; flip?: bool (hide the other side; the plane stays where it is); slice?:
+// expr, a thickness of 0 or more (hide both sides, keeping only a slab that thick centred on the
+// plane, 0 for just the cut; it counts as two planes; without it, a plane made or moved hides one
+// side); hatch?: bool (hatch the cut faces, in each body's colour; default true, or as it was with
+// add or replace); add?: bool (add the plane to the section, starting one if there is none, instead
+// of replacing it: each plane hides what lies on its positive side, so the section keeps only what
+// every plane keeps, a quarter for two square planes; at most 6 planes, hidden ones included; the
+// new plane takes the lowest id no plane has); replace?: a plane's id (move that plane to `plane`,
+// keeping its id and the others; a hidden one is shown); or remove: a plane's id (take that plane
+// out; the last turns the section off); or hide / show: a plane's id or [ids] (a hidden plane stays
+// in the section and cuts nothing until shown); or folder: false (hide the Analysis folder: the
+// planes on show stop cutting and come back with folder: true; while it is hidden, hide and show
+// change only which planes come back, and a plane added or moved shows it again, with them, and so
+// does adding a plane it would bring back, which adds none); or clear: true (all planes); save?: a
+// name, to keep the plane made or moved as a saved section of that name too (one plane; replaces a
+// saved section of that name; saved with the design). Each change is one undo step; the design is
+// untouched unless `save` is given. Returns section: the plane made {id, origin, normal, hatch,
+// slice if a slice, and for a named plane axis and at} (null when the section is off, or for
+// remove, hide, show and folder), planes: [{id, origin, normal, hidden, slice?}], every plane of
+// the section by id, and folder: null, or while the folder is hidden the ids that come back with it
 func (d *Design) InspectSection(p inspect.Section) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -211,7 +261,20 @@ func (d *Design) InspectSweepClearance(p inspect.SweepClearance) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectThickness queues "inspect.thickness". Thickness Analysis
+// InspectThickness queues "inspect.thickness".
+// min?: the thinnest wall wanted, a length (default 1 mm); points thinner than `min` are clipped to
+// hatched black; max?: the thickest wall wanted, a length (default none; without it, dark blue
+// starts at twice `min` and thicker points are not clipped); when given, points thicker than `max`
+// are clipped to hatched white; method?: `ray` (default, inward normal to opposite face) or `ball`
+// (largest inscribed sphere diameter, for thick spots at junctions and corners); focus?: true draws
+// in-range points in the body's own shading and highlights only clipped out-of-range regions
+// (default false); edge_margin?: a length (default 0) leaving out points within that distance of a
+// sharp convex edge (counted in `near_edge`, not `below_min`, and drawn in the body's own colour);
+// limits given as expressions follow the parameters they name; clear?: true turns the analysis off.
+// Measured on the exact faces within a bounded amount of work (in the desktop app, beside the
+// window; Esc stops it). → method, for each body measured/unmeasured/near_edge counts, thinnest
+// and thickest ({thickness, point, face, center? in ball mode}), below_min/above_max counts,
+// overall thinnest and thickest places, and left_out
 func (d *Design) InspectThickness(p inspect.Thickness) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -226,7 +289,8 @@ func (d *Design) InspectWhereUsed(p inspect.WhereUsed) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectZebra queues "inspect.zebra". Zebra Analysis
+// InspectZebra queues "inspect.zebra".
+// stripes?: number across the view (default 12); clear?: true turns the analysis off
 func (d *Design) InspectZebra(p inspect.Zebra) *Design {
 	return d.addStruct(p.GetID(), p)
 }

@@ -24,6 +24,11 @@ func (d *Design) FileExport3mf(p file.Export3mf) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// FileExportFaceDxf queues "file.export_face_dxf". Save one flat face of a solid body as a 2D DXF drawing at its real size, in mm: to the file `path`, or, without it, as text in the reply. The drawing has the face's outline and its holes, seen from outside the body, with lines, arcs, circles, ellipses and splines written as themselves. Its 0,0 is the model origin seen square to the face. The design is not changed.
+func (d *Design) FileExportFaceDxf(p file.ExportFaceDxf) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // FileExportMjcf queues "file.export_mjcf". Export the whole assembly as a MuJoCo model (MJCF, docs/mjcf.md), with an STL mesh for each body written next to it.
 func (d *Design) FileExportMjcf(p file.ExportMjcf) *Design {
 	return d.addStruct(p.GetID(), p)
@@ -39,7 +44,7 @@ func (d *Design) FileExportSdf(p file.ExportSdf) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FileExportStep queues "file.export_step". Export bodies as a STEP file. With no `bodies`, a design with components exports as a STEP assembly, otherwise its bodies as placed. The file is STEP whatever the path's extension.
+// FileExportStep queues "file.export_step". Export bodies as a STEP file. By default a design with components and no `bodies` selection exports as an assembly, otherwise as one product. The file is STEP whatever the path's extension.
 func (d *Design) FileExportStep(p file.ExportStep) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -79,7 +84,9 @@ func (d *Design) FileImport(p file.Import) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FileImportCacheClear queues "file.import_cache_clear". Clear Reused Imports
+// FileImportCacheClear queues "file.import_cache_clear".
+// → removed: number of local cached imports (and models kept for designs opened here) deleted;
+// leaves open designs and remembered stand-up answers unchanged
 func (d *Design) FileImportCacheClear() *Design {
 	return d.add("file.import_cache_clear", nil)
 }
@@ -193,13 +200,9 @@ func (d *Design) FileSlicers() *Design {
 	return d.add("file.slicers", nil)
 }
 
-// FileStlToStep queues "file.stl_to_step". Convert STL to STEP
-//
-// input: STL (.stl) file path; output: STEP (.step or .stp) file path; units?: mm|cm|m|in|ft
-// (default mm); tolerance?: length expression (default 0.05 mm); → {input, path, bytes, format,
-// converted_bodies}: converts the STL in a temporary design, leaving the open design unchanged
-func (d *Design) FileStlToStep(p map[string]any) *Design {
-	return d.add("file.stl_to_step", p)
+// FileStlToStep queues "file.stl_to_step". Convert an STL file to a STEP file in a temporary design, leaving the open design unchanged.
+func (d *Design) FileStlToStep(p file.StlToStep) *Design {
+	return d.addStruct(p.GetID(), p)
 }
 
 // FileTrash queues "file.trash". Move a saved design file to the system Trash, as `file.trash` reads its parameters. What is open, and what its components link, is never trashed.

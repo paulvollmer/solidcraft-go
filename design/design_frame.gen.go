@@ -19,12 +19,32 @@ func (d *Design) FrameEndPlate(p frame.EndPlate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FrameEndPlateInspect queues "frame.end_plate.inspect". Inspect Endplate Connector
+// FrameEndPlateInspect queues "frame.end_plate.inspect".
+// feature: id|name of an Endplate Connector, mating_kind?: the kind of mating face (its place in
+// the reply's mating) to give scan lines and hole clearances for (default none: no kind's) →
+// mark, variant (the profile and cut it fits), section: the profile's section where the member
+// meets the end plate (the end face, or behind it for inward plates), in plate mm (outline first,
+// then holes; from the first end that resolves), beside: the faces facing that end's plates of the
+// nearest body in front of them (up to the plates' larger side away, at most 2000 mm, or the
+// plates' thickness into them; each face only where no nearer one hides it), in plate mm (each
+// region's outline, then its holes), ends: [{number, body}] (body: the end plate's, null while the
+// end is skipped), checks: [{level: ok|info|warn|err, text, mating?, kind?}], fitting: [{body,
+// index, point}] (member end faces, as the design is now, that would fit and no Endplate Connector
+// has yet; at most 256), mating: [{label, ends, thickness, tube, taper, gap, outline, lines:
+// [{from, to, runs: [{at, verdict}]}], holes: [{state, clearance}], plate: [verdict], conflicts}]
+// (the kinds of mating face, most ends first, in plate mm; verdicts
+// flat|root_radius|corner_radius|behind|off|open|proud; hole states
+// clear|shared|on_root|on_corner|behind|off|no_partner|overlap); a check line of the Mating
+// Surface's has mating: true, and kind when it is about one kind
 func (d *Design) FrameEndPlateInspect(p frame.EndPlateInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FrameEndPlateSplit queues "frame.end_plate.split". Split Endplate Connector
+// FrameEndPlateSplit queues "frame.end_plate.split".
+// feature: id|name of an Endplate Connector, ends: [number] (1–256; some of its ends, not all)
+// → feature, mark, would_fail: [feature names] (those the moved plates' old names broke): a new
+// Endplate Connector with the next free mark, a copy of the type and those ends, which leave the
+// original; their plates take the new mark
 func (d *Design) FrameEndPlateSplit(p frame.EndPlateSplit) *Design {
 	return d.addStruct(p.GetID(), p)
 }

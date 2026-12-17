@@ -4,187 +4,317 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/form"
 
-// FormBlendExport queues "form.blend.export". Export Blender Forms
+// FormBlendExport queues "form.blend.export".
+// path: .blend destination; surface?: false (editable quad cages with subdivision and creases) or
+// true (evaluated CAD triangle meshes, no subdivision modifier); features?: saved feature ids
+// (cages require Forms); name?: current editor object name; tolerance?, operation?, targets?:
+// active Form fitting/Finish options. Default: current editor and staged Forms, otherwise saved
+// Forms for cages or current bodies for surfaces. Export never finishes the live editor.
 func (d *Design) FormBlendExport(p form.BlendExport) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormBlendImport queues "form.blend.import". Import Blender Forms
+// FormBlendImport queues "form.blend.import".
+// path: .blend file; objects?: exact names (default all supported mesh objects, maximum 16). Open
+// editable cages with units, transforms and creases; Finish saves staged Forms, Cancel discards the
+// import. Unsupported objects are reported.
 func (d *Design) FormBlendImport(p form.BlendImport) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormEdit queues "form.edit". Edit Form
+// FormEdit queues "form.edit".
+// feature: Form feature id. Enter an editable session without changing its saved CAD result until
+// Finish Form.
 func (d *Design) FormEdit(p form.Edit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPipe queues "form.pipe". Form Pipe
+// FormPipe queues "form.pipe".
+// sketch and optional curves, or body and optional edges: source path; diameter?,
+// section_density?:1..12, path_samples?:1..20. Overrides replace the segment list; zero
+// diameter/samples inherit globals. regenerate?: false, required to replace a sculpted pipe cage.
 func (d *Design) FormPipe(p form.Pipe) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeClose queues "form.prototype.close". Cancel Form
+// FormPrototypeClose queues "form.prototype.close".
+// No parameters. Closes the Form editor and drops what it holds; the design is not changed →
+// active: false
 func (d *Design) FormPrototypeClose() *Design {
 	return d.add("form.prototype.close", nil)
 }
 
-// FormPrototypeCommit queues "form.prototype.commit". Finish Form
+// FormPrototypeCommit queues "form.prototype.commit".
+// tolerance?: mm; operation?: new|join|cut|intersect|new_component; new_component?: true makes the
+// Form in its own component, false takes an edited one out of it; component_name?; targets?: body
+// names; name?. Uses staged Finish options when omitted. Fit and sew CAD patches and save the
+// editable Form feature.
 func (d *Design) FormPrototypeCommit(p form.PrototypeCommit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeCreate queues "form.prototype.create". Create Form
+// FormPrototypeCreate queues "form.prototype.create".
+// primitive?: box|cylinder|quadball|sphere|pipe|face|torus|tube; dimensions?: [x,y,z] mm;
+// segments?: [x,y,z]; radii?: [major,minor]; path?: [[x,y,z]]; size?: 40 mm; spans?: 2; levels?:
+// 0..4 (3). Begin an editable Form session. Finish Form saves fitted CAD and editable source.
 func (d *Design) FormPrototypeCreate(p form.PrototypeCreate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeExtrudeDrag queues "form.prototype.extrude_drag". Extrude Form by Dragging
+// FormPrototypeExtrudeDrag queues "form.prototype.extrude_drag".
+// faces? or boundary edges?; displacement:[x,y,z] mm; checkpoint?:true; surface?:false. Surface
+// mode targets the original evaluated cap points plus displacement; the default moves raw cap
+// controls. Later gesture frames use false and displacement from the original source. One undo
+// step.
 func (d *Design) FormPrototypeExtrudeDrag(p form.PrototypeExtrudeDrag) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeFinishOptions queues "form.prototype.finish_options". Form Finish Options
+// FormPrototypeFinishOptions queues "form.prototype.finish_options".
+// tolerance?: CAD fitting expression in mm; operation?: new|join|cut|intersect|new_component.
+// Stages output settings in the active Form without committing it.
 func (d *Design) FormPrototypeFinishOptions(p form.PrototypeFinishOptions) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeInsertEdge queues "form.prototype.insert_edge". Insert Form Edge
+// FormPrototypeInsertEdge queues "form.prototype.insert_edge".
+// face: active logical ID; axis?: 0 (split U) or 1 (split V). Insert a local dyadic seam without
+// changing the limit surface.
 func (d *Design) FormPrototypeInsertEdge(p form.PrototypeInsertEdge) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeInsertLoop queues "form.prototype.insert_loop". Insert Form Edge Loop
+// FormPrototypeInsertLoop queues "form.prototype.insert_loop".
+// Use edge: [a,b] and fraction?: interior 0..1 (0.5), or face: active hierarchical leaf and axis:
+// U=0/V=1 for its midpoint. tolerance?: hierarchical CAD fit tolerance in mm. Insert an edge ring
+// or open strip. Compatible mirrored strips retain source details. Mixed-depth cuts follow exact
+// aligned stations and existing fine seams; arbitrary mixed-depth fractions and conflicting mirror
+// cuts remain unsupported.
 func (d *Design) FormPrototypeInsertLoop() *Design {
 	return d.add("form.prototype.insert_loop", nil)
 }
 
-// FormPrototypeInsertPoints queues "form.prototype.insert_points". Insert Form Points
+// FormPrototypeInsertPoints queues "form.prototype.insert_points".
+// points: [{edge:[a,b],fraction:0..1}], ordered chain on opposite logical face sides. Fractions
+// start at the lower vertex ID on exact fitted CAD source curves, not arc length. tolerance?:
+// active/saved Finish tolerance (0.01 mm). One undoable topology edit.
 func (d *Design) FormPrototypeInsertPoints(p form.PrototypeInsertPoints) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeInspect queues "form.prototype.inspect". Inspect Form
+// FormPrototypeInspect queues "form.prototype.inspect".
+// No parameters. Changes nothing. With no Form open → active: false; else → the Form editor's
+// state: active: true, repair, placement, tool_preview, points: control points [[x,y,z]] in mm,
+// faces, parameters, editing_feature, finish_options, parts, consumed_features, imported,
+// hierarchy, pipe, pipe_segments, profile, matching, match_report, edge_creases, vertex_creases,
+// symmetry, symmetry_plane, levels, triangles, undo and redo (how many Form edits each can step
+// through), revision
 func (d *Design) FormPrototypeInspect() *Design {
 	return d.add("form.prototype.inspect", nil)
 }
 
-// FormPrototypeMakeSymmetric queues "form.prototype.make_symmetric". Make Form Symmetric
+// FormPrototypeMakeSymmetric queues "form.prototype.make_symmetric".
+// axis: 0 (YZ), 1 (XZ), 2 (XY) of the Form, or plane: origin plane, construction plane, {origin?,
+// normal} or picked planar face; keep?: positive|negative|average (positive: the normal's side);
+// tolerance?: report threshold mm (0.01), only the moved and mismatched counts use it. Pairs
+// controls by the face layout, mirrors the kept side, snaps self-paired controls onto the plane and
+// turns symmetry on. Refused when the layout is not mirrored. Unrefined Forms without Match or
+// Surface. One undoable edit.
 func (d *Design) FormPrototypeMakeSymmetric(p form.PrototypeMakeSymmetric) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeMatch queues "form.prototype.match". Match Form Boundary
+// FormPrototypeMatch queues "form.prototype.match".
+// body and exactly one of face or closed edges; edge: a free Form boundary edge; order?:0,1,2.
+// Match exact CAD support with persistent references. Tolerances: position_mm?.001, tangent_deg?.1,
+// curvature_relative?.01; tolerance?: fitted CAD mm (.01).
 func (d *Design) FormPrototypeMatch(p form.PrototypeMatch) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeParameters queues "form.prototype.parameters". Form Parameters
+// FormPrototypeParameters queues "form.prototype.parameters".
+// dimensions?: [x,y,z] mm; segments?: [x,y,z]; radii?: [major,minor] or [outer,inner]; path?:
+// [[x,y,z]] mm. Dimension changes preserve sculpted controls and target exact local CAD extents;
+// tolerance?: fitting/qualification mm (Finish tolerance by default). Topology changes currently
+// require an unedited primitive.
 func (d *Design) FormPrototypeParameters(p form.PrototypeParameters) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeProject queues "form.prototype.project". Straighten or Flatten Form
+// FormPrototypeProject queues "form.prototype.project".
+// tool: straighten|flatten; vertices: distinct indices; points?: surface|control; direction?: line
+// direction or plane normal; origin?: mm. Omitted direction uses least-squares fitting; omitted
+// origin uses the centroid. One undoable edit, no reference association.
 func (d *Design) FormPrototypeProject(p form.PrototypeProject) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeQuality queues "form.prototype.quality". Form Preview Quality
+// FormPrototypeQuality queues "form.prototype.quality".
+// levels: 0..4; changes preview refinement without changing the cage.
 func (d *Design) FormPrototypeQuality(p form.PrototypeQuality) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeRedo queues "form.prototype.redo". Redo Form Edit
+// FormPrototypeRedo queues "form.prototype.redo".
+// No parameters. Does again the last Form edit form.prototype.undo took back. Refused with no Form,
+// with a tool preview open, or with nothing to redo → the Form editor's state: active: true,
+// repair, placement, tool_preview, points: control points [[x,y,z]] in mm, faces, parameters,
+// editing_feature, finish_options, parts, consumed_features, imported, hierarchy, pipe,
+// pipe_segments, profile, matching, match_report, edge_creases, vertex_creases, symmetry,
+// symmetry_plane, levels, triangles, undo and redo (how many Form edits each can step through),
+// revision
 func (d *Design) FormPrototypeRedo() *Design {
 	return d.add("form.prototype.redo", nil)
 }
 
-// FormPrototypeRefine queues "form.prototype.refine". Refine Form Faces
+// FormPrototypeRefine queues "form.prototype.refine".
+// faces: active logical IDs; counts?: [U,V], powers of two 1..16. Shape-preserving local leaves
+// over nested uniform evaluation and sparse hierarchical detail.
 func (d *Design) FormPrototypeRefine(p form.PrototypeRefine) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeSetSurfaceVertices queues "form.prototype.set_surface_vertices". Pull Form Surface
+// FormPrototypeSetSurfaceVertices queues "form.prototype.set_surface_vertices".
+// vertices: logical indices; positions: evaluated surface positions in mm; checkpoint?: true.
+// Solves the inverse subdivision response.
 func (d *Design) FormPrototypeSetSurfaceVertices(p form.PrototypeSetSurfaceVertices) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeSetVertices queues "form.prototype.set_vertices". Pull Form Vertices
+// FormPrototypeSetVertices queues "form.prototype.set_vertices".
+// vertices: [indices]; positions: [[x,y,z]] in mm; checkpoint?: true. First frame of a drag
+// checkpoints, later frames use false.
 func (d *Design) FormPrototypeSetVertices(p form.PrototypeSetVertices) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeSymmetry queues "form.prototype.symmetry". Form Symmetry
+// FormPrototypeSymmetry queues "form.prototype.symmetry".
+// axis?: 0 (YZ), 1 (XZ), 2 (XY), or null to disable. Stable mirrored point partners are saved with
+// the Form.
 func (d *Design) FormPrototypeSymmetry(p form.PrototypeSymmetry) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeToolApply queues "form.prototype.tool.apply". Apply Form Tool
+// FormPrototypeToolApply queues "form.prototype.tool.apply".
+// No parameters. Ends the tool preview form.prototype.tool.begin opened and keeps its result as one
+// action. Refused with no preview open, or after a repair while the replacement support preview is
+// not refreshed and qualified → the Form editor's state: active: true, repair, placement,
+// tool_preview, points: control points [[x,y,z]] in mm, faces, parameters, editing_feature,
+// finish_options, parts, consumed_features, imported, hierarchy, pipe, pipe_segments, profile,
+// matching, match_report, edge_creases, vertex_creases, symmetry, symmetry_plane, levels,
+// triangles, undo and redo (how many Form edits each can step through), revision
 func (d *Design) FormPrototypeToolApply() *Design {
 	return d.add("form.prototype.tool.apply", nil)
 }
 
-// FormPrototypeToolBegin queues "form.prototype.tool.begin". Preview Form Tool
+// FormPrototypeToolBegin queues "form.prototype.tool.begin".
+// Start an isolated tool preview. Apply keeps one action; Cancel restores source, undo and redo
+// exactly.
 func (d *Design) FormPrototypeToolBegin() *Design {
 	return d.add("form.prototype.tool.begin", nil)
 }
 
-// FormPrototypeToolCancel queues "form.prototype.tool.cancel". Cancel Form Tool
+// FormPrototypeToolCancel queues "form.prototype.tool.cancel".
+// No parameters. Ends the tool preview form.prototype.tool.begin opened and puts the Form back as
+// it was then, its undo and redo too. Refused with no preview open → the Form editor's state:
+// active: true, repair, placement, tool_preview, points: control points [[x,y,z]] in mm, faces,
+// parameters, editing_feature, finish_options, parts, consumed_features, imported, hierarchy, pipe,
+// pipe_segments, profile, matching, match_report, edge_creases, vertex_creases, symmetry,
+// symmetry_plane, levels, triangles, undo and redo (how many Form edits each can step through),
+// revision
 func (d *Design) FormPrototypeToolCancel() *Design {
 	return d.add("form.prototype.tool.cancel", nil)
 }
 
-// FormPrototypeToolPreview queues "form.prototype.tool.preview". Update Form Tool Preview
+// FormPrototypeToolPreview queues "form.prototype.tool.preview".
+// Exactly one of topology or project: typed parameters of that Form command. Every update starts
+// from the original tool source.
 func (d *Design) FormPrototypeToolPreview(p form.PrototypeToolPreview) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeTopology queues "form.prototype.topology". Edit Form Topology
+// FormPrototypeTopology queues "form.prototype.topology".
+// tool:
+// extrude_faces|extrude_edges|delete_faces|dissolve|erase_and_fill|fill_hole|bridge|weld|unweld|thicken|subdivide|crease|uncrease;
+// faces?, edges?, vertices?, displacement?, distance?. Crease uses distance as sharpness 0..10.
+// Refined Fill accepts fill_mode: automatic|single|new_cap. Delete a derived cap by its sole face
+// ID. Refined Fill, Erase and Fill and cap deletion accept tolerance? in mm. Atomic validated
+// topology edit.
 func (d *Design) FormPrototypeTopology(p form.PrototypeTopology) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeTransform queues "form.prototype.transform". Place Form
+// FormPrototypeTransform queues "form.prototype.transform".
+// matrix: proper rigid column-major 4x4 relative world transform; checkpoint?: true. Changes
+// placement while retaining local controls, hierarchy and symmetry.
 func (d *Design) FormPrototypeTransform(p form.PrototypeTransform) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeUndo queues "form.prototype.undo". Undo Form Edit
+// FormPrototypeUndo queues "form.prototype.undo".
+// No parameters. Takes back the last edit in the Form editor's own history, not the design's.
+// Refused with no Form, with a tool preview open, or with nothing to undo → the Form editor's
+// state: active: true, repair, placement, tool_preview, points: control points [[x,y,z]] in mm,
+// faces, parameters, editing_feature, finish_options, parts, consumed_features, imported,
+// hierarchy, pipe, pipe_segments, profile, matching, match_report, edge_creases, vertex_creases,
+// symmetry, symmetry_plane, levels, triangles, undo and redo (how many Form edits each can step
+// through), revision
 func (d *Design) FormPrototypeUndo() *Design {
 	return d.add("form.prototype.undo", nil)
 }
 
-// FormPrototypeUnweld queues "form.prototype.unweld". Unweld Form
+// FormPrototypeUnweld queues "form.prototype.unweld".
+// edges: one separating interior seam; separate?: true; name?. Refined Unweld retains both source
+// hierarchies and requires separate Forms. Base cages may stay in one disjoint Form. Finish
+// publishes both pieces; Cancel restores the source.
 func (d *Design) FormPrototypeUnweld(p form.PrototypeUnweld) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeValidate queues "form.prototype.validate". Check Form CAD
+// FormPrototypeValidate queues "form.prototype.validate".
+// tolerance?: active/saved Finish tolerance, 0.01 mm by default. Read-only checks of the active
+// fitted Form before Finish booleans; staged Forms are counted but not checked. Reports sampled-fit
+// metrics, conversion stage, shape kind, and separate record/SMLib passed, failed, not-supported or
+// not-run coverage. Does not change Finish acceptance policy.
 func (d *Design) FormPrototypeValidate(p form.PrototypeValidate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormPrototypeWeld queues "form.prototype.weld". Weld Forms
+// FormPrototypeWeld queues "form.prototype.weld".
+// other: {kind:draft,part} or {kind:feature,feature}; first_edge,second_edge. Identify equal free
+// openings, opposite winding, midpoint controls, maximum sharpness. The second object is consumed
+// only on Finish; Cancel and undo restore it.
 func (d *Design) FormPrototypeWeld(p form.PrototypeWeld) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormRefinedWeld queues "form.refined_weld". Weld Refined Forms
+// FormRefinedWeld queues "form.refined_weld".
+// features: two saved independent Form feature IDs; edges?: one directed free logical edge per
+// Form, omit to align the only two openings; name?. Adds one qualified seam retaining both editable
+// sources.
 func (d *Design) FormRefinedWeld(p form.RefinedWeld) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormRefinedWeldRemove queues "form.refined_weld.remove". Remove Refined Form Weld
+// FormRefinedWeldRemove queues "form.refined_weld.remove".
+// feature: refined Weld feature ID. Removes the seam as one undoable edit and restores both source
+// bodies when the result has no dependent features.
 func (d *Design) FormRefinedWeldRemove(p form.RefinedWeldRemove) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormRepair queues "form.repair". Repair Form Support
+// FormRepair queues "form.repair".
+// feature: saved associated Form id. Explicitly open structurally valid retained source after
+// support resolution fails; ordinary edit stays strict. Reattach through a qualified tool preview
+// and Apply, or Cancel; unresolved source cannot Finish.
 func (d *Design) FormRepair(p form.Repair) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FormSurface queues "form.surface". Form Surface
+// FormSurface queues "form.surface".
+// body, face: existing CAD source; segments?: [U,V] (2,2); continuity?:0|1. Edit interior guide
+// points while retaining the source rim; Finish replaces that face in its solid. A retained-repair
+// tool preview requires reattach:{swap,reverse_u,reverse_v} and unchanged guide counts.
 func (d *Design) FormSurface(p form.Surface) *Design {
 	return d.addStruct(p.GetID(), p)
 }

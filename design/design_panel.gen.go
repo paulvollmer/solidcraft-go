@@ -4,127 +4,155 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/panel"
 
-// PanelAction queues "panel.action". Run Panel Header Action
+// PanelAction queues "panel.action".
+// target or legacy id, action, expected_revision?: invoke a registered owning-controller action
 func (d *Design) PanelAction(p panel.Action) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelActivate queues "panel.activate". Activate Panel Tab
+// PanelActivate queues "panel.activate".
+// target or legacy id, expected_revision?: activate open tab without focus
 func (d *Design) PanelActivate(p panel.Activate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelClose queues "panel.close". Close Panel
+// PanelClose queues "panel.close".
+// target or legacy id, expected_revision?: explicit guarded close
 func (d *Design) PanelClose(p panel.Close) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelCollapse queues "panel.collapse". Collapse Panel Section
+// PanelCollapse queues "panel.collapse".
+// target or legacy id, collapsed, expected_revision?
 func (d *Design) PanelCollapse(p panel.Collapse) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelDismiss queues "panel.dismiss". Dismiss Panel Peek
+// PanelDismiss queues "panel.dismiss".
+// expected_revision?: dismiss temporary collapsed-panel presentation
 func (d *Design) PanelDismiss(p panel.Dismiss) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelFloat queues "panel.float". Float Panel
+// PanelFloat queues "panel.float".
+// target or legacy id, destination: new_section with floating location, expected_revision?
 func (d *Design) PanelFloat(p panel.Float) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelFocus queues "panel.focus". Focus Panel
+// PanelFocus queues "panel.focus".
+// target or legacy id, expected_revision?: reopen retained state, activate and request focus
 func (d *Design) PanelFocus(p panel.Focus) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelFocusNext queues "panel.focus.next". Focus Next Panel
+// PanelFocusNext queues "panel.focus.next".
+// expected_revision?: resolve the focused shared panel control in the live host
 func (d *Design) PanelFocusNext(p panel.FocusNext) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelFocusPrevious queues "panel.focus.previous". Focus Previous Panel
+// PanelFocusPrevious queues "panel.focus.previous".
+// expected_revision?: resolve the focused shared panel control in the live host
 func (d *Design) PanelFocusPrevious(p panel.FocusPrevious) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelList queues "panel.list". List Panels
+// PanelList queues "panel.list".
+// {}: committed state, active tabs, capabilities, availability and registered kinds
 func (d *Design) PanelList() *Design {
 	return d.add("panel.list", nil)
 }
 
-// PanelMove queues "panel.move". Move Panel
+// PanelMove queues "panel.move".
+// target or legacy id, destination: new_section, join_tab or relative, activate?: false,
+// expected_revision?
 func (d *Design) PanelMove(p panel.Move) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelMoveNextZone queues "panel.move.next_zone". Move Panel to Next Zone
+// PanelMoveNextZone queues "panel.move.next_zone".
+// expected_revision?: resolve the focused shared panel control in the live host
 func (d *Design) PanelMoveNextZone(p panel.MoveNextZone) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelNativeClose queues "panel.native_close". Redock Native Panel Section
+// PanelNativeClose queues "panel.native_close".
+// target: native_host, expected_revision?: native close redocks without cancelling content
 func (d *Design) PanelNativeClose(p panel.NativeClose) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelOpen queues "panel.open". Open Panel
+// PanelOpen queues "panel.open".
+// kind, instance, destination?: required for new instance, expected_revision?
 func (d *Design) PanelOpen(p panel.Open) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelPeek queues "panel.peek". Peek Collapsed Panel
+// PanelPeek queues "panel.peek".
+// target or legacy id, expected_revision?: transient presentation without resizing
 func (d *Design) PanelPeek(p panel.Peek) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelPopout queues "panel.popout". Pop Out Panel
+// PanelPopout queues "panel.popout".
+// target or legacy id, destination: new_section with window location, expected_revision?: web
+// lowers to floating
 func (d *Design) PanelPopout(p panel.Popout) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelResetPair queues "panel.reset_pair". Reset Panel Sash
+// PanelResetPair queues "panel.reset_pair".
+// first, second, expected_revision?: reset adjacent dock pair to registered default ratio
 func (d *Design) PanelResetPair(p panel.ResetPair) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelResize queues "panel.resize". Resize Panel Section
+// PanelResize queues "panel.resize".
+// target or legacy id, size: {width,height}, thickness_only?: false by default; true changes Bottom
+// height or side column width and ignores the other valid size component, expected_revision?
 func (d *Design) PanelResize(p panel.Resize) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelResizePair queues "panel.resize_pair". Resize Panel Sash
+// PanelResizePair queues "panel.resize_pair".
+// first, second, first_size, second_size, expected_revision?: conserve adjacent dock pair extent
 func (d *Design) PanelResizePair(p panel.ResizePair) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelSashDown queues "panel.sash.down". Resize Panel Sash Down
+// PanelSashDown queues "panel.sash.down".
+// expected_revision?: resolve the focused shared panel control in the live host
 func (d *Design) PanelSashDown(p panel.SashDown) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelSashLeft queues "panel.sash.left". Resize Panel Sash Left
+// PanelSashLeft queues "panel.sash.left".
+// expected_revision?: resolve the focused shared panel control in the live host
 func (d *Design) PanelSashLeft(p panel.SashLeft) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelSashReset queues "panel.sash.reset". Reset Focused Panel Sash
+// PanelSashReset queues "panel.sash.reset".
+// expected_revision?: resolve the focused shared panel control in the live host
 func (d *Design) PanelSashReset(p panel.SashReset) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelSashRight queues "panel.sash.right". Resize Panel Sash Right
+// PanelSashRight queues "panel.sash.right".
+// expected_revision?: resolve the focused shared panel control in the live host
 func (d *Design) PanelSashRight(p panel.SashRight) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelSashUp queues "panel.sash.up". Resize Panel Sash Up
+// PanelSashUp queues "panel.sash.up".
+// expected_revision?: resolve the focused shared panel control in the live host
 func (d *Design) PanelSashUp(p panel.SashUp) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PanelToggle queues "panel.toggle". Toggle Focused Panel
+// PanelToggle queues "panel.toggle".
+// expected_revision?: resolve the focused shared panel control in the live host
 func (d *Design) PanelToggle(p panel.Toggle) *Design {
 	return d.addStruct(p.GetID(), p)
 }
