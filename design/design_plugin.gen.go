@@ -9,17 +9,24 @@ func (d *Design) PluginCheck(p plugin.Check) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PluginEdit queues "plugin.edit". Edit Plugin Operation
+// PluginEdit queues "plugin.edit".
+// plugin, entry, params: open the normal form through ui.start; scripts and MCP receive
+// interactive_required; call the entry with params instead
 func (d *Design) PluginEdit(p plugin.Edit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PluginGrants queues "plugin.grants". Plugin Approvals
+// PluginGrants queues "plugin.grants".
+// What the user approved for each plugin (command groups, folders, memory, input_folder), the
+// package each approval is bound to and its status: current, changed (install and approve again),
+// not_installed or unreadable; runs no plugin code
 func (d *Design) PluginGrants() *Design {
 	return d.add("plugin.grants", nil)
 }
 
-// PluginInspect queues "plugin.inspect". Inspect Plugin
+// PluginInspect queues "plugin.inspect".
+// path: plugin package folder; returns inert manifest and approval hash covering manifest and
+// component; runs no plugin code
 func (d *Design) PluginInspect(p plugin.Inspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -34,12 +41,16 @@ func (d *Design) PluginLastFailure() *Design {
 	return d.add("plugin.last_failure", nil)
 }
 
-// PluginList queues "plugin.list". List Plugins
+// PluginList queues "plugin.list".
+// List inspected and installed plugin manifests, namespaced entries, declared effects and input
+// schemas; no plugin code runs
 func (d *Design) PluginList() *Design {
 	return d.add("plugin.list", nil)
 }
 
-// PluginPrecompile queues "plugin.precompile". Precompile Plugin
+// PluginPrecompile queues "plugin.precompile".
+// plugin: name or id of an installed plugin; synchronously compile into the plugin cache without
+// executing guest code
 func (d *Design) PluginPrecompile(p plugin.Precompile) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -49,17 +60,27 @@ func (d *Design) PluginPreview() *Design {
 	return d.add("plugin.preview", nil)
 }
 
-// PluginRemove queues "plugin.remove". Remove Plugin
+// PluginRemove queues "plugin.remove".
+// id: installed plugin id, remove_user_data: optional bool (omitted or false keeps per-user
+// settings, true deletes them too); removes its folder and stored grants without executing code or
+// prompting
 func (d *Design) PluginRemove(p plugin.Remove) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PluginRevoke queues "plugin.revoke". Revoke Plugin Approvals
+// PluginRevoke queues "plugin.revoke".
+// id: plugin id; takes back everything approved for it and keeps it installed: it runs with nothing
+// granted until it is installed again with approvals
 func (d *Design) PluginRevoke(p plugin.Revoke) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PluginRun queues "plugin.run". Run Plugin
+// PluginRun queues "plugin.run".
+// path, approval: exact hash from plugin.inspect after reviewing permissions, entry, params?: JSON,
+// ui_event?: explicit typed panel action, expected_design?: {document_id, revision} (refuse stale
+// edits with both expected and actual tokens), named?: bool (refusals name the missing grant and
+// how to approve it); explicit native Wasm component execution, one undo step; errors discard all
+// edits
 func (d *Design) PluginRun(p plugin.Run) *Design {
 	return d.addStruct(p.GetID(), p)
 }

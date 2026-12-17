@@ -11,7 +11,7 @@ import (
 )
 
 func enumFromSchema(raw json.RawMessage, defs map[string]json.RawMessage) (genEnum, bool) {
-	leaf, name, ok := enumLeaf(raw, defs, 0)
+	leaf, name, desc, notes, ok := enumLeaf(raw, defs, 0)
 	if !ok {
 		return genEnum{}, false
 	}
@@ -19,12 +19,15 @@ func enumFromSchema(raw json.RawMessage, defs map[string]json.RawMessage) (genEn
 	if err := json.Unmarshal(leaf, &p); err != nil {
 		return genEnum{}, false
 	}
-	spec, ok := enumFromList(p.Enum, integerSchema(p))
+	spec, ok := enumFromList(p.Enum, notes, integerSchema(p))
 	if !ok {
 		return genEnum{}, false
 	}
 	if name != "" {
 		spec.Name = toPascalCase(name)
+		// The description belongs to the $def. An inline enum's sentence
+		// stays on the field, so the type comment does not repeat it.
+		spec.Desc = cleanComment(desc)
 	}
 	return spec, true
 }
@@ -34,26 +37,38 @@ func enumFromLegacy(p ParamDef) (genEnum, bool) {
 	if s, ok := p.Type.(string); ok {
 		integer = strings.EqualFold(s, "integer") || strings.EqualFold(s, "int")
 	}
-	return enumFromList(p.Enum, integer)
+	return enumFromList(p.Enum, nil, integer)
 }
 
-func enumFromList(values []any, integer bool) (genEnum, bool) {
-	kept := make([]any, 0, len(values))
-	for _, v := range values {
+func enumFromList(values []any, notes []string, integer bool) (genEnum, bool) {
+	type item struct {
+		value any
+		note  string
+	}
+	kept := make([]item, 0, len(values))
+	for i, v := range values {
 		if v == nil {
 			continue
 		}
-		kept = append(kept, v)
+		kept = append(kept, item{value: v, note: noteAt(notes, i)})
 	}
 	if len(kept) == 0 {
 		return genEnum{}, false
 	}
-	if allStrings(kept) {
+	allText := true
+	for _, it := range kept {
+		if _, ok := it.value.(string); !ok {
+			allText = false
+			break
+		}
+	}
+	if allText {
 		wires := make([]string, 0, len(kept))
+		keptNotes := make([]string, 0, len(kept))
 		seen := map[string]bool{}
 		hasEmpty := false
-		for _, v := range kept {
-			s := v.(string)
+		for _, it := range kept {
+			s := it.value.(string)
 			if seen[s] {
 				continue
 			}
@@ -62,43 +77,70 @@ func enumFromList(values []any, integer bool) (genEnum, bool) {
 				hasEmpty = true
 			}
 			wires = append(wires, s)
+			keptNotes = append(keptNotes, it.note)
 		}
-		return genEnum{Underlying: "string", Wires: wires, HasEmpty: hasEmpty}, true
+		return genEnum{Underlying: "string", Wires: wires, HasEmpty: hasEmpty, Notes: keptNotes}, true
 	}
 	if integer {
-		wires, ok := wholeIntWires(kept)
-		if ok {
-			return genEnum{Underlying: "int", Wires: wires}, true
+		wires := make([]string, 0, len(kept))
+		keptNotes := make([]string, 0, len(kept))
+		seen := map[string]bool{}
+		for _, it := range kept {
+			wire, ok := wholeIntWire(it.value)
+			if !ok {
+				return genEnum{}, false
+			}
+			if seen[wire] {
+				continue
+			}
+			seen[wire] = true
+			wires = append(wires, wire)
+			keptNotes = append(keptNotes, it.note)
 		}
+		if len(wires) == 0 {
+			return genEnum{}, false
+		}
+		return genEnum{Underlying: "int", Wires: wires, Notes: keptNotes}, true
 	}
 	return genEnum{}, false
 }
 
-func enumLeaf(raw json.RawMessage, defs map[string]json.RawMessage, depth int) (json.RawMessage, string, bool) {
+func noteAt(notes []string, i int) string {
+	if i < 0 || i >= len(notes) {
+		return ""
+	}
+	return notes[i]
+}
+
+// enumLeaf finds an enum schema. desc is the description of a named definition
+// that owns the enum. notes lines up with the synthetic enum values when the
+// schema is a oneOf or anyOf of consts. An inline enum returns an empty name,
+// and its description stays off desc so the field comment is the only copy.
+func enumLeaf(raw json.RawMessage, defs map[string]json.RawMessage, depth int) (json.RawMessage, string, string, []string, bool) {
 	if depth > 8 {
-		return nil, "", false
+		return nil, "", "", nil, false
 	}
 	raw = bytes.TrimSpace(raw)
 	if len(raw) == 0 || bytes.Equal(raw, []byte("true")) || bytes.Equal(raw, []byte("false")) {
-		return nil, "", false
+		return nil, "", "", nil, false
 	}
 	var p propSchema
 	if err := json.Unmarshal(raw, &p); err != nil {
-		return nil, "", false
+		return nil, "", "", nil, false
 	}
 	if p.Ref != "" {
 		def, ok := defs[refName(p.Ref)]
 		if !ok {
-			return nil, "", false
+			return nil, "", "", nil, false
 		}
-		leaf, name, ok := enumLeaf(def, defs, depth+1)
+		leaf, name, desc, notes, ok := enumLeaf(def, defs, depth+1)
 		if !ok {
-			return nil, "", false
+			return nil, "", "", nil, false
 		}
 		if name == "" {
 			name = refName(p.Ref)
 		}
-		return leaf, name, true
+		return leaf, name, desc, notes, true
 	}
 	alts := p.AnyOf
 	if len(alts) == 0 {
@@ -116,23 +158,35 @@ func enumLeaf(raw json.RawMessage, defs map[string]json.RawMessage, depth int) (
 			return enumLeaf(kept[0], defs, depth+1)
 		}
 		consts := make([]any, 0, len(kept))
+		notes := make([]string, 0, len(kept))
 		for _, alt := range kept {
 			value, ok := branchConst(alt)
 			if !ok {
-				return nil, "", false
+				return nil, "", "", nil, false
 			}
 			consts = append(consts, value)
+			notes = append(notes, branchNote(alt))
 		}
 		synthetic, ok := constEnumSchema(consts)
 		if !ok {
-			return nil, "", false
+			return nil, "", "", nil, false
 		}
-		return synthetic, "", true
+		return synthetic, "", p.Description, notes, true
 	}
 	if len(p.Enum) == 0 {
-		return nil, "", false
+		return nil, "", "", nil, false
 	}
-	return raw, "", true
+	return raw, "", p.Description, nil, true
+}
+
+func branchNote(raw json.RawMessage) string {
+	var p struct {
+		Description string `json:"description"`
+	}
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return ""
+	}
+	return p.Description
 }
 
 // branchConst reads a oneOf/anyOf branch that is a single const or a one-value enum.
@@ -227,7 +281,7 @@ func wholeIntWire(v any) (string, bool) {
 	return strconv.FormatInt(int64(n), 10), true
 }
 
-func enumConsts(wires []string) ([]genEnumConst, error) {
+func enumConsts(wires []string, notes []string) ([]genEnumConst, error) {
 	preferred := make([]string, len(wires))
 	for i, wire := range wires {
 		suffix, err := enumSuffix(wire)
@@ -265,7 +319,7 @@ func enumConsts(wires []string) ([]genEnumConst, error) {
 			return nil, fmt.Errorf("values %q and %q share Go name %s", prev, wires[i], suffix)
 		}
 		seen[suffix] = wires[i]
-		consts = append(consts, genEnumConst{Suffix: suffix, Wire: wires[i]})
+		consts = append(consts, genEnumConst{Suffix: suffix, Wire: wires[i], Desc: cleanComment(noteAt(notes, i))})
 	}
 	return consts, nil
 }

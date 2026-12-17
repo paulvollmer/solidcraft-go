@@ -14,7 +14,7 @@ func (d *Design) DocumentCertifyGeometry(p document.CertifyGeometry) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// DocumentClose queues "document.close". Close the active clean design tab without discarding unsaved changes.
+// DocumentClose queues "document.close". Close the active design tab. Unsaved changes are refused unless `discard` is `true`.
 func (d *Design) DocumentClose(p document.Close) *Design {
 	return d.addStruct(p.GetID(), p)
 }

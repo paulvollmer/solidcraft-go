@@ -46,5 +46,5 @@ func main() {
 		}
 	}
 
-	fmt.Printf("Generated %d command packages and %d method files\n", len(files.Types), len(files.Methods))
+	fmt.Printf("Generated %d command packages and %d method files\n", len(files.TypeFiles), len(files.Methods))
 }

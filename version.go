@@ -3,4 +3,4 @@
 package solidcraft
 
 // Version is the solidcraft-cli release used to generate these bindings.
-const SolidCraftVersion = "0.63.0"
+const SolidCraftVersion = "0.66.0"

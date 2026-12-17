@@ -30,7 +30,9 @@ func lowerCommand(doc registryCommand) genCommand {
 		ParamsText: paramsText(doc.Params),
 	}
 
-	if name, ok := handStructName(doc.ID); ok && doc.Input == nil {
+	// Hole and Loft stay hand-written, including when the CLI publishes a schema.
+	// Emitting that schema would redeclare the hand-written types.
+	if name, ok := handStructName(doc.ID); ok {
 		g.HandStruct = name
 		return g
 	}
@@ -49,7 +51,8 @@ func lowerCommand(doc registryCommand) genCommand {
 
 func lowerSchema(g genCommand, schema schemaDoc) genCommand {
 	if schema.Description != "" {
-		g.Desc = schema.Description
+		g.Summary = cleanComment(schema.Description)
+		g.Desc = g.Summary
 	}
 
 	if len(schema.Properties) == 0 {
@@ -122,6 +125,10 @@ func lowerProp(cmdID, name string, raw json.RawMessage, defs map[string]json.Raw
 	}
 	markExpression(&param, raw, defs)
 	attachAlias(&param, raw, defs)
+	if param.Desc == "" {
+		param.Desc = borrowedDescription(raw, defs)
+	}
+	param.Desc = composeFieldDoc(param.Desc, raw)
 	if !param.Expr {
 		param.GoType = optionalIntPointer(param.GoType, required)
 	}

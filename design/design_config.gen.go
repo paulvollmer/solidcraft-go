@@ -4,7 +4,7 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/config"
 
-// ConfigActivate queues "config.activate". Switch to a configuration row: its parameter values, suppressions, materials and appearances are set, and its rules run. Always switched to, so a row can be opened and fixed whatever fails in it (#28994): failing features in `errors`, and on the row (`failures`, `warnings`, `sketches`) also the joints it breaks, the face colours it can't place, and sketches that keep their last shape. `refuse_failures` refuses such a row instead, changing nothing.
+// ConfigActivate queues "config.activate". Activate a configuration, optionally returning only its active row, errors and body changes.
 func (d *Design) ConfigActivate(p config.Activate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -44,9 +44,9 @@ func (d *Design) ConfigRules() *Design {
 	return d.add("config.rules", nil)
 }
 
-// ConfigTable queues "config.table". The configuration table: its columns, rows and rules, the active row, and whether the design still matches it. Read-only.
-func (d *Design) ConfigTable() *Design {
-	return d.add("config.table", nil)
+// ConfigTable queues "config.table". Read the configuration table, optionally leaving out its cell values and rules.
+func (d *Design) ConfigTable(p config.Table) *Design {
+	return d.addStruct(p.GetID(), p)
 }
 
 // ConfigUpdateFromDesign queues "config.update_from_design". Take the design's current values into a configuration row: each of its cells becomes what the design has now for that column. Only the table's columns are taken; changes to features and parameters the table has no column for are listed, not added. One undo step.

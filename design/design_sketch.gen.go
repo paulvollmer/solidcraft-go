@@ -64,7 +64,11 @@ func (d *Design) SketchBrush3D(p sketch.Brush3D) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchCancel queues "sketch.cancel". Cancel Sketch
+// SketchCancel queues "sketch.cancel".
+// Leaves the sketch without keeping what changed since it was created or opened for editing: the
+// design goes back to how it was then (a new sketch is removed), as one step that Undo brings back.
+// Refused when the undo history no longer leads back to that point (use Undo instead).
+// restore_marker?: bool (default true); false transfers the temporary marker to another editor
 func (d *Design) SketchCancel(p sketch.Cancel) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -189,7 +193,7 @@ func (d *Design) SketchConstraintParallel(p sketch.ConstraintParallel) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchConstraintPerpendicular queues "sketch.constraint.perpendicular". Make two lines, or a line and a sketch axis, perpendicular. Two different lines are needed.
+// SketchConstraintPerpendicular queues "sketch.constraint.perpendicular". Make two lines, or a line and a sketch axis, perpendicular. Two different lines are needed. In a 3D sketch, also a drawn 3D line and a plane.
 func (d *Design) SketchConstraintPerpendicular(p sketch.ConstraintPerpendicular) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -209,7 +213,7 @@ func (d *Design) SketchConstraintSymmetry(p sketch.ConstraintSymmetry) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchConstraintTangent queues "sketch.constraint.tangent". Make two curves, a curve and a sketch axis, or a curve's end point and another curve, tangent. Two different curves are needed.
+// SketchConstraintTangent queues "sketch.constraint.tangent". Make two curves, a curve and a sketch axis, or a curve's end point and another curve, tangent. Two different curves are needed. In a 3D sketch, also a drawn 3D curve and a 2D curve, a model edge, or a plane.
 func (d *Design) SketchConstraintTangent(p sketch.ConstraintTangent) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -344,7 +348,13 @@ func (d *Design) SketchDrawingBounds(p sketch.DrawingBounds) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchEdit queues "sketch.edit". Edit Sketch
+// SketchEdit queues "sketch.edit".
+// sketch: id or name; view?: open Model view id; restore_marker?: nonnegative timeline position,
+// null (end) or false. A position or null: temporarily roll to this sketch and restore that
+// position on Finish or Cancel; Finish groups the edit into one Undo step. Omitted: the same with
+// the current position when features come after the sketch, so they rebuild once at Finish rather
+// than after every sketch command. false: leave the timeline in place (later features rebuild after
+// every sketch command)
 func (d *Design) SketchEdit(p sketch.Edit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -399,7 +409,10 @@ func (d *Design) SketchFillet(p sketch.Fillet) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchFinish queues "sketch.finish". Finish Sketch
+// SketchFinish queues "sketch.finish".
+// restore_marker?: bool (default true); false transfers the temporary marker directly to another
+// editor without rebuilding the intervening timeline. A model sketch reports features that worked
+// before the edit and now fail in `failing`
 func (d *Design) SketchFinish(p sketch.Finish) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -579,7 +592,10 @@ func (d *Design) SketchPaste(p sketch.Paste) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchPasteInk queues "sketch.paste_ink". Paste Strokes
+// SketchPasteInk queues "sketch.paste_ink".
+// strokes: [{points: world fit points in mm, diameter: width in mm, color?: sRGB bytes}]; sketch?:
+// target (default: active sketch, or a new sketch). Pastes and selects the strokes in one undo
+// step.
 func (d *Design) SketchPasteInk(p sketch.PasteInk) *Design {
 	return d.addStruct(p.GetID(), p)
 }

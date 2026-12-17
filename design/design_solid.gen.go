@@ -175,21 +175,27 @@ func (d *Design) SolidFingerJoint(p solid.FingerJoint) *Design {
 // BA, the knuckle thread) takes none; empty for none; needs thread); thread_depth?: positive length
 // independent of drill depth (default: full useful cylindrical wall; a depth past the wall it
 // reaches threads that whole wall, with a warning); modeled?: bool (needs thread: the tapped thread
-// cut into the wall as solid.thread's modelled one, the wall first set to the thread's minor
-// diameter (the middle of thread_class's limits, else the basic one; a taper thread's wall stays as
-// drilled), then the groove between its teeth, the thread service's (at the middle of the class
-// with one); a knuckle thread is refused, its round form being no polygon: it is cosmetic only;
-// default false: listed only); ease_out?: expr|standard|short (modelled tapped threads: the inner
-// end, towards the bottom, fades out over this length, ISO 3508's runout, standard 2.5 P, short
-// 1.25 P; without it the groove stops square at thread_depth, or clear of a blind hole's bottom);
-// targets?: [body] (the bodies to drill; holes at the points of a sketch on a body's face default
-// to that body, found along the holes' direction on it alone; explicit targets or participants
-// override, ["*"] every body); old_surface_start?: bool (sketch points: a point inside a body
-// starts the hole at the body's surface whatever plane the sketch lies on, as designs saved before
-// #11538 drilled; set on those holes, keeps them as they were when edited); mirror_outward?: bool
-// (a direction that leaves the face the hole starts on is mirrored into it, as designs saved before
-// an explicit direction was kept drilled; set on those holes, keeps them as they were when edited)
+// cut into the wall as solid.thread's modelled one, the hole drilled at the thread's minor diameter
+// (the middle of thread_class's limits, else the basic one), its drill point where the tap drill's
+// is (a taper thread's hole stays at its drill), then the groove between its teeth, the thread
+// service's (at the middle of the class with one); a knuckle thread is refused, its round form
+// being no polygon: it is cosmetic only; default false: listed only); ease_out?:
+// expr|standard|short (modelled tapped threads: the inner end, towards the bottom, fades out over
+// this length, ISO 3508's runout, standard 2.5 P, short 1.25 P; without it the groove stops square
+// at thread_depth, or clear of a blind hole's bottom); targets?: [body] (the bodies to drill; holes
+// at the points of a sketch on a body's face default to that body, found along the holes' direction
+// on it alone; explicit targets or participants override, ["*"] every body); old_surface_start?:
+// bool (sketch points: a point inside a body starts the hole at the body's surface whatever plane
+// the sketch lies on, as designs saved before #11538 drilled; set on those holes, keeps them as
+// they were when edited); mirror_outward?: bool (a direction that leaves the face the hole starts
+// on is mirrored into it, as designs saved before an explicit direction was kept drilled; set on
+// those holes, keeps them as they were when edited)
 func (d *Design) SolidHole(p solid.Hole) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SolidLivingHinge queues "solid.living_hinge". Cut rows of staggered slots through a plate inside a sketch's closed profiles, so a laser-cut plywood, MDF or acrylic plate can bend there. A profile's outer loop is the area; a loop inside it is a keep-out no slot crosses. The slots are cut in one operation, a few hundred at most (the command help names the limit); a sheet metal body is refused. The faces cut have no stable names yet.
+func (d *Design) SolidLivingHinge(p solid.LivingHinge) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 

@@ -10,10 +10,12 @@ import (
 )
 
 func writeGenerated(commandsDir, methodsDir string, g generated) error {
-	for pkg, src := range g.Types {
-		dest := filepath.Join(commandsDir, pkg, "types.gen.go")
-		if err := writeFormatted(dest, src); err != nil {
-			return err
+	for pkg, files := range g.TypeFiles {
+		for name, src := range files {
+			dest := filepath.Join(commandsDir, pkg, name)
+			if err := writeFormatted(dest, src); err != nil {
+				return err
+			}
 		}
 	}
 
@@ -77,9 +79,19 @@ func removeStale(commandsDir, methodsDir string, g generated) error {
 			continue
 		}
 		dir := filepath.Join(commandsDir, entry.Name())
-		typesPath := filepath.Join(dir, "types.gen.go")
-		if _, ok := g.Types[entry.Name()]; !ok {
-			if err := os.Remove(typesPath); err != nil && !os.IsNotExist(err) {
+		want := g.TypeFiles[entry.Name()]
+		dirEntries, err := os.ReadDir(dir)
+		if err != nil {
+			return err
+		}
+		for _, file := range dirEntries {
+			if file.IsDir() || !strings.HasSuffix(file.Name(), ".gen.go") {
+				continue
+			}
+			if _, ok := want[file.Name()]; ok {
+				continue
+			}
+			if err := os.Remove(filepath.Join(dir, file.Name())); err != nil && !os.IsNotExist(err) {
 				return err
 			}
 		}

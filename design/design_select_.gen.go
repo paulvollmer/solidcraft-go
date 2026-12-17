@@ -19,6 +19,11 @@ func (d *Design) SelectClear() *Design {
 	return d.add("select.clear", nil)
 }
 
+// SelectDimensionsOnClick queues "select.dimensions_on_click". `select.dimensions_on_click`: whether a plain click on a face also shows the dimensions that made it, to drag or type (#6642). A window setting: the design, its history and the selection are untouched.
+func (d *Design) SelectDimensionsOnClick(p select_.DimensionsOnClick) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // SelectEdgeLoop queues "select.edge_loop". Select the closed loop of edges around a face that holds one edge (#18094): the edges of that face's boundary loop, read from the body's exact topology, not from its mesh. `body` and `edge` name the edge together; without them, the last selected edge. `face` says which of the edge's faces gives the loop. Without it, a flat face comes before a curved one (a fillet or a hole's wall), then a face with more than one loop (the edge bounds a pocket, a hole or a boss on it), then the face with the lowest index. The loop follows the face, so a vertex where three or more edges meet does not make the choice ambiguous. A mesh body has no edge loops and is refused. Not an undo step.
 func (d *Design) SelectEdgeLoop(p select_.EdgeLoop) *Design {
 	return d.addStruct(p.GetID(), p)

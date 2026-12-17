@@ -3,10 +3,14 @@ package main
 // genCommand is one command after its input schema has been lowered to Go.
 // Emitters read only this model.
 type genCommand struct {
-	ID     string
-	Label  string
-	Desc   string
-	Params []genParam
+	ID    string
+	Label string
+	// Desc is the label, or the input schema description when that is set.
+	// Method and struct comments prefer Summary, then ParamsText, then Label.
+	Desc string
+	// Summary is the input schema description. Empty when the schema has none.
+	Summary string
+	Params  []genParam
 	// MapParams is set when this build has no schema for the command.
 	MapParams bool
 	// NoParams is set when the schema lists no properties.
@@ -66,6 +70,12 @@ type genEnum struct {
 	// Name is the $defs name when the enum is a referenced definition.
 	// Empty means the emitter derives a name from the enclosing struct.
 	Name string
+	// Desc is the description of the $def that owns the enum.
+	// An inline enum leaves this empty so the field comment is not repeated on the type.
+	Desc string
+	// Notes is per-wire documentation from oneOf or anyOf branches, parallel to Wires.
+	// A plain enum array leaves the matching entries empty.
+	Notes []string
 }
 
 // genAlias is a named Go type for a $ref whose wire value stays any,
@@ -81,4 +91,6 @@ type genAlias struct {
 type genEnumConst struct {
 	Suffix string
 	Wire   string
+	// Desc is the oneOf or anyOf branch description for Wire.
+	Desc string
 }

@@ -34,7 +34,7 @@ func (d *Design) TimelineEdit(p timeline.Edit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// TimelineExportScript queues "timeline.export_script". Write the design's history as a command script that rebuilds it (`solidcraft-cli eval` and `run` replay it): one step per setting and feature, and a list of what the script leaves out. A design with components or joints is refused for now. The design is not changed.
+// TimelineExportScript queues "timeline.export_script". Write the design's history as a command script that rebuilds it (`solidcraft-cli eval` and `run` replay it): one step per setting and feature, and a list of what the script leaves out. Components, their placements and joints are exported. A design the script cannot rebuild is refused with a "not supported yet" error that names the case: nested components or a nested occurrence path, bodies moved between components, a model parameter outside a sketch dimension, a timeline reordered relative to creation order in a design with components or placements, an occurrence the replay would name differently, a component whose first placement is missing or another's, a joint made as an assembly constraint, a joint whose snap the export cannot express, a motion link on a joint the design does not keep, a gear, rack-and-pinion, screw or cam coupling, a standard part whose builder output was changed or cannot be rebuilt from its library entry, or whose rebuilt features would not keep their ids, a linked design whose import feature is suppressed, missing or changed or would not keep its id, or a reference to an item the design does not have. The design is not changed.
 func (d *Design) TimelineExportScript(p timeline.ExportScript) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -64,7 +64,10 @@ func (d *Design) TimelinePaste(p timeline.Paste) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// TimelinePlay queues "timeline.play". Play History
+// TimelinePlay queues "timeline.play".
+// action?: toggle|play|stop (default toggle) → action: validated display request; the connected
+// UI plays from the marker to the end with a half-second pause per rebuilt step. Headless callers
+// only validate the request; no dialog, document edit or animation clock is created
 func (d *Design) TimelinePlay(p timeline.Play) *Design {
 	return d.addStruct(p.GetID(), p)
 }
