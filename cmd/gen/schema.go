@@ -540,7 +540,8 @@ func sharedGoType(defName string) (string, bool) {
 	}
 }
 
-// handStructName is a struct maintained by hand for a command with no input schema.
+// handStructName is a struct maintained by hand. The generator keeps it
+// even when the CLI publishes an input schema for the same command.
 func handStructName(id string) (string, bool) {
 	switch id {
 	case "solid.hole":
