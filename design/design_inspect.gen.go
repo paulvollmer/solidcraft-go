@@ -133,7 +133,7 @@ func (d *Design) InspectHoles(p inspect.Holes) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectInterference queues "inspect.interference". Find the pairs of solid bodies that share volume, in world placement, and how much. Pairs are ruled out by their boxes, then by their meshes; the pairs left are intersected exactly, slowest first, within `budget_s`. Mesh bodies aren't intersected: each is listed in `unchecked`.
+// InspectInterference queues "inspect.interference". Find the pairs of solid bodies that share volume, in world placement, and how much. Pairs are ruled out by their boxes and certified contact. The solid pairs left are intersected exactly, slowest first, within `budget_s`. Mesh bodies aren't intersected: each is listed in `unchecked`.
 func (d *Design) InspectInterference(p inspect.Interference) *Design {
 	return d.addStruct(p.GetID(), p)
 }

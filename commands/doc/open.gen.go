@@ -2,6 +2,35 @@
 
 package doc
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
+// AngleDegrees. An angle in degrees.
+type AngleDegrees any
+
+// DrawingAlign is the value of "align" for "doc.open". What `at` places: "origin" (the file's origin goes there) or "center" (the drawing's middle goes there, and it turns and scales about it). Lower case only.
+type DrawingAlign string
+
+const (
+	DrawingAlignOrigin DrawingAlign = "origin"
+	DrawingAlignCenter DrawingAlign = "center"
+)
+
+// SvgPlacement is a command input object. The placement and reading options shared with `sketch.insert_svg`.
+type SvgPlacement struct {
+	// The anchor: the file's origin or the drawing's middle. Default: origin.
+	Align DrawingAlign `json:"align,omitempty"`
+	// Counter-clockwise rotation about the anchor, in degrees. Default: 0.
+	Angle AngleDegrees `json:"angle,omitempty"`
+	// Where the anchor goes, in millimetres. Default: [0, 0].
+	At expr.Point2 `json:"at,omitempty"`
+	// The resolution used to interpret SVG pixels. Default: 96 dpi.
+	Dpi any `json:"dpi,omitempty"`
+	// Size factor. Default: 1.
+	Scale any `json:"scale,omitempty"`
+	// How far in millimetres simplification may deviate from the outline. Default: 0.
+	Simplify any `json:"simplify,omitempty"`
+}
+
 // HistoryParam is the value of "history" for "doc.open". `history` of `doc.open`: rebuild a FreeCAD file's sketches and features, or bring in only its solids.
 type HistoryParam string
 
@@ -119,6 +148,8 @@ type Open struct {
 	SplitToFiles *bool `json:"split_to_files,omitempty"`
 	// With `split_to_files`: keep each linked assembly's components (`structure: true`, the default when splitting). False: each linked assembly is one component holding all its bodies. Refused without `split_to_files`.
 	Structure *bool `json:"structure,omitempty"`
+	// For an SVG opened with SolidCraft's reader: placement in the new XY sketch.
+	SvgPlacement SvgPlacement `json:"svg_placement,omitempty"`
 	// The desktop app only (ignored elsewhere): open the file as a design in a new tab at this place among the tabs (0 the first, past the last at the end), never in place of the design shown; a design already open shows its tab instead. Given with `new_tab`, the place wins.
 	Tab *uint64 `json:"tab,omitempty"`
 	// For a KiCad board only (ignored for other files): its thickness in mm. Default: the board's. Greater than 0. At most 1000.

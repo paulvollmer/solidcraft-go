@@ -48,6 +48,8 @@ type Export struct {
 	Hierarchy *bool `json:"hierarchy,omitempty"`
 	// URDF and OpenUSD only: also write each picture shown on the model as a textured visual (OpenUSD: in a `.usdz` package). Default: false.
 	Images *bool `json:"images,omitempty"`
+	// STEP assembly only: true, the default, keeps the `:1`, `:2`, ... occurrence index suffix on exported occurrence names; false strips the trailing `:n` suffix to preserve clean base names (#31153). Not read for the other formats.
+	InstanceSuffix *bool `json:"instance_suffix,omitempty"`
 	// SDF only: write every link and joint of the assembly, not the one link the bodies make. Default: false.
 	Kinematics *bool `json:"kinematics,omitempty"`
 	// STL and 3MF only: true writes each body with a print face laid on it, as `file.export_stl` has it; refused for the other formats. Default: false. Not read for URDF.

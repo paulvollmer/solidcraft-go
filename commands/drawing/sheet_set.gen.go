@@ -22,6 +22,8 @@ type SheetSet struct {
 	Sheet string `json:"sheet"`
 	// Its paper: `{"standard": "a3"}` (A0 to A5, GOST elongated formats such as `a2x3`, or a supported US size) or `{"custom": {"sides_mm": [w, h]}}`, each side above 0 and at most 5000 mm. Its border must lay out on it.
 	Size any `json:"size,omitempty"`
+	// How its dimension lines and leaders end: `"filled_arrow"` (what `null` reads as), `"closed_arrow"`, `"open_arrow"`, `"oblique"`, `"dot"`, `"open_circle"` or `"none"`. A dimension may choose another.
+	Terminator *EndStyle `json:"terminator,omitempty"`
 	// Its title block: a definition (`size_mm`, `outline_line_mm`, `cell_line_mm`, `cells`) that sits on the drawing border's lower-right corner and must fit inside it, `"built-in"` for the built-in block, `"compact"` for its 49 mm form without the ISO 7200 row, or `null` for none.
 	TitleBlock *any `json:"title_block,omitempty"`
 	// Text shown in place of its title block cells' values, by cell name (each a text cell of its block; the built-in block's are `title`, `identification_number`, `created_by`, `approved_by`, `date_of_issue`, `sheet`, `material`, `finish`, `mass`, `legal_owner`, `general_tolerances`, and ISO 7200's `scale`, `document_type`, `document_status`, `language`, `revision`, `units` and `department`): `{cell: text}`, merged into the ones it has; `null` for a cell drops its override, `null` for all of them drops them all. The values are still worked out, and `drawing.inspect` shows them beside.

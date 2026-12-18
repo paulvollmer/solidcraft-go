@@ -15,7 +15,7 @@ const (
 	InterferenceSkipWithinComponent  InterferenceSkipWithin = "component"
 )
 
-// Interference is the input for "inspect.interference". Find the pairs of solid bodies that share volume, in world placement, and how much. Pairs are ruled out by their boxes, then by their meshes; the pairs left are intersected exactly, slowest first, within `budget_s`. Mesh bodies aren't intersected: each is listed in `unchecked`.
+// Interference is the input for "inspect.interference". Find the pairs of solid bodies that share volume, in world placement, and how much. Pairs are ruled out by their boxes and certified contact. The solid pairs left are intersected exactly, slowest first, within `budget_s`. Mesh bodies aren't intersected: each is listed in `unchecked`.
 type Interference struct {
 	// Only pairs with one body in `bodies` and the other here, as in `inspect.clearance`. A name that is no body is refused. `"*"`: every body, so `bodies` are checked against the rest of the design (a step's delta hints this for the bodies it made or moved). Default (or `null`): every pair of `bodies`.
 	Against *expr.StringList `json:"against,omitempty"`

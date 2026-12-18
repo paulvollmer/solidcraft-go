@@ -8,6 +8,8 @@ type List struct {
 	Favorites *bool `json:"favorites,omitempty"`
 	// Which parameters, ignoring case: `all`, `user`, `sketch` (dimensions), `driven` (read-only driven sketch dimensions), `feature` (inputs), `model` (every one but the user's) or `favorites`. Anything else lists all. Default: all.
 	Filter string `json:"filter,omitempty"`
+	// Include the saved user groups and the group ID of each member. Default: false.
+	IncludeUserGroups bool `json:"include_user_groups,omitempty"`
 }
 
 // GetID returns the command id "parameters.list".

@@ -39,6 +39,8 @@ type Insert struct {
 	Family string `json:"family"`
 	// Turn the part over from the way it is placed: with `at`, head into the material and shank out of the face; with `point`, its +Z against `direction` (default false).
 	Flip *bool `json:"flip,omitempty"`
+	// The material it is made in, one of the family's own (`materials` in `parts.library`: `8.8`, `10.9`, `12.9`, `A2`, `A4`, `Aluminium` for a threaded part and a washer, `Steel`, `A1`, `A4` for a pin), saved as a part property and added to the name the insert gives it (`Socket Head Cap Screw M3x20 A2`). Left out: the name keeps to the size.
+	Grade string `json:"grade,omitempty"`
 	// For an ISO plain washer (`washer`, `washer_narrow`): its hardness class, `200 HV`, `300 HV` or `380 HV`, saved as a part property. Left out: none is recorded.
 	HardnessClass InsertHardnessClass `json:"hardness_class,omitempty"`
 	// For screws, bolts, set screws and pins: the length in mm, inch parts too (default: a standard length near 2.5 diameters). Greater than 0. At most 2000.
@@ -55,8 +57,8 @@ type Insert struct {
 	Point expr.Point3 `json:"point,omitempty"`
 	// For a screw or bolt: its property class (ISO 898-1), saved as a part property. A washer of 200 HV under a screw of 10.9 or 12.9 makes the insert warn.
 	PropertyClass InsertPropertyClass `json:"property_class,omitempty"`
-	// The size, as `parts.library` lists it: `M6`, `608` for a bearing, `1/2-13 UNC` for an inch screw or nut, `1/2` for an inch washer.
-	Size string `json:"size"`
+	// The size, as `parts.library` lists it: `M6`, `608` for a bearing, `1/2-13 UNC` for an inch screw or nut, `1/2` for an inch washer. Left out with `at` or `picks`: the size the first picked hole was made for.
+	Size string `json:"size,omitempty"`
 	// For a part with a metric thread: `cosmetic` (default: recorded on the face, the body unchanged) or `modeled` (cut into the body over the standard's thread length from the tip, the start chamfered; slower, and refused past 80 turns).
 	Thread string `json:"thread,omitempty"`
 	// With `auto_length`: with no tapped layer, size the screw for a nut (its height) and two thread pitches of protrusion (default false).

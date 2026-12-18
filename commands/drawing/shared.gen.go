@@ -92,6 +92,19 @@ type DrawingSymbolPieces []any
 // DrawingView. Which way the view looks: a named view (front when not given; iso is iso_front_right), or {direction, up, origin?}: the line of sight, the way up the paper (not along the direction) and the point the view's plane passes through (the world origin when not given).
 type DrawingView any
 
+// EndStyle is the value of "first_end" for "drawing.dimension.add". How dimension lines and leaders end: a filled, closed or open arrowhead, an oblique stroke, a dot, an open circle or none.
+type EndStyle string
+
+const (
+	EndStyleFilledArrow EndStyle = "filled_arrow"
+	EndStyleClosedArrow EndStyle = "closed_arrow"
+	EndStyleOpenArrow   EndStyle = "open_arrow"
+	EndStyleOblique     EndStyle = "oblique"
+	EndStyleDot         EndStyle = "dot"
+	EndStyleOpenCircle  EndStyle = "open_circle"
+	EndStyleNone        EndStyle = "none"
+)
+
 // ExportLines is the value of "lines" for "drawing.export". How a sheet file colours its lines on white paper.
 type ExportLines string
 

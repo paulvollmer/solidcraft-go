@@ -4,6 +4,17 @@ package solid
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// TrimPlaneParam. A new plane or the exact definition of a plane from the split being edited.
+type TrimPlaneParam any
+
+// TrimPieceParams is a command input object. One result of splitting a solid by the trim planes.
+type TrimPieceParams struct {
+	// A point in the body's frame to distinguish disconnected pieces on the same sides.
+	At expr.Point3 `json:"at,omitempty"`
+	// One side per plane in selection order, true for the positive side.
+	Sides []any `json:"sides"`
+}
+
 // ToolSheet is the value of "tool_sheet" for "solid.split_body". What of Split Body's tool body cuts (`tool_sheet`).
 type ToolSheet string
 
@@ -28,7 +39,7 @@ type SplitBody struct {
 	Curves []any `json:"curves,omitempty"`
 	// With `sketch`: true (the default) continues an open chain's ends along their tangents past the body; false cuts with the curves exactly as drawn, refused where they do not cut the body through.
 	Extend *bool `json:"extend,omitempty"`
-	// The world point on or inside exactly one piece. That piece keeps the original body's name. Omit this point to use the usual piece order.
+	// The world point on or inside exactly one piece. That piece keeps the original body's name. Omit this point to use the usual piece order. Use it when keeping all pieces.
 	KeepNameAt expr.Point3 `json:"keep_name_at,omitempty"`
 	// With `sketch`: a curve's id. A straight line splits the body by the plane through it along the sketch's normal; any other curve (an arc, a spline) by the sheet it sweeps along the normal through the body, its open ends continued along their tangents past the body. The split follows the curve when the sketch changes.
 	Line string `json:"line,omitempty"`
@@ -50,6 +61,10 @@ type SplitBody struct {
 	ToolPlane *bool `json:"tool_plane,omitempty"`
 	// With `tool`: what of the tool body cuts. `extended` (the default): the face's surface extended. `faces`: the `tool` face and the faces at `tool_faces`, exactly as they are, not extended. `body`: every face of the tool's surface body, exactly as it is; it also splits a surface body, into the regions the tool bodies cut it into.
 	ToolSheet ToolSheet `json:"tool_sheet,omitempty"`
+	// The piece to keep. Omit it to split into all pieces for a preview.
+	TrimPiece TrimPieceParams `json:"trim_piece,omitempty"`
+	// Ordered cutting planes for a plane trim. This is separate from the single `plane` input and the face and sketch tools.
+	TrimPlanes []TrimPlaneParam `json:"trim_planes,omitempty"`
 	// With `sketch`: true (the default) cuts with each run of spans of one spline or ellipse as one face, so each side holds one face where the curve cut it; false a face per span, as splits saved before it keep.
 	WholeCurves *bool `json:"whole_curves,omitempty"`
 }

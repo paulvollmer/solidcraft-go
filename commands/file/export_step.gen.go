@@ -10,6 +10,8 @@ type ExportStep struct {
 	Bodies expr.StringList `json:"bodies,omitempty"`
 	// Per-export names by placed body and persistent face reference. Each name can appear on several faces.
 	FaceNames map[string]any `json:"face_names,omitempty"`
+	// Keep the `:1`, `:2`, ... occurrence index suffix on exported STEP assembly occurrence names. `false` strips the trailing `:n` suffix to preserve clean base names (#31153). Default: true.
+	InstanceSuffix *bool `json:"instance_suffix,omitempty"`
 	// The file to write.
 	Path string `json:"path"`
 	// Name every exported face that `face_names` leaves out by its persistent name, the one `model.faces` lists. Default: false.
@@ -18,7 +20,7 @@ type ExportStep struct {
 	Pmi *bool `json:"pmi,omitempty"`
 	// Add the design's provenance stamp to the header's FILE_DESCRIPTION, for `file.verify_export`. Default: false, the header as before.
 	Stamp *bool `json:"stamp,omitempty"`
-	// `products` writes each placed body as a separate product named after it under one assembly. Face names and PMI need a flat export, so omit them with `products`.
+	// `products` writes each placed body as a separate product named after it under one assembly. Face names, PMI and `instance_suffix: false` are refused with `products`.
 	Structure string `json:"structure,omitempty"`
 }
 
