@@ -41,6 +41,8 @@ type Loft struct {
 	Rails LoftRails `json:"rails,omitempty"`
 	// Ends above g0 through planar sketch sections leave towards the next section's centre, sampled, as surface lofts saved before #20545 build them. Default: false, each such end square to its section's plane, meeting the straight extrusion of the section with the continuity asked, exactly, as `solid.loft`'s.
 	SampledEnds *bool `json:"sampled_ends,omitempty"`
+	// Sections drawn in a 3D sketch, with both ends g0 and no guide rails, are blended through points sampled along each section, which rounds their corners, as surface lofts saved before #32055 build them. Default: false, the loft runs through the sections' own curves, exactly, as it does with guide rails.
+	SampledSections *bool `json:"sampled_sections,omitempty"`
 	// The sections in order, 2 to 50, all open or all closed. Each is one chain: {"sketch", "curves"?, "profiles"?} (a profile without holes, or curves meeting end to end) or {"body", "edges"} (points on a chain of a body's edges; the face the chain bounds is the surface that end repeats).
 	Sections []any `json:"sections"`
 	// A result whose shells close stays a surface body, which Stitch makes a solid. Default: true. False makes a solid of it, as features saved before it keep.

@@ -31,6 +31,7 @@ type PatternDistanceParam string
 const (
 	PatternDistanceParamCountSpacing  PatternDistanceParam = "count_spacing"
 	PatternDistanceParamCountExtent   PatternDistanceParam = "count_extent"
+	PatternDistanceParamCountTotal    PatternDistanceParam = "count_total"
 	PatternDistanceParamSpacingExtent PatternDistanceParam = "spacing_extent"
 	PatternDistanceParamCountList     PatternDistanceParam = "count_list"
 )
@@ -65,11 +66,11 @@ type PatternRectangular struct {
 	Dir1 PatternDir `json:"dir1"`
 	// A second direction, for a grid. Default: none, a single row.
 	Dir2 PatternDir `json:"dir2,omitempty"`
-	// What sets the first direction's copies: `count_spacing` (the default: `count1` and `spacing1`), `count_extent` (`count1` and `extent1`; the spacing is the extent divided by one less than the count) or `spacing_extent` (`spacing1` and `extent1`; as many copies as fit, none past the extent's end) or `count_list` (`count1` and `spacing_list1`).
+	// What sets the first direction's copies: `count_spacing` (the default: `count1` and `spacing1`), `count_extent` (`count1` and `extent1`; the spacing is the extent divided by one less than the count) or `spacing_extent` (`spacing1` and `extent1`; as many copies as fit, none past the extent's end), `count_list` (`count1` and `spacing_list1`), or `count_total` (`count1` and `extent1`, including seed width; body or feature seeds).
 	Distance1 PatternDistanceParam `json:"distance1,omitempty"`
 	// What sets the second direction's copies, as `distance1`.
 	Distance2 PatternDistanceParam `json:"distance2,omitempty"`
-	// The distance from the first copy to the last along the first direction, greater than zero, for `count_extent` and `spacing_extent`.
+	// The distance from the first copy to the last along the first direction, greater than zero, for `count_extent` and `spacing_extent`; occupied length for `count_total`.
 	Extent1 expr.Expr `json:"extent1,omitempty"`
 	// The extent along the second direction.
 	Extent2 expr.Expr `json:"extent2,omitempty"`

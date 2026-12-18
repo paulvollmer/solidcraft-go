@@ -13,6 +13,8 @@ type DimensionAdd struct {
 	Decimals *uint64 `json:"decimals,omitempty"`
 	// True to answer what it would add, adding nothing: no id is taken and no undo step made. Default: false.
 	DryRun bool `json:"dry_run,omitempty"`
+	// How its dimension lines end at the first thing it measures from, over its sheet's: by default as its sheet's do. A diameter's first end is the rim nearest its text.
+	FirstEnd EndStyle `json:"first_end,omitempty"`
 	// For `fractional_inch`: 2, 4, 8, 16, 32 or 64, the fraction its length is rounded to (16 when not given, or the drawing's when the drawing is fractional too). At least 0. At most 255.
 	FractionDenominator *uint64 `json:"fraction_denominator,omitempty"`
 	// What a dimension measures, as `drawing.dimension.add` takes it: the saved record's kinds, with picks for its names.
@@ -25,6 +27,8 @@ type DimensionAdd struct {
 	OffsetMm any `json:"offset_mm,omitempty"`
 	// Shown instead of the number, which is still worked out.
 	OverrideText string `json:"override_text,omitempty"`
+	// How its dimension lines end at the other end, over its sheet's. A radius has none.
+	SecondEnd EndStyle `json:"second_end,omitempty"`
 	// `centred` on the dimension line (the default), or `{at: [x, y]}` on paper from the view's centre.
 	Text any `json:"text,omitempty"`
 	// The height its text is set at, in millimetres, 1 to 50; the drawing's when not given.

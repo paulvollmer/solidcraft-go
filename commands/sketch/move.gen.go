@@ -4,6 +4,19 @@ package sketch
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// Move3. A move in mm, how far along X, Y and Z: [x, y, z] or {"x", "y", "z"}.
+type Move3 any
+
+// SpatialMoveParams is a command input object. Translation and pivot are in world millimetres. The rotation is in degrees, first about world X, then Y, then Z through `center`, followed by `translate`.
+type SpatialMoveParams struct {
+	// The world pivot [x, y, z] in mm. Default: the world origin.
+	Center expr.Point3 `json:"center,omitempty"`
+	// Right-handed turns about world X, Y and Z in degrees. Default: zero.
+	Rotation any `json:"rotation,omitempty"`
+	// The world offset [dx, dy, dz] in mm, applied after rotation. Default: zero.
+	Translate Move3 `json:"translate,omitempty"`
+}
+
 // Move is the input for "sketch.move". Move, turn or copy sketch curves and points: turned by `angle` about `center`, then moved by `translate`. A rotation turns the constraints tied to the sketch axes when all their geometry moves (horizontal and vertical relations and dimensions swap at odd quarter turns and stay at half turns, line angles turn with the line) and removes the horizontal and vertical ones that cannot hold at other angles. Picking a text outline or linked point moves its whole text source once, and copies of text stay editable. One undo step.
 type Move struct {
 	// The turn, in degrees (a number). Default: 0.
@@ -18,6 +31,8 @@ type Move struct {
 	RotateConstraints *bool `json:"rotate_constraints,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch expr.Ref `json:"sketch,omitempty"`
+	// Rigid world-space Move/Copy, instead of `translate`, `angle`, `center` and `z`. Off-plane results become 3D curves. A move releases their planar constraints; a copy keeps the originals and their constraints.
+	Spatial SpatialMoveParams `json:"spatial,omitempty"`
 	// The move, `[dx, dy]` in mm. Default: none.
 	Translate Move2 `json:"translate,omitempty"`
 	// How far along the sketch's normal, in mm, within 1 km: in a 3D sketch the moved lines and fit-point splines (or their copies) become drawn 3D curves that far off the plane. Default: 0.

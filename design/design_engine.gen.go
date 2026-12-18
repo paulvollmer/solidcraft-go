@@ -13,3 +13,8 @@ func (d *Design) EngineCommands() *Design {
 func (d *Design) EngineDescribe(p engine.Describe) *Design {
 	return d.addStruct(p.GetID(), p)
 }
+
+// EngineScriptTypes queues "engine.script_types". Which commands' TypeScript declarations to write.
+func (d *Design) EngineScriptTypes(p engine.ScriptTypes) *Design {
+	return d.addStruct(p.GetID(), p)
+}

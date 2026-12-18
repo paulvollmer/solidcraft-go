@@ -12,7 +12,7 @@ type Add struct {
 	Expression expr.Expr `json:"expression,omitempty"`
 	// List it with the favourites, first. Default: false.
 	Favorite *bool `json:"favorite,omitempty"`
-	// The new parameter's name: a letter or `_`, then letters, digits or `_`; not a unit's, function's or constant's name, nor another parameter's.
+	// A free user name or an existing namespace followed by a dot and a free name. Each segment starts with a letter or underscore. Reserved words and qualified coordinate suffixes .x and .y are unavailable.
 	Name string `json:"name"`
 	// The unit: a unit expressions know (`mm`, `in`, `deg`, `kg`, `mm³`, `m²`…; each is listed in docs/book/src/guide/parameters.md), `""` (no unit) or `text` (a text parameter, whose expression is its text, or a words expression it is built from, such as `'STRIP-' + number(k, 0)`). Default: the expression's own unit, a length in the design's units.
 	Unit string `json:"unit,omitempty"`

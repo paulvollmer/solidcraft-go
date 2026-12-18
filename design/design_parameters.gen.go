@@ -44,6 +44,26 @@ func (d *Design) ParametersGraph() *Design {
 	return d.add("parameters.graph", nil)
 }
 
+// ParametersGroupAssign queues "parameters.group.assign". Move a parameter into a group. An explicit null removes its assignment.
+func (d *Design) ParametersGroupAssign(p parameters.GroupAssign) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// ParametersGroupCreate queues "parameters.group.create". The name for a new group.
+func (d *Design) ParametersGroupCreate(p parameters.GroupCreate) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// ParametersGroupDelete queues "parameters.group.delete". Delete an existing group while keeping all its parameters.
+func (d *Design) ParametersGroupDelete(p parameters.GroupDelete) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// ParametersGroupRename queues "parameters.group.rename". Rename an existing group.
+func (d *Design) ParametersGroupRename(p parameters.GroupRename) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // ParametersImport queues "parameters.import". What `parameters.import` takes, as the handler reads it: see [`ParamImportParams`].
 func (d *Design) ParametersImport(p parameters.Import) *Design {
 	return d.addStruct(p.GetID(), p)

@@ -366,14 +366,15 @@ func (d *Design) DrawingImageAdd(p drawing.ImageAdd) *Design {
 // with none, or the text typed over it with the value it hides as `value`; `notes` are what doesn't
 // fit on paper, each {fit: chars (with count and max), height or width}, shown whole, or {refused:
 // why} for a label or value the drawing's font can't set, left off the sheet),
-// title_block_overrides, dpi, line_group (its own, or null for the drawing's), documents, excluded,
-// views: [{id, kind: base|projected|section, parent?, side?, label, dimensions: [ids], balloons:
-// [ids], notes: [ids]}], base views by id, each followed by those projected or cut from it, notes:
-// [ids] (on the sheet itself), tables, images, revision_tags: [ids], each list by id: what the
-// sheet shows, as the Browser lists it}], symbols: [{id, name, prompts: [keys]}], placed_symbols:
-// [each as saved: {id, symbol, anchor, at, scale, angle in radians, answers?}], revisions: {rows:
-// [{row, revision, description, designer, checker, date, hidden}], the oldest first (the newest is
-// the drawing's revision), next: the revision a new row gets}}. Read-only.
+// title_block_overrides, dpi, line_group (its own, or null for the drawing's), terminator (how its
+// dimension lines and leaders end, or null for a filled arrow), documents, excluded, views: [{id,
+// kind: base|projected|section, parent?, side?, label, dimensions: [ids], balloons: [ids], notes:
+// [ids]}], base views by id, each followed by those projected or cut from it, notes: [ids] (on the
+// sheet itself), tables, images, revision_tags: [ids], each list by id: what the sheet shows, as
+// the Browser lists it}], symbols: [{id, name, prompts: [keys]}], placed_symbols: [each as saved:
+// {id, symbol, anchor, at, scale, angle in radians, answers?}], revisions: {rows: [{row, revision,
+// description, designer, checker, date, hidden}], the oldest first (the newest is the drawing's
+// revision), next: the revision a new row gets}}. Read-only.
 func (d *Design) DrawingInspect(p map[string]any) *Design {
 	return d.add("drawing.inspect", p)
 }

@@ -4,7 +4,9 @@ package parameters
 
 // Complete is the input for "parameters.complete". Suggest completions for the word at the end of some expression text: parameters (by name, anywhere in it), functions, constants and units. Changes nothing.
 type Complete struct {
-	// The text before the cursor; the word being typed is its trailing letters, digits and underscores. Default: empty, which lists every parameter, function and constant.
+	// Include navigable namespace prefixes with a trailing dot. Off by default.
+	IncludeGroups bool `json:"include_groups,omitempty"`
+	// Text before the cursor, including a partial qualified parameter name.
 	Prefix string `json:"prefix,omitempty"`
 }
 

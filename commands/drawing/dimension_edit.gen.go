@@ -20,6 +20,8 @@ type DimensionSet struct {
 	Diameter bool `json:"diameter,omitempty"`
 	// A linear, length, chain or set dimension's.
 	Direction any `json:"direction,omitempty"`
+	// How its dimension lines end at the first thing it measures from, or `null` to end them there as its sheet's do.
+	FirstEnd *EndStyle `json:"first_end,omitempty"`
 	// For `fractional_inch`: 2, 4, 8, 16, 32 or 64. Given alone, it changes the fraction of a dimension that is written as fractional inches. At least 0. At most 255.
 	FractionDenominator *uint64 `json:"fraction_denominator,omitempty"`
 	// How it writes its length, `decimal` or `fractional_inch`, or `null` to write it as the drawing does again.
@@ -32,6 +34,8 @@ type DimensionSet struct {
 	// Text shown instead of the number, or `null` to show the number again.
 	OverrideText *string `json:"override_text,omitempty"`
 	Reading      string  `json:"reading,omitempty"`
+	// How its dimension lines end at the other end, or `null` to end them there as its sheet's do.
+	SecondEnd *EndStyle `json:"second_end,omitempty"`
 	// A set's targets: some taken out by number, then some added after the rest. It stays the one dimension.
 	Targets TargetsSet `json:"targets,omitempty"`
 	Text    any        `json:"text,omitempty"`

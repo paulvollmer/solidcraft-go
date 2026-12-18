@@ -14,6 +14,8 @@ type SplitFace struct {
 	BodyNames expr.StringList `json:"body_names,omitempty"`
 	// With `sketch`: a non-zero direction `[x, y, z]` to sweep the curves along. Default: a planar curve along the sketch's normal, a 3D curve along the mean normal of the faces at it. A direction lying along the face all the way along a 3D curve is refused.
 	Direction expr.Point3 `json:"direction,omitempty"`
+	// One body name per face pick, for a split across several bodies. Omit `body` when using this.
+	FaceBodies []any `json:"face_bodies,omitempty"`
 	// The faces to split.
 	Faces []expr.Face `json:"faces"`
 	// With `sketch`: true joins its curves end to end first, so a closed loop of lines and arcs splits the faces along the loop only. Default: false, each curve on its own, an open one extended past its ends.

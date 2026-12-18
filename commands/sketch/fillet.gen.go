@@ -8,6 +8,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type Fillet struct {
 	// One of the two curves that meet at the corner (used when `point` is not text). Two lines that share no end are first brought to where they meet.
 	A string `json:"a,omitempty"`
+	// Pick on a circle: the side retained when rounding it with a line.
+	At expr.Point2 `json:"at,omitempty"`
 	// The other curve of the corner (see `a`).
 	B string `json:"b,omitempty"`
 	// For two parallel lines `a` and `b` that share no end: which end the half circle that joins them closes, `start` (default) or `end`, along line `a`'s direction.

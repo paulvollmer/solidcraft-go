@@ -50,6 +50,21 @@ func (d *Design) AssemblyDragScope(p assembly.DragScope) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// AssemblyIntendedContactAdd queues "assembly.intended_contact.add". Save a pair of parts as touching or overlapping by design, with why: Interference and Clearance then list the pair as intended, apart from the clashes to fix. A pair saved again takes the new reason. One undo step.
+func (d *Design) AssemblyIntendedContactAdd(p assembly.IntendedContactAdd) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// AssemblyIntendedContactList queues "assembly.intended_contact.list". No parameters: `assembly.intended_contact.list` lists every saved pair.
+func (d *Design) AssemblyIntendedContactList() *Design {
+	return d.add("assembly.intended_contact.list", nil)
+}
+
+// AssemblyIntendedContactRemove queues "assembly.intended_contact.remove". Remove a saved pair: the two sides as they were saved, in either order. One undo step.
+func (d *Design) AssemblyIntendedContactRemove(p assembly.IntendedContactRemove) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // AssemblyMassProperties queues "assembly.mass_properties". Mass, centre of mass and inertia tensor of every occurrence of the design and of every rigid group (occurrences joined by rigid joints, which move as one body), from each body's material density. Read-only.
 func (d *Design) AssemblyMassProperties(p assembly.MassProperties) *Design {
 	return d.addStruct(p.GetID(), p)

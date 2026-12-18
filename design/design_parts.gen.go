@@ -9,6 +9,11 @@ func (d *Design) PartsFastener(p parts.Fastener) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// PartsHoleSize queues "parts.hole_size". The size the hole a pick names was made for, in one family: what `parts.insert` makes there when it is given no `size`.
+func (d *Design) PartsHoleSize(p parts.HoleSize) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // PartsInsert queues "parts.insert". Insert a standard part as a new component: seated in holes with a rigid joint each (`at`), placed at a point (`point`), or at the origin. One undo step.
 func (d *Design) PartsInsert(p parts.Insert) *Design {
 	return d.addStruct(p.GetID(), p)
