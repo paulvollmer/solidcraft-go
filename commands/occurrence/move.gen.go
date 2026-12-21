@@ -54,7 +54,7 @@ type Move struct {
 	BaseTransform BaseTransform `json:"base_transform,omitempty"`
 	// `true` makes the move the occurrence's placement now; `false` keeps it pending until `component.capture_position`. Default: `true`.
 	Capture *bool `json:"capture,omitempty"`
-	// `true` keeps the joints that hold the occurrence (#24112): its rigid joints are changed in place (same names, same partners) to hold it where the move puts it, as `joint.edit`'s `translate_world` would. A move by translation only; a joint that is not a plain rigid one toward the fixed parts refuses the move (what the part carries follows it). One undo step. Default: `false` (the joints put it back, `reverted`).
+	// `true` keeps the joints that hold the occurrence (#24112): its rigid joints are changed in place (same names, same partners) to hold it where the move puts it, as `joint.edit`'s `translate_world` would. A move by translation only; a joint that is not a plain rigid one toward the fixed parts refuses the move (what the part carries follows it). An offset that follows an expression keeps it, with the shift added to it. One undo step. Default: `false` (the joints put it back, `reverted`).
 	KeepJoints *bool `json:"keep_joints,omitempty"`
 	// A rigid move instead of `translate`, `axis`, `angle` and `origin`: a rotation and a translation. One that is a rotation only up to `tolerance` is made exact; a scale, shear or mirror is refused. Its translation column may be length expressions (#8192).
 	Matrix MoveMatrixExprs `json:"matrix,omitempty"`

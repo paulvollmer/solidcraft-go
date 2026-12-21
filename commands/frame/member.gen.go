@@ -19,7 +19,7 @@ type MemberNames map[string]any
 // MemberPairs. Pairs of points, one member each, from `a` to `b`.
 type MemberPairs []any
 
-// Profiles. Which sketch profiles to use: "all" (the default, any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile.
+// Profiles. Which sketch profiles to use: "all" (every drawn profile, drawn holes filled, letters keeping their counters; any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile. Left out, a solid feature takes every drawn profile, a loop inside another its hole, projected edges neither adding nor cutting; where the sketch has such a loop that is usually saved as {"type": "drawn_material"}, worked out again on every rebuild (a sketch past the size the nesting is worked out within saves "all", and whole faces a projection outlines keep their face pick).
 type Profiles any
 
 // MemberTurns. Each member's own turn about its line in degrees, by line or pair id, added to its group's angle.

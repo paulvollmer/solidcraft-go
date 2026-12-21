@@ -2,6 +2,16 @@
 
 package inspect
 
+// DrawingDimensionReference is a command input object. A live measurement in one saved drawing. IDs keep the source independent of the open view.
+type DrawingDimensionReference struct {
+	// The dimension's stable ID, as `drawing.dimension.add` reports it.
+	Dimension string `json:"dimension"`
+	// The drawing's stable ID, as `drawing.create` or `drawing.inspect` reports it.
+	Drawing string `json:"drawing"`
+	// Zero-based member of a chain, baseline or ordinate dimension; required for those kinds. At least 0.
+	Member *uint64 `json:"member,omitempty"`
+}
+
 // CoatingEffect is the value of "coating_effect" for "inspect.tolerance_stack". How surface coating buildup shifts the 1D stackup clearance.
 type CoatingEffect string
 
@@ -36,13 +46,15 @@ type StackContributorInput struct {
 	CoatingTolerance any `json:"coating_tolerance,omitempty"`
 	// Statistical distribution across this contributor's tolerance band (default `normal`).
 	Distribution ToleranceDistribution `json:"distribution,omitempty"`
+	// A drawing dimension resolved from its named geometry each time the stack is inspected. Reads the current measurement in model mm, never overridden text or a historical value.
+	DrawingDimension DrawingDimensionReference `json:"drawing_dimension,omitempty"`
 	// Lower tolerance deviation in mm (e.g. `-0.025`, or positive for ISO interference fits). Must satisfy `minus <= plus`.
 	Minus any `json:"minus,omitempty"`
 	// Display name for this contributor (defaults to `item_<index>`).
 	Name string `json:"name,omitempty"`
-	// Nominal dimension in mm. Provide either `nominal` or `parameter`, not both.
+	// Fixed nominal dimension in mm. Give exactly one of `nominal`, `parameter` or `drawing_dimension`.
 	Nominal any `json:"nominal,omitempty"`
-	// Name of a numeric design parameter (evaluated in mm) to use as the nominal value.
+	// Name of a design length parameter, evaluated at full precision in mm. Unitless values retain their mm interpretation.
 	Parameter string `json:"parameter,omitempty"`
 	// Upper tolerance deviation in mm (e.g. `+0.025`, or `0.0` / negative for ISO shaft fits). Must satisfy `minus <= plus`.
 	Plus any `json:"plus,omitempty"`

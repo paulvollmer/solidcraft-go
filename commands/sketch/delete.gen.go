@@ -8,7 +8,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type Delete struct {
 	// What to delete: curve, point, constraint, wire, link or group ids. A group's id, or its axis line, ungroups the group (its curves stay); deleting a group's last member deletes the group and its axis.
 	Entities SketchEntityIds `json:"entities"`
-	// Keep identifiable surviving projection edges linked. Default: false, break the remaining link.
+	// Keep identifiable surviving projection edges linked. Default: false, break the remaining link; but true when the delete takes the last piece cut from a projected edge, so the link stays for its other edges.
 	PreserveProjectionLink bool `json:"preserve_projection_link,omitempty"`
 	// The sketch. Default: the one being edited.
 	Sketch expr.Ref `json:"sketch,omitempty"`

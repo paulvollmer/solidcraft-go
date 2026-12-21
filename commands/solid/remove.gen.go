@@ -7,7 +7,9 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // Remove is the input for "solid.remove". Remove bodies from the design, from this point in the timeline on. One undo step.
 type Remove struct {
 	// The bodies, by name: one, or a list of 1 to 10 000.
-	Bodies any `json:"bodies"`
+	Bodies any `json:"bodies,omitempty"`
+	// Upstream features whose live created bodies are removed.
+	BodyFeatures FeatureRefListNonEmpty `json:"body_features,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.

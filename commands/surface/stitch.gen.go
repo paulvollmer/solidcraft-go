@@ -9,7 +9,9 @@ type Stitch struct {
 	// Suppress the open-boundary warning when an open sheet is intended. Default: false.
 	AllowOpen bool `json:"allow_open,omitempty"`
 	// The surface bodies, by name: one, or a list of 1 to 10 000.
-	Bodies any `json:"bodies"`
+	Bodies any `json:"bodies,omitempty"`
+	// Upstream features whose live created surface bodies are stitched.
+	BodyFeatures FeatureRefListNonEmpty `json:"body_features,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.

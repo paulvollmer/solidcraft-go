@@ -59,6 +59,21 @@ type Project struct {
 	Vertices  []any            `json:"vertices"`
 }
 
+// Smooth is a command input object.
+type Smooth struct {
+	// 1 to 100. At least 0.
+	Iterations *uint64    `json:"iterations,omitempty"`
+	Mode       SmoothMode `json:"mode,omitempty"`
+	// Control points unless `surface` is given.
+	Points ProjectionPoints `json:"points,omitempty"`
+	// The part of each step a point takes, above 0 and at most 1. Default: 0.5.
+	Strength any `json:"strength,omitempty"`
+	// The points to move; every point when empty.
+	Vertices []any `json:"vertices,omitempty"`
+	// One weight from 0 to 1 for each of `vertices`, which scales `strength` for that point.
+	Weights []any `json:"weights,omitempty"`
+}
+
 // PrototypeToolPreviewSurface is a command input object.
 type PrototypeToolPreviewSurface struct {
 	Body string `json:"body"`
@@ -109,6 +124,7 @@ type PrototypeToolPreview struct {
 	Matching      Match                       `json:"matching,omitempty"`
 	Pipe          PrototypeToolPreviewPipe    `json:"pipe,omitempty"`
 	Project       Project                     `json:"project,omitempty"`
+	Smooth        Smooth                      `json:"smooth,omitempty"`
 	Surface       PrototypeToolPreviewSurface `json:"surface,omitempty"`
 	Topology      Topology                    `json:"topology,omitempty"`
 	Unweld        Unweld                      `json:"unweld,omitempty"`

@@ -32,6 +32,12 @@ const (
 	DogboneSideParamShort   DogboneSideParam = "short"
 )
 
+// FeatureRefList. Upstream feature(s), by id or name, whose live created bodies are dynamically selected.
+type FeatureRefList any
+
+// FeatureRefListNonEmpty. Upstream feature(s), by id or name, whose live created bodies are dynamically selected.
+type FeatureRefListNonEmpty any
+
 // GeoRef. Geometry to build from, the first of these forms that fits: a reference as saved ({"type": …}, as timeline.inspect gives one back); a point in mm on a face, edge or vertex of a body ({"face": [x, y, z]}, {"edge": …} or {"vertex": …}), kept by its persistent name; a sketch's point or curve ({"sketch": id or name, "point" or "curve": its id}); a fixed point {"point": [x, y, z]}; a plane {"plane": …}; an axis {"axis": X, Y, Z or a construction axis's name}; a construction point {"construct_point": name}; or a plane's name.
 type GeoRef any
 
@@ -60,7 +66,7 @@ type PathEdgePoints []any
 // Plane. A plane: XY, XZ or YZ (or Top, Front or Right; any case), a construction plane's name or feature id, or an explicit plane {"origin"?, "x_dir", "y_dir"} or {"origin"?, "normal"}: directions [x, y, z] (two that aren't parallel, or a normal that isn't zero; the two directions win over normal when both are points) and an origin in mm, each coordinate a number or a length expression (default: the origin).
 type Plane any
 
-// Profiles. Which sketch profiles to use: "all" (the default, any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile.
+// Profiles. Which sketch profiles to use: "all" (every drawn profile, drawn holes filled, letters keeping their counters; any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile. Left out, a solid feature takes every drawn profile, a loop inside another its hole, projected edges neither adding nor cutting; where the sketch has such a loop that is usually saved as {"type": "drawn_material"}, worked out again on every rebuild (a sketch past the size the nesting is worked out within saves "all", and whole faces a projection outlines keep their face pick).
 type Profiles any
 
 // RibDirectionParam is the value of "direction" for "solid.rib". Which way the wall grows from the curves: in_plane (the default; plane is an alias), across the sketch plane, or normal, along the sketch plane's normal. Matching ignores case.

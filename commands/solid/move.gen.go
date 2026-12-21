@@ -23,6 +23,8 @@ type Move struct {
 	Axis expr.Point3 `json:"axis,omitempty"`
 	// Bodies to move or copy. May be omitted when copying only components.
 	Bodies expr.StringList `json:"bodies,omitempty"`
+	// Upstream features whose live created bodies are moved or copied.
+	BodyFeatures FeatureRefList `json:"body_features,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.

@@ -59,6 +59,18 @@ func (d *Design) FrameGusset(p frame.Gusset) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// FrameJointPlate queues "frame.joint_plate". The keys `features::add_feature` reads for every feature command, whatever else it takes: the feature's name, the new bodies' names and the bodies taking part. A feature command's parameters include it with ```ignore #[serde(flatten, deserialize_with = "feature_common")] pub common: FeatureCommon, ``` Two keys `add_feature` also reads aren't here. `targets` it reads only for primitives; the other commands that read it are the ones that combine bodies. `operation` it reads for every feature (a cut where the active component has no bodies takes part in all of them), but only the commands that combine bodies take one; those declare it with their own type ([`OperationParam`] or [`ExtrudeOperation`]), and for the rest it is a caller's mistake.
+func (d *Design) FrameJointPlate(p frame.JointPlate) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// FrameJointPlateCheck queues "frame.joint_plate.check".
+// feature: a Joint Plate feature's id or name → checks: [{level: info|warn|error, text}]: what
+// the layout changed or couldn't do, and the packers it adds. Changes nothing.
+func (d *Design) FrameJointPlateCheck(p frame.JointPlateCheck) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // FrameMember queues "frame.member". Lay structural members along the lines of a frame sketch and between pairs of points: one body per line or pair, from its start to its end, its cross-section square to it. The section is a built-in `profile` or the profiles of a `profile_sketch`, one of them. Each member keeps its name when other lines or pairs are added or deleted. Returns the feature and the bodies it made.
 func (d *Design) FrameMember(p frame.Member) *Design {
 	return d.addStruct(p.GetID(), p)

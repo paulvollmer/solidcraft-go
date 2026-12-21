@@ -15,7 +15,9 @@ type Scale struct {
 	// What stays where it is, found again each time the design updates: `"centre"` (the centre of the bodies' box as the features before the Scale leave them) or a reference (a vertex, a sketch or construction point, a circular edge's centre, a flat face's middle or a round face's end), which follows the model. Not with `origin`.
 	About ScaleAboutParam `json:"about,omitempty"`
 	// The bodies to scale.
-	Bodies expr.StringList `json:"bodies"`
+	Bodies expr.StringList `json:"bodies,omitempty"`
+	// Upstream features whose live created bodies are scaled.
+	BodyFeatures FeatureRefListNonEmpty `json:"body_features,omitempty"`
 	// The same factor in every direction, above 1e-9 and below 1e6. Give it or `factors`.
 	Factor expr.Expr `json:"factor,omitempty"`
 	// Different factors along X, Y and Z, each above 1e-9 and below 1e6. When given, these set the scale; a `factor` given too has no effect but must still evaluate.

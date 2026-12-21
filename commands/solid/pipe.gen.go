@@ -34,6 +34,8 @@ type Pipe struct {
 	PathEdges PathEdgePoints `json:"path_edges,omitempty"`
 	// The sketch holding the path, by id or name. Not needed when the path is a body's edges.
 	PathSketch expr.Ref `json:"path_sketch,omitempty"`
+	// Upstream features whose live created bodies take part in a join, cut or intersect.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies a join, cut or intersect works on; given, they win over `participants`. Default: `participants`, else every body in the active component (an intersect removes those the pipe doesn't meet), or for a cut or intersect where it has none, every body.
 	Targets expr.StringList `json:"targets,omitempty"`
 	// The wall thickness, for a hollow tube: above 0 and less than half `diameter`. Default: solid.

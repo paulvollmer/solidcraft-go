@@ -38,6 +38,8 @@ type Emboss struct {
 	Profiles Profiles `json:"profiles,omitempty"`
 	// The sketch, by id or name. Default: the active sketch, else the last one.
 	Sketch expr.Ref `json:"sketch,omitempty"`
+	// Upstream features whose live created bodies are embossed or debossed.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies to emboss, by name. With `face`, only these are searched for it.
 	Targets expr.StringList `json:"targets,omitempty"`
 }

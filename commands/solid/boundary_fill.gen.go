@@ -26,8 +26,10 @@ type BoundaryFill struct {
 	Planes any `json:"planes,omitempty"`
 	// True: the tool bodies are removed once the cells are filled. Default: false.
 	RemoveTools *bool `json:"remove_tools,omitempty"`
+	// Upstream features whose live created bodies are used as tool bodies.
+	ToolFeatures FeatureRefListNonEmpty `json:"tool_features,omitempty"`
 	// The tool bodies whose surfaces bound the cells, by name: 1 to 64.
-	Tools any `json:"tools"`
+	Tools any `json:"tools,omitempty"`
 	// What a join makes of pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 }

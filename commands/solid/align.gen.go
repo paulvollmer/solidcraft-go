@@ -20,7 +20,9 @@ type Align struct {
 	// Which world axes the offset moves along, with a point on each side: [x, y, z] booleans, at least one true. Default: all three. Refused with a side that faces a way.
 	Axes AlignAxes `json:"axes,omitempty"`
 	// The bodies to move, by name: one, or a list of 1 to 10 000.
-	Bodies any `json:"bodies"`
+	Bodies any `json:"bodies,omitempty"`
+	// Upstream features whose live created bodies are aligned.
+	BodyFeatures FeatureRefListNonEmpty `json:"body_features,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.

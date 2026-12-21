@@ -61,7 +61,7 @@ type Sweep struct {
 	PathEdges PathEdgePoints `json:"path_edges,omitempty"`
 	// The sketch holding the path, by id or name. Not needed when the path is a body's edges.
 	PathSketch expr.Ref `json:"path_sketch,omitempty"`
-	// Which of the sketch's profiles to sweep. Default: all of them.
+	// Which of the sketch's profiles to sweep. Default: every drawn profile, a loop inside another its hole, worked out again from the sketch on every rebuild.
 	Profiles Profiles `json:"profiles,omitempty"`
 	// How the rails reshape the profile. Default: scale. Used only with `rails`.
 	RailFit RailFit `json:"rail_fit,omitempty"`
@@ -71,9 +71,11 @@ type Sweep struct {
 	Scale expr.Expr `json:"scale,omitempty"`
 	// The sketch holding the profiles, by id or name. Default: the active sketch, else the last one.
 	Sketch expr.Ref `json:"sketch,omitempty"`
+	// Upstream features whose live created bodies take part in a join, cut or intersect.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies a join, cut or intersect works on; given, they win over `participants`. Default: `participants`, else for a join from a sketch on a body's face that body, else every body in the active component (an intersect removes those the sweep doesn't meet), or for a cut or intersect where it has none, every body.
 	Targets expr.StringList `json:"targets,omitempty"`
-	// What a join makes of pieces that share no face. Default: separate.
+	// For new profile bodies, one_body unites all profiles under body_name; separate keeps one body per profile. For joins, controls pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 	// How far the profile turns about the path over its length, from none at the start: within four turns (1440 deg) either way. Default: none.
 	Twist expr.Expr `json:"twist,omitempty"`

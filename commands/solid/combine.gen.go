@@ -78,8 +78,10 @@ type Combine struct {
 	Placement []CombineConstraintParam `json:"placement,omitempty"`
 	// The body the tools combine with, by name.
 	Target string `json:"target"`
+	// Upstream features whose live created bodies are dynamically combined as tools.
+	ToolFeatures FeatureRefListNonEmpty `json:"tool_features,omitempty"`
 	// The bodies combined with the target, by name: a name, or a list of one or more names (at most 10000).
-	Tools any `json:"tools"`
+	Tools any `json:"tools,omitempty"`
 	// What a join makes of pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 }

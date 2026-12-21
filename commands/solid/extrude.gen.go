@@ -121,7 +121,7 @@ type Extrude struct {
 	Operation ExtrudeOperation `json:"operation,omitempty"`
 	// The bodies taking part; overrides the default scope.
 	Participants expr.StringList `json:"participants,omitempty"`
-	// Which of the sketch's profiles to extrude. Default: all of them. Must be omitted when `face` is given. With `thin`, the wall follows their outline (not with `curves`).
+	// Which of the sketch's profiles to extrude. Default: every drawn profile, a loop inside another its hole, worked out again from the sketch on every rebuild. Must be omitted when `face` is given. With `thin`, the wall follows their outline (not with `curves`).
 	Profiles Profiles `json:"profiles,omitempty"`
 	// With `thin`: which side of the curves the wall lies on. Default: center.
 	Side ThinSide `json:"side,omitempty"`
@@ -135,6 +135,8 @@ type Extrude struct {
 	Taper expr.Expr `json:"taper,omitempty"`
 	// With `distance2`: the second side's draft angle, from the start plane the same way (positive: that side's far end is larger). Default: `taper`.
 	Taper2 expr.Expr `json:"taper2,omitempty"`
+	// Upstream features whose live created bodies take part in a join, cut or intersect.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies a join, cut or intersect works on. Default for a join from a body's face: that body, and the body a Join To Object runs to.
 	Targets expr.StringList `json:"targets,omitempty"`
 	// With `thin`: the wall's thickness.
@@ -159,7 +161,7 @@ type Extrude struct {
 	ToOffset expr.Expr `json:"to_offset,omitempty"`
 	// How far past `to2` to go.
 	ToOffset2 expr.Expr `json:"to_offset2,omitempty"`
-	// What a join makes of pieces that share no face. Default: separate.
+	// For new profile bodies, one_body unites all profiles under body_name; separate keeps one body per profile. For joins, controls pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 	// With `thin`. Default true: the wall's offsets of one spline or ellipse on one side are one face. False: a face per fitted piece, as thin extrudes saved before it keep.
 	WholeCurves *bool `json:"whole_curves,omitempty"`

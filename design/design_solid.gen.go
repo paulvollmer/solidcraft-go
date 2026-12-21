@@ -271,6 +271,11 @@ func (d *Design) SolidOffsetFace(p solid.OffsetFace) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// SolidPartingDraft queues "solid.parting_draft". Draft every wall of a body away from a parting plane, on both sides, with no face picking. `body_names` (with `split`) names the side on the plane's normal first, then the other.
+func (d *Design) SolidPartingDraft(p solid.PartingDraft) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // SolidPatternCircular queues "solid.pattern.circular". Copy features, bodies or components evenly round an axis. Give one of `features`, `bodies` or `components`. One undo step.
 func (d *Design) SolidPatternCircular(p solid.PatternCircular) *Design {
 	return d.addStruct(p.GetID(), p)

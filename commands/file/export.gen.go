@@ -92,6 +92,8 @@ type Export struct {
 	Static *bool `json:"static,omitempty"`
 	// URDF only: each joint's velocity limit, a positive number. Default: 10.
 	Velocity any `json:"velocity,omitempty"`
+	// True writes only the bodies the view shows, leaving hidden bodies out; when a body is hidden, a design with components is written flat, as with `bodies`. Refused with a non-empty `bodies`, when no body is visible, for an exporter plugin, and for design JSON, URDF, MJCF and SDF. Default: false, every body.
+	VisibleOnly *bool `json:"visible_only,omitempty"`
 	// STEP and IGES only: which program writes the file. Default: solidcraft, SolidCraft's own writers; cadmpeg writes it from the design through cadmpeg's neutral model (STEP AP242 with the components, IGES 5.3 with each body where the design shows it), with warnings for what it leaves out. Refused for the other formats.
 	Writer ExportWriter `json:"writer,omitempty"`
 }

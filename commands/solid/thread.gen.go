@@ -99,6 +99,8 @@ type Thread struct {
 	Series string `json:"series,omitempty"`
 	// True: the Thread came from a single face picked on its own, and keeps replacing that one face when it is edited. Needs exactly one entry in `faces`. Default: false.
 	SingleFaceSelection bool `json:"single_face_selection,omitempty"`
+	// False keeps the start older designs' modelled grooves have, on the world axes; true starts the groove on the side of a Cylinder or of an extruded sketch circle on the frame that cylinder was built on, round the axis on its y axis and along it at the end its axis starts from, so it turns with the part. Any other face, such as an imported one, keeps the start on the world axes. Default: true.
+	StartOnFace bool `json:"start_on_face,omitempty"`
 	// How many grooves, each a turn's starts-th further round: the lead is starts times the pitch. A whole number from 1 to 8. A designation that gives the lead gives the starts. Default: 1.
 	Starts *uint64 `json:"starts,omitempty"`
 	// For buttress threads only, the series buttress_metric and buttress_inch and a custom thread of the S or Butt profile (refused with any other thread): which end of the thread the steep flank of the screw's teeth faces, start or end. Default: end, the way the thread's axis points.

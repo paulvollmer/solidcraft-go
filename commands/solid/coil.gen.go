@@ -98,6 +98,8 @@ type Coil struct {
 	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Where around the axis the section starts. Default: 0. Refused with `sketch`.
 	StartAngle expr.Expr `json:"start_angle,omitempty"`
+	// Upstream features whose live created bodies take part in a join, cut or intersect.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies a join, cut or intersect works on. Default: every body in the active component. Ignored when `participants` lists bodies.
 	Targets expr.StringList `json:"targets,omitempty"`
 	// The number of turns, when `revolutions` is not given.
