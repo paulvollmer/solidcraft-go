@@ -119,6 +119,8 @@ type CellGrid struct {
 	SnapInset expr.Expr `json:"snap_inset,omitempty"`
 	// With `shape: sketch`, how far each row shifts along the row against the one before, as a fraction of `pitch_x`, from 0 to 1 (0.5: hexagonal and brick layouts). Default: 0.
 	Stagger expr.Expr `json:"stagger,omitempty"`
+	// Upstream features whose live created bodies are cut or joined.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies to cut, or to join the raised cells to. Default: the bodies of the active component (or `participants`).
 	Targets expr.StringList `json:"targets,omitempty"`
 	// Cut through every body in the way, instead of `depth`. Refused with `mode: raised`.

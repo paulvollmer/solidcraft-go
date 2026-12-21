@@ -24,6 +24,8 @@ type ExportStl struct {
 	Quality MeshQualityParam `json:"quality,omitempty"`
 	// `body` (the default) writes one solid for the file; `face` writes one `solid <name>` block for each B-rep face, named by the face's persistent name, for CFD meshers (docs/formats/stl-face-solids.md). `face` needs `ascii: true`.
 	Solids SolidsParam `json:"solids,omitempty"`
+	// True writes only the bodies the view shows, leaving hidden bodies out. Refused with a non-empty `bodies`, and when no body is visible. Default: false, every body.
+	VisibleOnly *bool `json:"visible_only,omitempty"`
 }
 
 // GetID returns the command id "file.export_stl".

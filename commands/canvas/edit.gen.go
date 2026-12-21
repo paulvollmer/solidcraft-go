@@ -28,6 +28,8 @@ type Edit struct {
 	Center expr.Point2 `json:"center,omitempty"`
 	// Mirror it left to right, or not.
 	Flip *bool `json:"flip,omitempty"`
+	// Its new explicit height, in mm (above 0, below 1e7), for non-uniform stretching; or `null` to clear it so the height follows the image's aspect again.
+	Height *CanvasWidth `json:"height,omitempty"`
 	// Lock it or unlock it. A locked canvas refuses a new centre, width, angle or flip, Calibrate and Delete until it is unlocked; its opacity, visibility and name can still change.
 	Locked *bool `json:"locked,omitempty"`
 	// Its new name; blank text keeps the name.
@@ -36,7 +38,7 @@ type Edit struct {
 	Opacity any `json:"opacity,omitempty"`
 	// Show it or hide it.
 	Visible *bool `json:"visible,omitempty"`
-	// Its new width, in mm (above 0, below 1e7); its height follows the image.
+	// Its new width, in mm (above 0, below 1e7); its height follows the image unless `height` is set.
 	Width CanvasWidth `json:"width,omitempty"`
 }
 

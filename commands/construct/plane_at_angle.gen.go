@@ -26,6 +26,8 @@ type PlaneAtAngle struct {
 	Participants expr.StringList `json:"participants,omitempty"`
 	// Pivot for `direction_only`: a vertex, sketch point, construction point or fixed point. Omit to use the base plane's origin. `null` counts as not given.
 	Pivot *GeoRef `json:"pivot,omitempty"`
+	// Reverse normal (#30164): the plane, in the same place, faces the other way (its normal and y axis reversed), so a sketch on it turns over and an offset plane from it goes to the other side. Default false.
+	Reverse *bool `json:"reverse,omitempty"`
 	// Bring `base` onto the axis first (moved along its normal, tilted when the axis is not parallel to it), so the plane goes through the whole axis even when it is off the base. Not with `direction_only`. With an explicit `base`, default false: turn it where it is.
 	ThroughAxis *bool `json:"through_axis,omitempty"`
 }

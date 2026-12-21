@@ -26,7 +26,7 @@ const (
 type Revolve struct {
 	// True with no `targets`: a Join, Cut or Intersect takes every body it touches each time the model rebuilds, hidden or not, without a default of its own: the window's All.
 	AllBodiesTouched bool `json:"all_bodies_touched,omitempty"`
-	// How far to turn: its size is more than 0 and at most 360 degrees, and a negative angle turns the other way. With `angle2`, the angle on the first side, the two adding up to the turn; with `direction: symmetric`, the whole turn, split either side. Default: 360 deg. Not used when `to` is given, though it must still evaluate.
+	// How far to turn: its size is more than 0 and at most 360 degrees. A positive angle turns the profile out of the sketch plane towards the side the sketch's normal points (with `face`, the face's outward normal), whichever way the axis points and whichever side of the axis the profile lies on; a negative angle turns it the other way. This is not the right-hand rule about the axis. With `angle2`, the angle on the first side, the two adding up to the turn; with `direction: symmetric`, the whole turn, split either side. Default: 360 deg. Not used when `to` is given, though it must still evaluate.
 	Angle expr.Expr `json:"angle,omitempty"`
 	// Two Sides: the angle on the other side, turned back from the profile. With `angle`, it adds up to the turn, whose size is more than 0 and at most 360 degrees; a negative turn goes the other way. Not used when `to` is given; used instead of `direction: symmetric` when both are given.
 	Angle2 expr.Expr `json:"angle2,omitempty"`
@@ -66,17 +66,19 @@ type Revolve struct {
 	Operation Operation `json:"operation,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
-	// Which of the sketch's profiles to revolve. Default: all of them. Ignored when `face` is given.
+	// Which of the sketch's profiles to revolve. Default: every drawn profile, a loop inside another its hole, worked out again from the sketch on every rebuild. Ignored when `face` is given.
 	Profiles Profiles `json:"profiles,omitempty"`
 	// The sketch to revolve, by id or name. Default: the active sketch, else the last one. Ignored when `face` is given.
 	Sketch expr.Ref `json:"sketch,omitempty"`
 	// When true, the same as `direction: symmetric`.
 	Symmetric *bool `json:"symmetric,omitempty"`
+	// Upstream features whose live created bodies take part in a join, cut or intersect.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies a join, cut or intersect works on. Default for a join from a body's face, or from a sketch on one: that body. Explicit `targets` or `participants` replace it.
 	Targets expr.StringList `json:"targets,omitempty"`
 	// Turn until this face, vertex or point (To Object), or a plane or a construction point, followed when it moves. A plane that does not hold the axis, or a planar face (`{face: [x, y, z]}`), ends the solid in its plane. Takes the place of `angle`, `angle2` and `direction`.
 	To any `json:"to,omitempty"`
-	// What a join makes of pieces that share no face. Default: separate.
+	// For new profile bodies, one_body unites all profiles under body_name; separate keeps one body per profile. For joins, controls pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 }
 

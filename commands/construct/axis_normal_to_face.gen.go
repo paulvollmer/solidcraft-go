@@ -14,6 +14,8 @@ type AxisNormalToFace struct {
 	Participants expr.StringList `json:"participants,omitempty"`
 	// The point the axis goes through, square to the face where the face is nearest it: a vertex, a construction point, a sketch point, a fixed point, or the centre of a circular edge, a sketch circle or arc, or a spherical or toroidal face. Not on the axis of a round face.
 	Point GeoRef `json:"point"`
+	// Reverse direction (#30164): the axis points the other way, so a circular pattern or a plane at an angle about it turns the other way; a revolve keeps its own direction option. Default false.
+	Reverse *bool `json:"reverse,omitempty"`
 }
 
 // GetID returns the command id "construct.axis.normal_to_face".

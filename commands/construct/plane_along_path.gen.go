@@ -26,6 +26,8 @@ type PlaneAlongPath struct {
 	Participants expr.StringList `json:"participants,omitempty"`
 	// The path: an edge or a sketch curve, with some length.
 	Path GeoRef `json:"path"`
+	// Reverse normal (#30164): the plane, in the same place, faces the other way (its normal and y axis reversed), so a sketch on it turns over and an offset plane from it goes to the other side. Default false.
+	Reverse *bool `json:"reverse,omitempty"`
 	// How far along the path, as a fraction of its length: 0 at its start, 1 at its end (a value outside is taken as the nearer end). Default: 0.5.
 	T expr.Expr `json:"t,omitempty"`
 }

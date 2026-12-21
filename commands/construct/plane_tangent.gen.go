@@ -18,6 +18,8 @@ type PlaneTangent struct {
 	Participants expr.StringList `json:"participants,omitempty"`
 	// A plane or planar face to line the plane up with: it touches where the face turns towards the reference, parallel to it, on the side of `at`. On a planar, cylindrical, conical, spherical or toroidal face only.
 	Reference GeoRef `json:"reference,omitempty"`
+	// Reverse normal (#30164): the plane, in the same place, faces the other way (its normal and y axis reversed), so a sketch on it turns over and an offset plane from it goes to the other side. Default false.
+	Reverse *bool `json:"reverse,omitempty"`
 }
 
 // GetID returns the command id "construct.plane.tangent".

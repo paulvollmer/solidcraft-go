@@ -477,6 +477,11 @@ func (d *Design) DrawingRevise(p drawing.Revise) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// DrawingRevision queues "drawing.revision". What `drawing.revision.add` takes.
+func (d *Design) DrawingRevision(p drawing.Revision) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // DrawingRevisionAdd queues "drawing.revision.add". What `drawing.revision.add` takes.
 func (d *Design) DrawingRevisionAdd(p drawing.RevisionAdd) *Design {
 	return d.addStruct(p.GetID(), p)
@@ -504,6 +509,11 @@ func (d *Design) DrawingRevisionTagDelete(p drawing.RevisionTagDelete) *Design {
 
 // DrawingRevisionTagEdit queues "drawing.revision.tag.edit". What `drawing.revision.tag.edit` takes.
 func (d *Design) DrawingRevisionTagEdit(p drawing.RevisionTagEdit) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingRevisionTable queues "drawing.revision_table". What `drawing.revision_table` takes.
+func (d *Design) DrawingRevisionTable(p drawing.RevisionTable) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 

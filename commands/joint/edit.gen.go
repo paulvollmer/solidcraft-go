@@ -37,7 +37,7 @@ type Edit struct {
 	Quiet *bool `json:"quiet,omitempty"`
 	// Suppress the joint (true) or bring it back (false).
 	Suppressed *bool `json:"suppressed,omitempty"`
-	// Shift b relative to a by this vector `[dx, dy, dz]`, in mm in WORLD coordinates (#24112), including off the joint's offset axis: the joint's `offset` and `offset_x` / `offset_y` change by the vector's parts along a's frame. A plain rigid joint only; not with `a`, `b`, `type`, `offset`, `offset_x` or `offset_y`. An offset that followed an expression becomes the number.
+	// Shift b relative to a by this vector `[dx, dy, dz]`, in mm in WORLD coordinates (#24112), including off the joint's offset axis: the joint's `offset` and `offset_x` / `offset_y` change by the vector's parts along a's frame. A plain rigid joint only; not with `a`, `b`, `type`, `offset`, `offset_x` or `offset_y`. An offset that follows an expression keeps it, with the shift added to it (`(expression) + 5 mm`).
 	TranslateWorld expr.Point3 `json:"translate_world,omitempty"`
 	// The joint's type, as joint.create takes it (rigid, revolute, slider, ...).
 	Type string `json:"type,omitempty"`

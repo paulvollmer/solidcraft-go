@@ -8,6 +8,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type BoundingSolid struct {
 	// The bodies to enclose (`participants` doesn't change which). Default: all of them.
 	Bodies expr.StringList `json:"bodies,omitempty"`
+	// Upstream features whose live created bodies are enclosed.
+	BodyFeatures FeatureRefList `json:"body_features,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.

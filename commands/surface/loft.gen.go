@@ -41,7 +41,7 @@ type Loft struct {
 	Rails LoftRails `json:"rails,omitempty"`
 	// Ends above g0 through planar sketch sections leave towards the next section's centre, sampled, as surface lofts saved before #20545 build them. Default: false, each such end square to its section's plane, meeting the straight extrusion of the section with the continuity asked, exactly, as `solid.loft`'s.
 	SampledEnds *bool `json:"sampled_ends,omitempty"`
-	// Sections drawn in a 3D sketch, with both ends g0 and no guide rails, are blended through points sampled along each section, which rounds their corners, as surface lofts saved before #32055 build them. Default: false, the loft runs through the sections' own curves, exactly, as it does with guide rails.
+	// Open sections drawn in a 3D sketch, with both ends g0 and no guide rails, are blended through points sampled along each section, which rounds their corners, as surface lofts saved before #32055 build them. Default: false, the loft runs through the sections' own curves, exactly, as it does with guide rails; where it cannot (a section of more than 4096 pieces, or a strip with no area) it is blended, with a warning saying why. Closed sections are always lofted exactly, whatever this says (the blend never built them).
 	SampledSections *bool `json:"sampled_sections,omitempty"`
 	// The sections in order, 2 to 50, all open or all closed. Each is one chain: {"sketch", "curves"?, "profiles"?} (a profile without holes, or curves meeting end to end) or {"body", "edges"} (points on a chain of a body's edges; the face the chain bounds is the surface that end repeats).
 	Sections []any `json:"sections"`

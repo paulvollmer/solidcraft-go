@@ -22,6 +22,8 @@ type ExportStep struct {
 	Stamp *bool `json:"stamp,omitempty"`
 	// `products` writes each placed body as a separate product named after it under one assembly. Face names, PMI and `instance_suffix: false` are refused with `products`.
 	Structure string `json:"structure,omitempty"`
+	// True writes only the bodies the view shows, leaving hidden bodies out. Refused with a non-empty `bodies`, and when no body is visible. Default: false, every body.
+	VisibleOnly *bool `json:"visible_only,omitempty"`
 }
 
 // GetID returns the command id "file.export_step".

@@ -58,6 +58,16 @@ const (
 	ProjectionToolStraighten ProjectionTool = "straighten"
 )
 
+// SmoothMode is the value of "mode" for "form.prototype.smooth".
+type SmoothMode string
+
+const (
+	// Toward the average of the neighbours along the cage edges.
+	SmoothModeSmooth SmoothMode = "smooth"
+	// Only the part of that step along the cage.
+	SmoothModeEvenOut SmoothMode = "even_out"
+)
+
 // SurfaceMapping is a command input object. An explicit logical chart correspondence, never inferred during repair.
 type SurfaceMapping struct {
 	ReverseU bool `json:"reverse_u"`

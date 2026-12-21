@@ -14,6 +14,8 @@ type PlaneMidplane struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
 	Participants expr.StringList `json:"participants,omitempty"`
+	// Reverse normal (#30164): the plane, in the same place, faces the other way (its normal and y axis reversed), so a sketch on it turns over and an offset plane from it goes to the other side. Default false.
+	Reverse *bool `json:"reverse,omitempty"`
 }
 
 // GetID returns the command id "construct.plane.midplane".

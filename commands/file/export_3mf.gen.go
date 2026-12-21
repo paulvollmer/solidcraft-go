@@ -22,6 +22,8 @@ type Export3mf struct {
 	Path string `json:"path"`
 	// How closely the mesh follows curved faces. Default: standard.
 	Quality MeshQualityParam `json:"quality,omitempty"`
+	// True writes only the bodies the view shows, leaving hidden bodies out. Refused with a non-empty `bodies`, and when no body is visible. Default: false, every body.
+	VisibleOnly *bool `json:"visible_only,omitempty"`
 }
 
 // GetID returns the command id "file.export_3mf".

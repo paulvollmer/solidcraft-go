@@ -45,10 +45,11 @@ func (d *Design) FormPrototypeClose() *Design {
 }
 
 // FormPrototypeCommit queues "form.prototype.commit".
-// tolerance?: mm; operation?: new|join|cut|intersect|new_component; new_component?: true makes the
-// Form in its own component, false takes an edited one out of it; component_name?; targets?: body
-// names; name?. Uses staged Finish options when omitted. Fit and sew CAD patches and save the
-// editable Form feature.
+// tolerance?: mm (default: the staged Finish tolerance, else the saved one, else 0.05 mm as the app
+// uses); operation?: new|join|cut|intersect|new_component; new_component?: true makes the Form in
+// its own component, false takes an edited one out of it; component_name?; targets?: body names;
+// name?. Uses staged Finish options when omitted. Fit and sew CAD patches and save the editable
+// Form feature.
 func (d *Design) FormPrototypeCommit(p form.PrototypeCommit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -59,6 +60,13 @@ func (d *Design) FormPrototypeCommit(p form.PrototypeCommit) *Design {
 // 0..4 (3). Begin an editable Form session. Finish Form saves fitted CAD and editable source.
 func (d *Design) FormPrototypeCreate(p form.PrototypeCreate) *Design {
 	return d.addStruct(p.GetID(), p)
+}
+
+// FormPrototypeDetachSurface queues "form.prototype.detach_surface".
+// Use the current Form Surface grid as an independent subdivision cage. Frees the rim and enables
+// topology tools. Finish defaults to New Body. Undo restores the attached surface.
+func (d *Design) FormPrototypeDetachSurface() *Design {
+	return d.add("form.prototype.detach_surface", nil)
 }
 
 // FormPrototypeExtrudeDrag queues "form.prototype.extrude_drag".
@@ -77,6 +85,11 @@ func (d *Design) FormPrototypeFinishOptions(p form.PrototypeFinishOptions) *Desi
 	return d.addStruct(p.GetID(), p)
 }
 
+// FormPrototypeFreeze queues "form.prototype.freeze". Points to freeze or unfreeze: given points, both ends of the given edges and the corners of the given logical faces, or with `all` every point.
+func (d *Design) FormPrototypeFreeze(p form.PrototypeFreeze) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // FormPrototypeInsertEdge queues "form.prototype.insert_edge".
 // face: active logical ID; axis?: 0 (split U) or 1 (split V). Insert a local dyadic seam without
 // changing the limit surface.
@@ -87,9 +100,12 @@ func (d *Design) FormPrototypeInsertEdge(p form.PrototypeInsertEdge) *Design {
 // FormPrototypeInsertLoop queues "form.prototype.insert_loop".
 // Use edge: [a,b] and fraction?: interior 0..1 (0.5), or face: active hierarchical leaf and axis:
 // U=0/V=1 for its midpoint. tolerance?: hierarchical CAD fit tolerance in mm. Insert an edge ring
-// or open strip. Compatible mirrored strips retain source details. Mixed-depth cuts follow exact
-// aligned stations and existing fine seams; arbitrary mixed-depth fractions and conflicting mirror
-// cuts remain unsupported.
+// or open strip. fraction starts at edge[0] on a refined Form and at the lower vertex ID on an
+// unrefined one. With mirror symmetry the mirrored loop is inserted too. Compatible mirrored strips
+// retain source details. Faces refined to different depths take a cut only at exact aligned
+// stations and existing fine seams: refine all faces along the loop equally for any other fraction.
+// On a refined Form an edge that crosses the mirror plane takes only 0.5, and a loop whose mirrored
+// loop cuts the same face in the other direction is refused.
 func (d *Design) FormPrototypeInsertLoop() *Design {
 	return d.add("form.prototype.insert_loop", nil)
 }
@@ -111,6 +127,13 @@ func (d *Design) FormPrototypeInsertPoints(p form.PrototypeInsertPoints) *Design
 // through), revision
 func (d *Design) FormPrototypeInspect() *Design {
 	return d.add("form.prototype.inspect", nil)
+}
+
+// FormPrototypeIsolate queues "form.prototype.isolate".
+// isolated: show just the active Form while sculpting. Source picking temporarily reveals the
+// design. Leaves design visibility unchanged.
+func (d *Design) FormPrototypeIsolate(p form.PrototypeIsolate) *Design {
+	return d.addStruct(p.GetID(), p)
 }
 
 // FormPrototypeMakeSymmetric queues "form.prototype.make_symmetric".
@@ -188,6 +211,16 @@ func (d *Design) FormPrototypeSetVertices(p form.PrototypeSetVertices) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// FormPrototypeSmooth queues "form.prototype.smooth".
+// vertices?: distinct indices, all points when empty; weights?: one 0..1 per vertex, scales
+// strength; mode?: smooth|even_out (even_out takes only the part of each step along the cage);
+// strength?: above 0, at most 1 (0.5); iterations?: 1..100 (1); points?: control|surface. Rim and
+// crease points slide along the rim or crease as it is; their corners and sharp points stay. One
+// undoable edit; refused when nothing moves.
+func (d *Design) FormPrototypeSmooth(p form.PrototypeSmooth) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // FormPrototypeSymmetry queues "form.prototype.symmetry".
 // axis?: 0 (YZ), 1 (XZ), 2 (XY), or null to disable. Stable mirrored point partners are saved with
 // the Form.
@@ -227,19 +260,21 @@ func (d *Design) FormPrototypeToolCancel() *Design {
 }
 
 // FormPrototypeToolPreview queues "form.prototype.tool.preview".
-// Exactly one of topology or project: typed parameters of that Form command. Every update starts
-// from the original tool source.
+// Exactly one of topology, project or smooth: typed parameters of that Form command. Every update
+// starts from the original tool source.
 func (d *Design) FormPrototypeToolPreview(p form.PrototypeToolPreview) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
 // FormPrototypeTopology queues "form.prototype.topology".
 // tool:
-// extrude_faces|extrude_edges|delete_faces|dissolve|erase_and_fill|fill_hole|bridge|weld|unweld|thicken|subdivide|crease|uncrease;
+// extrude_faces|extrude_edges|delete_faces|delete_edges|dissolve|erase_and_fill|fill_hole|bridge|weld|unweld|thicken|subdivide|crease|uncrease;
 // faces?, edges?, vertices?, displacement?, distance?. Crease uses distance as sharpness 0..10.
-// Refined Fill accepts fill_mode: automatic|single|new_cap. Delete a derived cap by its sole face
-// ID. Refined Fill, Erase and Fill and cap deletion accept tolerance? in mm. Atomic validated
-// topology edit.
+// Delete Edges takes edges and vertices on a base cage without local refinement or dissolved seams:
+// the faces beside each deleted edge merge, the edges between selected vertices go too, and a point
+// left with two edges is removed; every changed face must end with four sides. Refined Fill accepts
+// fill_mode: automatic|single|new_cap. Delete a derived cap by its sole face ID. Refined Fill,
+// Erase and Fill and cap deletion accept tolerance? in mm. Atomic validated topology edit.
 func (d *Design) FormPrototypeTopology(p form.PrototypeTopology) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -272,10 +307,10 @@ func (d *Design) FormPrototypeUnweld(p form.PrototypeUnweld) *Design {
 }
 
 // FormPrototypeValidate queues "form.prototype.validate".
-// tolerance?: active/saved Finish tolerance, 0.01 mm by default. Read-only checks of the active
-// fitted Form before Finish booleans; staged Forms are counted but not checked. Reports sampled-fit
-// metrics, conversion stage, shape kind, and separate record/SMLib passed, failed, not-supported or
-// not-run coverage. Does not change Finish acceptance policy.
+// tolerance?: active/saved Finish tolerance, 0.05 mm by default (the app's Forms CAD tolerance).
+// Read-only checks of the active fitted Form before Finish booleans; staged Forms are counted but
+// not checked. Reports sampled-fit metrics, conversion stage, shape kind, and separate record/SMLib
+// passed, failed, not-supported or not-run coverage. Does not change Finish acceptance policy.
 func (d *Design) FormPrototypeValidate(p form.PrototypeValidate) *Design {
 	return d.addStruct(p.GetID(), p)
 }

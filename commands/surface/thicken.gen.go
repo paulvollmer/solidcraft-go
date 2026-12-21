@@ -4,6 +4,9 @@ package surface
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// FeatureRefList. Upstream feature(s), by id or name, whose live created bodies are dynamically selected.
+type FeatureRefList any
+
 // Touching is the value of "touching" for "surface.thicken". What a join makes of pieces that share no face: separate (the default) makes each piece that touches another only along an edge or at a point a body of its own and keeps pieces that touch nothing in one body; one_body keeps every piece in one body.
 type Touching string
 
@@ -17,7 +20,9 @@ type Thicken struct {
 	// True with no `targets`: a Join, Cut or Intersect takes every body it touches each time the model rebuilds, hidden or not, without a default of its own: the window's All.
 	AllBodiesTouched bool `json:"all_bodies_touched,omitempty"`
 	// The surface bodies, by name: one, or a list of 1 to 10 000.
-	Bodies any `json:"bodies"`
+	Bodies any `json:"bodies,omitempty"`
+	// Upstream features whose live created surface bodies are thickened.
+	BodyFeatures FeatureRefListNonEmpty `json:"body_features,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
@@ -36,6 +41,8 @@ type Thicken struct {
 	Participants expr.StringList `json:"participants,omitempty"`
 	// True: half the thickness each side of the surface. Default: false.
 	Symmetric *bool `json:"symmetric,omitempty"`
+	// Upstream features whose live created bodies take part in a join, cut or intersect.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies a join, cut or intersect works on, by name. Default: every body in the active component.
 	Targets expr.StringList `json:"targets,omitempty"`
 	// How thick, along each surface's normal; negative: against it.

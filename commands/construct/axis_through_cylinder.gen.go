@@ -12,6 +12,8 @@ type AxisThroughCylinder struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
 	Participants expr.StringList `json:"participants,omitempty"`
+	// Reverse direction (#30164): the axis points the other way, so a circular pattern or a plane at an angle about it turns the other way; a revolve keeps its own direction option. Default false.
+	Reverse *bool `json:"reverse,omitempty"`
 }
 
 // GetID returns the command id "construct.axis.through_cylinder".

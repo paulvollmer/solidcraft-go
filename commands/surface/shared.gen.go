@@ -4,6 +4,9 @@ package surface
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// FeatureRefListNonEmpty. Upstream feature(s), by id or name, whose live created bodies are dynamically selected.
+type FeatureRefListNonEmpty any
+
 // FilletFace is a command input object. One of the two faces to round between: a surface body (of any number of faces) or a solid body, and a point on the face. At most one of the two may be a solid.
 type FilletFace struct {
 	// The body, by name: a surface body (one face or several, such as a stitched or multi-segment sheet), or a solid body (the other of the two must then be a surface body). A solid is never changed: the blend rolls on its picked face and is sewn to the surface, not joined to the solid.
@@ -40,7 +43,7 @@ const (
 	OperationIntersection Operation = "intersection"
 )
 
-// Profiles. Which sketch profiles to use: "all" (the default, any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile.
+// Profiles. Which sketch profiles to use: "all" (every drawn profile, drawn holes filled, letters keeping their counters; any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile. Left out, a solid feature takes every drawn profile, a loop inside another its hole, projected edges neither adding nor cutting; where the sketch has such a loop that is usually saved as {"type": "drawn_material"}, worked out again on every rebuild (a sketch past the size the nesting is worked out within saves "all", and whole faces a projection outlines keep their face pick).
 type Profiles any
 
 // RailFit is the value of "rail_fit" for "surface.loft". How guide rails reshape the profile: scale (the default) grows and shrinks it evenly with the distance from the path to the rail (between the rails); stretch only across to the rail (between the rails). Matching ignores case.
