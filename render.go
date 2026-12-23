@@ -95,3 +95,11 @@ func Render(d *design.Design, outPath string, opts *RenderOptions) error {
 	}
 	return nil
 }
+
+// MustRender is like Render but panics on any error, including input validation and solidcraft-cli failure.
+func MustRender(d *design.Design, outPath string, opts *RenderOptions) {
+	err := Render(d, outPath, opts)
+	if err != nil {
+		panic(err)
+	}
+}

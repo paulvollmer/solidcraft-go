@@ -172,6 +172,14 @@ func Build(d *Design, outPath string) error {
 	return nil
 }
 
+// MustBuild is like Build but panics if the CLI run fails.
+func MustBuild(d *Design, outPath string) {
+	err := Build(d, outPath)
+	if err != nil {
+		panic(err)
+	}
+}
+
 func (d *Design) SendLive(addr, token string) error {
 	conn, err := net.Dial("tcp", addr)
 	if err != nil {
