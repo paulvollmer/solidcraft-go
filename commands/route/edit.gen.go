@@ -16,6 +16,8 @@ type Edit struct {
 	Od *any `json:"od,omitempty"`
 	// A saved route, by id (a number) or name.
 	Route any `json:"route"`
+	// The route's new cross-section, as `route.create` takes it. `null` clears it (a round cable again); omit to keep it.
+	Section *RouteSectionParam `json:"section,omitempty"`
 }
 
 // GetID returns the command id "route.edit".

@@ -23,10 +23,12 @@ type DimensionAdd struct {
 	LengthFormat string `json:"length_format,omitempty"`
 	// A point its dimension line, arc or leader passes through, as `text_to_mm` and as edit's drag takes it: it sets `offset_mm`, or a radial one's `text`. The same placement limits apply.
 	LineThroughMm expr.Point2 `json:"line_through_mm,omitempty"`
-	// The dimension line's distance on paper from what it measures, in millimetres; the sign says on which side.
+	// The dimension line's distance on paper from what it measures, in millimetres; the sign says on which side. New `faces` dimensions (including `overall` measured between faces) clear the farther end on that side. The saved offset is measured from the ends' midpoint.
 	OffsetMm any `json:"offset_mm,omitempty"`
 	// Shown instead of the number, which is still worked out.
 	OverrideText string `json:"override_text,omitempty"`
+	// `normal` (the default), `auxiliary`, a reference dimension shown in parentheses, or `exact`, a basic dimension shown in a box; not a chain's or a set's, and never with a tolerance.
+	Role RoleParam `json:"role,omitempty"`
 	// How its dimension lines end at the other end, over its sheet's. A radius has none.
 	SecondEnd EndStyle `json:"second_end,omitempty"`
 	// `centred` on the dimension line (the default), or `{at: [x, y]}` on paper from the view's centre.
@@ -37,7 +39,7 @@ type DimensionAdd struct {
 	TextToMm expr.Point2 `json:"text_to_mm,omitempty"`
 	// Tolerance or ISO 286 fit code: `{plus, minus}` deviations, `{upper, lower}` limits (in the drawing's units, or degrees for an angle), or `{fit: "H7"}`.
 	Tolerance ToleranceParam `json:"tolerance,omitempty"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

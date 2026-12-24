@@ -2,9 +2,6 @@
 
 package drawing
 
-// DrawingDimensionSlot. Which of a dimension's references: `a` or `b` (a linear dimension's corners, an angle's lines, or the faces of silhouettes or of faces), `edge` (a length's or a radial dimension's), `face` (a cylinder's or a sphere's), `origin` (a set's), or a chain's point or a set's target by its number from 0.
-type DrawingDimensionSlot any
-
 // DimensionRepair is the input for "drawing.dimension.repair". What `drawing.dimension.repair` takes: the dimension, which of its references, and what that reference names now.
 type DimensionRepair struct {
 	// A dimension's id: 13 characters of lowercase Crockford base32.

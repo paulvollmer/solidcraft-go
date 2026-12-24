@@ -2,13 +2,16 @@
 
 package browser
 
-// BrowserFolder is the value of "folder" for "browser.group". A browser folder: bodies, sketches or construction.
+// BrowserFolder is the value of "folder" for "browser.group". A browser folder: bodies, sketches, construction, welds (the Welds folder), weld_symbols (the Annotations folder's weld symbols) or components (the placed sub-components).
 type BrowserFolder string
 
 const (
 	BrowserFolderBodies       BrowserFolder = "bodies"
 	BrowserFolderSketches     BrowserFolder = "sketches"
 	BrowserFolderConstruction BrowserFolder = "construction"
+	BrowserFolderWelds        BrowserFolder = "welds"
+	BrowserFolderWeldSymbols  BrowserFolder = "weld_symbols"
+	BrowserFolderComponents   BrowserFolder = "components"
 )
 
 // FoldFolder is the value of "folder" for "browser.collapse_all". A component folder whose branch is expanded or collapsed.

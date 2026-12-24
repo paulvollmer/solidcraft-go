@@ -6,6 +6,8 @@ package edit
 type RestoreCheckpoint struct {
 	// The checkpoint, by the id `edit.checkpoint` returned.
 	Checkpoint int `json:"checkpoint"`
+	// If given, refuse the restore (without modifying the design) unless the active design's current `document.revision` equals this value. Not with `forget`. At least 0.
+	ExpectedRevision *uint64 `json:"expected_revision,omitempty"`
 	// True to drop the checkpoint without going back; later checkpoints stay. Default: false.
 	Forget *bool `json:"forget,omitempty"`
 	// True to keep the checkpoint and the later ones when going back, so each can be restored again (build one alternative, go back, build another, restore the better one). Not with `forget`. Default: false.

@@ -4,6 +4,23 @@ package solid
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// ChamferCornerParam is the value of "corner" for "solid.chamfer". How the chamfers close a corner where every edge meeting it is chamfered, such as a box corner with its three edges picked: mitre (the default; miter is an alias) runs the chamfer faces on until they meet in a point; chamfer cuts the corner itself off with a flat face through the points where the chamfers' edges cross (a triangle where three chamfers meet). Equal-distance chamfers only: not with `distance2` or `angle`. Matching ignores case.
+type ChamferCornerParam string
+
+const (
+	ChamferCornerParamMitre   ChamferCornerParam = "mitre"
+	ChamferCornerParamMiter   ChamferCornerParam = "miter"
+	ChamferCornerParamChamfer ChamferCornerParam = "chamfer"
+)
+
+// ChamferOverflowParam is the value of "overflow" for "solid.chamfer". What a chamfer bigger than a face beside its edge does at that face's far edge: roll_past (the default) cuts on past the edge at the same angle, also into the floor beside a low step; keep_edges runs the chamfer from its distance on the wider face to that far edge, so the edge and the face beyond it stay where they are and the chamfer is flatter or steeper than an equal one. Applies to one straight edge chamfered by equal distances; other chamfers cut past. The edge is kept only at the foot of a step: where the narrow face ends at an outside edge, such as the bottom of a plate, or where both faces beside the edge are narrower than the chamfer, it cuts past without a message. Matching ignores case.
+type ChamferOverflowParam string
+
+const (
+	ChamferOverflowParamKeepEdges ChamferOverflowParam = "keep_edges"
+	ChamferOverflowParamRollPast  ChamferOverflowParam = "roll_past"
+)
+
 // Chamfer is the input for "solid.chamfer". Bevel edges of a body with a flat face: `distance` back from each edge along both faces, or along the first face with `distance2` along the second, or with the bevel at `angle` from the first. Giving both `distance2` and `angle` is the handler's to refuse.
 type Chamfer struct {
 	// The bevel's angle from the first face. Not with `distance2`.
@@ -14,6 +31,8 @@ type Chamfer struct {
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames expr.StringList `json:"body_names,omitempty"`
+	// How the chamfers close a corner where every edge meeting it is chamfered, such as a box corner with its three edges picked: mitre (the default; miter is an alias) runs the chamfer faces on until they meet in a point; chamfer cuts the corner itself off with a flat face through the points where the chamfers' edges cross (a triangle where three chamfers meet). Equal-distance chamfers only: not with `distance2` or `angle`. Matching ignores case.
+	Corner ChamferCornerParam `json:"corner,omitempty"`
 	// How far the bevel cuts back from the edge: along both faces, or along the first face when `distance2` or `angle` is given. On the rim of a hole or a shaft that a modelled thread crosses (no `distance2` or `angle`), the bevel cuts the whole rim, and the distance runs from the circle of the thread's crests (the hole or the shaft as the thread left it).
 	Distance expr.Expr `json:"distance"`
 	// How far the bevel cuts back along the second face. Not with `angle`.
@@ -24,6 +43,8 @@ type Chamfer struct {
 	Flip *bool `json:"flip,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
+	// What a chamfer bigger than a face beside its edge does at that face's far edge: roll_past (the default) cuts on past the edge at the same angle, also into the floor beside a low step; keep_edges runs the chamfer from its distance on the wider face to that far edge, so the edge and the face beyond it stay where they are and the chamfer is flatter or steeper than an equal one. Applies to one straight edge chamfered by equal distances; other chamfers cut past. The edge is kept only at the foot of a step: where the narrow face ends at an outside edge, such as the bottom of a plate, or where both faces beside the edge are narrower than the chamfer, it cuts past without a message. Matching ignores case.
+	Overflow ChamferOverflowParam `json:"overflow,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
 	// Cut each picked edge's tangent chain with it. Default: true; false cuts exactly the picked edges.

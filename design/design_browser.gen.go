@@ -4,13 +4,18 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/browser"
 
-// BrowserCollapseAll queues "browser.collapse_all". Open every row of the Browser below a row (`browser.expand_all`) or close them, the row itself staying open (`browser.collapse_all`). Display only: not saved with the design and not an undo step. Give `path` or `component`, not both; and `folder` or `group`, not both.
+// BrowserCollapseAll queues "browser.collapse_all". Open every row of the Browser below a row (`browser.expand_all`), open only the visible branches while closing hidden and non-visibility rows (`browser.expand_visible`), or close them, the row itself staying open (`browser.collapse_all`). Display only: not saved with the design and not an undo step. Give `path` or `component`, not both; and `folder` or `group`, not both.
 func (d *Design) BrowserCollapseAll(p browser.CollapseAll) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// BrowserExpandAll queues "browser.expand_all". Open every row of the Browser below a row (`browser.expand_all`) or close them, the row itself staying open (`browser.collapse_all`). Display only: not saved with the design and not an undo step. Give `path` or `component`, not both; and `folder` or `group`, not both.
+// BrowserExpandAll queues "browser.expand_all". Open every row of the Browser below a row (`browser.expand_all`), open only the visible branches while closing hidden and non-visibility rows (`browser.expand_visible`), or close them, the row itself staying open (`browser.collapse_all`). Display only: not saved with the design and not an undo step. Give `path` or `component`, not both; and `folder` or `group`, not both.
 func (d *Design) BrowserExpandAll(p browser.ExpandAll) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// BrowserExpandVisible queues "browser.expand_visible". Open every row of the Browser below a row (`browser.expand_all`), open only the visible branches while closing hidden and non-visibility rows (`browser.expand_visible`), or close them, the row itself staying open (`browser.collapse_all`). Display only: not saved with the design and not an undo step. Give `path` or `component`, not both; and `folder` or `group`, not both.
+func (d *Design) BrowserExpandVisible(p browser.ExpandVisible) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -54,8 +59,18 @@ func (d *Design) BrowserReparent(p browser.Reparent) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// BrowserShowAll queues "browser.show_all". `browser.toggle_planes`, `browser.toggle_reference` and `browser.unisolate` take no parameters: an empty object.
+func (d *Design) BrowserShowAll() *Design {
+	return d.add("browser.show_all", nil)
+}
+
 // BrowserShowHiddenAt queues "browser.show_hidden_at". `browser.show_hidden_at` (#24208): a ray in world space, as the view casts it under the cursor. The app fills it in when the command is started by its key or from command search.
 func (d *Design) BrowserShowHiddenAt(p browser.ShowHiddenAt) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// BrowserSwapVisibility queues "browser.swap_visibility". `browser.swap_visibility`: the app's Origin preference, for a design that keeps no Origin choice of its own.
+func (d *Design) BrowserSwapVisibility(p browser.SwapVisibility) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 

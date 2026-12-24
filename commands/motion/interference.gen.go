@@ -2,18 +2,21 @@
 
 package motion
 
-// PartList. Occurrences, each by id (a number) or name; not the root.
+// Against is a command input value.
+type Against any
+
+// PartList. Occurrences by id or name, or 0 or root for the top-level bodies.
 type PartList []any
 
 // Interference is the input for "motion.interference". Play a motion study on a copy of the design and find the pairs of parts that pass into each other along it, with the steps where they overlap. Contact sets don't stop it. Parts are tested at the samples only: one that passes wholly through another between two samples is missed. The design is not changed.
 type Interference struct {
-	// The parts that must be missed: each of `occurrences` is checked only against these. Default (or `null`): none.
-	Against *PartList `json:"against,omitempty"`
+	// Check the selected occurrences against these parts, or "*" for the rest of the design. Default (or `null`): none.
+	Against *Against `json:"against,omitempty"`
 	// The seconds the check may take (above 0, at most 86400), looked at between samples, for a mechanism that needs longer than the fixed work budget. Default (or `null`): that budget.
 	BudgetS *any `json:"budget_s,omitempty"`
 	// Check the pairs of the design's contact sets instead (not with `occurrences`).
 	ContactSets *bool `json:"contact_sets,omitempty"`
-	// Pairs left out, such as a pin in its hole: `[a, b]`, each an occurrence's id or name; a pair of bodies is left out when one is under `a` and the other under `b`. Default: none.
+	// Pairs left out: `[a, b]`, each an occurrence id or name (all bodies under it) or a placed body name. Occurrence names take precedence. Default: none.
 	ExcludePairs []any `json:"exclude_pairs,omitempty"`
 	// The parts checked against each other (two or more, or one with `against`). A body whose shape follows the joints (a cable's, `route.body`) is rebuilt at every sample. Default: every occurrence.
 	Occurrences PartList `json:"occurrences,omitempty"`

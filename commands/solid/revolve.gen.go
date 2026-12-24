@@ -15,16 +15,17 @@ const (
 	RevolveConventionLegacyAxisStart RevolveConvention = "legacy_axis_start"
 )
 
-// RevolveDirection is the value of "direction" for "solid.revolve". symmetric: the angle is split either side of the sketch plane, whichever way the axis points. The same as `symmetric: true`. Matching ignores case.
+// RevolveDirection is the value of "direction" for "solid.revolve". symmetric: the angle is split either side of the sketch plane, whichever way the axis points. The same as `symmetric: true`. positive: the angle turns one way, the same as no direction. Matching ignores case.
 type RevolveDirection string
 
 const (
 	RevolveDirectionSymmetric RevolveDirection = "symmetric"
+	RevolveDirectionPositive  RevolveDirection = "positive"
 )
 
 // Revolve is the input for "solid.revolve". Revolve sketch profiles (or a planar body face) about an axis into a solid.
 type Revolve struct {
-	// True with no `targets`: a Join, Cut or Intersect takes every body it touches each time the model rebuilds, hidden or not, without a default of its own: the window's All.
+	// True with no `targets`: a Join, Cut or Intersect takes every body it touches each time the model rebuilds, hidden or not, without a default of its own: the window's All. A Cut or Intersect from a profile on the face of a body in a component inside the active one still changes only the bodies of that component.
 	AllBodiesTouched bool `json:"all_bodies_touched,omitempty"`
 	// How far to turn: its size is more than 0 and at most 360 degrees. A positive angle turns the profile out of the sketch plane towards the side the sketch's normal points (with `face`, the face's outward normal), whichever way the axis points and whichever side of the axis the profile lies on; a negative angle turns it the other way. This is not the right-hand rule about the axis. With `angle2`, the angle on the first side, the two adding up to the turn; with `direction: symmetric`, the whole turn, split either side. Default: 360 deg. Not used when `to` is given, though it must still evaluate.
 	Angle expr.Expr `json:"angle,omitempty"`
@@ -42,8 +43,8 @@ type Revolve struct {
 	ComponentName string `json:"component_name,omitempty"`
 	// Where the angle starts. Default: sketch_normal.
 	Convention RevolveConvention `json:"convention,omitempty"`
-	// `symmetric` splits the angle evenly either side of the profile, whichever way the axis points. The handler ignores every other value.
-	Direction RevolveDirection `json:"direction,omitempty"`
+	// `symmetric` splits the angle evenly either side of the profile, whichever way the axis points. `positive` turns one way, the same as leaving it out. The command refuses every other value, `null` aside, whatever the parameter check.
+	Direction *RevolveDirection `json:"direction,omitempty"`
 	// Each index or point pick is exactly the region it names. Without it, a pick on a drawn profile that reference geometry (a face's projected outline) cuts into regions takes the whole drawn profile. The dialogs send `true`: they highlight the regions they pick.
 	ExactRegions *bool `json:"exact_regions,omitempty"`
 	// A point on a planar body face to revolve instead of a sketch profile.

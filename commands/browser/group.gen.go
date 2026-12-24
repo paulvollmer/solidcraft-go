@@ -9,7 +9,7 @@ type GroupedItems []any
 type Group struct {
 	// The component whose folder it is. Default: 0, the design.
 	Component *uint64 `json:"component,omitempty"`
-	// The folder: bodies, sketches or construction. Needed unless `parent` gives it.
+	// The folder: bodies, sketches, construction, welds, weld_symbols or components. Needed unless `parent` gives it.
 	Folder BrowserFolder `json:"folder,omitempty"`
 	// The items to put in it, by key; they leave the other groups they were in.
 	Items GroupedItems `json:"items,omitempty"`

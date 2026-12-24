@@ -6,11 +6,11 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // FindLimits is the input for "joint.find_limits". Find where each value of a joint can go before the parts it moves touch another body. The design is not changed.
 type FindLimits struct {
-	// The parts that stay: each of `occurrences` is checked only against these.
-	Against []expr.Ref `json:"against,omitempty"`
+	// Check the selected occurrences against these parts, or "*" for the rest of the design.
+	Against Against `json:"against,omitempty"`
 	// Check the pairs of the design's contact sets instead (not with `occurrences`).
 	ContactSets *bool `json:"contact_sets,omitempty"`
-	// Pairs left out: `[a, b]`, each an occurrence's id or name; a pair of bodies is left out when one is under `a` and the other under `b`. Default: none.
+	// Pairs left out: `[a, b]`, each an occurrence id or name (all bodies under it) or a placed body name. Occurrence names take precedence. Default: none.
 	ExcludePairs []any `json:"exclude_pairs,omitempty"`
 	// Which value (0 for a revolute's angle). Default: every value of the joint.
 	Index *uint64 `json:"index,omitempty"`

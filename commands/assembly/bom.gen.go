@@ -28,7 +28,7 @@ type Bom struct {
 	Path string `json:"path,omitempty"`
 	// In all levels, a purchased part's contents listed under it too (default false).
 	ShowPurchasedContents *bool `json:"show_purchased_contents,omitempty"`
-	// A part a configuration switches off (no bodies, a suppressed feature of its own) listed as placed (default false: it counts nowhere).
+	// A part a configuration switches off (no bodies, a suppressed feature of its own), or a suppressed linked design with all its parts, listed as placed (default false: it counts nowhere).
 	ShowSuppressedParts *bool `json:"show_suppressed_parts,omitempty"`
 }
 

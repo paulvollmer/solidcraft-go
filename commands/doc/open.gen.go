@@ -31,6 +31,14 @@ type SvgPlacement struct {
 	Simplify any `json:"simplify,omitempty"`
 }
 
+// OpenComponentBodies is the value of "component_bodies" for "doc.open".
+type OpenComponentBodies string
+
+const (
+	OpenComponentBodiesMesh  OpenComponentBodies = "mesh"
+	OpenComponentBodiesSolid OpenComponentBodies = "solid"
+)
+
 // HistoryParam is the value of "history" for "doc.open". `history` of `doc.open`: rebuild a FreeCAD file's sketches and features, or bring in only its solids.
 type HistoryParam string
 
@@ -69,12 +77,28 @@ const (
 	NamesParamInstance NamesParam = "instance"
 )
 
-// ReaderParam is the value of "reader" for "doc.open". solidcraft (the default) is SolidCraft's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. Matching ignores case and surrounding spaces.
+// ReaderParam is the value of "reader" for "doc.open". solidcraft (the default) is SolidCraft's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. A Creo file is always read by cadmpeg straight into B-rep records. Matching ignores case and surrounding spaces.
 type ReaderParam string
 
 const (
 	ReaderParamSolidcraft ReaderParam = "solidcraft"
 	ReaderParamCadmpeg    ReaderParam = "cadmpeg"
+)
+
+// OpenSolderMask is the value of "solder_mask" for "doc.open".
+type OpenSolderMask string
+
+const (
+	OpenSolderMaskNone OpenSolderMask = "none"
+	OpenSolderMaskMesh OpenSolderMask = "mesh"
+)
+
+// OpenStackup is the value of "stackup" for "doc.open".
+type OpenStackup string
+
+const (
+	OpenStackupOff   OpenStackup = "off"
+	OpenStackupExact OpenStackup = "exact"
 )
 
 // CloudUnits is the value of "units" for "doc.open". The file's length unit. Matching ignores case.
@@ -96,12 +120,14 @@ const (
 	UpParamY UpParam = "y"
 )
 
-// Open is the input for "doc.open". Open a file as the design: a SolidCraft design (`.sc`, or a `.solidcraft` design from an earlier release), a `.dxf` or `.svg` drawing (a new, unsaved design with an XY sketch, with the units and defaults of `sketch.insert_dxf` and `sketch.insert_svg`), a STEP, IGES, FreeCAD, Rhino, 3MF, STL, OBJ or glTF file (a new design holding the file as a component named after it, as `file.insert_step` and `file.insert_mesh` make), or a `.ply`, `.pcd`, `.e57`, `.xyz`, `.pts` or `.asc` point cloud (a new design holding it, as `pointcloud.insert` makes). The open design is replaced, unless it is not empty: the window opens the file in a tab of its own then, and `new_tab` requests one even for an empty design. When the window reuses an existing tab the reply says `already_open: true`, `reloaded: false`, and whether the tab has unsaved changes (`dirty`).
+// Open is the input for "doc.open". Open a file as the design: a SolidCraft design (`.sc`, or a `.solidcraft` design from an earlier release), a `.dxf` or `.svg` drawing (a new, unsaved design with an XY sketch, with the units and defaults of `sketch.insert_dxf` and `sketch.insert_svg`), a STEP, IGES, FreeCAD, Rhino, 3MF, STL, OBJ, SprutCAM OSD or glTF file (a new design holding the file as a component named after it, as `file.insert_step` and `file.insert_mesh` make), or a `.ply`, `.pcd`, `.e57`, `.xyz`, `.pts` or `.asc` point cloud (a new design holding it, as `pointcloud.insert` makes). The open design is replaced, unless it is not empty: the window opens the file in a tab of its own then, and `new_tab` requests one even for an empty design. When the window reuses an existing tab the reply says `already_open: true`, `reloaded: false`, and whether the tab has unsaved changes (`dirty`).
 type Open struct {
 	// For a STEP file (`.step`, `.stp`) read by SolidCraft's own reader: import only the body occurrence with this zero-based index, in the reader's order. A body that cannot be read keeps its index, and each placement of a repeated part has an index of its own. An index past the last, or a file or reader that cannot select, is refused. Default: every body. At least 0.
 	BodyIndex *uint64 `json:"body_index,omitempty"`
 	// For a KiCad board only (ignored for other files): the substrate colour.
 	Color any `json:"color,omitempty"`
+	// For a KiCad board only: mesh (default) or solid STEP component models.
+	ComponentBodies OpenComponentBodies `json:"component_bodies,omitempty"`
 	// For a KiCad board only (ignored for other files): the components' 3D models. Default: true.
 	Components bool `json:"components,omitempty"`
 	// For a KiCad board only (ignored for other files): the copper, `overlay`, `none` or `mesh`. Default: overlay.
@@ -132,6 +158,8 @@ type Open struct {
 	Overwrite *bool `json:"overwrite,omitempty"`
 	// The file to open; the kind of file is read from its extension.
 	Path string `json:"path"`
+	// For a STEP file (`.step`, `.stp`) read by SolidCraft's own reader (ignored for other files): true brings in its semantic PMI, datums and geometric tolerances, as model annotations on a new annotation plane, as `file.insert_step` does. Default: false.
+	Pmi *bool `json:"pmi,omitempty"`
 	// For a design: saving to its own file is refused (`file.save_as` keeps the changes elsewhere); `read_only: true` sets a clean already-open tab read-only when reused, or opens a separate tab if it has unsaved edits. Default: false.
 	ReadOnly *bool `json:"read_only,omitempty"`
 	// For a STEP (`.step`, `.stp`), IGES (`.igs`, `.iges`), FreeCAD or Rhino file (ignored for other files): which reader reads it. Default: solidcraft.
@@ -142,10 +170,14 @@ type Open struct {
 	ReuseImport *bool `json:"reuse_import,omitempty"`
 	// For a KiCad board only (ignored for other files): the silkscreen. Default: true.
 	Silkscreen bool `json:"silkscreen,omitempty"`
+	// For a KiCad board only: `none` (default) or `mesh`, front and back solder mask with openings.
+	SolderMask OpenSolderMask `json:"solder_mask,omitempty"`
 	// With `split_to_files`: folder for the written `.sc` files. Default: the STEP file's directory.
 	SplitFolder string `json:"split_folder,omitempty"`
 	// For a STEP file (`.step` / `.stp`): write each leaf product and assembly node as its own `.sc` under `split_folder`, then open the top assembly. Default: false.
 	SplitToFiles *bool `json:"split_to_files,omitempty"`
+	// For a KiCad board: off (default) or exact stackup dimensions.
+	Stackup OpenStackup `json:"stackup,omitempty"`
 	// With `split_to_files`: keep each linked assembly's components (`structure: true`, the default when splitting). False: each linked assembly is one component holding all its bodies. Refused without `split_to_files`.
 	Structure *bool `json:"structure,omitempty"`
 	// For an SVG opened with SolidCraft's reader: placement in the new XY sketch.

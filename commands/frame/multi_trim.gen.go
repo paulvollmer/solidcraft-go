@@ -19,6 +19,8 @@ const (
 
 // MultiTrim is the input for "frame.multi_trim". Set, change or remove one corner override of a Frame Member, as one undo step: the corner, crossing or overlap `members` meet at finished its own way. Replaces the override of the same members, or adds one. Returns the edited feature as `frame.member` does.
 type MultiTrim struct {
+	// Whether a butt at this corner copes the butting tube to the through tube's real shape. Default: the frame's `coped`.
+	Coped *bool `json:"coped,omitempty"`
 	// The Frame Member, by id or name.
 	Feature expr.Ref `json:"feature"`
 	// The first two members as today's rules order them, swapped: the other one runs through. Without it the members are saved in the order given.
@@ -29,7 +31,7 @@ type MultiTrim struct {
 	Kind TrimKind `json:"kind,omitempty"`
 	// The members that meet there, in order.
 	Members TrimMembers `json:"members"`
-	// Take the override of these members away (the corner goes back to the frame's own rules); no `kind`, `flip` or `gap` with it.
+	// Take the override of these members away (the corner goes back to the frame's own rules); no `kind`, `flip`, `gap` or `coped` with it.
 	Remove *bool `json:"remove,omitempty"`
 }
 

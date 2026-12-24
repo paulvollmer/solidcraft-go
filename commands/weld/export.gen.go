@@ -10,7 +10,7 @@ const (
 	WeldExportFormatJson WeldExportFormat = "json"
 )
 
-// WeldStatusKind is the value of "statuses" for "weld.export". Built: where its picks' names are now. no_longer_fits: its picks are found but a size no longer fits. lost: a part, face or edge it was picked on is gone. ambiguous: a face it was picked on is split into pieces. failed: its picks are found but it does not build there. suppressed: a part, face or edge it was picked on is made by a suppressed or rolled back feature. weld.status only reports this: it builds each weld on a copy of the design and keeps no shape.
+// WeldStatusKind is the value of "statuses" for "weld.export". Built: where its picks' names are now. no_longer_fits: its picks are found but a size no longer fits. lost: a part, face or edge it was picked on is gone. ambiguous: a face it was picked on is split into pieces. failed: its picks are found but it does not build there. suppressed: a part, face or edge it was picked on is made by a suppressed or rolled back feature. converted: it is a body now (weld.to_bodies, SY17); deleting that body lays it again. weld.status only reports this: it builds each weld on a copy of the design and keeps no shape.
 type WeldStatusKind string
 
 const (
@@ -20,6 +20,7 @@ const (
 	WeldStatusKindAmbiguous    WeldStatusKind = "ambiguous"
 	WeldStatusKindFailed       WeldStatusKind = "failed"
 	WeldStatusKindSuppressed   WeldStatusKind = "suppressed"
+	WeldStatusKindConverted    WeldStatusKind = "converted"
 )
 
 // Export is the input for "weld.export". The design's saved welds as a list for quality assurance: what each weld's record holds, nothing measured, built or worked out beyond the sums the list names. Read only.

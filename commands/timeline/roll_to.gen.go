@@ -6,9 +6,9 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // RollTo is the input for "timeline.roll_to". Move the history marker right after a feature, or to a number of features from the start, or to the end: the features after it are not built, and the selection is cleared. `timeline.rollback` does the same.
 type RollTo struct {
-	// Put the marker right after this feature, by id or name. When given, `position` is ignored; `null` is refused.
+	// Put the marker right after this feature, by id or name. Not with `position`; `null` is refused.
 	Feature *expr.Ref `json:"feature,omitempty"`
-	// How many features stay active, or "end". Default: end, also when `null`. Ignored when `feature` is given.
+	// How many features stay active, or "end". Default: end, also when `null`. A `position` that is not `null` is refused with `feature`.
 	Position *MarkerPosition `json:"position,omitempty"`
 }
 

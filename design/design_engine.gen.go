@@ -4,7 +4,7 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/engine"
 
-// EngineCommands queues "engine.commands". List every command: its id, label, place on the toolbar, icon, shortcut, parameter prose and whether it can run now.
+// EngineCommands queues "engine.commands". List every command: its id, label, category, ribbon placements, icon, shortcut, parameter prose and whether it can run now.
 func (d *Design) EngineCommands() *Design {
 	return d.add("engine.commands", nil)
 }

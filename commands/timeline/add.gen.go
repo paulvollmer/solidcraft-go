@@ -12,6 +12,10 @@ type StepParams []any
 type Add struct {
 	// The feature, as a design file or `timeline.inspect` has it.
 	Feature RecordedFeature `json:"feature"`
+	// The design format the feature is written in, as a design file's `format` names it (`solidcraft/N`). The format steps between it and this build's run on the feature, as they run on a design of that format as it opens, so a feature recorded by an older build keeps the result it had there (#34235). A replayed script gives each step that names none its `about.format`. A format newer than this build's has no steps to run here, and the feature is read as this build reads its own. Default: this build's format.
+	Format string `json:"format,omitempty"`
+	// The pending format changes the feature already has, as a design file's `format_pending` lists them (a replayed script's `about.format_pending`); only with `format`. Default: none.
+	FormatPending []any `json:"format_pending,omitempty"`
 	// The model parameters its sketch dimensions use, each {name, expression, unit?, comment?}. Default: none.
 	Params StepParams `json:"params,omitempty"`
 }

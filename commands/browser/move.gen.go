@@ -14,7 +14,7 @@ type Move struct {
 	Before BeforeEntry `json:"before,omitempty"`
 	// The component whose folder it is. Default: 0, the design.
 	Component *uint64 `json:"component,omitempty"`
-	// A browser folder: bodies, sketches or construction.
+	// A browser folder: bodies, sketches, construction, welds (the Welds folder), weld_symbols (the Annotations folder's weld symbols) or components (the placed sub-components).
 	Folder BrowserFolder `json:"folder"`
 	// The group to move them into. Default: the folder's top level.
 	Group *int `json:"group,omitempty"`

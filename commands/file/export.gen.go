@@ -24,7 +24,7 @@ const (
 	ExportWriterCadmpeg ExportWriter = "cadmpeg"
 )
 
-// Export is the input for "file.export". Export bodies, or the whole design, to a file. `format` names the format; without it the path's extension does. STL, OBJ and 3MF take `quality` or `chord` (and 3MF `objects`); URDF takes `mesh_prefix`, `effort`, `velocity`, `mimic`, `place_meshes`, `images`, `quality` and `chord` and, as MJCF does, exports the whole assembly; SDF takes `name`, `static`, `model_uris`, `quality` and `chord` and writes a model folder; URDF, MJCF and SDF also take `expand_linked` (the linked designs' own links and joints) and `pose` (`current` or `reference`), and SDF `kinematics` (every link and joint instead of one link); with any of them the reply carries `report`; design JSON the complete document.
+// Export is the input for "file.export". Export bodies, or the whole design, to a file. `format` names the format; without it the path's extension does. STL, OBJ and 3MF take `quality` or `chord` (and 3MF `objects`); URDF takes `mesh_prefix`, `effort`, `velocity`, `mimic`, `place_meshes`, `images`, `quality` and `chord` and, as MJCF does, exports the whole assembly; SDF takes `name`, `static`, `gravity`, `mesh_uris`, `model_uris`, `simple_collisions`, `quality` and `chord` and writes a model folder; URDF, MJCF and SDF also take `expand_linked` (the linked designs' own links and joints) and `pose` (`current` or `reference`), and SDF `kinematics` (every link and joint instead of one link); with any of them the reply carries `report`; design JSON the complete document.
 type Export struct {
 	// The bodies to export, by name. Default: every body. Design JSON, URDF and MJCF export the complete design, so they refuse a list.
 	Bodies expr.StringList `json:"bodies,omitempty"`
@@ -40,7 +40,7 @@ type Export struct {
 	ExpandLinked *bool `json:"expand_linked,omitempty"`
 	// STL, 3MF and OBJ only: how the faces on a plane are meshed, shaped (as every curved face) or compact (from the face's boundary alone; a box is 12 triangles); refused for the other formats. Default: shaped.
 	FlatFaces FlatFacesParam `json:"flat_faces,omitempty"`
-	// The format: stl, stla, obj, step, 3mf, 3mf-tagged, glb, usd, 3dm, urdf, mjcf, sdf or json, or a file name whose extension names it (a `.xml` path alone is not MJCF), or an installed exporter plugin as `plugin_id.entry` (`plugin.list`'s `exporters`). Default: from the path's extension; an extension SolidCraft does not write goes to the exporter plugin that claims it.
+	// The format: stl, stla, obj, osd, step, 3mf, 3mf-tagged, glb, usd, 3dm, urdf, mjcf, sdf or json, or a file name whose extension names it (a `.xml` path alone is not MJCF), or an installed exporter plugin as `plugin_id.entry` (`plugin.list`'s `exporters`). Default: from the path's extension; an extension SolidCraft does not write goes to the exporter plugin that claims it.
 	Format string `json:"format,omitempty"`
 	// SDF only: false writes `<gravity>false</gravity>` on every link. Default: true.
 	Gravity *bool `json:"gravity,omitempty"`
@@ -56,11 +56,13 @@ type Export struct {
 	LayOnPrintFaces *bool `json:"lay_on_print_faces,omitempty"`
 	// URDF only: put before each mesh file name, such as `package://robot/meshes/`. Default: none.
 	MeshPrefix string `json:"mesh_prefix,omitempty"`
+	// SDF only: how `model.sdf` names its meshes and images, `relative`, `model` (`model://`), `file` (`file://` and the model folder's full path) or `both` (`model.sdf` with `model://` and `model_file_uris.sdf` with `file://`). Default: relative.
+	MeshUris MeshUrisParam `json:"mesh_uris,omitempty"`
 	// URDF only: write motion links as `<mimic>`. Default: false, each joint free.
 	Mimic *bool `json:"mimic,omitempty"`
 	// The cosmetic threads to write as modelled threads in the file only (#24613): `none`, `all`, or a list of thread and hole feature names. The design keeps them cosmetic; a thread that cannot be modelled stays cosmetic in the file, with a warning. Refused for design JSON, which writes the design as it is. Default: none.
 	ModelThreads any `json:"model_threads,omitempty"`
-	// SDF only: true names each file as `model://<name>/<file>`. Default: false.
+	// SDF only, older: true is `mesh_uris: model`, false `relative`; refused when it says otherwise than a given `mesh_uris`. Default: false.
 	ModelUris *bool `json:"model_uris,omitempty"`
 	// SDF only: the model's name. Default: the folder's name.
 	Name string `json:"name,omitempty"`
@@ -84,12 +86,16 @@ type Export struct {
 	Quality MeshQualityParam `json:"quality,omitempty"`
 	// OpenUSD only: the saved render setup whose image textures a `.usdz` package holds. Default: none, each body written with its look.
 	RenderSetup string `json:"render_setup,omitempty"`
+	// SDF with `kinematics` only: each closed body whose collision shape is Automatic collides as the box, cylinder or sphere that fits it best. Default: false, as its mesh.
+	SimpleCollisions *bool `json:"simple_collisions,omitempty"`
 	// ASCII STL (`stla`) only: `face` writes one named solid for each B-rep face, as `file.export_stl` has it; refused for the other formats. Default: body.
 	Solids SolidsParam `json:"solids,omitempty"`
 	// STEP (SolidCraft's own writer) only: add the design's provenance stamp to the header's FILE_DESCRIPTION, for `file.verify_export`. Default: false, the header as before; refused for the other formats.
 	Stamp *bool `json:"stamp,omitempty"`
 	// SDF only: true for scenery Gazebo never moves, false gives the link its mass. Default: true.
 	Static *bool `json:"static,omitempty"`
+	// MJCF only: the cable routes written as spatial tendons through a site at each anchor: true for every route, or a list of route names. Default: none.
+	Tendons any `json:"tendons,omitempty"`
 	// URDF only: each joint's velocity limit, a positive number. Default: 10.
 	Velocity any `json:"velocity,omitempty"`
 	// True writes only the bodies the view shows, leaving hidden bodies out; when a body is hidden, a design with components is written flat, as with `bodies`. Refused with a non-empty `bodies`, when no body is visible, for an exporter plugin, and for design JSON, URDF, MJCF and SDF. Default: false, every body.

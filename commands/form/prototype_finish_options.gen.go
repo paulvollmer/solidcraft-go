@@ -5,7 +5,9 @@ package form
 // PrototypeFinishOptions is the input for "form.prototype.finish_options".
 type PrototypeFinishOptions struct {
 	Operation string `json:"operation,omitempty"`
-	Tolerance string `json:"tolerance,omitempty"`
+	// What Finish makes. Kept on the Form itself, not among the staged options.
+	Result    ResultKind `json:"result,omitempty"`
+	Tolerance string     `json:"tolerance,omitempty"`
 }
 
 // GetID returns the command id "form.prototype.finish_options".

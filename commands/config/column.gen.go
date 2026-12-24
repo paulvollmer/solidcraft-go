@@ -7,7 +7,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // FeatureKey. A feature's name or id.
 type FeatureKey any
 
-// Column is the input for "config.column". Add a column to the configuration table, or delete one: give exactly one of `param`, `feature`, `joint`, `material`, `appearance`, `component_appearance`, `face_appearance` and `folder`. An added column is filled in every row with the design's current value; the rows are checked against the table's rules afterwards. One undo step.
+// Column is the input for "config.column". Add a column to the configuration table, or delete one: give exactly one of `param`, `feature`, `joint`, `occurrence`, `material`, `appearance`, `component_appearance`, `face_appearance` and `folder`. An added column is filled in every row with the design's current value; the rows are checked against the table's rules afterwards. One undo step.
 type Column struct {
 	// A body, by name: its look in each row.
 	Appearance string `json:"appearance,omitempty"`
@@ -25,8 +25,12 @@ type Column struct {
 	Joint expr.Ref `json:"joint,omitempty"`
 	// A body, by name: its material in each row.
 	Material string `json:"material,omitempty"`
+	// An occurrence's placement id, to suppress just that copy in a row. At least 0.
+	Occurrence *uint64 `json:"occurrence,omitempty"`
 	// A parameter, by name: its value in each row.
 	Param string `json:"param,omitempty"`
+	// A weld, by the id weld.create returned: whether each row suppresses it (#24180 W36). At least 0.
+	Weld *uint64 `json:"weld,omitempty"`
 }
 
 // GetID returns the command id "config.column".

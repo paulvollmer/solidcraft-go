@@ -7,7 +7,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // DragWith. Point and curve ids, as a list. No more than the sketch has points and curves together.
 type DragWith []any
 
-// Drag is the input for "sketch.drag". Drag a sketch point or curve from where it was grabbed to a position: points and the material point grabbed on a line move toward it within the design constraints, and when exact placement is impossible, bounded feasible steps minimize the cursor distance. Splines slide by `to` minus `from`; a circle or arc grabbed on its edge takes the radius to `to`. Long moves keep the solution branch, and arcs cannot sweep through their starts. With `live: true` (one frame of a drag; such calls are not checked against this schema yet), later features stay stale until `sketch.drag_end`, and `dof` stays from before the drag.
+// Drag is the input for "sketch.drag". Drag a sketch point or curve from where it was grabbed to a position: points and the material point grabbed on a line move toward it within the design constraints, and when exact placement is impossible, bounded feasible steps minimize the cursor distance. Splines slide by `to` minus `from`; a circle or arc grabbed on its edge takes the radius to `to`, or moves by `to` minus `from` when the constraints hold its radius. Long moves keep the solution branch, and arcs cannot sweep through their starts. With `live: true` (one frame of a drag; such calls are not checked against this schema yet), later features stay stale until `sketch.drag_end`, and `dof` stays from before the drag.
 type Drag struct {
 	// The point or curve to drag, by id.
 	Entity string `json:"entity"`

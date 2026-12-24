@@ -6,8 +6,10 @@ package material
 type Assign struct {
 	// The bodies, by name: one or a list, at least one, each an existing body.
 	Bodies any `json:"bodies"`
+	// A library material entry's id (`library.entry.list`), in place of `material`: it is copied into the design with a receipt (`library.entry.status`) and assigned in the same undo step. One of SolidCraft's old built-in materials (Steel, ...) is named, not copied.
+	Entry string `json:"entry,omitempty"`
 	// The material's name (Steel, Aluminum, ABS Plastic, …, or one made with `material.create`; `material.list` lists them). Letter case and spaces at either end don't matter.
-	Material string `json:"material"`
+	Material string `json:"material,omitempty"`
 }
 
 // GetID returns the command id "material.assign".

@@ -12,6 +12,8 @@ type TimelineDetail any
 type Inspect struct {
 	// How much of each body to give: true (the default) as `measure` says; `"names"` only their names, nothing measured; false leaves `bodies` out.
 	Bodies BodiesDetail `json:"bodies,omitempty"`
+	// Also name the undo and redo steps, as `undo_history` and `redo_history`: what `edit.undo` and `edit.redo` would take next, the next one first, without undoing anything. Only the steps of the part they act on are listed (the open drawing's, else the model's), while `undo` and `redo` count all parts. In a sketch opened and not yet changed, `edit.undo` closes the sketch instead of taking the first label. Default: false (only how many there are).
+	History *bool `json:"history,omitempty"`
 	// At most this many entries in `bodies` and in `timeline`. Default: all. At least 1.
 	Limit *uint64 `json:"limit,omitempty"`
 	// Measure each body too (volume, area, centre of mass, box, counts, as `inspect.measure` does), in place of its feature. Default: false.

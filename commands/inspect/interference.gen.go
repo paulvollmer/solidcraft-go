@@ -29,8 +29,12 @@ type Interference struct {
 	ExcludePairs []ExcludedPair `json:"exclude_pairs,omitempty"`
 	// True leaves out of `interferences` a threaded part in a tapped hole of its own thread (same designation, same axis, threads overlapping along it): the screw of the library and its tapped hole share the thread's volume by design. They stay listed in `thread_engagements`. Default false: they are reported as any other pair.
 	IgnoreThreadEngagement *bool `json:"ignore_thread_engagement,omitempty"`
+	// List only the largest this many overlaps in `interferences`, by volume, largest first (0: none listed, for the totals alone). `count` still counts them all, and `total_volume_mm3` and `omitted` say what the list leaves out. Default (or `null`): all of them, as before.
+	Limit *uint64 `json:"limit,omitempty"`
 	// Pairs not to check: of bodies of one occurrence (`occurrence`), or inside one placed component, its subcomponents included (`component`), as in `inspect.clearance`. Default (or `null`): every pair.
 	SkipWithin *InterferenceSkipWithin `json:"skip_within,omitempty"`
+	// True reads a threaded part of the library in a plain hole of another body as a thread engagement when a bore on the screw's axis, over its threaded stretch, is between the thread's minor diameter and its tap drill (0.1 mm over), no thread is declared on that axis in the body, and the volume the two share is no more than the thread's ring holds over the length bore and thread overlap: a tapped hole drawn as a drilled one. Such a pair is listed in `assumed_thread_engagements` (an assumption, to be checked) instead of `interferences`. A hole smaller than the minor diameter, or any volume the ring does not explain (a head sunk into the body, a hole too short), stays an interference. Default false: the reply is as without it.
+	ThreadFromDrill *bool `json:"thread_from_drill,omitempty"`
 }
 
 // GetID returns the command id "inspect.interference".

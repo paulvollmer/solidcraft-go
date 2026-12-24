@@ -10,11 +10,11 @@ type Create struct {
 	Color *Color `json:"color,omitempty"`
 	// The density in g/cm³: above 0 and at most 1000.
 	DensityGCm3 Density `json:"density_g_cm3"`
-	// The new material's name: 1 to 128 characters, not a built-in material's or another of the design's (letter case doesn't matter). Spaces at either end are dropped.
+	// The new material's name: 1 to 128 bytes (UTF-8, so a non-ASCII letter counts as more than one) and no control characters; not a built-in material's or another of the design's (letter case doesn't matter). Spaces at either end are dropped.
 	Name string `json:"name"`
 	// The look's opacity: needs `appearance` or `color`. Default: 1, or the appearance's own.
 	Opacity Opacity `json:"opacity,omitempty"`
-	// The look's opaque PBR response; it needs `appearance` or `color`, and an opaque look. `null` selects scalar shading. Left out, a library appearance keeps its own response.
+	// The look's opaque PBR response; it needs `appearance` or `color` (in an edit, or a material that has a look), and an opaque look. `null` selects scalar shading. Left out, a library appearance keeps its own response.
 	Pbr *PbrParameters `json:"pbr,omitempty"`
 	// A validated physical material card in SI units (see docs/physical-material-cards.md). The card's density never changes the assigned density. `null`: no card (an edit clears it). Left out: none for a new material; an edit keeps the current one.
 	PhysicalCard *map[string]any `json:"physical_card,omitempty"`

@@ -34,6 +34,20 @@ const (
 	MeshQualityParamFinest MeshQualityParam = "finest"
 )
 
+// MeshUrisParam is the value of "mesh_uris" for "file.export". How an SDF model names its meshes and images (`mesh_uris`).
+type MeshUrisParam string
+
+const (
+	// Relative to `model.sdf`: `meshes/part.stl`.
+	MeshUrisParamRelative MeshUrisParam = "relative"
+	// `model://<folder>/meshes/part.stl`, which Gazebo finds through its resource path.
+	MeshUrisParamModel MeshUrisParam = "model"
+	// `file://` and the model folder's full path, which RViz reads.
+	MeshUrisParamFile MeshUrisParam = "file"
+	// `model.sdf` with `model://`, and `model_file_uris.sdf` beside it with `file://`.
+	MeshUrisParamBoth MeshUrisParam = "both"
+)
+
 // ObjectsParam is the value of "objects" for "file.export". What each 3MF object holds.
 type ObjectsParam string
 

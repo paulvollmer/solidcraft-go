@@ -7,19 +7,19 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // JointRef. A joint's id (a number) or its name.
 type JointRef any
 
-// RouteWallParam is a command input object. A planar wall the cable leans on, anchored to a part.
+// RouteWallParam is a command input object. A plane or cylinder the cable leans on, anchored to a part.
 type RouteWallParam struct {
-	// The plane's normal, `[x, y, z]` of any length above 0, naming the cable's own side of the wall. Read where `point` is.
+	// A nonzero direction `[x, y, z]` read where `point` is. It points towards the cable's side of a plane or along a cylinder's axis.
 	Normal []any `json:"normal"`
 	// An occurrence or component id or name (0 or "root": root), or the full occurrence path (up to 64 ids; [] is root). When saving an anchor, the reference must resolve to one placement; use an occurrence id or full path to resolve ambiguity. An ad-hoc check uses the first placement.
 	Occurrence any `json:"occurrence"`
 	// The traced point, in world coordinates (mm) where the parts are placed now: [x, y, z] or {x, y, z}, smaller than 1e7 mm from the origin.
 	Point any `json:"point"`
-	// A rounded wall: the cylinder of this radius (mm, above 0) about the axis `normal` through `point`, the cable outside it — the cylinder runs its whole axis, so keep the cable near the corner's plane. Without it the wall is a plane. A rounded wall props the cable's bend open where it touches: the cable's centreline keeps at least the wall's radius there, plus the cable's own.
+	// A rounded wall: the cylinder of this radius (mm, above 0) about the axis `normal` through `point`, the cable outside it — the cylinder runs its whole axis, so keep the cable near the corner's plane. Without it the wall is a plane. At contact, the distance from the cylinder's axis to the cable's centreline is the sum of their radii.
 	Radius any `json:"radius,omitempty"`
 }
 
-// Check is the input for "route.check". Check a cable, hose or wire route along a motion, on a copy: the design is not changed. The route is either `anchors` given here, or a saved `route` by id or name — exactly one of the two.
+// Check is the input for "route.check". Check a cable, hose or wire route in its current pose or along a motion, without changing the design. The route is either `anchors` given here, or a saved `route` by id or name — exactly one of the two.
 type Check struct {
 	// Check clearance against these parts and their descendants. Give `od` or use the saved route's outside diameter. Leave `against` out to skip clearance.
 	Against []expr.Ref `json:"against,omitempty"`
@@ -27,6 +27,8 @@ type Check struct {
 	Anchors []RouteAnchorParam `json:"anchors,omitempty"`
 	// With `against`: seconds the clearance check runs for, at most a day. Past them it stops with what it found, and the reply says where. Default: a work budget.
 	BudgetS any `json:"budget_s,omitempty"`
+	// Take one sample where the parts are placed, ignoring uncaptured moves and exploded views. Leave out `study`, `joint`, `from`, `to`, `index` and `samples`. Otherwise give a study or a joint with both endpoints. Default: false.
+	CurrentPose bool `json:"current_pose,omitempty"`
 	// The length the cable is cut to, in mm (above 0). With it, the spare length at every pose is reported, and the deepest slack loop a span forms with it.
 	CutLength any `json:"cut_length,omitempty"`
 	// With `joint`: the value the motion starts at.
@@ -37,7 +39,7 @@ type Check struct {
 	Joint JointRef `json:"joint,omitempty"`
 	// With `anchors`: the cable's length on each span, in mm (one a span, each at least its anchors' distance at every pose). With it, the check solves the shape a cable of those lengths takes at every pose and reports its bends (`shape`). A saved route uses its own.
 	Lengths []any `json:"lengths,omitempty"`
-	// The cable's outside diameter, in mm (above 0). An explicit `od` requires `against` or `solved_against`. The tube around the route is checked against these parts. The parts the route's anchors sit on usually stay out of that list: the cable passes through their glands.
+	// The cable's outside diameter, in mm (above 0). The wall holds the cable's centreline half this distance from its surface. Defaults to the saved route's diameter.
 	Od any `json:"od,omitempty"`
 	// The smallest bend radius every anchor without its own allows, in mm (above 0).
 	Radius any `json:"radius,omitempty"`
@@ -45,13 +47,13 @@ type Check struct {
 	Route any `json:"route,omitempty"`
 	// How many points the motion is sampled at: 2 to 500 (a fraction rounds). Default: the study's steps + 1, or 100 for a joint.
 	Samples any `json:"samples,omitempty"`
-	// Check the solved cable's body for overlap against these parts and their descendants, at each pose the motion reaches: the same shape `shape` reports, swept into a solid. Needs the route's `lengths` and an `od`, and cannot be given with `against` (call twice to compare the sketch clearance with the solved cable's overlap). Poses the motion never reached, shapes that did not solve and bodies that did not build are reported as not checked, never as clear. Leave `solved_against` out to skip the check.
+	// Check the solved cable's body for overlap against these parts and their descendants, at each pose the motion reaches: the same shape `shape` reports, swept into a solid. Needs the route's `lengths` and an `od`, and cannot be given with `against` (call twice to compare the sketch clearance with the solved cable's overlap). Poses the motion never reached, shapes that did not solve and bodies that did not build are reported as not checked, never as clear. Every body under the parts listed is checked, up to 256 bodies in all; a body whose exact box stays apart from the cable's at a pose is cleared without a kernel query. Leave `solved_against` out to skip the check.
 	SolvedAgainst []expr.Ref `json:"solved_against,omitempty"`
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study,omitempty"`
 	// With `joint`: the value the motion ends at.
 	To expr.Expr `json:"to,omitempty"`
-	// A wall the cable leans on: a plane through `point` with `normal` (any length above 0), or with `radius` a rounded one — a cylinder of that radius about the axis `normal` through `point`, the cable outside it. Both are read where the part `occurrence` places them and turn with it; the cable's own side of a plane is the one `normal` names. The solve at each pose the motion reaches finds the cable's equilibrium leaning on the wall: one touch, pushed and never pulled. Where the cable would take the wall along a stretch (a contact interval), the pose says so and is never passed off as clear. A rounded wall props the cable's bend open where it touches: the cable's centreline keeps at least the wall's radius there, plus the cable's own. Needs the route's `lengths` and an `od`; the bends, the self-contact and `solved_against` all read the leaned shape.
+	// A wall the cable leans on: a plane through `point` with `normal` (any length above 0), or with `radius` a rounded one — a cylinder of that radius about the axis `normal` through `point`, the cable outside it. Both are read where the part `occurrence` places them and turn with it; the cable's own side of a plane is the one `normal` names. The wall can push, never pull, at a touch or along a stretch. A pose the solver cannot hold has no solved shape and does not count as clear. Needs the route's `lengths` and an `od`; the bends, self-contact and `solved_against` all read the leaned shape.
 	Wall RouteWallParam `json:"wall,omitempty"`
 }
 

@@ -2,6 +2,18 @@
 
 package drawing
 
+// BorderMargins is a command input object. Any of a sheet's four border margins, in millimetres.
+type BorderMargins struct {
+	// At least 0. At most 5000.
+	BottomMm any `json:"bottom_mm,omitempty"`
+	// At least 0. At most 5000.
+	LeftMm any `json:"left_mm,omitempty"`
+	// At least 0. At most 5000.
+	RightMm any `json:"right_mm,omitempty"`
+	// At least 0. At most 5000.
+	TopMm any `json:"top_mm,omitempty"`
+}
+
 // SheetSet is the input for "drawing.sheet.set". Change a sheet's settings, the rest kept: one undo step, none when nothing changes.
 type SheetSet struct {
 	// The component it documents, `{"source": id, "component": id}` (component 0, the default, is the design itself), or `null` for none.
@@ -10,8 +22,12 @@ type SheetSet struct {
 	Dpi any `json:"dpi,omitempty"`
 	// What it leaves out, `{"count"?: true|false, "print"?: true|false}`: from the bill of materials' counts, from printing. A flag not given is kept.
 	Excluded map[string]any `json:"excluded,omitempty"`
+	// Use a 20 mm filing margin on the left. The saved left margin returns when switched off.
+	FilingMargin bool `json:"filing_margin,omitempty"`
 	// The ISO 128 line group its views are drawn in, by its wide line: `"0.25"`, `"0.35"`, `"0.5"`, `"0.7"`, `"1"`, `"1.4"` or `"2"`; `null` for the drawing's. A view may choose another.
 	LineGroup *LineGroup `json:"line_group,omitempty"`
+	// Distances in mm from the sheet edges to the drawing border. Omitted sides keep their value.
+	Margins BorderMargins `json:"margins,omitempty"`
 	// Its name: 1 to 256 bytes, not only spaces. Names may repeat (a sheet is then named by id).
 	Name string `json:"name,omitempty"`
 	// `landscape` or `portrait`.

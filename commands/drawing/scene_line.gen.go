@@ -10,6 +10,8 @@ type SceneLine struct {
 	BandMm any `json:"band_mm,omitempty"`
 	// The point, in paper millimetres from the sheet's lower-left corner.
 	PointMm expr.Point2 `json:"point_mm"`
+	// Prefer a hidden model edge in the band. The ordinary nearest line wins by default. Default: false.
+	PreferHidden bool `json:"prefer_hidden,omitempty"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 }

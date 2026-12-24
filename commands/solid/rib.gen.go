@@ -4,26 +4,34 @@ package solid
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// Rib is the input for "solid.rib". Add a rib or a web, thin walls from open sketch curves grown until they meet the part. A rib (`solid.rib`) is one wall along a chain of curves, in order; a web (`solid.web`) is one wall along each curve. It joins the part. One undo step.
+// Rib is the input for "solid.rib". Add a rib or a web, thin walls from open sketch curves grown until they meet the part. A rib (`solid.rib`) is one wall along a chain of curves, in order; a web (`solid.web`) is one wall along each curve. It joins the part by default. One undo step.
 type Rib struct {
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames expr.StringList `json:"body_names,omitempty"`
+	// Default true: with `direction: normal`, a mirrored or patterned copy of a one-sided wall grows to the side of the sketch the wall itself took. False: each copy decides again, as ribs saved before it keep.
+	CopiesKeepSide *bool `json:"copies_keep_side,omitempty"`
 	// The sketch's open curves, by id: 1 to 1000.
 	Curves any `json:"curves"`
 	// How far the wall grows. Default: until it meets the part.
 	Depth expr.Expr `json:"depth,omitempty"`
 	// Which way the wall grows from the curves: in_plane (the default; plane is an alias), across the sketch plane, or normal, along the sketch plane's normal. Matching ignores case.
 	Direction RibDirectionParam `json:"direction,omitempty"`
+	// Angle on each wall face. Positive narrows the wall along the pull. Default: zero.
+	Draft expr.Expr `json:"draft,omitempty"`
 	// True: the curves' open ends run on in their own direction until they meet the part, so the wall reaches the face beyond them. Default: false.
 	Extend *bool `json:"extend,omitempty"`
 	// True: the wall grows to the other side of the curves. Default: false.
 	Flip *bool `json:"flip,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
+	// Join the walls to the part (join, the default) or keep the fitted walls separate (new).
+	Operation RibOperationParam `json:"operation,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
+	// Draft pull direction (X, Y, Z or a vector). By default it points against the growth.
+	Pull AxisDir `json:"pull,omitempty"`
 	// The sketch, by id or name. Default: the active sketch, else the last one.
 	Sketch expr.Ref `json:"sketch,omitempty"`
 	// True: the wall grows to both sides of the curves (with `direction: normal`, to both sides of the sketch plane), each to the next face or `depth`. Default: false, one side.

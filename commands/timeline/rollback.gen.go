@@ -6,9 +6,9 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // Rollback is the input for "timeline.rollback". Move the history marker: the features after it are not built, as if rolled back, and the selection is cleared. Give `position`, the number of features to keep active (or "end"), or `feature` to put the marker right after one. `timeline.roll_to` does the same.
 type Rollback struct {
-	// Put the marker right after this feature, by id or name. When given, `position` is ignored; `null` is refused.
+	// Put the marker right after this feature, by id or name. Not with `position`; `null` is refused.
 	Feature *expr.Ref `json:"feature,omitempty"`
-	// How many features stay active, or "end". Default: end, also when `null`. Ignored when `feature` is given.
+	// How many features stay active, or "end". Default: end, also when `null`. A `position` that is not `null` is refused with `feature`.
 	Position *MarkerPosition `json:"position,omitempty"`
 }
 

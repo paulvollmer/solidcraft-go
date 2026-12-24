@@ -4,8 +4,11 @@ package drawing
 
 // AutoCenterMarkInclude is the input for "drawing.auto_center_mark.include".
 type AutoCenterMarkInclude struct {
-	Reference any `json:"reference"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// `true` takes every saved exclusion of the view away in one undo step. Default: false.
+	All bool `json:"all,omitempty"`
+	// One saved exclusion, as inspect returns it. Give this or `all`.
+	Reference any `json:"reference,omitempty"`
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

@@ -49,8 +49,13 @@ func (d *Design) SolidCombine(p solid.Combine) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SolidCone queues "solid.cone". Add a cone or truncated cone: the base circle and, `height` along `axis`, the top circle (a point when its radius is 1e-6 mm or less). Its radii, height and base are within 1e7 mm.
+// SolidCone queues "solid.cone". Add a cone or truncated cone: the base circle and, `height` along `axis`, the top circle (either is a point when its radius is 1e-6 mm or less, not both). Its radii, height and base are within 1e7 mm.
 func (d *Design) SolidCone(p solid.Cone) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SolidConvertBlend queues "solid.convert_blend". Convert a Fillet feature to a Chamfer, or a Chamfer feature to a Fillet, in place on the timeline (#31985). Keeps the feature's position, id, name, edges, body, `tangent_chain`, and size expression(s). Features that do not map one-to-one are refused with the reason.
+func (d *Design) SolidConvertBlend(p solid.ConvertBlend) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -69,7 +74,7 @@ func (d *Design) SolidDome(p solid.Dome) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SolidDraft queues "solid.draft". Tilt faces by an angle about where they meet a neutral plane, so the part comes out of its mould along the pull direction. One undo step.
+// SolidDraft queues "solid.draft". Draft faces so the part comes out of its mould along the pull direction. By default, faces tilt about their intersection with the neutral plane. One undo step.
 func (d *Design) SolidDraft(p solid.Draft) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -184,12 +189,23 @@ func (d *Design) SolidFingerJoint(p solid.FingerJoint) *Design {
 // this length, ISO 3508's runout, standard 2.5 P, short 1.25 P; without it the groove stops square
 // at thread_depth, or clear of a blind hole's bottom); targets?: [body] (the bodies to drill; holes
 // at the points of a sketch on a body's face default to that body, found along the holes' direction
-// on it alone; explicit targets or participants override, ["*"] every body); old_surface_start?:
-// bool (sketch points: a point inside a body starts the hole at the body's surface whatever plane
-// the sketch lies on, as designs saved before #11538 drilled; set on those holes, keeps them as
-// they were when edited); mirror_outward?: bool (a direction that leaves the face the hole starts
-// on is mirrored into it, as designs saved before an explicit direction was kept drilled; set on
-// those holes, keeps them as they were when edited)
+// on it alone; explicit targets or participants override, ["*"] every body); body?: body name (the
+// body `position` was picked on, read in that body's frame; with no `targets` or `participants` it
+// is the only body drilled; a list of them that leaves it out is refused); old_surface_start?: bool
+// (sketch points: a point inside a body starts the hole at the body's surface whatever plane the
+// sketch lies on, as designs saved before #11538 drilled; set on those holes, keeps them as they
+// were when edited); mirror_outward?: bool (a direction that leaves the face the hole starts on is
+// mirrored into it, as designs saved before an explicit direction was kept drilled; set on those
+// holes, keeps them as they were when edited); name?: string (the feature's name in the timeline;
+// default: a numbered name such as Fillet1); body_name?: string (the new body's name: the first of
+// body_names); body_names?: [string] or one string (the new bodies' names, in the order the feature
+// makes them, after body_name when that is given too; an empty entry keeps the default name; a name
+// another body already has stays with that body, and the new body takes a default name; with the
+// history rolled back, a name a later feature's body has is numbered: `B (2)`; bodies past the last
+// name take numbered names, for most features after the first name: `Rib`, `Rib (2)`, `Rib (3)`…;
+// with keep_removed, the names go to the bodies of the removed material; a feature that makes no
+// new body ignores them). A body name has at most 128 characters and no control character (a line
+// break, a tab)
 func (d *Design) SolidHole(p solid.Hole) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -201,11 +217,14 @@ func (d *Design) SolidLivingHinge(p solid.LivingHinge) *Design {
 
 // SolidLoft queues "solid.loft". Loft
 //
-// sections: [{sketch, profiles?} | {sketch, point: id, tip?: pointed|tangent} (the loft closes at
-// the sketch point: pointed, the default, in an apex; tangent in a dome that reaches the point
-// tangent to the plane through it parallel to the profile's sketch plane, not with rails) | {face:
-// [x,y,z], body?} (a planar face of a body: its outline, which follows the face)] (2…50, in
-// order; matching hole counts, no holes at an apex); rails?: [{sketch, curves: [ids in order]}]
+// sections: [{sketch, profiles?} | {sketch, profiles_3d: [index]} (one flat loop of a 3D sketch, as
+// sketch.inspect lists them: the loop's own curves in its own plane, with the loops inside it as
+// holes; a section on a sketch with no profile in its plane and one flat 3D loop takes that loop;
+// not with connectors, end angles or an apex) | {sketch, point: id, tip?: pointed|tangent} (the
+// loft closes at the sketch point: pointed, the default, in an apex; tangent in a dome that reaches
+// the point tangent to the plane through it parallel to the profile's sketch plane, not with rails)
+// | {face: [x,y,z], body?} (a planar face of a body: its outline, which follows the face)] (2…50,
+// in order; matching hole counts, no holes at an apex); rails?: [{sketch, curves: [ids in order]}]
 // (1…16 guide rails from the first section to the last, through every section's outline: the loft
 // follows them between the sections, passing through every rail; not with sections that have holes;
 // to an apex too); rail_fit?: scale|stretch (one or two rails; with three or more it has no effect:
@@ -226,27 +245,41 @@ func (d *Design) SolidLivingHinge(p solid.LivingHinge) *Design {
 // kept plane; one rail running ahead of the other, along the line the kept planes run along, by
 // more than about a million times the distance between the section's two guided points across that
 // line; rails that grow the section about a million times or more)); centerline?: {sketch, curves:
-// [ids in order]} (one chain of lines and arcs meeting tangent, crossing or ending on the plane of
-// every section, in the sections' order; it need not pass through the profiles: the loft follows it
-// like a sweep along its path, the sections between staying square to it while they blend from one
-// profile to the next; not with rails, an apex or sections that have holes); connectors?: [[{curve:
-// id, at: 0…1}, …]] (at most 64, each one point on every section in order, on a curve of that
-// section's sketch at the fraction of the curve's own parameter: the walls join these points; the
-// vertices between pair as without them; not on sections with holes, an apex or a centerline);
-// leave?: [null | {angle?: degrees within 85 either way (default 0, positive turns outwards),
-// strength?: above 0 and below 3 (default 1)}, same for the last section] (how the loft leaves its
-// first section and arrives at its last against the loft without it; not with rails, an apex or a
-// centerline); continuity?: [g0|g1|g2|g3, g0|g1|g2|g3] (each end, default g0: how smoothly the loft
-// meets the straight extrusion of its first and last section, square to the section's plane, such
-// as the walls of a body extruded from it — g0 only passes through the section, g1 tangent, g2
-// curvature, g3 the change of curvature; not with rails, an apex, a centerline, connectors or an
-// end angle or strength); operation?: new|join|cut|intersect|new_component (new_component: the new
-// body in a new component under the active one, which stays active; the feature belongs to that
-// component), component_name?: string (with new_component: the component's name; default
-// Component1, Component2…), new_component?: bool (true: as operation new_component; false, in
-// timeline.redefine: take the feature out of the component it started), touching?, keep_removed?:
-// bool (as solid.extrude's), targets? (Join excludes hidden bodies from automatic targets; explicit
-// targets or participants may include them), name?, body_name?
+// [ids in order]} (one chain of lines, arcs and splines meeting tangent, crossing or ending on the
+// plane of every section, in the sections' order; it need not pass through the profiles: the loft
+// follows it like a sweep along its path, the sections between staying square to it while they
+// blend from one profile to the next; not with rails, an apex or sections that have holes);
+// connectors?: [[{curve: id, at: 0…1}, …]] (at most 64, each one point on every section in
+// order, on a curve of that section's sketch at the fraction of the curve's own parameter: the
+// walls join these points; the vertices between pair as without them; not on sections with holes,
+// an apex or a centerline); leave?: [null | {angle?: degrees within 85 either way (default 0,
+// positive turns outwards), strength?: above 0 and below 3 (default 1)}, same for the last section]
+// (how the loft leaves its first section and arrives at its last against the loft without it; not
+// with rails, an apex or a centerline); continuity?: [g0|g1|g2|g3, g0|g1|g2|g3] (each end, default
+// g0: how smoothly the loft meets the straight extrusion of its first and last section, square to
+// the section's plane, such as the walls of a body extruded from it — g0 only passes through the
+// section, g1 tangent, g2 curvature, g3 the change of curvature; with one or two rails the end
+// leaves square and the loft follows the rails from there; not with three or more rails, an apex, a
+// centerline, connectors or an end angle or strength); operation?:
+// new|join|cut|intersect|new_component (new_component: the new body in a new component under the
+// active one, which stays active; the feature belongs to that component), component_name?: string
+// (with new_component: the component's name; default Component1, Component2…), new_component?:
+// bool (true: as operation new_component; false, in timeline.redefine: take the feature out of the
+// component it started), touching?, keep_removed?: bool (as solid.extrude's), targets? (Join
+// excludes hidden bodies from automatic targets; explicit targets or participants may include
+// them); name?: string (the feature's name in the timeline; default: a numbered name such as
+// Fillet1); body_name?: string (the new body's name: the first of body_names); body_names?:
+// [string] or one string (the new bodies' names, in the order the feature makes them, after
+// body_name when that is given too; an empty entry keeps the default name; a name another body
+// already has stays with that body, and the new body takes a default name; with the history rolled
+// back, a name a later feature's body has is numbered: `B (2)`; bodies past the last name take
+// numbered names, for most features after the first name: `Rib`, `Rib (2)`, `Rib (3)`…; with
+// keep_removed, the names go to the bodies of the removed material; a feature that makes no new
+// body ignores them). A body name has at most 128 characters and no control character (a line
+// break, a tab); all_bodies_touched?: bool (the window's All. True with no targets: a Join, Cut or
+// Intersect takes no default of the command's own, such as the body a profile's face is on or only
+// the shown bodies, and changes every body it touches at each rebuild, hidden or not; a command
+// with no such default works as without it)
 func (d *Design) SolidLoft(p solid.Loft) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -276,7 +309,7 @@ func (d *Design) SolidPartingDraft(p solid.PartingDraft) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SolidPatternCircular queues "solid.pattern.circular". Copy features, bodies or components evenly round an axis. Give one of `features`, `bodies` or `components`. One undo step.
+// SolidPatternCircular queues "solid.pattern.circular". Copy features, bodies, components or picked faces evenly round an axis. Give one of `features`, `bodies`, `components` or `faces`. One undo step.
 func (d *Design) SolidPatternCircular(p solid.PatternCircular) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -286,7 +319,7 @@ func (d *Design) SolidPatternPath(p solid.PatternPath) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SolidPatternRectangular queues "solid.pattern.rectangular". Copy features, bodies or components in a row, or a grid with a second direction. Give one of `features`, `bodies` or `components`. One undo step.
+// SolidPatternRectangular queues "solid.pattern.rectangular". Copy features, bodies, components or picked faces in a row, or a grid with a second direction. Give one of `features`, `bodies`, `components` or `faces`. One undo step.
 func (d *Design) SolidPatternRectangular(p solid.PatternRectangular) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -316,7 +349,7 @@ func (d *Design) SolidRevolve(p solid.Revolve) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SolidRib queues "solid.rib". Add a rib or a web, thin walls from open sketch curves grown until they meet the part. A rib (`solid.rib`) is one wall along a chain of curves, in order; a web (`solid.web`) is one wall along each curve. It joins the part. One undo step.
+// SolidRib queues "solid.rib". Add a rib or a web, thin walls from open sketch curves grown until they meet the part. A rib (`solid.rib`) is one wall along a chain of curves, in order; a web (`solid.web`) is one wall along each curve. It joins the part by default. One undo step.
 func (d *Design) SolidRib(p solid.Rib) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -328,6 +361,11 @@ func (d *Design) SolidScale(p solid.Scale) *Design {
 
 // SolidShell queues "solid.shell". Hollow a solid into walls of a thickness, opening the faces picked (none: a closed hollow body). One undo step.
 func (d *Design) SolidShell(p solid.Shell) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SolidSolidSweep queues "solid.solid_sweep". Carry a tool body along a path, a slide, a turn or a screw and make everything it passes through (its swept volume) a new body, or join, cut or intersect it with bodies.
+func (d *Design) SolidSolidSweep(p solid.SolidSweep) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -376,7 +414,7 @@ func (d *Design) SolidVertexChamfer(p solid.VertexChamfer) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SolidWeb queues "solid.web". Add a rib or a web, thin walls from open sketch curves grown until they meet the part. A rib (`solid.rib`) is one wall along a chain of curves, in order; a web (`solid.web`) is one wall along each curve. It joins the part. One undo step.
+// SolidWeb queues "solid.web". Add a rib or a web, thin walls from open sketch curves grown until they meet the part. A rib (`solid.rib`) is one wall along a chain of curves, in order; a web (`solid.web`) is one wall along each curve. It joins the part by default. One undo step.
 func (d *Design) SolidWeb(p solid.Web) *Design {
 	return d.addStruct(p.GetID(), p)
 }

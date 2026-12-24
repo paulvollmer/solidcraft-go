@@ -28,7 +28,7 @@ type SplitFace struct {
 	Plane Plane `json:"plane,omitempty"`
 	// A sketch, by id or name, whose curves split the faces along its normal. Read when no `tool` is given.
 	Sketch expr.Ref `json:"sketch,omitempty"`
-	// A face of a body to split along, its surface extended.
+	// A face of a body to split along, its surface extended (a plane, a cylinder or a cone runs on by itself; a bounded surface, such as a spline's, is continued straight past the edges where its cut would end inside the faces).
 	Tool ToolFace `json:"tool,omitempty"`
 	// With `sketch`: ids of its 3D curves (drawn lines, arcs and splines, included edges, intersection curves) that split instead of its planar curves, each on its own, an open one extended past its ends along its end tangents. Default: the planar curves, or every 3D curve of a sketch that has no planar curves.
 	Wires expr.StringList `json:"wires,omitempty"`

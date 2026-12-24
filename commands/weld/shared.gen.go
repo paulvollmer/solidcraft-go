@@ -4,12 +4,79 @@ package weld
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// SymbolFont is a command input value.
+type SymbolFont any
+
+// SymbolLookSchema is a command input object. How a weld symbol looks in the 3D view (W79); a part left out takes the design's default, then the view's own.
+type SymbolLookSchema struct {
+	// sRGB, each 0 to 255.
+	Colour []any      `json:"colour,omitempty"`
+	Font   SymbolFont `json:"font,omitempty"`
+	// The lettering's height, screen points, 4 to 72; the whole symbol scales with it.
+	FontSize any `json:"font_size,omitempty"`
+	// Every line's width, screen points, 0.1 to 10.
+	LineWidth any `json:"line_width,omitempty"`
+}
+
+// WeldCornerAtParams is a command input object. One corner of the weld's path turned on its own, against `corners` (clicked in the Weld panel's preview).
+type WeldCornerAtParams struct {
+	// The corner's point in mm, as the weld's build reads it.
+	At []any `json:"at"`
+	// mitred, rounded or wrapped.
+	Corners string `json:"corners"`
+}
+
 // WeldNdtParams is a command input object. Non-destructive testing of one weld.
 type WeldNdtParams struct {
 	// Method (VT, PT, MT, UT, RT) -> extent in per cent of the weld, above 0 and at most 100.
 	Methods map[string]any `json:"methods,omitempty"`
 	// One plain line of at most 256 bytes.
 	Note string `json:"note,omitempty"`
+}
+
+// WeldOtherSideParams is a command input object. The other side's own weld, on a weld on both sides (ISO 2553:2019 5.4.2: each side dimensioned on its own). The picks and everything else are the arrow side's.
+type WeldOtherSideParams struct {
+	// Face, as face. Default: convex.
+	Face string `json:"face,omitempty"`
+	// Butt groove, as groove. Default: v.
+	Groove string `json:"groove,omitempty"`
+	// Butt penetration, as penetration. Default: full.
+	Penetration string `json:"penetration,omitempty"`
+	// Sizes, as size. Omitted: the type's basic sizes.
+	Size map[string]any `json:"size,omitempty"`
+	// size by leg. Default: false.
+	SizeByLeg *bool `json:"size_by_leg,omitempty"`
+	// Type id, as weld_type.
+	WeldType string `json:"weld_type"`
+}
+
+// WeldPathParams is a command input object. A floating weld's path: the sketch (its feature id) and its curves' ids, chained end to end from the first curve's start, or closed contours of it, welded round (a surfacing weld fills them, holes left out); the second leg stands on the sketch's normal side.
+type WeldPathParams struct {
+	// Contours, each by the ids of the curves round it.
+	Contours []any `json:"contours,omitempty"`
+	Curves   []any `json:"curves,omitempty"`
+	// Contours by their index in the sketch's closed profiles.
+	Profiles []any `json:"profiles,omitempty"`
+	// At least 0.
+	Sketch uint64 `json:"sketch"`
+}
+
+// WeldSectionParams is a command input object. One length of an intermittent row set on its own; start and length accept length expressions in mm, the start from the path's start.
+type WeldSectionParams struct {
+	// This length's start end: square, tapered or rounded. Omitted: the weld's. Its last end is `last_end`'s alone (FO32: give both to shape both ends).
+	Ends string `json:"ends,omitempty"`
+	// This length's last end: square, tapered or rounded. Omitted: the weld's last end.
+	LastEnd string `json:"last_end,omitempty"`
+	// A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
+	Length expr.Expr `json:"length,omitempty"`
+	// At least 0.
+	Number uint64 `json:"number"`
+	// A length of the other side's row (a fillet on both sides). Default: false.
+	OtherSide *bool `json:"other_side,omitempty"`
+	// Left out. Default: false.
+	Skip *bool `json:"skip,omitempty"`
+	// A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
+	Start expr.Expr `json:"start,omitempty"`
 }
 
 // WeldSpansParams is a command input object. Intermittent elements; dimensions accept length expressions in mm.

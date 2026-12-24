@@ -4,7 +4,7 @@ package material
 
 // PropertiesValidate is the input for "material.properties.validate". Check an engineering material card: its numbers' consistency, the isotropic moduli they imply, and the conditions and sources still to review. Read-only: nothing is assigned or saved, and there is no analysis solver.
 type PropertiesValidate struct {
-	// A schema_version 1 engineering material card in SI units (see docs/physical-material-cards.md).
+	// A schema_version 1, 2 or 3 engineering material card in SI units (see docs/physical-material-cards.md). Version 2 adds a basis, a direction and a test method per property, and more property kinds. Version 3 adds grain directions across the rolling direction, compressive yield and bearing strength, compression modulus, and a product form and thickness range per property.
 	Card map[string]any `json:"card"`
 }
 

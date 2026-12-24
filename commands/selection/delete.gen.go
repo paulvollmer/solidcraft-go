@@ -30,7 +30,7 @@ type Delete struct {
 	Contents DeleteContents `json:"contents,omitempty"`
 	// Only report what would be deleted and what would fail, and change nothing. Default: false.
 	DryRun *bool `json:"dry_run,omitempty"`
-	// What to delete, as selection items: `{"type": "feature", "id": 3}`, `{"type": "body", "name": "Body1"}`, `{"type": "sketch_curve", "id": "c1"}` and so on. At most 10000. Items that can't be deleted (an origin plane, an edge or vertex, a profile outside the sketch being edited) are named in `skipped`.
+	// What to delete, as selection items: `{"type": "feature", "id": 3}`, `{"type": "body", "name": "Body1"}`, `{"type": "joint_origin", "name": "Seat"}` and so on. At most 10000. Items that can't be deleted (an origin plane, an edge or vertex, a profile outside the sketch being edited) are named in `skipped`.
 	Items SelectionItems `json:"items,omitempty"`
 	// Joints to delete, by id or name (at most 10000).
 	Joints JointList `json:"joints,omitempty"`

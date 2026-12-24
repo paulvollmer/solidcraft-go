@@ -63,10 +63,13 @@ const (
 // PathEdgePoints. The points on the body's edges that are the path, one on each edge of the chain: 1 to 1000.
 type PathEdgePoints []any
 
+// PathList. A curve id of the path's sketch, or a list of path entries; an entry is a curve id or {"sketch": <sketch>, "curve": <id>} for a curve of another sketch.
+type PathList any
+
 // Plane. A plane: XY, XZ or YZ (or Top, Front or Right; any case), a construction plane's name or feature id, or an explicit plane {"origin"?, "x_dir", "y_dir"} or {"origin"?, "normal"}: directions [x, y, z] (two that aren't parallel, or a normal that isn't zero; the two directions win over normal when both are points) and an origin in mm, each coordinate a number or a length expression (default: the origin).
 type Plane any
 
-// Profiles. Which sketch profiles to use: "all" (every drawn profile, drawn holes filled, letters keeping their counters; any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile. Left out, a solid feature takes every drawn profile, a loop inside another its hole, projected edges neither adding nor cutting; where the sketch has such a loop that is usually saved as {"type": "drawn_material"}, worked out again on every rebuild (a sketch past the size the nesting is worked out within saves "all", and whole faces a projection outlines keep their face pick).
+// Profiles. Which sketch profiles to use: "all" (every drawn profile, drawn holes filled, letters keeping their counters; any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile. Left out, a solid feature takes every drawn profile, a loop inside another its hole, projected edges neither adding nor cutting; where the sketch has such a loop that is usually saved as {"type": "drawn_material_filled"}, worked out again on every rebuild (a sketch past the size the nesting is worked out within saves "all", and whole faces a projection outlines keep their face pick).
 type Profiles any
 
 // RibDirectionParam is the value of "direction" for "solid.rib". Which way the wall grows from the curves: in_plane (the default; plane is an alias), across the sketch plane, or normal, along the sketch plane's normal. Matching ignores case.
@@ -78,7 +81,15 @@ const (
 	RibDirectionParamNormal  RibDirectionParam = "normal"
 )
 
-// ToolFace is a command input object. A face of a body, its surface extended: the body's name and a point in mm on the face.
+// RibOperationParam is the value of "operation" for "solid.rib". Join the walls to the part (join, the default) or keep the fitted walls separate (new).
+type RibOperationParam string
+
+const (
+	RibOperationParamJoin RibOperationParam = "join"
+	RibOperationParamNew  RibOperationParam = "new"
+)
+
+// ToolFace is a command input object. A face of a body, its surface extended (a plane, a cylinder or a cone runs on by itself; a bounded surface, such as a spline's, is continued straight past the edges where its cut would end inside what it cuts): the body's name and a point in mm on the face.
 type ToolFace struct {
 	Body string `json:"body"`
 	// A point in mm: [x, y, z] or {"x", "y", "z"}.

@@ -87,6 +87,10 @@ type ExportAnimation struct {
 	From any `json:"from,omitempty"`
 	// Draw the ground grid. Default: true.
 	Grid *bool `json:"grid,omitempty"`
+	// The grid ladder's spacing at level 0, in millimetres. Default: 1. A positive finite number.
+	GridBaseMm any `json:"grid_base_mm,omitempty"`
+	// How many minor spaces make the next coarser grid line, 2…10000. Default: 10.
+	GridFactor *int `json:"grid_factor,omitempty"`
 	// The frames' height in pixels, 16…4096 (rounded). Default: 500.
 	Height any `json:"height,omitempty"`
 	// With `joint`: which of its values to drive, below its value count. Default: 0. Not read without a joint.

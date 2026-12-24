@@ -30,7 +30,7 @@ const (
 	NamesParamInstance NamesParam = "instance"
 )
 
-// ReaderParam is the value of "reader" for "file.insert_step". solidcraft (the default) is SolidCraft's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. Matching ignores case and surrounding spaces.
+// ReaderParam is the value of "reader" for "file.insert_step". solidcraft (the default) is SolidCraft's own STEP or IGES reader, which keeps the STEP text (an IGES file is restated as STEP; a FreeCAD or Rhino file is restated as STEP by cadmpeg's STEP writer first); cadmpeg reads cadmpeg's model straight into B-rep records, with no STEP text in between (a STEP or IGES file decoded by cadmpeg's STEP or IGES decoder), to compare the two. A Creo file is always read by cadmpeg straight into B-rep records. Matching ignores case and surrounding spaces.
 type ReaderParam string
 
 const (
@@ -46,7 +46,7 @@ const (
 	UpParamY UpParam = "y"
 )
 
-// InsertStep is the input for "file.insert_step". Insert a STEP, IGES, FreeCAD or Rhino file into the design as an Import base feature, in a new component named after the file and placed in the active component. An assembly's products become nested components held as one rigid group until `component.unlock`, and a part the file places more than once becomes one component with an occurrence per placement. With `flatten`, every solid is a body of the import's own component instead, with no subcomponents or joints.
+// InsertStep is the input for "file.insert_step". Insert a STEP, IGES, FreeCAD, Rhino or Creo file into the design as an Import base feature, in a new component named after the file and placed in the active component. An assembly's products become nested components held as one rigid group until `component.unlock`, and a part the file places more than once becomes one component with an occurrence per placement. With `flatten`, every solid is a body of the import's own component instead, with no subcomponents or joints.
 type InsertStep struct {
 	// Importer placement, as component.insert_design accepts it.
 	Angle expr.Expr `json:"angle,omitempty"`
@@ -94,7 +94,7 @@ type InsertStep struct {
 	Structure bool `json:"structure,omitempty"`
 	// With `matrix` only: the largest accepted |RᵀR − I| per entry, above 0 and at most 0.001. Default: 1e-9. Read nowhere else, and `matrix::rigid` is the one that refuses both.
 	Tolerance any `json:"tolerance,omitempty"`
-	// Importer placement, as component.insert_design accepts it.
+	// Translation in mm (`[x, y, z]` or `{"x", "y", "z"}`), applied after `up` as `component.insert_design` accepts it (also with `split_to_files`). Not with `matrix`.
 	Translate Translation `json:"translate,omitempty"`
 	// Which way is up in the file: `z` (its axes are kept, the default) or `y` (the file has Y up, so the import's component is turned a quarter turn about X and its Y becomes Z).
 	Up UpParam `json:"up,omitempty"`

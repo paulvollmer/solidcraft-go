@@ -10,6 +10,8 @@ type ExportMjcf struct {
 	Path string `json:"path"`
 	// The joint values the model is written at (its bodies' places and each joint's `ref`): `current`, or `reference` (every joint at its zero, moved into its limits, motion links applied). Default: current.
 	Pose RobotPose `json:"pose,omitempty"`
+	// The cable routes written as spatial tendons through a site at each anchor: true for every route, or a list of route names. Default: none.
+	Tendons any `json:"tendons,omitempty"`
 }
 
 // GetID returns the command id "file.export_mjcf".

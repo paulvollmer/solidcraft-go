@@ -7,9 +7,6 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // SweepOrientation. How the profile turns as it follows the path: perpendicular (the default), square to the path and turning with it; parallel, as drawn, moving without turning (the path must keep crossing the profile's plane); or a direction, [x, y, z], {"x", "y", "z"} or {"direction": [x, y, z]}, not zero: square to the path, its turn about the path fixed so that the direction's projection onto the profile stays where it was at the start. Matching ignores case.
 type SweepOrientation any
 
-// PathList. A curve id of the path's sketch, or a list of path entries; an entry is a curve id or {"sketch": <sketch>, "curve": <id>} for a curve of another sketch.
-type PathList any
-
 // SweepRails. One or two guide rails, each {"sketch"?: the sketch its curves are in (default: the path's sketch), "curves": its curve ids in order, 1 to 1000 (one id may be given as text)}. A piece of the rail drawn in another sketch is given as {"sketch": <sketch>, "curve": <id>}; the pieces must meet end to end.
 type SweepRails []any
 

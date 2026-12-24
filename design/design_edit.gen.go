@@ -4,9 +4,9 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/edit"
 
-// EditCheckpoint queues "edit.checkpoint". `edit.checkpoint` takes no parameters: it remembers the design, the active sketch and the undo history, to go back to with `edit.restore_checkpoint`. The last 16 are kept, the oldest dropped first.
-func (d *Design) EditCheckpoint() *Design {
-	return d.add("edit.checkpoint", nil)
+// EditCheckpoint queues "edit.checkpoint". `edit.checkpoint`: remembers the design, the active sketch and the undo history, to go back to with `edit.restore_checkpoint`. Ordinary user checkpoints keep the last 16 (oldest dropped first); `internal: true` takes a temporary internal checkpoint that does not count toward or evict the 16 user slots.
+func (d *Design) EditCheckpoint(p edit.Checkpoint) *Design {
+	return d.addStruct(p.GetID(), p)
 }
 
 // EditRedo queues "edit.redo". `edit.redo` takes no parameters: it does again the last step undone.

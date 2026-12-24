@@ -5,10 +5,10 @@ package browser
 // ShownFeatures. Feature ids or names.
 type ShownFeatures []any
 
-// ShownItems. Sketches (id as a number, or name), bodies, construction items, joints or origin items (O, X, Y, Z, XY, XZ, YZ), by name. Text is a name first: a body named 1 is that body; text that names nothing is read as an id.
+// ShownItems. Sketches (id as a number, or name), bodies, construction items, joints, named joint origins or origin items (O, X, Y, Z, XY, XZ, YZ), by name. Text is a name first: a body named 1 is that body; text that names nothing is read as an id.
 type ShownItems []any
 
-// ShownJoints. Joint ids (numbers) or names.
+// ShownJoints. Joint ids or names, or named joint origins. A joint takes precedence over an origin of the same name.
 type ShownJoints []any
 
 // PlacementPath. A placement, by the occurrence ids from the design down.
@@ -31,7 +31,7 @@ const (
 
 // Visibility is the input for "browser.visibility". Show or hide what is in the Browser: name one kind of target (`items`, `joints`, `features`, `folder`, `tree_folders` or `paths`). Saved with the design and undone like any other change; the camera is not. With `isolate`, everything else is hidden; `unisolate` undoes that.
 type Visibility struct {
-	// With `tree_folders` of groups, Bodies folders or Sketches folders only: also the groups inside them and every item in them, in one step. Default: false.
+	// With `tree_folders` of groups, Bodies folders, Sketches folders or the Canvases folder only: also the groups inside them and every item in them, in one step. Default: false.
 	Contents *bool `json:"contents,omitempty"`
 	// Features, by id or name: the bodies they made. Sketches go in `items`.
 	Features ShownFeatures `json:"features,omitempty"`
@@ -39,9 +39,9 @@ type Visibility struct {
 	Folder VisibilityFolder `json:"folder,omitempty"`
 	// With `paths`, or `items` of bodies, and `visible: true`: show only those and hide everything else, other placements as placements. Default: false.
 	Isolate *bool `json:"isolate,omitempty"`
-	// Sketches, bodies, construction items, joints or origin items, by key. With `isolate` and `visible: true`: the bodies to keep.
+	// Sketches, bodies, construction items, joints, joint origins or origin items, by key. With `isolate` and `visible: true`: the bodies to keep.
 	Items ShownItems `json:"items,omitempty"`
-	// Joints, by id or name: their glyphs (they still constrain and move parts).
+	// Joint glyphs by id or name, and joint origin triads by name. Use `{origin: name}` to select an origin explicitly.
 	Joints ShownJoints `json:"joints,omitempty"`
 	// With `features`: only the bodies of this placement, which must be one of the features' component.
 	Path PlacementPath `json:"path,omitempty"`

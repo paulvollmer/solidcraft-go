@@ -20,7 +20,7 @@ const (
 type ViewProjected struct {
 	// A pictorial view's axonometry (isometric when not given); refused with a side.
 	Axonometry Axonometry `json:"axonometry,omitempty"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	Parent string `json:"parent"`
 	// Where it sits (when not given, lined up with its parent, a gap past the parent's boundary).
 	Place PlaceParam `json:"place,omitempty"`

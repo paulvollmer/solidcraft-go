@@ -15,6 +15,8 @@ type Redefine struct {
 	Feature expr.Ref `json:"feature"`
 	// That command's parameters. Body and feature patterns also accept `body_name_start`, an integer >= 0 (default 1), and `body_name_template`, a nonempty string. `body_name_template` cannot be used with `body_names`. Default: none.
 	Params CommandParams `json:"params,omitempty"`
+	// Read every axis, direction, origin and translation in `params` in the world, also one with the same numbers as the saved one. Default: false, which keeps a value sent back as `timeline.inspect` prints it (in the component's coordinates) as saved.
+	World *bool `json:"world,omitempty"`
 }
 
 // GetID returns the command id "timeline.redefine".

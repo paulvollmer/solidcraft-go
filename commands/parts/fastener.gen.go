@@ -28,22 +28,22 @@ const (
 	FastenerPropertyClassCmd129 FastenerPropertyClass = "12.9"
 )
 
-// Fastener is the input for "parts.fastener". Insert a standard part as a new component: seated in holes with a rigid joint each (`at`), placed at a point (`point`), or at the origin. One undo step.
+// Fastener is the input for "parts.fastener". Insert a standard part as a new component: seated in holes with a rigid joint each (`at`), placed at a point (`point`) or at many (`placements`), or at the origin. One undo step.
 type Fastener struct {
 	At any `json:"at,omitempty"`
 	// A screw's length from the stack of its hole (default false; `length` wins when given): with `at`, the coaxial bores under each picked rim are measured (clamped plates with clearance holes, then a tapped hole) and the shortest standard length that engages the tapped layer by `min_engagement_d` diameters without passing a blind tapped hole's floor less two thread pitches (bottoming clearance) is taken. The engagement is capped at the tapped layer's depth, with a warning. With no tapped layer and `through_bolt`, it clears a nut and two thread pitches. When nothing fits, the default length stays and `warnings` says why. A boolean rather than `length: "auto"`, which `length`'s number contract (shared with `parts.resize`) would refuse.
 	AutoLength *bool `json:"auto_length,omitempty"`
 	// With `point`: the direction the part's +Z turns to (default +Z), a non-zero `[x, y, z]`.
 	Direction expr.Point3 `json:"direction,omitempty"`
-	// The family, as `parts.library` lists it: socket_head_cap_screw, button_head_cap_screw, countersunk_socket_screw, hex_bolt, hex_nut, washer, set_screw, dowel_pin, bearing, hex_bolt_gost, socket_head_cap_screw_gost, set_screw_gost, hex_nut_gost, hex_nut_thin_gost, washer_gost, washer_large_gost, dowel_pin_gost, hex_cap_screw_inch, hex_nut_inch, washer_sae, washer_uss or washer_narrow (ISO 7092 / DIN 433; also taken as iso_7092, din_433 or narrow_washer).
+	// The family, as `parts.library` lists it: socket_head_cap_screw, button_head_cap_screw, countersunk_socket_screw, pan_head_screw, hex_bolt, hex_nut, hex_nut_thin (ISO 4035; also taken as iso_4035), washer, set_screw, dowel_pin, parallel_pin_unhardened (ISO 2338; also taken as iso_2338), bearing, hex_bolt_gost, socket_head_cap_screw_gost, set_screw_gost, hex_nut_gost, hex_nut_thin_gost, washer_gost, washer_large_gost, dowel_pin_gost, hex_cap_screw_inch, hex_nut_inch, washer_sae, washer_uss or washer_narrow (ISO 7092 / DIN 433; also taken as iso_7092, din_433 or narrow_washer), wood_screw or tee_nut.
 	Family string `json:"family"`
-	// Turn the part over from the way it is placed: with `at`, head into the material and shank out of the face; with `point`, its +Z against `direction` (default false).
+	// Turn the part over from the way it is placed: with `at`, head into the material and shank out of the face; with `point`, its +Z against `direction`; with `placements`, each turned over about its own X axis, its +X kept (default false).
 	Flip *bool `json:"flip,omitempty"`
 	// The material it is made in, one of the family's own (`materials` in `parts.library`: `8.8`, `10.9`, `12.9`, `A2`, `A4`, `Aluminium` for a threaded part and a washer, `Steel`, `A1`, `A4` for a pin), saved as a part property and added to the name the insert gives it (`Socket Head Cap Screw M3x20 A2`). Left out: the name keeps to the size.
 	Grade string `json:"grade,omitempty"`
 	// For an ISO plain washer (`washer`, `washer_narrow`): its hardness class, `200 HV`, `300 HV` or `380 HV`, saved as a part property. Left out: none is recorded.
 	HardnessClass FastenerHardnessClass `json:"hardness_class,omitempty"`
-	// For screws, bolts, set screws and pins: the length in mm, inch parts too (default: a standard length near 2.5 diameters). Greater than 0. At most 2000.
+	// For screws, bolts, set screws, pins and wood screws: the length in mm, inch parts too (default: a standard length near 2.5 diameters); for a tee nut, its overall height, one of its size's (default: the lowest). Greater than 0. At most 2000.
 	Length any `json:"length,omitempty"`
 	// Physical material for the generated solid (default: "Steel").
 	Material string `json:"material,omitempty"`
@@ -51,13 +51,17 @@ type Fastener struct {
 	MinEngagementD any `json:"min_engagement_d,omitempty"`
 	// The component's name (default: the part's, such as `Socket Head Cap Screw M6x20`).
 	Name string `json:"name,omitempty"`
+	// The component the new part goes inside, by id or name (default: the active component). Its placements (`point`, `placements`) are in this component's frame.
+	Parent any `json:"parent,omitempty"`
 	// Structured face or edge selections on bore walls, countersinks, their rims, or flat faces (at most 1000). Preserves the exact picked surface when coordinates would be ambiguous. Mutually exclusive with `at`.
 	Picks []BorePick `json:"picks,omitempty"`
+	// Many free poses at once: one component, placed once per item (at most 1000), with no joints, in the parent component's frame. Each item is `{point, direction?, x_axis?}` or `{matrix}`. Not with `at`, `picks`, `point` or `direction`.
+	Placements []PartPlacement `json:"placements,omitempty"`
 	// Without `at`: where the part's origin goes, with no joint.
 	Point expr.Point3 `json:"point,omitempty"`
 	// For a screw or bolt: its property class (ISO 898-1), saved as a part property. A washer of 200 HV under a screw of 10.9 or 12.9 makes the insert warn.
 	PropertyClass FastenerPropertyClass `json:"property_class,omitempty"`
-	// The size, as `parts.library` lists it: `M6`, `608` for a bearing, `1/2-13 UNC` for an inch screw or nut, `1/2` for an inch washer. Left out with `at` or `picks`: the size the first picked hole was made for.
+	// The size, as `parts.library` lists it: `M6`, `608` or `683ZZ` for a bearing, `1/2-13 UNC` for an inch screw or nut, `1/2` for an inch washer, `4` for a wood screw. Left out with `at` or `picks`: the size the first picked hole was made for.
 	Size string `json:"size,omitempty"`
 	// For a part with a metric thread: `cosmetic` (default: recorded on the face, the body unchanged) or `modeled` (cut into the body over the standard's thread length from the tip, the start chamfered; slower, and refused past 80 turns).
 	Thread string `json:"thread,omitempty"`

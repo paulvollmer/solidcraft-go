@@ -4,10 +4,15 @@ package timeline
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// Inspect is the input for "timeline.inspect". Describe a timeline folder (`group`), or a feature (`feature`): its definition, the fields `timeline.edit` changes with their values, and its named inputs. Nothing is changed.
+// InspectFeatures. "all" for every feature in timeline order, or a list of feature ids (whole numbers, not names: a name is looked up in the active component).
+type InspectFeatures any
+
+// Inspect is the input for "timeline.inspect". Describe a timeline folder (`group`), a feature (`feature`), or several features at one state of the design (`features`): a feature's definition, the fields `timeline.edit` changes with their values, and its named inputs. Nothing is changed.
 type Inspect struct {
-	// A feature, by id or name. Without `group`, needed; `null` is refused.
+	// A feature, by id or name. Without `group` or `features`, needed; `null` is refused.
 	Feature *expr.Ref `json:"feature,omitempty"`
+	// Several features, read at one state of the design: `"all"`, or a list of up to 10000 feature ids. Only without `feature` and `group`; `null` is refused. The reply then gives the design's `document_id` and `revision` (as `document.revision`), each feature with its `component`, and the ids that name no feature in `missing`.
+	Features *InspectFeatures `json:"features,omitempty"`
 	// A timeline folder, by id. When the key is given (`null` too, which is refused), `feature` is ignored.
 	Group *int `json:"group,omitempty"`
 }

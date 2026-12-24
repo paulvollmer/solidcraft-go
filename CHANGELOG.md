@@ -23,8 +23,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hand-written `solid.Hole` and `solid.Loft` until the CLI publishes schemas for those commands.
 - A live control session: `ConnectLive`, `ConnectLivePort`, `PushDesign`, `Exec`, `ExecStruct`, and `Call`. The default address is `127.0.0.1:27878`. The token comes from the SolidCraft token directory or `SOLIDCRAFT_CONTROL_TOKEN`.
 - Examples: `examples/simple`, `examples/DIN-125`, `examples/nema17`, `examples/gt2-20t`, and `examples/nema17-gt2`. The GT2 pulley example uses `github.com/paulvollmer/solidcraft-go-materials`.
-- Generated bindings for `solidcraft-cli` 0.68.0. Earlier passes on `main` used 0.63.0, 0.66.0, and 0.67.1.
+- Generated bindings for `solidcraft-cli` 0.72.0. Earlier passes used 0.68.0, 0.67.1, 0.66.0, and 0.63.0.
+- Commands new in that generation: `body.mass`; `browser.expand_visible`, `browser.show_all`, and `browser.swap_visibility`; `design_notes.clear`, `design_notes.list`, and `design_notes.record`; `drawing.dimension.attach`, `drawing.dimension.snaps`, `drawing.dimension.spacing.set`, and `drawing.parts_list.renumber`; `form.edit_face`, `form.edit_face_move`, `form.extrude`, `form.prototype.make_circular`, and `form.prototype.pull`; `inspect.distance_to_body` and `inspect.terminals`; `library.entry.favorite`, `library.entry.picks`, `library.entry.status`, and `library.entry.update`; `sketch.helix`; `solid.convert_blend` and `solid.solid_sweep`; `surface.edit_face`, `surface.from_net`, and the T-spline commands (`surface.tspline`, attach, band, continue, detach, edge order, fill, join, mark, merge, move points, net, replace, split, weight, and weight range); `timeline.use_rebuilt`; `weld.copy`, `weld.sequence`, `weld.standard`, `weld.suppress`, `weld.symbol.delete`, `weld.symbol.look`, `weld.symbol.visibility`, and `weld.to_bodies`.
 - Dual license: MIT or Apache-2.0.
 - GitHub Actions that run the tests, build the examples, and fail when `make gen` leaves the tree dirty.
+
+### Changed
+
+- `Design.EditCheckpoint` takes `edit.Checkpoint`. The zero value is a user checkpoint, as the old call with no arguments was. Set `Internal` for a temporary checkpoint that does not use one of the 16 user slots.
+- `joint.FindLimits.Against` and `joint.Sweep.Against` are `Against` instead of `[]expr.Ref`. `motion.Interference.Against` is `*Against` instead of `*PartList`.
+- `material.Edit.Opacity` is `*Opacity`. `solid.Revolve.Direction` and `surface.Revolve.Direction` are `*RevolveDirection`. `weld.Delete.ID` is `*uint64`.
+- `file.ExportStep.Structure` is `StepStructureParam`.
 
 [Unreleased]: https://github.com/paulvollmer/solidcraft-go/commits/main

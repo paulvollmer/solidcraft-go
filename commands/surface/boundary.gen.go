@@ -11,9 +11,9 @@ type Boundary struct {
 	// Names for the new bodies, in order.
 	BodyNames  expr.StringList `json:"body_names,omitempty"`
 	Continuity any             `json:"continuity,omitempty"`
-	// With two curves: how full the middle is, without touching a boundary, -0.9 to 3 (default 0).
+	// How full the middle is, without touching a boundary, -0.9 to 3 (default 0). With three or four curves it makes a smooth dome, its highest point the crown times the loop's size along the loop plane's normal (its largest component positive).
 	Crown any `json:"crown,omitempty"`
-	// The loop: 2 to 4 sketch curve ids in loop order, each ending where the next begins and the last where the first does. Two: the patch spans between them, leaving each along the tangent across it. Three or four: the flat patch of the loop, three collapsing the side opposite the first curve to the corner there.
+	// The loop: 2 to 4 sketch curve ids in loop order, each ending where the next begins and the last where the first does. Two: the patch spans between them, leaving each along the tangent across it. Three or four: the patch of the loop, flat unless crowned, three collapsing the side opposite the first curve to the corner there.
 	Curves any `json:"curves,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`

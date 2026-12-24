@@ -6,6 +6,8 @@ package route
 type RouteAnchorParam struct {
 	// The direction the cable must have at this anchor, travelling from the route's first anchor towards its last (a clip's or gland's axis), as a world direction where the anchor's point is read (`route.create` and `route.edit`: as shown; `route.check`: where the parts are placed, as Motion Trace reads the point); any length above 0. It turns with the part. Read only for a route with `lengths`. Default: the cable takes whatever direction bends it least.
 	Direction []any `json:"direction,omitempty"`
+	// A flat cable's face normal at this anchor, as a world direction where the anchor's point is read, any length above 0 and not along the route there. It turns with the part. Read only on a saved route with a ribbon `section`: the ribbon's face looks this way here, and twists evenly to the next anchor that holds it. Default: held elsewhere (a rounded corner without one lies flat around its bend).
+	Normal []any `json:"normal,omitempty"`
 	// An occurrence or component id or name (0 or "root": root), or the full occurrence path (up to 64 ids; [] is root). When saving an anchor, the reference must resolve to one placement; use an occurrence id or full path to resolve ambiguity. An ad-hoc check uses the first placement.
 	Occurrence any `json:"occurrence"`
 	// The traced point, in world coordinates (mm) where the parts are placed now: [x, y, z] or {x, y, z}, smaller than 1e7 mm from the origin.
@@ -16,4 +18,13 @@ type RouteAnchorParam struct {
 	Round bool `json:"round,omitempty"`
 	// Whether the cable slides through this anchor (a ring or guide) instead of being tied there, so length can move between the spans on either side. Only a corner between two spans can slide. Read only for a route with `lengths`. Default: tied. Default: false.
 	Slides bool `json:"slides,omitempty"`
+}
+
+// RouteSectionParam is a command input object. A flat cable (a ribbon): `width` across its face and `thickness` through it, in mm, each above 0, the width at least the thickness. It bends over its face; `route.check` flags a bend in its own plane (edgewise) and reports its twist.
+type RouteSectionParam struct {
+	Kind string `json:"kind"`
+	// Through it, mm.
+	Thickness any `json:"thickness"`
+	// Across its face, mm.
+	Width any `json:"width"`
 }

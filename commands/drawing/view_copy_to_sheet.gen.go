@@ -10,7 +10,7 @@ type ViewCopyToSheet struct {
 	PositionMm expr.Point2 `json:"position_mm,omitempty"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 	// Whether the views lined up with it are copied too, lined up with the copy. Needed when it has any.
 	WithLinked bool `json:"with_linked,omitempty"`

@@ -2,7 +2,7 @@
 
 package gear
 
-// Edit is the input for "gear.edit". Change an inserted gear's values and rebuild its teeth in place; the component, its placement and its joints stay. One undo step.
+// Edit is the input for "gear.edit". Change an inserted gear's values and rebuild its teeth in place; the component, its placement and its joints stay. A straight external gear without a built-in bore can keep holes drilled at positions after insertion. If an edit cannot keep them it leaves the design unchanged. One undo step.
 type Edit struct {
 	// New backlash in millimetres.
 	Backlash any `json:"backlash,omitempty"`

@@ -14,6 +14,8 @@ type TextEdit struct {
 	At any `json:"at,omitempty"`
 	// An installed family's bold face. Default: false. When editing, kept when left out.
 	Bold bool `json:"bold,omitempty"`
+	// The text's RGB colour (0–255); `null` restores the theme colour. When editing, kept when left out.
+	Color *[]any `json:"color,omitempty"`
 	// One of the text's curves, by id, when there is no `link`.
 	Entity string `json:"entity,omitempty"`
 	// An installed font's family or full name, or a .ttf or .otf file path (`~` and `%VAR%` expand); empty: the built-in Liberation Sans. Default: the built-in font. When editing, kept when left out.
@@ -50,6 +52,8 @@ type EditText struct {
 	At any `json:"at,omitempty"`
 	// An installed family's bold face. Default: false. When editing, kept when left out.
 	Bold bool `json:"bold,omitempty"`
+	// The text's RGB colour (0–255); `null` restores the theme colour. When editing, kept when left out.
+	Color *[]any `json:"color,omitempty"`
 	// Several texts changed together: each is `link` or `entity` with the keys to change.
 	Edits []TextEdit `json:"edits,omitempty"`
 	// One of the text's curves, by id, when there is no `link`.

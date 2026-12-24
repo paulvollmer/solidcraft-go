@@ -8,7 +8,7 @@ type GdtFrameAdd struct {
 	At []any `json:"at"`
 	// The geometric characteristic a frame controls
 	Characteristic GdtCharacteristic `json:"characteristic"`
-	// What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view.
+	// What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view. For a position or concentricity frame, a rim or the wall of a whole round hole or boss controls its axis: the record then shows `{"axis": {"edge": …}}` or `{"axis": {"face": {"face": …, "end": […]}}}`. `drawing.gdt.choices` with `pick: surface` doesn't know a pick is such a rim or wall.
 	Controls ControlsParam `json:"controls"`
 	// Primary, secondary and tertiary, as many as it has.
 	Datums []DatumRefParam `json:"datums,omitempty"`
@@ -21,7 +21,7 @@ type GdtFrameAdd struct {
 	// A projected tolerance zone's height (Ⓟ), ASME position only.
 	ProjectedHeightMm any `json:"projected_height_mm,omitempty"`
 	ToleranceMm       any `json:"tolerance_mm"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

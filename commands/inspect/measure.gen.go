@@ -2,16 +2,6 @@
 
 package inspect
 
-import "github.com/paulvollmer/solidcraft-go/expr"
-
-// MeasureRegion is a command input object. The world-coordinate box used to filter measured bodies.
-type MeasureRegion struct {
-	// A point in mm: [x, y, z] or {"x", "y", "z"}.
-	Max expr.Point3 `json:"max"`
-	// A point in mm: [x, y, z] or {"x", "y", "z"}.
-	Min expr.Point3 `json:"min"`
-}
-
 // MeasureRegionMode is the value of "mode" for "inspect.measure". How a body's bounding box must meet the query region.
 type MeasureRegionMode string
 

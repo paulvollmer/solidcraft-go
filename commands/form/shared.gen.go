@@ -2,6 +2,19 @@
 
 package form
 
+// AxisLine. An axis: X, Y or Z (any case), a construction axis's name (the plane follows it as it moves), {"origin"?: [x, y, z] of numbers in mm or length expressions such as "r - 2 mm" (default: the origin; the plane follows the expressions as the parameters change), "dir": [x, y, z] that isn't zero}, a construction or origin axis as saved ({"type": "axis", "feature"} or {"type": "datum", …}), or a straight or circular edge, or a cylinder, cone or torus face, of a body ({"edge": [x, y, z]} or {"face": [x, y, z]}, a point on it, or as saved: {"type": "edge" or "face", "at", "name"?}), whose axis the plane follows as the model changes.
+type AxisLine any
+
+// CircularKeep is the value of "keep" for "form.prototype.make_circular". What Make Circular keeps.
+type CircularKeep string
+
+const (
+	// Each group of turned copies meets at its mean.
+	CircularKeepAverage CircularKeep = "average"
+	// The sector centred on `sector_point` keeps its shape and is copied around.
+	CircularKeepSector CircularKeep = "sector"
+)
+
 // FillMode is the value of "fill_mode" for "form.prototype.tool.preview".
 type FillMode string
 
@@ -56,6 +69,17 @@ type ProjectionTool string
 const (
 	ProjectionToolFlatten    ProjectionTool = "flatten"
 	ProjectionToolStraighten ProjectionTool = "straighten"
+)
+
+// PullDirection. A line a pulled point moves along: the Form's own normal there, or a fixed world vector.
+type PullDirection any
+
+// ResultKind is the value of "result" for "form.prototype.create". What a Form makes when it is finished: a solid (its cage must be closed) or a surface body.
+type ResultKind string
+
+const (
+	ResultKindSolid   ResultKind = "solid"
+	ResultKindSurface ResultKind = "surface"
 )
 
 // SmoothMode is the value of "mode" for "form.prototype.smooth".

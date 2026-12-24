@@ -8,7 +8,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type PlaneTangent struct {
 	// With `reference`, how far the plane is turned from it about the face's axis. Not on a sphere. Default: 0 deg.
 	Angle expr.Expr `json:"angle,omitempty"`
-	// Where the plane touches the face, in mm: the point of the face nearest it. Not on the axis of a round face. Default, for a face picked by a point: that point; required otherwise.
+	// Where the plane touches the face, in mm: the point of the face nearest it. Not on the axis of a round face. Default, for a face picked by a point: that point; required otherwise. With `point`, it only keeps where the face was picked.
 	At expr.Point3 `json:"at,omitempty"`
 	// The face: a plane or any face of a body. On a cylindrical, conical, spherical or toroidal face the plane touches the whole surface the face lies on; on any other curved face (a loft's, a sweep's, a patch's, an extruded spline's) it touches the face itself, with the face's exact normal there.
 	Face GeoRef `json:"face"`
@@ -16,6 +16,8 @@ type PlaneTangent struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
 	Participants expr.StringList `json:"participants,omitempty"`
+	// A point to touch at, found again whenever the design changes, such as a construction point along a path: the plane touches where it is, on the face or a face joined smoothly to it, so it follows the point round a smooth side. A point off those faces is refused. Not with `reference`.
+	Point GeoRef `json:"point,omitempty"`
 	// A plane or planar face to line the plane up with: it touches where the face turns towards the reference, parallel to it, on the side of `at`. On a planar, cylindrical, conical, spherical or toroidal face only.
 	Reference GeoRef `json:"reference,omitempty"`
 	// Reverse normal (#30164): the plane, in the same place, faces the other way (its normal and y axis reversed), so a sketch on it turns over and an offset plane from it goes to the other side. Default false.

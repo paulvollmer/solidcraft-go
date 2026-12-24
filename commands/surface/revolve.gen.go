@@ -7,11 +7,12 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // RevolveAxis. The axis to turn about: a sketch line's id or name (a line of the profile's sketch wins over a construction axis of the same name); {"sketch"?: an id or name, "curve": an id} — a line of that sketch, which the revolve follows when that sketch is edited; x or y, the sketch's own axes; X, Y or Z, the world axes (any other case is a name); a construction axis's name, which the revolve follows when it is edited; {"type": "world", "axis": X, Y or Z}, as timeline.inspect gives one back; {"origin"?: [x, y, z] (numbers or length expressions; default: the world origin), "dir": [x, y, z]}, which the revolve follows when parameters change; or an edge or face of a body ({"edge": [x, y, z]} or {"face": [x, y, z]}, a point on a straight or circular edge, or on a cylinder, cone or torus face, or as saved: {"type": "edge" or "face", "at", "name"?}), about whose axis it turns, followed as the model changes.
 type RevolveAxis any
 
-// RevolveDirection is the value of "direction" for "surface.revolve". symmetric: the angle is split either side of the sketch plane, whichever way the axis points. The same as `symmetric: true`. Matching ignores case.
+// RevolveDirection is the value of "direction" for "surface.revolve". symmetric: the angle is split either side of the sketch plane, whichever way the axis points. The same as `symmetric: true`. positive: the angle turns one way, the same as no direction. Matching ignores case.
 type RevolveDirection string
 
 const (
 	RevolveDirectionSymmetric RevolveDirection = "symmetric"
+	RevolveDirectionPositive  RevolveDirection = "positive"
 )
 
 // Revolve is the input for "surface.revolve". Revolve a sketch's curves or profiles about an axis into a surface body: no caps, and a solid where a full turn closes it.
@@ -28,8 +29,8 @@ type Revolve struct {
 	BodyNames expr.StringList `json:"body_names,omitempty"`
 	// The curves to revolve, by id: open or closed chains of curves meeting end to end.
 	Curves expr.StringList `json:"curves,omitempty"`
-	// `symmetric` is the same as `symmetric: true`.
-	Direction RevolveDirection `json:"direction,omitempty"`
+	// `symmetric` is the same as `symmetric: true`, `positive` the same as leaving it out. The command refuses every other value, `null` aside, whatever the parameter check.
+	Direction *RevolveDirection `json:"direction,omitempty"`
 	// Each index or point pick is exactly the region it names. Without it, a pick on a drawn profile that reference geometry (a face's projected outline) cuts into regions takes the whole drawn profile.
 	ExactRegions *bool `json:"exact_regions,omitempty"`
 	// Each face faces the side Surface Extrude's would: the curve's direction crossed with the sketch normal, so out of a profile. Default: true. False builds each face along its surface's own normal, as surface revolves saved before it keep.

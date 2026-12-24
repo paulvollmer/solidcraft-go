@@ -7,6 +7,13 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // LoftRails. Guide rails (the command checks how many a loft takes), each {"sketch": the sketch its curves are in, "curves": its curve ids in order, 1 to 1000 (one id may be given as text)}. A piece of the rail drawn in another sketch is given as {"sketch": <sketch>, "curve": <id>}; the pieces must meet end to end. Both ends g0.
 type LoftRails []any
 
+// LoftCenterline is a command input object. The walls follow this chain between closed planar sketch sections, as `solid.loft`'s centerline: the walls of that solid loft without its two ends. Omit for rails, open or 3D sections, body edges, connectors or ends above g0.
+type LoftCenterline struct {
+	Curves any `json:"curves"`
+	// A sketch's feature id (a number) or its name.
+	Sketch expr.Ref `json:"sketch"`
+}
+
 // LoftLeave is a command input object.
 type LoftLeave struct {
 	// Degrees the direction the loft leaves the section in turns, positive outwards. Default 0. At least -85. At most 85.
@@ -21,7 +28,9 @@ type Loft struct {
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames expr.StringList `json:"body_names,omitempty"`
-	// Points the walls join (at most 64): each connector one point on every section, in the sections' order. The vertices between two connectors pair as the loft pairs them without connectors. Planar sketch sections, both ends g0.
+	// The walls follow this chain between closed planar sketch sections, as `solid.loft`'s centerline: the walls of that solid loft without its two ends. Omit for rails, open or 3D sections, body edges, connectors or ends above g0.
+	Centerline LoftCenterline `json:"centerline,omitempty"`
+	// Points the walls join (at most 64): each connector one point on every section, in the sections' order. The vertices between two connectors pair as the loft pairs them without connectors. Planar sketch sections, both ends g0; a surface loft without rails also takes them on open sections drawn in 3D sketches (not yet on closed ones, or on a body's edges).
 	Connectors []any `json:"connectors,omitempty"`
 	// How much of the surface at the first and at the last section the loft repeats: g0 (the default), g1 the tangent plane, g2 also the curvature, g3 also how that curvature changes.
 	Continuity []any `json:"continuity,omitempty"`

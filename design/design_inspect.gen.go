@@ -21,7 +21,7 @@ func (d *Design) InspectCenterOfMass(p inspect.CenterOfMass) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectClassifyPoints queues "inspect.classify_points". Classify world-space points against an exact body at its modelling tolerance.
+// InspectClassifyPoints queues "inspect.classify_points". Classify world-space points against an exact body. In the interior of a face the gap may reach the sum of the body and face tolerances (0.00002 mm if each is 0.00001 mm). At a vertex the combined body and vertex tolerances apply separately along each axis.
 func (d *Design) InspectClassifyPoints(p inspect.ClassifyPoints) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -92,6 +92,11 @@ func (d *Design) InspectCurvatureComb(p inspect.CurvatureComb) *Design {
 // InspectCurvatureMap queues "inspect.curvature_map".
 // radius?: mm shown red (default: a tenth of the model's size); clear?: true turns the analysis off
 func (d *Design) InspectCurvatureMap(p inspect.CurvatureMap) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// InspectDistanceToBody queues "inspect.distance_to_body". Measure signed distances from world-space points to a closed, exact body.
+func (d *Design) InspectDistanceToBody(p inspect.DistanceToBody) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -261,6 +266,11 @@ func (d *Design) InspectSweepClearance(p inspect.SweepClearance) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// InspectTerminals queues "inspect.terminals". `inspect.terminals`: the pads, pins and sockets of bodies, found on their exact faces.
+func (d *Design) InspectTerminals(p inspect.Terminals) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // InspectThickness queues "inspect.thickness".
 // min?: the thinnest wall wanted, a length (default 1 mm); points thinner than `min` are clipped to
 // hatched black; max?: the thickest wall wanted, a length (default none; without it, dark blue
@@ -270,11 +280,13 @@ func (d *Design) InspectSweepClearance(p inspect.SweepClearance) *Design {
 // in-range points in the body's own shading and highlights only clipped out-of-range regions
 // (default false); edge_margin?: a length (default 0) leaving out points within that distance of a
 // sharp convex edge (counted in `near_edge`, not `below_min`, and drawn in the body's own colour);
+// places?: 1 to 256, lists the thin places (`thin_places` of each body: the thinnest point of every
+// face that has points under `min`, with its face name and count, thinnest first; default none);
 // limits given as expressions follow the parameters they name; clear?: true turns the analysis off.
 // Measured on the exact faces within a bounded amount of work (in the desktop app, beside the
 // window; Esc stops it). → method, for each body measured/unmeasured/near_edge counts, thinnest
-// and thickest ({thickness, point, face, center? in ball mode}), below_min/above_max counts,
-// overall thinnest and thickest places, and left_out
+// and thickest ({thickness, point, face, center? in ball mode}), below_min/above_max counts (null
+// when none were measured), overall thinnest and thickest places, and left_out
 func (d *Design) InspectThickness(p inspect.Thickness) *Design {
 	return d.addStruct(p.GetID(), p)
 }

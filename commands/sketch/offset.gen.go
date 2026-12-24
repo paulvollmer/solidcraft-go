@@ -20,6 +20,8 @@ type Offset struct {
 	Distance2 expr.Expr `json:"distance2,omitempty"`
 	// Reverse the primary side. Default: false.
 	Flip *bool `json:"flip,omitempty"`
+	// Let both ends of an open offset of lines and arcs slide along the offset without changing its distance. Default: false.
+	FreeEnds *bool `json:"free_ends,omitempty"`
 	// How many offsets stand one behind the other, 1 to 100 (a whole number or a unitless expression). Each instance after the first offsets the one before it by the same distance again. Default: 1.
 	Instances expr.Expr `json:"instances,omitempty"`
 	// The name of the parameter that holds `distance` and drives the offset. Default: a generated name.

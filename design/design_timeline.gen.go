@@ -39,12 +39,12 @@ func (d *Design) TimelineExportScript(p timeline.ExportScript) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// TimelineGroup queues "timeline.group". Make a new timeline folder holding features, joints and other folders, inside another folder or at the top level. The features and joints leave any other folder they were in. Each folder must hold one unbroken run of features, so the features given must be next to each other in the history. One undo step.
+// TimelineGroup queues "timeline.group". Make a new timeline folder holding features, joints and other folders, inside another folder or at the top level. Features that are all in one folder get theirs inside that folder. The features and joints leave any other folder they were in. Each folder must hold one unbroken run of features, so the features given must be next to each other in the history. One undo step.
 func (d *Design) TimelineGroup(p timeline.Group) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// TimelineInspect queues "timeline.inspect". Describe a timeline folder (`group`), or a feature (`feature`): its definition, the fields `timeline.edit` changes with their values, and its named inputs. Nothing is changed.
+// TimelineInspect queues "timeline.inspect". Describe a timeline folder (`group`), a feature (`feature`), or several features at one state of the design (`features`): a feature's definition, the fields `timeline.edit` changes with their values, and its named inputs. Nothing is changed.
 func (d *Design) TimelineInspect(p timeline.Inspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -54,7 +54,7 @@ func (d *Design) TimelineMoveMany(p timeline.MoveMany) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// TimelineMoveToGroup queues "timeline.move_to_group". Move features, joints and folders into a timeline folder, or to the top level. They leave the folders they were in, and each folder must still hold one unbroken run of features. Give at least one of `features`, `joints` and `groups`. One undo step.
+// TimelineMoveToGroup queues "timeline.move_to_group". Move features, joints and folders into a timeline folder, or to the top level. They leave the folders they were in, and each folder must still hold one unbroken run of features. Features moved to the top level from the middle of a folder go right after that folder; refused when a feature that worked would fail there, or when an active one would end up behind the history marker. Give at least one of `features`, `joints` and `groups`. One undo step.
 func (d *Design) TimelineMoveToGroup(p timeline.MoveToGroup) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -134,5 +134,10 @@ func (d *Design) TimelineSuppress(p timeline.Suppress) *Design {
 
 // TimelineUngroup queues "timeline.ungroup". Remove timeline folders. The features, joints and folders in them stay in the timeline, and go up to the folder that held the removed one, or to the top level. Give `groups`, or `group` for one. One undo step.
 func (d *Design) TimelineUngroup(p timeline.Ungroup) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// TimelineUseRebuilt queues "timeline.use_rebuilt". Show bodies kept as they were saved as this version of SolidCraft rebuilds them. When a design opens and a body comes out differently from the saved one, the saved one is kept by two features (`Remove <body>` and `<body> Saved Model`), and edits of earlier features do not show in it. This deletes the two, as one undo step. A body a join keeps as one because it was saved so becomes the separate bodies its pieces are.
+func (d *Design) TimelineUseRebuilt(p timeline.UseRebuilt) *Design {
 	return d.addStruct(p.GetID(), p)
 }

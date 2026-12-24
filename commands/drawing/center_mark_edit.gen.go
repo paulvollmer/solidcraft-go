@@ -2,8 +2,20 @@
 
 package drawing
 
+// DrawingCentreMarkArm is the value of "end" for "drawing.center_mark.edit". A centre mark's arm, out from its centre along the sheet's axes.
+type DrawingCentreMarkArm string
+
+const (
+	DrawingCentreMarkArmX    DrawingCentreMarkArm = "+x"
+	DrawingCentreMarkArmY    DrawingCentreMarkArm = "+y"
+	DrawingCentreMarkArmNegX DrawingCentreMarkArm = "-x"
+	DrawingCentreMarkArmNegY DrawingCentreMarkArm = "-y"
+)
+
 // CenterMarkEdit is the input for "drawing.center_mark.edit".
 type CenterMarkEdit struct {
+	// The one arm to set, as a drag on its end does; with none, every arm.
+	End DrawingCentreMarkArm `json:"end,omitempty"`
 	// Centre mark id, in lowercase Crockford base32
 	Mark        string `json:"mark"`
 	OvershootMm any    `json:"overshoot_mm"`

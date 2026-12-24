@@ -8,6 +8,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type ConstraintEdit struct {
 	// An angle rule's angle: an angle, or an expression. Needed to change to angle.
 	Angle expr.Expr `json:"angle,omitempty"`
+	// A mate between two planar faces: true brings the two faces' centres together (b moves sideways as well as across the gap), false leaves b where it is in the plane. Default: as it is. Any other rule or reference is refused.
+	CenterFaces *bool `json:"center_faces,omitempty"`
 	// The constraint, by id or name.
 	Constraint expr.Ref `json:"constraint"`
 	// True turns b over: from the new rule's way after a type change, else from how it faces now.

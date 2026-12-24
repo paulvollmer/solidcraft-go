@@ -29,6 +29,21 @@ func (d *Design) FormEdit(p form.Edit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// FormEditFace queues "form.edit_face". `form.edit_face`'s parameters: the face whose control net Form mode opens as its cage, and what its sides keep when Finish adds the Edit Face.
+func (d *Design) FormEditFace(p form.EditFace) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// FormEditFaceMove queues "form.edit_face.move". `form.edit_face.move`'s parameters: points of the open Edit Face moved by length expressions.
+func (d *Design) FormEditFaceMove(p form.EditFaceMove) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// FormExtrude queues "form.extrude". One closed, flat profile of sketch curves or CAD edges, extruded along the normal of its plane. At most 128 curves or edges, which do not cross or touch one another: curved parts that pass within 0.0011 mm of each other may count as touching, a thin tip such as a trailing edge does not. A 3D sketch curve known only as points (as from a mesh body) is refused.
+func (d *Design) FormExtrude(p form.Extrude) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // FormPipe queues "form.pipe".
 // sketch and optional curves, or body and optional edges: source path; diameter?,
 // section_density?:1..12, path_samples?:1..20. Overrides replace the segment list; zero
@@ -55,9 +70,12 @@ func (d *Design) FormPrototypeCommit(p form.PrototypeCommit) *Design {
 }
 
 // FormPrototypeCreate queues "form.prototype.create".
-// primitive?: box|cylinder|quadball|sphere|pipe|face|torus|tube; dimensions?: [x,y,z] mm;
-// segments?: [x,y,z]; radii?: [major,minor]; path?: [[x,y,z]]; size?: 40 mm; spans?: 2; levels?:
-// 0..4 (3). Begin an editable Form session. Finish Form saves fitted CAD and editable source.
+// result?: solid|surface, what Finish makes (the Model tab's button starts solid, the Surface tab's
+// surface; omitted, a closed cage makes a solid and an open one a surface; solid refuses an open
+// cage at Finish); primitive?: box|cylinder|quadball|sphere|pipe|face|torus|tube; dimensions?:
+// [x,y,z] mm; segments?: [x,y,z]; radii?: [major,minor]; path?: [[x,y,z]]; size?: 40 mm; spans?: 2;
+// levels?: 0..4 (3). Begin an editable Form session. Finish Form saves fitted CAD and editable
+// source.
 func (d *Design) FormPrototypeCreate(p form.PrototypeCreate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -79,8 +97,9 @@ func (d *Design) FormPrototypeExtrudeDrag(p form.PrototypeExtrudeDrag) *Design {
 }
 
 // FormPrototypeFinishOptions queues "form.prototype.finish_options".
-// tolerance?: CAD fitting expression in mm; operation?: new|join|cut|intersect|new_component.
-// Stages output settings in the active Form without committing it.
+// tolerance?: CAD fitting expression in mm; operation?: new|join|cut|intersect|new_component;
+// result?: solid|surface, what Finish makes. Stages output settings in the active Form without
+// committing it.
 func (d *Design) FormPrototypeFinishOptions(p form.PrototypeFinishOptions) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -123,8 +142,8 @@ func (d *Design) FormPrototypeInsertPoints(p form.PrototypeInsertPoints) *Design
 // state: active: true, repair, placement, tool_preview, points: control points [[x,y,z]] in mm,
 // faces, parameters, editing_feature, finish_options, parts, consumed_features, imported,
 // hierarchy, pipe, pipe_segments, profile, matching, match_report, edge_creases, vertex_creases,
-// symmetry, symmetry_plane, levels, triangles, undo and redo (how many Form edits each can step
-// through), revision
+// symmetry, symmetry_plane, result (solid|surface|null), levels, triangles, undo and redo (how many
+// Form edits each can step through), revision
 func (d *Design) FormPrototypeInspect() *Design {
 	return d.add("form.prototype.inspect", nil)
 }
@@ -133,6 +152,18 @@ func (d *Design) FormPrototypeInspect() *Design {
 // isolated: show just the active Form while sculpting. Source picking temporarily reveals the
 // design. Leaves design visibility unchanged.
 func (d *Design) FormPrototypeIsolate(p form.PrototypeIsolate) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// FormPrototypeMakeCircular queues "form.prototype.make_circular".
+// sectors: 2..64; axis: 0 (X), 1 (Y), 2 (Z) of the Form, or line: X/Y/Z, construction axis,
+// {origin?, dir} or picked edge/round face; keep?: average|sector (sector: the sector centred on
+// sector_point, a Form point off the axis, is copied around); tolerance?: report threshold mm
+// (0.01), only the moved and mismatched counts use it. Pairs points by the face layout, repeats
+// them around the axis, snaps points that are their own partners onto it and keeps circular
+// symmetry on. Refused when the layout does not repeat that many times. Unrefined Forms without
+// Match or Surface. One undoable edit.
+func (d *Design) FormPrototypeMakeCircular(p form.PrototypeMakeCircular) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -172,6 +203,22 @@ func (d *Design) FormPrototypeProject(p form.PrototypeProject) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// FormPrototypePull queues "form.prototype.pull".
+// body: target body; faces?: its face indices (all); vertices?: Form point ids (all); points?:
+// surface|control; offset?: mm off the target's material (0), negative puts the Form that deep into
+// it; direction?: "normal" or [x,y,z], move along that line either way to the nearest crossing
+// (default: the nearest target point); max_distance?: mm, points that would land farther from where
+// they are stay; clearance?: bool (true), raise the points where the evaluated Form between them
+// does not keep the offset. Of symmetry partners the one nearest the target is pulled, the others
+// follow. With a direction a picked face behind another face of the body is not reached; without
+// one each point goes to the nearest point of the picked faces, whatever lies between. The reply's
+// pull gives the skipped points with reasons and clearance: reached is true only when the offset is
+// proved for the whole part the pull moves, rest judges the other part. One undoable edit, no
+// reference association.
+func (d *Design) FormPrototypePull(p form.PrototypePull) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // FormPrototypeQuality queues "form.prototype.quality".
 // levels: 0..4; changes preview refinement without changing the cage.
 func (d *Design) FormPrototypeQuality(p form.PrototypeQuality) *Design {
@@ -184,8 +231,8 @@ func (d *Design) FormPrototypeQuality(p form.PrototypeQuality) *Design {
 // repair, placement, tool_preview, points: control points [[x,y,z]] in mm, faces, parameters,
 // editing_feature, finish_options, parts, consumed_features, imported, hierarchy, pipe,
 // pipe_segments, profile, matching, match_report, edge_creases, vertex_creases, symmetry,
-// symmetry_plane, levels, triangles, undo and redo (how many Form edits each can step through),
-// revision
+// symmetry_plane, result (solid|surface|null), levels, triangles, undo and redo (how many Form
+// edits each can step through), revision
 func (d *Design) FormPrototypeRedo() *Design {
 	return d.add("form.prototype.redo", nil)
 }
@@ -234,8 +281,9 @@ func (d *Design) FormPrototypeSymmetry(p form.PrototypeSymmetry) *Design {
 // not refreshed and qualified → the Form editor's state: active: true, repair, placement,
 // tool_preview, points: control points [[x,y,z]] in mm, faces, parameters, editing_feature,
 // finish_options, parts, consumed_features, imported, hierarchy, pipe, pipe_segments, profile,
-// matching, match_report, edge_creases, vertex_creases, symmetry, symmetry_plane, levels,
-// triangles, undo and redo (how many Form edits each can step through), revision
+// matching, match_report, edge_creases, vertex_creases, symmetry, symmetry_plane, result
+// (solid|surface|null), levels, triangles, undo and redo (how many Form edits each can step
+// through), revision
 func (d *Design) FormPrototypeToolApply() *Design {
 	return d.add("form.prototype.tool.apply", nil)
 }
@@ -253,15 +301,15 @@ func (d *Design) FormPrototypeToolBegin() *Design {
 // active: true, repair, placement, tool_preview, points: control points [[x,y,z]] in mm, faces,
 // parameters, editing_feature, finish_options, parts, consumed_features, imported, hierarchy, pipe,
 // pipe_segments, profile, matching, match_report, edge_creases, vertex_creases, symmetry,
-// symmetry_plane, levels, triangles, undo and redo (how many Form edits each can step through),
-// revision
+// symmetry_plane, result (solid|surface|null), levels, triangles, undo and redo (how many Form
+// edits each can step through), revision
 func (d *Design) FormPrototypeToolCancel() *Design {
 	return d.add("form.prototype.tool.cancel", nil)
 }
 
 // FormPrototypeToolPreview queues "form.prototype.tool.preview".
-// Exactly one of topology, project or smooth: typed parameters of that Form command. Every update
-// starts from the original tool source.
+// Exactly one of topology, project, pull or smooth: typed parameters of that Form command. Every
+// update starts from the original tool source.
 func (d *Design) FormPrototypeToolPreview(p form.PrototypeToolPreview) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -272,9 +320,13 @@ func (d *Design) FormPrototypeToolPreview(p form.PrototypeToolPreview) *Design {
 // faces?, edges?, vertices?, displacement?, distance?. Crease uses distance as sharpness 0..10.
 // Delete Edges takes edges and vertices on a base cage without local refinement or dissolved seams:
 // the faces beside each deleted edge merge, the edges between selected vertices go too, and a point
-// left with two edges is removed; every changed face must end with four sides. Refined Fill accepts
-// fill_mode: automatic|single|new_cap. Delete a derived cap by its sole face ID. Refined Fill,
-// Erase and Fill and cap deletion accept tolerance? in mm. Atomic validated topology edit.
+// left with two edges is removed; every changed face must end with four sides. Bridge takes free
+// edges of two openings, or one vertex on each, segments?: 1..64 rows of faces (1), offset?: whole
+// points by which the pairing is turned (0) and blend?: 0..1, how far the rings between the rows
+// follow the faces' direction at both openings (1; 0 is straight); the openings may differ in point
+// count when both counts are even or both odd. Refined Fill accepts fill_mode:
+// automatic|single|new_cap. Delete a derived cap by its sole face ID. Refined Fill, Erase and Fill
+// and cap deletion accept tolerance? in mm. Atomic validated topology edit.
 func (d *Design) FormPrototypeTopology(p form.PrototypeTopology) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -292,8 +344,8 @@ func (d *Design) FormPrototypeTransform(p form.PrototypeTransform) *Design {
 // state: active: true, repair, placement, tool_preview, points: control points [[x,y,z]] in mm,
 // faces, parameters, editing_feature, finish_options, parts, consumed_features, imported,
 // hierarchy, pipe, pipe_segments, profile, matching, match_report, edge_creases, vertex_creases,
-// symmetry, symmetry_plane, levels, triangles, undo and redo (how many Form edits each can step
-// through), revision
+// symmetry, symmetry_plane, result (solid|surface|null), levels, triangles, undo and redo (how many
+// Form edits each can step through), revision
 func (d *Design) FormPrototypeUndo() *Design {
 	return d.add("form.prototype.undo", nil)
 }

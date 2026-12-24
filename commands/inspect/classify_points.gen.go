@@ -4,7 +4,7 @@ package inspect
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// ClassifyPoints is the input for "inspect.classify_points". Classify world-space points against an exact body at its modelling tolerance.
+// ClassifyPoints is the input for "inspect.classify_points". Classify world-space points against an exact body. In the interior of a face the gap may reach the sum of the body and face tolerances (0.00002 mm if each is 0.00001 mm). At a vertex the combined body and vertex tolerances apply separately along each axis.
 type ClassifyPoints struct {
 	// The body's name (1–512 UTF-8 bytes), including a placed copy's name for an occurrence.
 	Body string `json:"body"`

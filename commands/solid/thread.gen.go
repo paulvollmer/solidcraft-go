@@ -48,14 +48,15 @@ type ThreadTip string
 const (
 	ThreadTipNone  ThreadTip = "none"
 	ThreadTipStart ThreadTip = "start"
+	ThreadTipEnd   ThreadTip = "end"
 	ThreadTipBoth  ThreadTip = "both"
 )
 
 // Thread is the input for "solid.thread". Put a cosmetic or modelled thread on cylindrical faces: a shaft's (external) or a hole's (internal). Cosmetic: the model is unchanged and `model.threads` lists the thread. Modelled (`modeled: true`): the face is set to the thread's own size first (a shaft's to its major diameter, a hole's to its minor: the middle of the class's limits with a class, else the basic size; a taper thread's shaft thinner than its pipe is set to the pipe and its hole wider than its tap drill to the drill, so its crests follow its taper), so a 6.2 mm shaft threaded M6 is an M6 shaft, and the thread's profile is cut into the body there. A face that can't be set to the size is refused, saying why. Past a free end the groove runs out a pitch into the air (or through a chamfer). At a shoulder, a head or a blind hole's bottom it stops with its section clear of it. One undo step.
 type Thread struct {
-	// A chamfered end's angle to the axis, on any thread, cosmetic or modelled: a shaft's tip, a hole's countersunk entry. Default: 45 deg. Only with `tip: start` or `both`.
+	// A chamfered end's angle to the axis, on any thread, cosmetic or modelled: a shaft's tip, a hole's countersunk entry. Default: 45 deg. Only with `tip: start`, `end` or `both`.
 	ChamferAngle expr.Expr `json:"chamfer_angle,omitempty"`
-	// A chamfered end's depth, radial: on a shaft from the major diameter, in a hole from the minor. Default for a metric shaft: down to the external minor diameter d3 = d - 1.226869 P (ISO 724), the largest ISO 4753 allows; for every other thread as far past its root in proportion to its depth (1.226869 / 1.082532 of it). Only with `tip: start` or `both`.
+	// A chamfered end's depth, radial: on a shaft from the major diameter, in a hole from the minor. Default for a metric shaft: down to the external minor diameter d3 = d - 1.226869 P (ISO 724), the largest ISO 4753 allows; for every other thread as far past its root in proportion to its depth (1.226869 / 1.082532 of it). Only with `tip: start`, `end` or `both`.
 	ChamferDepth expr.Expr `json:"chamfer_depth,omitempty"`
 	// The thread's tolerance class: one the thread service gives the thread on the face's side (a shaft's `6g` or `2A`, a hole's `6H` or `2B`). A modelled thread is made at the middle of its tolerances; a cosmetic one carries it for drawings. A class the designation writes after the size (`1/4-20 UNC-2A`) is its class too; given both, they must agree. Blank text is the same as left out. Needs `designation`.
 	Class string `json:"class,omitempty"`
@@ -105,7 +106,7 @@ type Thread struct {
 	Starts *uint64 `json:"starts,omitempty"`
 	// For buttress threads only, the series buttress_metric and buttress_inch and a custom thread of the S or Butt profile (refused with any other thread): which end of the thread the steep flank of the screw's teeth faces, start or end. Default: end, the way the thread's axis points.
 	SteepFlank ThreadSteepFlank `json:"steep_flank,omitempty"`
-	// Chamfered ends, on any thread, cosmetic or modelled: on a shaft a chamfered end as in ISO 4753, the last teeth tapering into the cone; in a hole a countersunk entry. none; start (the end the thread starts from, which must be free: not with an `offset`, which starts the thread inside the face); or both (each free end the thread reaches). A modelled thread's chamfered end is the same cut as a Chamfer of that rim after the Thread: the cone trims the thread's first teeth. Default: none.
+	// Chamfered ends, on any thread, cosmetic or modelled: on a shaft a chamfered end as in ISO 4753, the last teeth tapering into the cone; in a hole a countersunk entry. none; start (the end the thread starts from, which must be free: not with an `offset`, which starts the thread inside the face); end (only the far end, which must be free); or both (each free end the thread reaches). A modelled thread's chamfered end is the same cut as a Chamfer of that rim after the Thread: the cone trims the thread's first teeth. Default: none.
 	Tip ThreadTip `json:"tip,omitempty"`
 	// A modelled internal thread only (`modeled: true`): at a blind hole's bottom the groove runs down to the bottom, its last turn trimmed at the bottom's plane, instead of stopping clear of it. A square end only: not with `ease_out`. Default: false.
 	ToBottom *bool `json:"to_bottom,omitempty"`

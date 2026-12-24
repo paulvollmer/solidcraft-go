@@ -11,7 +11,9 @@ type PrototypeCreate struct {
 	// Default: box.
 	Primitive string `json:"primitive,omitempty"`
 	Radii     []any  `json:"radii,omitempty"`
-	Segments  []any  `json:"segments,omitempty"`
+	// What Finish makes; omitted, a closed cage makes a solid and an open one a surface.
+	Result   ResultKind `json:"result,omitempty"`
+	Segments []any      `json:"segments,omitempty"`
 	// Default: 40.
 	Size any `json:"size,omitempty"`
 	// Default: 2. At least 0.

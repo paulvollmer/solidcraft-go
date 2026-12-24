@@ -4,6 +4,16 @@ package file
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// StepStructureParam is the value of "structure" for "file.export_step". How to group the bodies of a STEP export.
+type StepStructureParam string
+
+const (
+	// Use the sole, untransformed top-level occurrence as the root, keeping its assembly tree.
+	StepStructureParamComponent StepStructureParam = "component"
+	// One product per placed body under a single assembly.
+	StepStructureParamProducts StepStructureParam = "products"
+)
+
 // ExportStep is the input for "file.export_step". Export bodies as a STEP file. By default a design with components and no `bodies` selection exports as an assembly, otherwise as one product. The file is STEP whatever the path's extension.
 type ExportStep struct {
 	// The bodies to export, by name. Default: every body.
@@ -12,6 +22,8 @@ type ExportStep struct {
 	FaceNames map[string]any `json:"face_names,omitempty"`
 	// Keep the `:1`, `:2`, ... occurrence index suffix on exported STEP assembly occurrence names. `false` strips the trailing `:n` suffix to preserve clean base names (#31153). Default: true.
 	InstanceSuffix *bool `json:"instance_suffix,omitempty"`
+	// Use the names of saved face-only selections as STEP face names in a flat export. Default: false. A face cannot have two different names.
+	NamedSelections *bool `json:"named_selections,omitempty"`
 	// The file to write.
 	Path string `json:"path"`
 	// Name every exported face that `face_names` leaves out by its persistent name, the one `model.faces` lists. Default: false.
@@ -20,8 +32,8 @@ type ExportStep struct {
 	Pmi *bool `json:"pmi,omitempty"`
 	// Add the design's provenance stamp to the header's FILE_DESCRIPTION, for `file.verify_export`. Default: false, the header as before.
 	Stamp *bool `json:"stamp,omitempty"`
-	// `products` writes each placed body as a separate product named after it under one assembly. Face names, PMI and `instance_suffix: false` are refused with `products`.
-	Structure string `json:"structure,omitempty"`
+	// `products` writes each placed body as a separate product named after it under one assembly. `component` exports the only top-level occurrence as the root. It must have no rotation or translation, the design must have no root bodies, no bodies may be selected, and with `visible_only` no body may be hidden. Face names, named selections and PMI need a flat export, so omit them with either choice. `instance_suffix: false` is refused with `products`.
+	Structure StepStructureParam `json:"structure,omitempty"`
 	// True writes only the bodies the view shows, leaving hidden bodies out. Refused with a non-empty `bodies`, and when no body is visible. Default: false, every body.
 	VisibleOnly *bool `json:"visible_only,omitempty"`
 }

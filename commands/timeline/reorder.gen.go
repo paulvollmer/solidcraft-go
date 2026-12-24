@@ -8,12 +8,16 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type Reorder struct {
 	// True: the feature ends up before the history marker. False: behind it. Other features keep their state. Default: the marker stays where it is. `null` is read as absent.
 	Active *bool `json:"active,omitempty"`
+	// The feature goes right after this other feature, by id or name, found in the timeline as it is when the command runs.
+	After expr.Ref `json:"after,omitempty"`
 	// True: make the move even when it breaks features that worked; they are listed in `broken`. Default: false, the move is refused. `null` is read as absent. Anything but true, false or `null` is refused, except when `allow_errors` is not read: when the feature is already at `position` (and `active` is not given) nothing is moved, and a move that would break a timeline folder is refused first.
 	AllowErrors *bool `json:"allow_errors,omitempty"`
+	// The feature goes right before this other feature, as `after` reads it.
+	Before expr.Ref `json:"before,omitempty"`
 	// The feature to move, by id or name.
 	Feature expr.Ref `json:"feature"`
-	// Its new index in the timeline, from 0. A number below 0 is 0, a fraction is cut to a whole number, and a number past the end is the last slot (the reply's `note` says so).
-	Position SlotNumber `json:"position"`
+	// Its new index in the timeline, from 0. A number below 0 is 0, a fraction is cut to a whole number, and a number past the end is the last slot (the reply's `note` says so). Give exactly one of `position`, `after` and `before`.
+	Position SlotNumber `json:"position,omitempty"`
 }
 
 // GetID returns the command id "timeline.reorder".

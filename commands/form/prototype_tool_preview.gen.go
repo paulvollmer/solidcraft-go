@@ -2,6 +2,45 @@
 
 package form
 
+// PrototypeToolPreviewExtrude is a command input object. One closed, flat profile of sketch curves or CAD edges, extruded along the normal of its plane. At most 128 curves or edges, which do not cross or touch one another: curved parts that pass within 0.0011 mm of each other may count as touching, a thin tip such as a trailing edge does not. A 3D sketch curve known only as points (as from a mesh body) is refused.
+type PrototypeToolPreviewExtrude struct {
+	Body string `json:"body,omitempty"`
+	// Close both ends (true).
+	Caps bool `json:"caps,omitempty"`
+	// The change of direction in degrees above which the profile has a sharp corner, 1..180 (30).
+	CornerAngle any   `json:"corner_angle,omitempty"`
+	Curves      []any `json:"curves,omitempty"`
+	// Distance in mm along the normal of the profile's plane, 0.001..10000 either way (20).
+	Distance any   `json:"distance,omitempty"`
+	Edges    []any `json:"edges,omitempty"`
+	// Segments along the distance, 1..64 (2). The cage has at most 1875 faces, those of closed ends included: with open ends, `segments` times `layers`. At least 0.
+	Layers *uint64 `json:"layers,omitempty"`
+	// Default: false.
+	Regenerate bool `json:"regenerate,omitempty"`
+	// Segments around the profile, 3..256 (16). Closed ends raise an odd number by one. At least 0.
+	Segments *uint64 `json:"segments,omitempty"`
+	// At least 0.
+	Sketch *uint64 `json:"sketch,omitempty"`
+	// Half of the distance to each side of the profile (false).
+	Symmetric bool `json:"symmetric,omitempty"`
+}
+
+// MakeCircular is a command input object.
+type MakeCircular struct {
+	// One of the Form's own axes through its origin: 0 (X), 1 (Y), 2 (Z). Give this or `line`.
+	Axis *uint64 `json:"axis,omitempty"`
+	// What Make Circular keeps.
+	Keep CircularKeep `json:"keep,omitempty"`
+	// Any other axis: X, Y or Z of the active component, a construction axis by name, {origin?, dir} in design coordinates, or a straight or circular edge or round face picked on a body.
+	Line AxisLine `json:"line,omitempty"`
+	// A Form point (control id) off the axis whose sector is kept; required with keep `sector`. At least 0.
+	SectorPoint *uint64 `json:"sector_point,omitempty"`
+	// Number of equal sectors around the axis, 2..64. At least 0.
+	Sectors uint64 `json:"sectors"`
+	// In mm (0.01): the report counts differences larger than this. It changes nothing else.
+	Tolerance any `json:"tolerance,omitempty"`
+}
+
 // MakeSymmetric is a command input object.
 type MakeSymmetric struct {
 	// One of the Form's own mirror planes: 0 (YZ), 1 (XZ), 2 (XY). Give this or `plane`.
@@ -59,6 +98,26 @@ type Project struct {
 	Vertices  []any            `json:"vertices"`
 }
 
+// Pull is a command input object.
+type Pull struct {
+	// The target body, by name.
+	Body string `json:"body"`
+	// Keep the offset over the evaluated Form between the pulled points too, not only at them: pulled points move further out where the surface between them would come nearer. Default: true.
+	Clearance *bool `json:"clearance,omitempty"`
+	// Move along this line instead of to the nearest point of the target.
+	Direction PullDirection `json:"direction,omitempty"`
+	// The target's faces (record indices), at least one; all of its faces when omitted.
+	Faces []any `json:"faces,omitempty"`
+	// Points that would land farther than this (mm) from where they are stay put. A raise for the clearance comes on top of it.
+	MaxDistance any `json:"max_distance,omitempty"`
+	// Distance in mm from the target's material; negative goes into it. Default: 0.
+	Offset any `json:"offset,omitempty"`
+	// `surface` (the evaluated Form lands on the target) or `control` (cage points do).
+	Points ProjectionPoints `json:"points,omitempty"`
+	// Form points to pull, at least one; every point of the Form when omitted.
+	Vertices []any `json:"vertices,omitempty"`
+}
+
 // Smooth is a command input object.
 type Smooth struct {
 	// 1 to 100. At least 0.
@@ -89,12 +148,18 @@ type PrototypeToolPreviewSurface struct {
 
 // Topology is a command input object.
 type Topology struct {
+	// Bridge with several segments: how far the rings follow the direction of the faces at both openings, from 0 (straight lines between the openings) to 1 (the default).
+	Blend        any   `json:"blend,omitempty"`
 	Displacement []any `json:"displacement,omitempty"`
 	// Default: 0.
 	Distance any      `json:"distance,omitempty"`
 	Edges    []any    `json:"edges,omitempty"`
 	Faces    []any    `json:"faces,omitempty"`
 	FillMode FillMode `json:"fill_mode,omitempty"`
+	// Bridge: turns the pairing of the two openings' points by this many points, negative the other way. 0 pairs the nearest points.
+	Offset *int `json:"offset,omitempty"`
+	// Bridge: rows of faces across the gap, 1 to 64. Each row after the first adds a ring of points between the two openings. At least 0.
+	Segments *uint64 `json:"segments,omitempty"`
 	// Default: true.
 	Sharp *bool `json:"sharp,omitempty"`
 	// CAD fit tolerance in millimetres for refined Fill, Erase and Fill or cap removal.
@@ -120,10 +185,14 @@ type Weld struct {
 
 // PrototypeToolPreview is the input for "form.prototype.tool.preview".
 type PrototypeToolPreview struct {
+	// One closed, flat profile of sketch curves or CAD edges, extruded along the normal of its plane. At most 128 curves or edges, which do not cross or touch one another: curved parts that pass within 0.0011 mm of each other may count as touching, a thin tip such as a trailing edge does not. A 3D sketch curve known only as points (as from a mesh body) is refused.
+	Extrude       PrototypeToolPreviewExtrude `json:"extrude,omitempty"`
+	MakeCircular  MakeCircular                `json:"make_circular,omitempty"`
 	MakeSymmetric MakeSymmetric               `json:"make_symmetric,omitempty"`
 	Matching      Match                       `json:"matching,omitempty"`
 	Pipe          PrototypeToolPreviewPipe    `json:"pipe,omitempty"`
 	Project       Project                     `json:"project,omitempty"`
+	Pull          Pull                        `json:"pull,omitempty"`
 	Smooth        Smooth                      `json:"smooth,omitempty"`
 	Surface       PrototypeToolPreviewSurface `json:"surface,omitempty"`
 	Topology      Topology                    `json:"topology,omitempty"`

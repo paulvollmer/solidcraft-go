@@ -16,7 +16,7 @@ type InsertSvg struct {
 	Dpi any `json:"dpi,omitempty"`
 	// `true` puts a Fix constraint on every point the drawing adds (as `sketch.constraint.fix` does), so it stays where it is put; a circle's or ellipse's radius stays free, and text and the points the sketch already had are not touched. With `group`, only the group's two axis ends are fixed (and any point no curve holds), which holds the whole group; Ungroup Group then leaves its curves free and only the axis line fixed. Default: false.
 	Fixed *bool `json:"fixed,omitempty"`
-	// `true` makes the curves the drawing adds one group, as `sketch.group.make` makes one, with Fixed scale: they keep their shape and move and turn as one. The group's origin goes where `at` puts the file's origin (with `align` "center", the drawing's middle; with `size_from` "viewbox" as well, the sheet's middle) and its axis runs along `angle`, about as long as the drawing is large. Text stays outside the group (groups of text are not supported yet). The reply's `group` gives the group. Default: false.
+	// `true` makes the curves the drawing adds one group, as `sketch.group.make` makes one, with Fixed scale: they keep their shape and move and turn as one. The group's origin goes where `at` puts the file's origin (with `align` "center", the drawing's middle; with `size_from` "viewbox" as well, the sheet's middle) and its axis runs along `angle`, about as long as the drawing is large. Text in the drawing joins the group too. The reply's `group` gives the group. Default: false.
 	Group *bool `json:"group,omitempty"`
 	// The drawing's height in mm after sizing, before rotation; the aspect ratio is kept. Wins over `scale`; ignored when `width` is given. The drawing must have a height.
 	Height any `json:"height,omitempty"`

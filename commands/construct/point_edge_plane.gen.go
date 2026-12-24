@@ -6,10 +6,12 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // PointEdgePlane is the input for "construct.point.edge_plane". Add a construction point where a line meets a plane.
 type PointEdgePlane struct {
-	// The line: a straight edge, a sketch line, X, Y, Z or a construction axis (a circular edge or a cylinder, cone or torus face gives its axis), not parallel to the plane. Or a curve (a sketch arc, circle or spline, or another curved model edge) that meets the plane at one point.
+	// The line: a straight edge, a sketch line, X, Y, Z or a construction axis (a circular edge or a cylinder, cone or torus face gives its axis), not parallel to the plane. Or a curve (a circular edge whose axis is parallel to the plane, a sketch arc, circle or spline, or another curved model edge) that meets the plane at one or two points.
 	Edge GeoRef `json:"edge"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
+	// Where the curve meets the plane at two points: take the other one. Default: false.
+	OtherSide bool `json:"other_side,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
 	Participants expr.StringList `json:"participants,omitempty"`
 	// The plane or planar face.

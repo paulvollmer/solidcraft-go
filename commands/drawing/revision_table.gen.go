@@ -4,6 +4,8 @@ package drawing
 
 // RevisionTable is the input for "drawing.revision_table". What `drawing.revision_table` takes.
 type RevisionTable struct {
+	// The texts of a first revision, added with the table when the drawing has no revision yet (its revision the drawing's first number unless given).
+	First RowSet `json:"first,omitempty"`
 	// The sheet, by id or name.
 	Sheet string `json:"sheet"`
 }

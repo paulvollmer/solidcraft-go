@@ -4,7 +4,7 @@ package solid
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// PatternAxis. An axis: X, Y or Z (any case), a construction axis's name (the plane follows it as it moves), {"origin"?: [x, y, z] of numbers in mm or length expressions such as "r - 2 mm" (default: the origin; the plane follows the expressions as the parameters change), "dir": [x, y, z] that isn't zero}, a construction or origin axis as saved ({"type": "axis", "feature"} or {"type": "datum", …}), or a straight or circular edge, or a cylinder, cone or torus face, of a body ({"edge": [x, y, z]} or {"face": [x, y, z]}, a point on it, or as saved: {"type": "edge" or "face", "at", "name"?}), whose axis the plane follows as the model changes.
+// PatternAxis. An axis as AxisLine reads it, or a line of a sketch ({"sketch": id or name, "curve": its id}, or as saved: {"type": "sketch_curve", "sketch", "curve"}), which the pattern follows as the sketch changes.
 type PatternAxis any
 
 // PatternCircularAlignment is the value of "alignment" for "solid.pattern.circular".
@@ -16,7 +16,7 @@ const (
 	PatternCircularAlignmentRight  PatternCircularAlignment = "right"
 )
 
-// PatternCircular is the input for "solid.pattern.circular". Copy features, bodies or components evenly round an axis. Give one of `features`, `bodies` or `components`. One undo step.
+// PatternCircular is the input for "solid.pattern.circular". Copy features, bodies, components or picked faces evenly round an axis. Give one of `features`, `bodies`, `components` or `faces`. One undo step.
 type PatternCircular struct {
 	// Where the original sits in the pattern. Default: right, the original stays fixed.
 	Alignment PatternCircularAlignment `json:"alignment,omitempty"`
@@ -26,6 +26,8 @@ type PatternCircular struct {
 	Axis PatternAxis `json:"axis"`
 	// The bodies to copy, by name. Used when `components` is left out or empty.
 	Bodies expr.StringList `json:"bodies,omitempty"`
+	// The body `faces` are on. Default: the one body the points lie on.
+	Body string `json:"body,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`
 	// First copy index for {i}, default 1. At least 0.
@@ -38,13 +40,15 @@ type PatternCircular struct {
 	Components expr.StringList `json:"components,omitempty"`
 	// How many, the original included: a whole number or an expression that gives one.
 	Count expr.Expr `json:"count"`
+	// The faces of a pocket, hole or boss of one body, by a point on each or their names: what they close in is copied, and each copy cut from or joined to that body. Where the picked faces alone do not close, the rest of the pocket or boss is taken too and the reply warns. Not with `features`, `bodies`, `components`, `occurrences` or `join`.
+	Faces []expr.Face `json:"faces,omitempty"`
 	// The features to copy, by name. Used when `bodies` and `components` are left out or empty.
 	Features expr.StringList `json:"features,omitempty"`
 	// Join the bodies copied from and their copies where they touch or overlap, so a part patterned from one piece is one body at any count; copies that touch nothing stay bodies of their own (#21625). Default: false, every copy a body of its own.
 	Join bool `json:"join,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
-	// Exact component placement paths from the root to place again. A new pattern whose paths are each a root-level placement of a different component, none a copy a pattern places, is a pattern of those components (a timeline feature whose copies follow the placements picked), unless the active component is placed moved or turned. Otherwise they are all placed once, as free placements, and the reply warns. Not with `components`.
+	// Exact component placement paths from the root to place again. A new pattern whose paths are each a root-level placement (two of one component too), or all inside one subassembly's first placement, none a copy a pattern places, is a pattern of those components (a timeline feature whose copies follow the placements picked), unless the active component is placed moved or turned. Otherwise they are all placed once, as free placements, and the reply warns. Not with `components`.
 	Occurrences []any `json:"occurrences,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
