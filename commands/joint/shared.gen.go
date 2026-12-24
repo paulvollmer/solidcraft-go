@@ -2,6 +2,9 @@
 
 package joint
 
+// Against is a command input value.
+type Against any
+
 // CouplingSize. A length: a number (mm), an expression (text of at most 1000 bytes, kept as typed so it follows the design's parameters), or {circle: [x, y, z], occurrence?}, the round face there, by its radius, read again whenever the design changes. The circle is a point on the round face (not its centre), or the face's name as model.faces lists it.
 type CouplingSize any
 

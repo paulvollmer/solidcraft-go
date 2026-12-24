@@ -2,7 +2,7 @@
 
 package timeline
 
-// Group is the input for "timeline.group". Make a new timeline folder holding features, joints and other folders, inside another folder or at the top level. The features and joints leave any other folder they were in. Each folder must hold one unbroken run of features, so the features given must be next to each other in the history. One undo step.
+// Group is the input for "timeline.group". Make a new timeline folder holding features, joints and other folders, inside another folder or at the top level. Features that are all in one folder get theirs inside that folder. The features and joints leave any other folder they were in. Each folder must hold one unbroken run of features, so the features given must be next to each other in the history. One undo step.
 type Group struct {
 	// Features to put in the folder, by id or name. Default: none.
 	Features FeatureList `json:"features,omitempty"`
@@ -12,7 +12,7 @@ type Group struct {
 	Joints JointList `json:"joints,omitempty"`
 	// The folder's name. Default: `Folder` and the number of folders there will be.
 	Name string `json:"name,omitempty"`
-	// The folder to put the new one in, by id. Default: the top level. `null` is read as absent.
+	// The folder to put the new one in, by id; `null` is the top level. Default: the innermost folder that already holds all of `features` and `groups`, or the top level when none does.
 	Parent *int `json:"parent,omitempty"`
 }
 

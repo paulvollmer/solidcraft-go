@@ -17,5 +17,5 @@ type JointList []any
 // MarkerPosition. The number of features to keep active (0 or more), as a number or as text holding one, or "end" (any case) for all of them. A number below 0 is refused. A fraction is cut to a whole number, and a number of features or more is the end.
 type MarkerPosition any
 
-// SlotNumber. Where the block goes: the insertion slot among the timeline's features, counted before the block is taken out. A number below 0 is 0, a fraction is cut to a whole number, and a number past the end is the end.
+// SlotNumber. Where the block goes: the insertion slot among the timeline's features, counted before the block is taken out. A number below 0 is 0, a fraction is cut to a whole number, and a number past the end is the end. Give exactly one of `position`, `after` and `before`.
 type SlotNumber any

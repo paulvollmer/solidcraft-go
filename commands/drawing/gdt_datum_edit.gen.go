@@ -5,7 +5,7 @@ package drawing
 // DatumSet is a command input object.
 type DatumSet struct {
 	At []any `json:"at,omitempty"`
-	// What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view.
+	// What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view. For a position or concentricity frame, a rim or the wall of a whole round hole or boss controls its axis: the record then shows `{"axis": {"edge": …}}` or `{"axis": {"face": {"face": …, "end": […]}}}`. `drawing.gdt.choices` with `pick: surface` doesn't know a pick is such a rim or wall.
 	Controls ControlsParam `json:"controls,omitempty"`
 	Letters  string        `json:"letters,omitempty"`
 }

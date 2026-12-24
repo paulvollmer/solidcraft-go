@@ -14,8 +14,13 @@ func (d *Design) SurfaceBoundary(p surface.Boundary) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SurfaceChamfer queues "surface.chamfer". Bevel the seam between two surface bodies, or between a surface body and a face of a solid body (`surface.chamfer`, #769): each is cut where the other meets it, keeping the side its point is on; the kept pieces are sewn into `a`'s body (`b`'s is then gone, with `trim` both) and the seam is bevelled `distance` back along each surface, or `distance` along the reference surface and `distance2` along the other, or `distance` along the reference surface at `angle` to it. The reference surface is not `a` by default: it is whichever of the two faces has its normal, at the middle of the seam on the sewn body, pointing most upward (+Z); `flip` takes the one pointing most downward (-Z) instead. A surface may have several faces, as for `surface.fillet`: the seam is bevelled across them, the bevels meeting in a mitre at a sharp edge of one surface. With a solid (`a` or `b`, not both) the solid is left as it was, as for `surface.fillet`: only the surface is cut back and sewn to the bevel (or the bevel alone, with `trim` none). Where they meet along more than one seam, every seam is bevelled, each with its own bevel and its reference surface chosen at that seam, so the reference may be `a` at one seam and `b` at another; under the same `trim` (with `none`, one body per seam, as for `surface.fillet`); if any seam's bevel does not fit, nothing is made and the refusal names that seam by a point on it. A seam across several faces must keep one reference surface along its whole length: where the rule would pick `a` at some of its edges and `b` at others, a bevel by `distance2` or `angle` is refused, naming the seam (`distance` alone builds it); seams that touch at a point count as one seam here. Each surface must be kept in one piece, as for `surface.fillet`. One undo step.
+// SurfaceChamfer queues "surface.chamfer". Bevel the seam between two surface bodies, or between a surface body and a face of a solid body (`surface.chamfer`, #769): each is cut where the other meets it, keeping the side its point is on; the kept pieces are sewn into `a`'s body (`b`'s is then gone, with `trim` both) and the seam is bevelled `distance` back along each surface, or `distance` along the reference surface and `distance2` along the other, or `distance` along the reference surface at `angle` to it. The reference surface is not `a` by default: it is whichever of the two faces has its normal, at the middle of the seam on the sewn body, pointing most upward (along the design's +Z when the chamfer is made: a part tilted afterwards keeps it as it is, and so does an edit that leaves both surfaces picked where they were); `flip` takes the one pointing most downward (-Z) instead. A surface may have several faces, as for `surface.fillet`: the seam is bevelled across them, the bevels meeting in a mitre at a sharp edge of one surface. With a solid (`a` or `b`, not both) the solid is left as it was, as for `surface.fillet`: only the surface is cut back and sewn to the bevel (or the bevel alone, with `trim` none). Where they meet along more than one seam, every seam is bevelled, each with its own bevel and its reference surface chosen at that seam, so the reference may be `a` at one seam and `b` at another; under the same `trim` (with `none`, one body per seam, as for `surface.fillet`); if any seam's bevel does not fit, nothing is made and the refusal names that seam by a point on it. A seam across several faces must keep one reference surface along its whole length: where the rule would pick `a` at some of its edges and `b` at others, a bevel by `distance2` or `angle` is refused, naming the seam (`distance` alone builds it); seams that touch at a point count as one seam here. Each surface must be kept in one piece, as for `surface.fillet`. One undo step.
 func (d *Design) SurfaceChamfer(p surface.Chamfer) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceEditFace queues "surface.edit_face". Edit one B-spline face of a body in place: the control points `moves` names moved, kept as an offset field over the face and added again whenever the design is evaluated, so the edit follows the face through upstream changes. Analytic faces are refused (not supported yet). One undo step.
+func (d *Design) SurfaceEditFace(p surface.EditFace) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -34,8 +39,13 @@ func (d *Design) SurfaceFair(p surface.Fair) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SurfaceFillet queues "surface.fillet". Round the seam between two surface bodies, or between a surface body and a face of a solid body: each is cut where the other meets it, keeping the side its point is on; the kept pieces are sewn into `a`'s body (`b`'s is then gone) and the seam is rounded with a fillet of `radius`. A surface may have several faces: the seam runs across them, one round face for each stretch of the seam between one face of each surface, and a surface's own edges (where two of its faces meet) are not rounded. Where the seam turns at a sharp edge of one surface, the two rounds run on and meet in a mitre that carries that edge on through them; at a smooth (tangent) edge they run on into each other smoothly. With a solid (`a` or `b`, not both) the solid is left as it was: the round is built where the ball touches the surface and the solid's picked face, and only the surface is cut back and sewn to it (or, with `trim` none, the round alone is a new surface body); the result is not joined to the solid. Where the kept pieces meet along more than one seam (a flat sheet across an arched one meets it along two lines), every seam is rounded, each with its own round, under the same `trim`; if any seam's round does not fit, nothing is made and the refusal names that seam by a point on it. Each surface must be kept in one piece: a surface cut into several pieces is refused with `trim` first or none, and with a solid under any `trim`. A surface that ends inside the other without cutting it through (a wall standing on a larger floor) is refused by the trim. One undo step.
+// SurfaceFillet queues "surface.fillet". Round the seam between two surface bodies, or between a surface body and a face of a solid body: each is cut where the other meets it, keeping the side its point is on; the kept pieces are sewn into `a`'s body (`b`'s is then gone) and the seam is rounded with a fillet of `radius`. A surface may have several faces: the seam runs across them, one round face for each stretch of the seam between one face of each surface, and a surface's own edges (where two of its faces meet) are not rounded. Where the seam turns at a sharp edge of one surface, the two rounds run on and meet in a mitre that carries that edge on through them; at a smooth (tangent) edge they run on into each other smoothly. With a solid (`a` or `b`, not both) the solid is left as it was: the round is built where the ball touches the surface and the solid's picked face (where the seam runs on past that face's edges, every face of the solid it cuts through that joins the picked one, the rounds meeting in a mitre at a sharp edge), and only the surface is cut back and sewn to it (or, with `trim` none, the round alone is a new surface body); the result is not joined to the solid. Where the kept pieces meet along more than one seam (a flat sheet across an arched one meets it along two lines), every seam is rounded, each with its own round, under the same `trim`; if any seam's round does not fit, nothing is made and the refusal names that seam by a point on it. Each surface must be kept in one piece: a surface cut into several pieces is refused with `trim` first or none, and with a solid under any `trim`. A surface that ends inside the other without cutting it through (a wall standing on a larger floor) is refused by the trim. One undo step.
 func (d *Design) SurfaceFillet(p surface.Fillet) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceFromNet queues "surface.from_net". Make a sheet of one face on a B-spline surface given as data: its control points, degrees, knots and weights. One undo step.
+func (d *Design) SurfaceFromNet(p surface.FromNet) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -121,6 +131,86 @@ func (d *Design) SurfaceThicken(p surface.Thicken) *Design {
 
 // SurfaceTrim queues "surface.trim". Cut a surface body with a plane, a face or sketch curves and keep the side or regions asked for, or trim two surfaces against each other. One undo step.
 func (d *Design) SurfaceTrim(p surface.Trim) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTspline queues "surface.tspline". A new T-spline Surface: a flat grid of control points on a plane.
+func (d *Design) SurfaceTspline(p surface.Tspline) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineAttach queues "surface.tspline.attach". Attach a side of a T-spline Surface to a chain of another body's edges, or to sketch curves.
+func (d *Design) SurfaceTsplineAttach(p surface.TsplineAttach) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineBand queues "surface.tspline.band". Give an attached side its own continuity band.
+func (d *Design) SurfaceTsplineBand(p surface.TsplineBand) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineContinue queues "surface.tspline.continue". Choose which face an attached edge with two faces beside it continues.
+func (d *Design) SurfaceTsplineContinue(p surface.TsplineContinue) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineDetach queues "surface.tspline.detach". Detach a side of a T-spline Surface.
+func (d *Design) SurfaceTsplineDetach(p surface.TsplineDetach) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineEdgeOrder queues "surface.tspline.edge_order". Give one edge of an attached side's chain its own continuity (per-edge orders), or change how a fill or a replacement meets an edge, a side's edges, or all of them.
+func (d *Design) SurfaceTsplineEdgeOrder(p surface.TsplineEdgeOrder) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineFill queues "surface.tspline.fill". Fill an opening with a T-spline Surface.
+func (d *Design) SurfaceTsplineFill(p surface.TsplineFill) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineJoin queues "surface.tspline.join". Sew a fill into its body, or take it out again.
+func (d *Design) SurfaceTsplineJoin(p surface.TsplineJoin) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineMark queues "surface.tspline.mark". Add, change or take away a mark on a fill's rim.
+func (d *Design) SurfaceTsplineMark(p surface.TsplineMark) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineMerge queues "surface.tspline.merge". Grid squares of a T-spline Surface to merge.
+func (d *Design) SurfaceTsplineMerge(p surface.TsplineMerge) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineMovePoints queues "surface.tspline.move_points". Move control points of a T-spline Surface.
+func (d *Design) SurfaceTsplineMovePoints(p surface.TsplineMovePoints) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineNet queues "surface.tspline.net". Read the control net of a T-spline Surface.
+func (d *Design) SurfaceTsplineNet(p surface.TsplineNet) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineReplace queues "surface.tspline.replace". Replace a face with a T-spline Surface.
+func (d *Design) SurfaceTsplineReplace(p surface.TsplineReplace) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineSplit queues "surface.tspline.split". Grid squares of a T-spline Surface to split, and how each is cut.
+func (d *Design) SurfaceTsplineSplit(p surface.TsplineSplit) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineWeight queues "surface.tspline.weight". Change the weights of control points of a T-spline Surface.
+func (d *Design) SurfaceTsplineWeight(p surface.TsplineWeight) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceTsplineWeightRange queues "surface.tspline.weight_range". Read the factors control points' weights of a T-spline Surface may be scaled by.
+func (d *Design) SurfaceTsplineWeightRange(p surface.TsplineWeightRange) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 

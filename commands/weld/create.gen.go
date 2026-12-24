@@ -56,17 +56,27 @@ type Create struct {
 	AddFillet bool `json:"add_fillet,omitempty"`
 	// all around. Default: false.
 	AllAround *bool `json:"all_around,omitempty"`
+	// With path: a fillet's angle between its legs, or a groove's opening α (V, Y) or bevel β (bevel, half-Y, U, J), in degrees over 0 and under 180. Omitted: 90 for a fillet, ISO 9692-1 Table 1's for a groove.
+	Angle any `json:"angle,omitempty"`
+	// The colour of its beads, sRGB, each 0 to 255. Omitted: weld blue with the process's tints.
+	BeadColour []any `json:"bead_colour,omitempty"`
 	// blend toes. Default: false.
 	BlendToes *bool `json:"blend_toes,omitempty"`
 	// both sides. Default: false.
 	BothSides *bool `json:"both_sides,omitempty"`
+	// How the bead turns its path's corners, for edge welds and fillets alike: mitred, rounded or wrapped. Omitted: the type's own (an edge weld's wrap_corners).
+	Corners string `json:"corners,omitempty"`
+	// Corners turned on their own, each by its point. Omitted: every corner as `corners`.
+	CornersAt []WeldCornerAtParams `json:"corners_at,omitempty"`
 	// Material density in kg/m³, as a number or unitless expression. Omitted: no mass.
 	Density expr.Expr `json:"density,omitempty"`
 	// Each half of a fillet's face set on its own (face2, size h2). Default: false.
 	DifferentHalves *bool `json:"different_halves,omitempty"`
-	// End treatment: square (default), tapered or rounded.
+	// End treatment: square (default), tapered or rounded; the start's, and the last end's too unless last_end is given.
 	Ends string `json:"ends,omitempty"`
-	// Face: flat, convex or concave. Default: flat for butt/plug, convex otherwise.
+	// From/To: [start, length] (mm), the start from the path's start. Fillet, butt, edge and seam welds along one run. Omitted: the whole path.
+	Extent []expr.Expr `json:"extent,omitempty"`
+	// Face: standard (no surface finish given), flat, convex or concave. Default: flat for butt/plug, convex otherwise.
 	Face string `json:"face,omitempty"`
 	// A fillet's second half's face, with different_halves: flat, convex or concave. Default: face.
 	Face2 string `json:"face2,omitempty"`
@@ -74,24 +84,40 @@ type Create struct {
 	FieldWeld *bool `json:"field_weld,omitempty"`
 	// Filler metal designation, one line of at most 128 bytes.
 	Filler string `json:"filler,omitempty"`
-	// Butt groove: square, v (default), bevel, u, j, y, hy, x or k.
+	// With path: the second leg, or the groove, below the sketch's plane. Default: false.
+	FlipUp *bool `json:"flip_up,omitempty"`
+	// Butt groove: square, v (default), bevel, u, j, y, hy, x, k, uu (double-U), jj (double-J), flare_bevel or flare_v.
 	Groove string `json:"groove,omitempty"`
+	// The last end's treatment where it differs from the start's: square, tapered or rounded.
+	LastEnd string `json:"last_end,omitempty"`
 	// merge crossing. Default: true.
 	MergeCrossing *bool `json:"merge_crossing,omitempty"`
 	// Non-destructive testing: methods VT, PT, MT, UT, RT with their extent in per cent, and a note.
 	Ndt WeldNdtParams `json:"ndt,omitempty"`
 	// A seam weld's nugget depth: the fraction, over 0 and under 1, of each sheet it reaches into. Omitted: half. Drawn when spot_look is ball (the nugget alone) or marks_ball.
 	NuggetDepth any `json:"nugget_depth,omitempty"`
+	// With both_sides: the other side's own weld where it differs from the arrow side's (its type, groove, penetration, face and sizes). Omitted: the same weld on both sides.
+	OtherSide WeldOtherSideParams `json:"other_side,omitempty"`
 	// Optional overlap (mm); omitted follows h.
 	Overlap expr.Expr `json:"overlap,omitempty"`
+	// The height of each layer of passes (length expression), which sets how many layers the weld is laid in. Omitted: from the standard where the weld is taller than one pass lays.
+	PassHeight expr.Expr `json:"pass_height,omitempty"`
+	// Passes per layer, root first, shown with passes_shown. Default: one pass.
+	Passes []any `json:"passes,omitempty"`
 	// passes shown. Default: false.
 	PassesShown *bool `json:"passes_shown,omitempty"`
+	// The layers stand side by side (a weld built up sideways) instead of stacked. Default: false.
+	PassesVertical *bool `json:"passes_vertical,omitempty"`
+	// A floating weld (fillet, butt, edge, tack or surfacing; spot, seam, plug and stud welds need their parts): sketch curves it runs along, in place of picks. A floating groove takes its plates' thickness as size t (s with partial penetration; a flare groove's rounds' diameter), an edge weld its width w, a surfacing weld a closed profile. Omitted: the weld is placed by its picks.
+	Path WeldPathParams `json:"path,omitempty"`
 	// Butt penetration: full (default, no s) or partial (requires s).
 	Penetration string `json:"penetration,omitempty"`
 	// penetration shown. Default: false.
 	PenetrationShown *bool `json:"penetration_shown,omitempty"`
 	// Pick groups: line, groove, point, hole, ring, area or backing (the face of a butt weld's backing strip, with a backing root). Default: empty.
 	Picks map[string]any `json:"picks,omitempty"`
+	// The beads without their process's texture. Default: false.
+	PlainTexture *bool `json:"plain_texture,omitempty"`
 	// ISO 6947 main welding position: PA, PB, PC, PD, PE, PF, PG, PH, PJ or PK.
 	Position string `json:"position,omitempty"`
 	// Optional ISO 4063 process: 1-3 digits ("135", group "13"), an optional variant ("131-D"), several joined by + for a hybrid ("522+15").
@@ -100,17 +126,25 @@ type Create struct {
 	Quality string `json:"quality,omitempty"`
 	// Reference plane: sketch.
 	ReferencePlane string `json:"reference_plane,omitempty"`
+	// The weld this one replaces (Edit Weld), keeping its identity and number. At least 0.
+	Replace *uint64 `json:"replace,omitempty"`
 	// Butt root: as_welded (default), melt_through, backing_run, backing_permanent (backing strip left in place, ISO 2553 M) or backing_removable (taken off after welding, MR).
 	Root string `json:"root,omitempty"`
+	// With path: a groove's root face c, and the radius R at a U's or J's root (mm). Omitted: ISO 9692-1's.
+	RootFace expr.Expr `json:"root_face,omitempty"`
 	// Optional root gap in mm (zero is allowed).
 	RootGap expr.Expr `json:"root_gap,omitempty"`
+	// A length: a number in the design's length unit, or an expression such as "w / 2" or "30 mm".
+	RootRadius expr.Expr `json:"root_radius,omitempty"`
+	// Lengths of the intermittent row (spans) set on their own or left out, each by its number in the row (1 the first from the weld's start). Omitted: the row as laid.
+	Sections []WeldSectionParams `json:"sections,omitempty"`
 	// sharp mitre. Default: false.
 	SharpMitre *bool `json:"sharp_mitre,omitempty"`
 	// sheet picked. Default: false.
 	SheetPicked *bool `json:"sheet_picked,omitempty"`
 	// Semantic side: arrow (default) or other.
 	Side string `json:"side,omitempty"`
-	// Type-specific positive sizes: a,z,z1,z2,h,h2,s,d,w,t,l,e (length expressions), n (unitless positive integer). h2: a fillet's second half's face height, with different_halves.
+	// Type-specific positive sizes: a,z,z1,z2,h,h2,s,d,w,t,l,e,o (length expressions), n (unitless positive integer). A spot weld with the inset `o`, an edge of its top sheet in `line` and a click on the face beside it in `point` lays a row of spots along the edge, `o` in from it: one every `e`, or `n` (at most 10000) spread evenly (#24180 W48); without `o` it lays its clicked spots. h2: a fillet's second half's face height, with different_halves. A butt weld's t only with path (a floating groove's plate thickness).
 	Size map[string]any `json:"size,omitempty"`
 	// size by leg. Default: false.
 	SizeByLeg *bool `json:"size_by_leg,omitempty"`
@@ -118,10 +152,14 @@ type Create struct {
 	Spans WeldSpansParams `json:"spans,omitempty"`
 	// Spot appearance: marks, ball, marks_ball, marks_pin, pin or dent.
 	SpotLook string `json:"spot_look,omitempty"`
+	// Spots evenly spaced in a row drawn as one symbol, d ○ n (e) (ISO 2553:2019 5.8). Default: false, one symbol per spot.
+	SpotsGrouped *bool `json:"spots_grouped,omitempty"`
 	// staggered. Default: false.
 	Staggered *bool `json:"staggered,omitempty"`
 	// Welding symbol built from the settings; validated using the geometry record's rules.
 	Symbol SymbolSchema `json:"symbol,omitempty"`
+	// How its symbol looks in the 3D view; a part left out takes the design's default.
+	SymbolLook SymbolLookSchema `json:"symbol_look,omitempty"`
 	// Symbol convention: iso2553_2019_a (default), iso2553_2019_b or aws_a2_4_2020.
 	SymbolStandard string `json:"symbol_standard,omitempty"`
 	// Tack placement: pitch (default), count or points. Size n is a positive integer.

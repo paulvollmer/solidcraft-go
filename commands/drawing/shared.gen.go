@@ -44,7 +44,7 @@ type BreakBand struct {
 	Start any `json:"start"`
 }
 
-// ControlsParam. What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view.
+// ControlsParam. What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view. For a position or concentricity frame, a rim or the wall of a whole round hole or boss controls its axis: the record then shows `{"axis": {"edge": …}}` or `{"axis": {"face": {"face": …, "end": […]}}}`. `drawing.gdt.choices` with `pick: surface` doesn't know a pick is such a rim or wall.
 type ControlsParam any
 
 // CuttingLineParam is a command input object. A section view's cutting line, as the drawing saves it.
@@ -67,11 +67,14 @@ type DatumRefParam struct {
 // DetailBoundaryParam. A detail's region: a circle or a rectangle with its sides along x and y.
 type DetailBoundaryParam any
 
-// DrawingDimensionCorner. A corner: a point [x, y, z] in the design's frame, or {point}, {edges: [2 to 16 edges that meet there, or one edge: its end that no other edge reaches, as a dome's tip on its axis]}, {centre: an edge that is a circle or an arc} for its centre (a hole's), or {intersection: {a, b}} for the virtual sharp where two lines meet (each line {edge: an edge} or {axis: a cylinder or cone face}, with its own path?), with path? as an edge's.
+// DrawingDimensionCorner. A corner: a point [x, y, z] in the design's frame, or {point} (on a dimension measured horizontally, vertically or along a direction, a point where no corner is can be the outermost point of a circle or an arc that way, or the other way, saved as that edge), {edges: [2 to 16 edges that meet there, or one edge: its end that no other edge reaches, as a dome's tip on its axis]}, {centre: an edge that is a circle or an arc} for its centre (a hole's), {midpoint: a straight edge} for its middle, {extreme: an edge that is a circle or an arc, side: "low" or "high"} for its point least far or farthest along a dimension's direction (horizontally, vertically or along a direction; only drawing.dimension.add and a set's new targets, and not on a section view), or {intersection: {a, b}} for the virtual sharp where two lines meet (each line {edge: an edge} or {axis: a cylinder or cone face}, with its own path?), with path? as an edge's.
 type DrawingDimensionCorner any
 
 // DrawingDimensionEdge. An edge: a point on it [x, y, z] in the design's frame, or {point} or {body, index} (its index among the body's edges as the model lists them), with path?: the ids of the occurrences its body is placed through, from the top.
 type DrawingDimensionEdge any
+
+// DrawingDimensionSlot. Which of a dimension's references: `a` or `b` (a linear dimension's corners, an angle's lines, or the faces of silhouettes or of faces), `edge` (a length's or a radial dimension's), `face` (a cylinder's or a sphere's), `origin` (a set's), or a chain's point or a set's target by its number from 0.
+type DrawingDimensionSlot any
 
 // DrawingReferencePick. What a reference names now: {edge: an edge}, {corner: a corner} or {face: a face}, each as drawing.dimension.add takes it but without path (the reference keeps its own); a candidate inspect lists is one as it stands.
 type DrawingReferencePick map[string]any
@@ -205,6 +208,15 @@ type Paint any
 
 // PlaceParam. Where a saved view's centre sits on its sheet, in paper millimetres.
 type PlaceParam any
+
+// RoleParam is the value of "role" for "drawing.dimension.add". A dimension's role.
+type RoleParam string
+
+const (
+	RoleParamNormal    RoleParam = "normal"
+	RoleParamAuxiliary RoleParam = "auxiliary"
+	RoleParamExact     RoleParam = "exact"
+)
 
 // RowSet is a command input object. A row's texts as typed, and whether the table hides it: each left out stays as it is.
 type RowSet struct {

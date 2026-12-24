@@ -2,7 +2,7 @@
 
 package browser
 
-// CollapseAll is the input for "browser.collapse_all". Open every row of the Browser below a row (`browser.expand_all`) or close them, the row itself staying open (`browser.collapse_all`). Display only: not saved with the design and not an undo step. Give `path` or `component`, not both; and `folder` or `group`, not both.
+// CollapseAll is the input for "browser.collapse_all". Open every row of the Browser below a row (`browser.expand_all`), open only the visible branches while closing hidden and non-visibility rows (`browser.expand_visible`), or close them, the row itself staying open (`browser.collapse_all`). Display only: not saved with the design and not an undo step. Give `path` or `component`, not both; and `folder` or `group`, not both.
 type CollapseAll struct {
 	// A component's own folders; 0 is the whole tree.
 	Component *int `json:"component,omitempty"`

@@ -6,7 +6,7 @@ package parts
 type Resize struct {
 	// The part's component, by id or name.
 	Component any `json:"component"`
-	// For screws, bolts, set screws and pins: the length in mm, inch parts too (default: a standard length near 2.5 diameters). Greater than 0. At most 2000.
+	// For screws, bolts, set screws, pins and wood screws: the length in mm, inch parts too (default: a standard length near 2.5 diameters); for a tee nut, its overall height, one of its size's (default: the lowest). Greater than 0. At most 2000.
 	Length any `json:"length,omitempty"`
 	// The new size (default: the part's).
 	Size string `json:"size,omitempty"`

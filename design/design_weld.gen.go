@@ -4,6 +4,11 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/weld"
 
+// WeldCopy queues "weld.copy". Copy a weld moved by an offset or mirrored about a plane, onto the same or other parts (#24180 W59): each of its picks found again where its point lands.
+func (d *Design) WeldCopy(p weld.Copy) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // WeldCreate queues "weld.create". Save one weld graphic, without adding timeline features or bodies.
 func (d *Design) WeldCreate(p weld.Create) *Design {
 	return d.addStruct(p.GetID(), p)
@@ -34,8 +39,18 @@ func (d *Design) WeldImportPoints(p weld.ImportPoints) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// WeldSequence queues "weld.sequence". Set, clear or read the design's weld sequence (#24180 W55).
+func (d *Design) WeldSequence(p weld.Sequence) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // WeldSizeUpTo queues "weld.size_up_to". Measure a fillet weld's size up to a picked edge, face or vertex, once: nothing is saved.
 func (d *Design) WeldSizeUpTo(p weld.SizeUpTo) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// WeldStandard queues "weld.standard". Set, clear or read the design's weld symbol standard (#24180 W42).
+func (d *Design) WeldStandard(p weld.Standard) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -44,7 +59,32 @@ func (d *Design) WeldStatus(p weld.Status) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// WeldSuppress queues "weld.suppress". Suppress welds or bring them back (W87): a suppressed weld keeps its settings, but no bead is built or drawn and its symbol is not shown.
+func (d *Design) WeldSuppress(p weld.Suppress) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// WeldSymbolDelete queues "weld.symbol.delete". Delete welds' symbols from the model, or bring them back (W87): the beads stay.
+func (d *Design) WeldSymbolDelete(p weld.SymbolDelete) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// WeldSymbolLook queues "weld.symbol.look". Set how weld symbols look in the 3D view (W79): one weld's own look, or with no id the design's default, which every symbol takes where its own leaves a part unset.
+func (d *Design) WeldSymbolLook(p weld.SymbolLook) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // WeldSymbolPlace queues "weld.symbol.place". Move a weld's symbol in the 3D view: where its arrow lands along the weld's run and where the symbol sits from it. What is left out stays as it is.
 func (d *Design) WeldSymbolPlace(p weld.SymbolPlace) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// WeldSymbolVisibility queues "weld.symbol.visibility". Show or hide welds' symbols in the 3D view, each on its own (#24180, W18).
+func (d *Design) WeldSymbolVisibility(p weld.SymbolVisibility) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// WeldToBodies queues "weld.to_bodies". Convert welds to bodies (W78): each bead copied into a body of its own, as any other.
+func (d *Design) WeldToBodies(p weld.ToBodies) *Design {
 	return d.addStruct(p.GetID(), p)
 }

@@ -4,7 +4,7 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/parts"
 
-// PartsFastener queues "parts.fastener". Insert a standard part as a new component: seated in holes with a rigid joint each (`at`), placed at a point (`point`), or at the origin. One undo step.
+// PartsFastener queues "parts.fastener". Insert a standard part as a new component: seated in holes with a rigid joint each (`at`), placed at a point (`point`) or at many (`placements`), or at the origin. One undo step.
 func (d *Design) PartsFastener(p parts.Fastener) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -14,7 +14,7 @@ func (d *Design) PartsHoleSize(p parts.HoleSize) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PartsInsert queues "parts.insert". Insert a standard part as a new component: seated in holes with a rigid joint each (`at`), placed at a point (`point`), or at the origin. One undo step.
+// PartsInsert queues "parts.insert". Insert a standard part as a new component: seated in holes with a rigid joint each (`at`), placed at a point (`point`) or at many (`placements`), or at the origin. One undo step.
 func (d *Design) PartsInsert(p parts.Insert) *Design {
 	return d.addStruct(p.GetID(), p)
 }

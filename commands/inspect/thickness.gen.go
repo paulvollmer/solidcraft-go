@@ -27,6 +27,8 @@ type Thickness struct {
 	Method ThicknessMethod `json:"method,omitempty"`
 	// The thinnest wall wanted: a number in the design's length unit, or an expression. More than 0 and less than 1e6 mm. Default 1 mm.
 	Min expr.Expr `json:"min,omitempty"`
+	// List the thin places: at most this many per body (1 to 256), one for each face that has points thinner than `min`, the thinnest first, in `thin_places`. Default: none listed (only the thinnest place and the counts).
+	Places *uint64 `json:"places,omitempty"`
 }
 
 // GetID returns the command id "inspect.thickness".

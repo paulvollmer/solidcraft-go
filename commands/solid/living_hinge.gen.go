@@ -46,6 +46,8 @@ type LivingHinge struct {
 	SlotLength expr.Expr `json:"slot_length"`
 	// The cut's width, about a laser's kerf, at least 0.001 mm. Default: 0.2 mm.
 	SlotWidth expr.Expr `json:"slot_width,omitempty"`
+	// Upstream features whose live created bodies are dynamically targeted alongside `targets` (by feature id or name).
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The plate to cut. Default: the bodies of the active component (or `participants`).
 	Targets expr.StringList `json:"targets,omitempty"`
 }

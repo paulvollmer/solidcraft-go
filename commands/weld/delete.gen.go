@@ -5,7 +5,9 @@ package weld
 // Delete is the input for "weld.delete". Remove one saved weld graphic.
 type Delete struct {
 	// Weld identity returned by weld.create. At least 0.
-	ID uint64 `json:"id"`
+	ID *uint64 `json:"id,omitempty"`
+	// Several welds removed in one undo step (the Welds folder's picked rows), with `id` if given.
+	Ids []any `json:"ids,omitempty"`
 }
 
 // GetID returns the command id "weld.delete".

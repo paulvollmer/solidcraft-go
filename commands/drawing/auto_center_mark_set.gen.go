@@ -5,7 +5,7 @@ package drawing
 // AutoCenterMarkSet is the input for "drawing.auto_center_mark.set".
 type AutoCenterMarkSet struct {
 	Enabled bool `json:"enabled"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

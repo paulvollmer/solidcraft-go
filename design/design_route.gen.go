@@ -14,7 +14,7 @@ func (d *Design) RouteBody(p route.Body) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// RouteCheck queues "route.check". Check a cable, hose or wire route along a motion, on a copy: the design is not changed. The route is either `anchors` given here, or a saved `route` by id or name — exactly one of the two.
+// RouteCheck queues "route.check". Check a cable, hose or wire route in its current pose or along a motion, without changing the design. The route is either `anchors` given here, or a saved `route` by id or name — exactly one of the two.
 func (d *Design) RouteCheck(p route.Check) *Design {
 	return d.addStruct(p.GetID(), p)
 }

@@ -4,9 +4,11 @@ package drawing
 
 // AutoCenterMarkExclude is the input for "drawing.auto_center_mark.exclude".
 type AutoCenterMarkExclude struct {
-	// An edge: a point on it [x, y, z] in the design's frame, or {point} or {body, index} (its index among the body's edges as the model lists them), with path?: the ids of the occurrences its body is placed through, from the top.
-	Edge DrawingDimensionEdge `json:"edge"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// A rim picked on the model. Give this or `reference`, not both.
+	Edge DrawingDimensionEdge `json:"edge,omitempty"`
+	// A rim as the sheet names it (`drawing.scene`'s automatic marks) or as inspect returns an exclusion. Give this or `edge`, not both.
+	Reference any `json:"reference,omitempty"`
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

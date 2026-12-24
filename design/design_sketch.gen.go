@@ -44,7 +44,7 @@ func (d *Design) SketchBlendCurve(p sketch.BlendCurve) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchBlendCurve3d queues "sketch.blend_curve3d". Join an end of one 3D curve to an end of another with one curve that is tangent to both where it meets them. The ends are those of curves drawn in the 3D sketch (3D Line, 3D Arc, 3D Spline, 3D Control Point Spline) or of model edges included in it with `sketch.include_3d`. The new curve is a 3D control point spline of four control points. Needs 3D Sketch on for the sketch (`sketch.options` with `sketch_3d: true`). One undo step.
+// SketchBlendCurve3d queues "sketch.blend_curve3d". Join an end of one 3D curve to an end of another with one curve that is tangent to both where it meets them, or curvature continuous and more with `continuity`. The ends are those of curves drawn in the 3D sketch (3D Line, 3D Arc, 3D Spline, 3D Control Point Spline) or of model edges included in it with `sketch.include_3d`. The new curve is a 3D control point spline of 4, 6, 8 or 10 control points (g1 to g4); with `continuity` given it follows the curves when they move or turn. Needs 3D Sketch on for the sketch (`sketch.options` with `sketch_3d: true`). One undo step.
 func (d *Design) SketchBlendCurve3d(p sketch.BlendCurve3d) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -67,7 +67,8 @@ func (d *Design) SketchBrush3D(p sketch.Brush3D) *Design {
 // SketchCancel queues "sketch.cancel".
 // Leaves the sketch without keeping what changed since it was created or opened for editing: the
 // design goes back to how it was then (a new sketch is removed), as one step that Undo brings back.
-// Refused when the undo history no longer leads back to that point (use Undo instead).
+// Refused when the undo history no longer leads back to that point (use Finish Sketch instead: it
+// leaves the sketch as it is now, and removes one opened in the window that has nothing in it).
 // restore_marker?: bool (default true); false transfers the temporary marker to another editor
 func (d *Design) SketchCancel(p sketch.Cancel) *Design {
 	return d.addStruct(p.GetID(), p)
@@ -168,12 +169,12 @@ func (d *Design) SketchConstraintFix(p sketch.ConstraintFix) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchConstraintHorizontal queues "sketch.constraint.horizontal". Make a line horizontal (`sketch.constraint.horizontal`) or vertical (`sketch.constraint.vertical`), or two points level (same height) or plumb (one above the other), by `line` or by `points`: as `sketch.constraint.horizontal_vertical`, with the direction set by the command instead of by `mode`.
+// SketchConstraintHorizontal queues "sketch.constraint.horizontal". Make a line horizontal (`sketch.constraint.horizontal`) or vertical (`sketch.constraint.vertical`), or points level (same height) or plumb (one above the other), by `line` or by `points`: as `sketch.constraint.horizontal_vertical`, with the direction set by the command instead of by `mode`.
 func (d *Design) SketchConstraintHorizontal(p sketch.ConstraintHorizontal) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchConstraintHorizontalVertical queues "sketch.constraint.horizontal_vertical". Make a line horizontal or vertical, or two points level (same height) or plumb (one above the other), by `line` or by `points`.
+// SketchConstraintHorizontalVertical queues "sketch.constraint.horizontal_vertical". Make a line horizontal or vertical, or points level (same height) or plumb (one above the other), by `line` or by `points`.
 func (d *Design) SketchConstraintHorizontalVertical(p sketch.ConstraintHorizontalVertical) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -218,7 +219,7 @@ func (d *Design) SketchConstraintTangent(p sketch.ConstraintTangent) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchConstraintVertical queues "sketch.constraint.vertical". Make a line horizontal (`sketch.constraint.horizontal`) or vertical (`sketch.constraint.vertical`), or two points level (same height) or plumb (one above the other), by `line` or by `points`: as `sketch.constraint.horizontal_vertical`, with the direction set by the command instead of by `mode`.
+// SketchConstraintVertical queues "sketch.constraint.vertical". Make a line horizontal (`sketch.constraint.horizontal`) or vertical (`sketch.constraint.vertical`), or points level (same height) or plumb (one above the other), by `line` or by `points`: as `sketch.constraint.horizontal_vertical`, with the direction set by the command instead of by `mode`.
 func (d *Design) SketchConstraintVertical(p sketch.ConstraintVertical) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -328,7 +329,7 @@ func (d *Design) SketchDimensionTolerance(p sketch.DimensionTolerance) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchDrag queues "sketch.drag". Drag a sketch point or curve from where it was grabbed to a position: points and the material point grabbed on a line move toward it within the design constraints, and when exact placement is impossible, bounded feasible steps minimize the cursor distance. Splines slide by `to` minus `from`; a circle or arc grabbed on its edge takes the radius to `to`. Long moves keep the solution branch, and arcs cannot sweep through their starts. With `live: true` (one frame of a drag; such calls are not checked against this schema yet), later features stay stale until `sketch.drag_end`, and `dof` stays from before the drag.
+// SketchDrag queues "sketch.drag". Drag a sketch point or curve from where it was grabbed to a position: points and the material point grabbed on a line move toward it within the design constraints, and when exact placement is impossible, bounded feasible steps minimize the cursor distance. Splines slide by `to` minus `from`; a circle or arc grabbed on its edge takes the radius to `to`, or moves by `to` minus `from` when the constraints hold its radius. Long moves keep the solution branch, and arcs cannot sweep through their starts. With `live: true` (one frame of a drag; such calls are not checked against this schema yet), later features stay stale until `sketch.drag_end`, and `dof` stays from before the drag.
 func (d *Design) SketchDrag(p sketch.Drag) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -459,6 +460,11 @@ func (d *Design) SketchGroupProperties(p sketch.GroupProperties) *Design {
 
 // SketchGroupUngroup queues "sketch.group.ungroup". Turn a group back into plain geometry, its axis staying as a plain construction line. Its held constraints that hold where the geometry is now drive again, a free group's dimensions that are plain numbers first scaled to its size; the others are removed.
 func (d *Design) SketchGroupUngroup(p sketch.GroupUngroup) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SketchHelix queues "sketch.helix". Add a helix wound on a cylindrical or conical face to the active sketch, as a linked 3D curve that follows the face. It starts at an angle or a point and ends at an angle or a point; it is given its turns, its pitch or both; it winds clockwise or counter-clockwise. The turns are a target: the helix makes the nearest number of turns that ends at the end angle (the reply gives the turns and pitch made). One undo step.
+func (d *Design) SketchHelix(p sketch.Helix) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 

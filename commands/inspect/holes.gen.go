@@ -8,6 +8,8 @@ type Holes struct {
 	AngleToleranceDeg any `json:"angle_tolerance_deg,omitempty"`
 	// The body to inspect (default: every solid body).
 	Body string `json:"body,omitempty"`
+	// Only the holes whose entry point lies in this world-coordinate box (mm), its boundary included, as `inspect.measure`'s `within` writes it: `{min: [x, y, z], max: [x, y, z]}`. `groups` and `quantity` then count those holes only. Default: every hole.
+	Within MeasureRegion `json:"within,omitempty"`
 }
 
 // GetID returns the command id "inspect.holes".

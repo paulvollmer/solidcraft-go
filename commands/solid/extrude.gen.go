@@ -73,7 +73,7 @@ const (
 
 // Extrude is the input for "solid.extrude". Extrude sketch profiles (or a planar body face) into a solid.
 type Extrude struct {
-	// True with no `targets`: a Join or Cut takes every body it touches each time the model rebuilds, hidden or not, without the default a Join from a body's face stores or the shown bodies kept as its participants.
+	// True with no `targets`: a Join or Cut takes every body it touches each time the model rebuilds, hidden or not, without the default a Join from a body's face stores or the shown bodies kept as its participants. A Cut or Intersect from a profile on the face of a body in a component inside the active one still changes only the bodies of that component.
 	AllBodiesTouched bool `json:"all_bodies_touched,omitempty"`
 	// With `face`, among placed instances: the body whose placement `face` is read in (read by the engine's frame mapping, before the command runs). Default: `face_body`, else the body nearest the point.
 	Body string `json:"body,omitempty"`

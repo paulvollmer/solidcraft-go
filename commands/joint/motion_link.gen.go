@@ -19,7 +19,7 @@ type MotionLink struct {
 	Ib any `json:"ib,omitempty"`
 	// Replace that motion link (its index in `joint.list`'s `links`) instead of adding one. At least 0.
 	Link *uint64 `json:"link,omitempty"`
-	// The offset in b's units (degrees for an angle, mm for a distance), or an expression. Default: 0.
+	// The offset in b's units (degrees for an angle, mm for a distance), or an expression the offset then follows when the parameters it names change. Default: 0.
 	Offset expr.Expr `json:"offset,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
 	Quiet *bool `json:"quiet,omitempty"`

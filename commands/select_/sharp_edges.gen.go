@@ -2,6 +2,18 @@
 
 package select_
 
+// EdgeConvexity is the value of "convexity" for "select.sharp_edges". Which side of a sharp edge the material is on.
+type EdgeConvexity string
+
+const (
+	// An outward corner: the faces' material is on the inside of the turn.
+	EdgeConvexityConvex EdgeConvexity = "convex"
+	// An inward corner, where the faces meet in a valley.
+	EdgeConvexityConcave EdgeConvexity = "concave"
+	// Both (the default).
+	EdgeConvexityAny EdgeConvexity = "any"
+)
+
 // SharpEdges is the input for "select.sharp_edges". Select the sharp edges of solid bodies: every edge between two faces whose outward normals turn by more than `angle_deg` across it somewhere along it (0 for faces that continue each other, 90 at a box's corner). The angle is measured on the faces' exact surfaces, never on the display mesh, and tangent edges (within a degree) are never selected. `body` names one body; without it every shown solid body is searched. Mesh bodies are left out. What it selects is `select.set`'s own reply. Not an undo step.
 type SharpEdges struct {
 	// Add to the current selection instead of replacing it. Default: false.
@@ -10,6 +22,8 @@ type SharpEdges struct {
 	AngleDeg any `json:"angle_deg,omitempty"`
 	// The name of a solid body in the design. Default: every shown solid body.
 	Body string `json:"body,omitempty"`
+	// Which of the sharp edges: `convex` (an outward corner, the edges to break or round), `concave` (an inward corner, where faces meet in a valley) or `any`. Sharp edges that cannot be classified are in neither and are listed as `unclassified`. Default: any.
+	Convexity EdgeConvexity `json:"convexity,omitempty"`
 }
 
 // GetID returns the command id "select.sharp_edges".

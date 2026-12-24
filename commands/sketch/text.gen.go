@@ -14,6 +14,8 @@ type Text struct {
 	At any `json:"at"`
 	// An installed family's bold face. Default: false. When editing, kept when left out.
 	Bold bool `json:"bold,omitempty"`
+	// The text's RGB colour (0–255); `null` restores the theme colour. When editing, kept when left out.
+	Color *[]any `json:"color,omitempty"`
 	// An installed font's family or full name, or a .ttf or .otf file path (`~` and `%VAR%` expand); empty: the built-in Liberation Sans. Default: the built-in font. When editing, kept when left out.
 	Font string `json:"font,omitempty"`
 	// The capital height in mm (above 0, below 100 000), a number or an expression over the design's parameters. Default: 5. When editing, kept when left out.

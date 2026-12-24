@@ -15,6 +15,8 @@ type ConstraintCreate struct {
 	Angle expr.Expr `json:"angle,omitempty"`
 	// Side b's reference, as `a`; b is the part that moves.
 	B JointOriginArg `json:"b"`
+	// A mate between two planar faces: true brings the two faces' centres together, so b moves sideways as well as across the gap. Default: false, b keeps its place in the plane. Any other rule or reference is refused.
+	CenterFaces *bool `json:"center_faces,omitempty"`
 	// Turn b over: its reference along a's instead of the way the rule puts it. Default: a mate is against, a flush along, the others as the parts face now.
 	Flip *bool `json:"flip,omitempty"`
 	// The constraint's name. Default: the rule and the first free number (Mate1).

@@ -5,13 +5,15 @@ package browser
 // OrderEntries. Item keys (strings) and top-level group ids (numbers); a number is always a group.
 type OrderEntries []any
 
-// OrderFolder is the value of "folder" for "browser.order". A browser folder: bodies, sketches, construction or components.
+// OrderFolder is the value of "folder" for "browser.order". A browser folder: bodies, sketches, construction, welds, weld_symbols or components.
 type OrderFolder string
 
 const (
 	OrderFolderBodies       OrderFolder = "bodies"
 	OrderFolderSketches     OrderFolder = "sketches"
 	OrderFolderConstruction OrderFolder = "construction"
+	OrderFolderWelds        OrderFolder = "welds"
+	OrderFolderWeldSymbols  OrderFolder = "weld_symbols"
 	OrderFolderComponents   OrderFolder = "components"
 )
 
@@ -19,7 +21,7 @@ const (
 type Order struct {
 	// The component whose folder it is. Default: 0, the design.
 	Component *uint64 `json:"component,omitempty"`
-	// A browser folder: bodies, sketches, construction or components.
+	// A browser folder: bodies, sketches, construction, welds, weld_symbols or components.
 	Folder OrderFolder `json:"folder"`
 	// The display order: item keys (strings) and top-level group ids (numbers); for `components`, the ids of the components placed in it. Empty or left out: the folder goes back to its default order.
 	Order OrderEntries `json:"order,omitempty"`

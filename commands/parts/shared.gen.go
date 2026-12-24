@@ -21,3 +21,18 @@ const (
 	BorePickKindEdge BorePickKind = "edge"
 	BorePickKindFace BorePickKind = "face"
 )
+
+// MoveMatrix. A rigid move as a row-major 3x4 (12 numbers) or 4x4 (16 numbers) matrix, flat or as 3 or 4 rows of 4.
+type MoveMatrix any
+
+// PartPlacement is a command input object. One free pose of `parts.insert`'s `placements`: `point` with `direction?` and `x_axis?`, or a `matrix`, in the parent component's frame.
+type PartPlacement struct {
+	// The way the part's +Z points, from the shank's tip toward the head (default `[0, 0, 1]`); non-zero.
+	Direction expr.Point3 `json:"direction,omitempty"`
+	// Instead of `point`, `direction` and `x_axis`: the whole pose as a rigid row-major 3x4 or 4x4 matrix, as `occurrence.move`'s `to_matrix` takes it.
+	Matrix MoveMatrix `json:"matrix,omitempty"`
+	// Where the part's seating plane's centre (its origin) goes.
+	Point expr.Point3 `json:"point,omitempty"`
+	// The way the part's +X points, which sets its turn about `direction` (only its part across `direction` counts; not parallel to it). Default: the shortest turn from +Z to `direction`, as `point` places a single part.
+	XAxis expr.Point3 `json:"x_axis,omitempty"`
+}

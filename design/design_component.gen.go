@@ -50,7 +50,7 @@ func (d *Design) ComponentCycleColor(p component.CycleColor) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// ComponentDelete queues "component.delete". Delete a component with its subcomponents, placements and features. Refused for the design itself, and for a tree that supplies a body transfer recorded outside it.
+// ComponentDelete queues "component.delete". Delete a component with its subcomponents, placements and features. Refused for the design itself, and for a tree that supplies a body transfer recorded outside it. Features outside it that fail without it stay and are named in `failing`.
 func (d *Design) ComponentDelete(p component.Delete) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -145,7 +145,9 @@ func (d *Design) ComponentMoveSketchesToParts(p component.MoveSketchesToParts) *
 // Import feature, or its components as independent copies with their history, appearances, joints
 // and motion (as `component.paste_new`); the user parameters they use come along, renamed `w_2`
 // when taken. A component that uses what isn't in it (another body, sketch or parameter) is
-// refused, saying what. Returns `bodies` and `feature`, or the pasted components' `paths`
+// refused, saying what. Returns `bodies` and `feature`, or the pasted components' `paths` (and
+// `notices` naming what could not come across, such as a part's move typed in another design's
+// units)
 func (d *Design) ComponentPasteFromDesign(p map[string]any) *Design {
 	return d.add("component.paste_from_design", p)
 }

@@ -16,7 +16,9 @@ type ExportSdf struct {
 	Gravity *bool `json:"gravity,omitempty"`
 	// Write every link and joint of the assembly (limits, dynamics) in `model.sdf`, instead of the one link the bodies make, as File > Export SDF Model does: a link per placement, each copy of a sub-assembly with joints of its own, one STL per component and each mesh or image written once, each decal on every link of its component. Refused with `bodies`. With it `static` defaults to false. Default: false, the one link, as before.
 	Kinematics *bool `json:"kinematics,omitempty"`
-	// True names each file as `model://<name>/meshes/<file>` (or `textures/`); false relative to `model.sdf`. Default: false.
+	// How `model.sdf` names its meshes and images: `relative` to itself; `model`, as `model://<folder>/meshes/<file>` (or `textures/`), which Gazebo finds through its resource path; `file`, as `file://` and the model folder's full path, which RViz reads; `both`, `model.sdf` with `model://` and `model_file_uris.sdf` beside it with `file://`. Default: relative.
+	MeshUris MeshUrisParam `json:"mesh_uris,omitempty"`
+	// Older: true is `mesh_uris: model`, false `relative`; refused when it says otherwise than a given `mesh_uris`. Default: false.
 	ModelUris *bool `json:"model_uris,omitempty"`
 	// The model's name. Default: the folder's name.
 	Name string `json:"name,omitempty"`
@@ -26,6 +28,8 @@ type ExportSdf struct {
 	Pose RobotPose `json:"pose,omitempty"`
 	// How closely the meshes follow curved faces. Default: standard.
 	Quality MeshQualityParam `json:"quality,omitempty"`
+	// With `kinematics`: each closed body whose collision shape is Automatic collides as the box, cylinder or sphere of least volume round it, fitted along its principal axes or its component's axes, which a simulator computes much faster than a mesh. A body given a shape keeps it. Default: false, each closed body collides as its mesh.
+	SimpleCollisions *bool `json:"simple_collisions,omitempty"`
 	// True: scenery Gazebo never moves. False: the link has the bodies' mass and inertia. Default: true.
 	Static *bool `json:"static,omitempty"`
 }

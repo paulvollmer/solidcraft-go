@@ -18,7 +18,7 @@ type CornerJoin struct {
 	Covering string `json:"covering"`
 	// Clearance between the flanges. Default: the sheet rule's gap.
 	Gap expr.Expr `json:"gap,omitempty"`
-	// Butt by default, including an explicit null.
+	// Butt by default, including an explicit null: a rip, with both flanges cut back square from the corner's diagonal by half the gap.
 	Kind *CornerJoinType `json:"kind,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`

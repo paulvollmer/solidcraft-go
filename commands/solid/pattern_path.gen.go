@@ -48,7 +48,7 @@ type PatternPath struct {
 	Flip *bool `json:"flip,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
-	// Exact component placement paths from the root to place again. A new pattern whose paths are each a root-level placement of a different component, none a copy a pattern places, is a pattern of those components (a timeline feature whose copies follow the placements picked), unless the active component is placed moved or turned. Otherwise they are all placed once, as free placements, and the reply warns. Not with `components`.
+	// Exact component placement paths from the root to place again. A new pattern whose paths are each a root-level placement (two of one component too), or all inside one subassembly's first placement, none a copy a pattern places, is a pattern of those components (a timeline feature whose copies follow the placements picked), unless the active component is placed moved or turned. Otherwise they are all placed once, as free placements, and the reply warns. Not with `components`.
 	Occurrences []any `json:"occurrences,omitempty"`
 	// How each copy is turned. Default: identical.
 	Orientation PathOrientation `json:"orientation,omitempty"`

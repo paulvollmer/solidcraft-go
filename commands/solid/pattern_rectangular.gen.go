@@ -36,7 +36,7 @@ const (
 	PatternDistanceParamCountList     PatternDistanceParam = "count_list"
 )
 
-// PatternRectangular is the input for "solid.pattern.rectangular". Copy features, bodies or components in a row, or a grid with a second direction. Give one of `features`, `bodies` or `components`. One undo step.
+// PatternRectangular is the input for "solid.pattern.rectangular". Copy features, bodies, components or picked faces in a row, or a grid with a second direction. Give one of `features`, `bodies`, `components` or `faces`. One undo step.
 type PatternRectangular struct {
 	// Where the original sits along the first direction. Default: right, the original at the start.
 	Alignment PatternRectangularAlignment `json:"alignment,omitempty"`
@@ -44,6 +44,8 @@ type PatternRectangular struct {
 	Alignment2 PatternRectangularAlignment2 `json:"alignment2,omitempty"`
 	// The bodies to copy, by name. Used when `components` is left out or empty.
 	Bodies expr.StringList `json:"bodies,omitempty"`
+	// The body `faces` are on. Default: the one body the points lie on.
+	Body string `json:"body,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`
 	// First copy index for {i}, default 1. At least 0.
@@ -74,13 +76,15 @@ type PatternRectangular struct {
 	Extent1 expr.Expr `json:"extent1,omitempty"`
 	// The extent along the second direction.
 	Extent2 expr.Expr `json:"extent2,omitempty"`
+	// The faces of a pocket, hole or boss of one body, by a point on each or their names: what they close in is copied, and each copy cut from or joined to that body. Where the picked faces alone do not close, the rest of the pocket or boss is taken too and the reply warns. Not with `features`, `bodies`, `components`, `occurrences` or `join`.
+	Faces []expr.Face `json:"faces,omitempty"`
 	// The features to copy, by name. Used when `bodies` and `components` are left out or empty.
 	Features expr.StringList `json:"features,omitempty"`
 	// Join the bodies copied from and their copies where they touch or overlap, so a part patterned from one piece is one body at any count; copies that touch nothing stay bodies of their own (#21625). Default: false, every copy a body of its own.
 	Join bool `json:"join,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
-	// Exact component placement paths from the root to place again. A new pattern whose paths are each a root-level placement of a different component, none a copy a pattern places, is a pattern of those components (a timeline feature whose copies follow the placements picked), unless the active component is placed moved or turned. Otherwise they are all placed once, as free placements, and the reply warns. Not with `components`.
+	// Exact component placement paths from the root to place again. A new pattern whose paths are each a root-level placement (two of one component too), or all inside one subassembly's first placement, none a copy a pattern places, is a pattern of those components (a timeline feature whose copies follow the placements picked), unless the active component is placed moved or turned. Otherwise they are all placed once, as free placements, and the reply warns. Not with `components`.
 	Occurrences []any `json:"occurrences,omitempty"`
 	// Nonnegative length to leave before `reference1`. Defaults to zero.
 	Offset1 expr.Expr `json:"offset1,omitempty"`

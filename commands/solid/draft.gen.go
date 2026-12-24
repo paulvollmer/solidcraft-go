@@ -4,9 +4,9 @@ package solid
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// Draft is the input for "solid.draft". Tilt faces by an angle about where they meet a neutral plane, so the part comes out of its mould along the pull direction. One undo step.
+// Draft is the input for "solid.draft". Draft faces so the part comes out of its mould along the pull direction. By default, faces tilt about their intersection with the neutral plane. One undo step.
 type Draft struct {
-	// The draft angle.
+	// The draft angle. Tangent draft takes 0° (the silhouette) up to but excluding 90°.
 	Angle expr.Expr `json:"angle"`
 	// The body the faces are on, by name. Default: the body at each face.
 	Body string `json:"body,omitempty"`
@@ -18,12 +18,14 @@ type Draft struct {
 	Faces []expr.Face `json:"faces"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
-	// The neutral plane: the faces keep their size where they cross it.
+	// The plane where tilted faces keep their size, or where a tangent draft ends.
 	Neutral Plane `json:"neutral"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
-	// The pull direction, [x, y, z]. Default: the neutral plane's normal.
+	// The pull direction, [x, y, z]. Defaults to the neutral plane's normal. Tangent draft allows either direction perpendicular to that plane.
 	Pull expr.Point3 `json:"pull,omitempty"`
+	// Fill undercuts to the neutral plane with walls tangent to a sphere, an axial ring torus or a transverse cylindrical face on a convex extrusion. Changing the angle moves the reflect lines where these walls start. Defaults to false.
+	Tangent bool `json:"tangent,omitempty"`
 }
 
 // GetID returns the command id "solid.draft".

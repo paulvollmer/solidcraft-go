@@ -2,8 +2,18 @@
 
 package drawing
 
+// DrawingCentreLineEnd is the value of "end" for "drawing.center_line.edit". A centre line's end: past point a or past point b.
+type DrawingCentreLineEnd string
+
+const (
+	DrawingCentreLineEndA DrawingCentreLineEnd = "a"
+	DrawingCentreLineEndB DrawingCentreLineEnd = "b"
+)
+
 // CenterLineEdit is the input for "drawing.center_line.edit".
 type CenterLineEdit struct {
+	// The one end to set, as a drag on it does; with none, both.
+	End DrawingCentreLineEnd `json:"end,omitempty"`
 	// Centre line id, in lowercase Crockford base32
 	Line        string `json:"line"`
 	OvershootMm any    `json:"overshoot_mm"`

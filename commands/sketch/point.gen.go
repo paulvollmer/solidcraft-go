@@ -11,7 +11,7 @@ type PointOrSnap any
 type Point struct {
 	// Join the new point to an existing point it lands exactly on (the origin too): merged into it when no `id` is given and neither point is special (the origin, linked, fixed, placed by or named in expressions, owned by a pattern or offset), otherwise made coincident with it. A point placed by expressions is not joined. Default: true. Ignored when `point` is a snap.
 	Connect *bool `json:"connect,omitempty"`
-	// An id for the point. Default: one of the sketch's own. Ignored when `point` is a snap. The point keeps it when it lands on an existing point: it is never merged into that point. With `connect` on and a point not placed by expressions, it is made coincident with it.
+	// An id for the point. Default: one of the sketch's own. Ignored when `point` is a snap. The point keeps it when it lands on an existing point: it is never merged into that point. With `connect` on and a point not placed by expressions, it is made coincident with it. An `id` that names a point already held in place (fixed, placed by expressions, or with a Fix constraint; not the origin or a projection) puts that point at `point`, or on its expressions, instead of drawing one: it keeps its id and its constraints. That point is not joined to a point it lands on, whatever `connect` says, and plain numbers take its expressions off and leave it fixed there.
 	ID string `json:"id,omitempty"`
 	// Where the point goes, or the snap that makes it.
 	Point PointOrSnap `json:"point"`

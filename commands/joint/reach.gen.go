@@ -27,6 +27,8 @@ type Reach struct {
 	Axis WorldDirection `json:"axis,omitempty"`
 	// A frame of a drag: the reply says `continuous`, and the app's command line doesn't echo it. Default: false.
 	Continuous *bool `json:"continuous,omitempty"`
+	// With contact sets on, a frame of a drag: the most positions the step's contact drives sample along the way, all of them together; the check where each drive starts and closing in on a contact found come on top. Where they would sample more, it stops at the last position checked clear, once a drive has one past where it started (`stopped_by_budget` {budget: `frame`}), and the next frame goes on from there. Default: no limit. At least 1.
+	FrameChecks *uint64 `json:"frame_checks,omitempty"`
 	// The values some joints start from instead of the design's (at most 1000): the pose the last frame of a drag showed, so the one reach that applies the drag ends where the view showed it. With contact sets on, refused unless every value is already the design's, as the move to it would not be checked for contact. Default: every joint starts where the design has it.
 	From ReachStarts `json:"from,omitempty"`
 	// Only these joints move toward the point, each by id or name (at most 1000); the other joints of a closed loop they are in follow. Default: every joint on its chain.

@@ -11,6 +11,8 @@ type IgnoreList any
 type SweepClearance struct {
 	// What the occurrence is checked against: bodies, or occurrences (each means the bodies under it), by name. Default: every other body.
 	Against expr.StringList `json:"against,omitempty"`
+	// The bodies of the occurrence that are checked, by name, or occurrences inside it: the rest of it moves with them and is neither checked nor an `against` body. Default: every body of the occurrence. A few bodies of a large moving occurrence cost far fewer pairs and boxes.
+	Bodies expr.StringList `json:"bodies,omitempty"`
 	// A pair counts as in contact when it overlaps or is closer than this, in mm: 0 to 1 000 000 (default 0: overlaps only).
 	Clearance any `json:"clearance,omitempty"`
 	// Refine the position of each pair's first contact by bisection between the last position that was clear and the first that was not, until the interval is no longer than this, in mm (or degrees for a joint that turns). Greater than 0.

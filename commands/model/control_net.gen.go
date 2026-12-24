@@ -14,6 +14,8 @@ const (
 type ControlNet struct {
 	// The body (needed with `{"index": k}`; else it narrows a point or a name to its faces).
 	Body string `json:"body,omitempty"`
+	// Read the net Edit Face moves (`surface.edit_face`): an analytic face's exact NURBS form, where the plain read refuses it.
+	Edit *bool `json:"edit,omitempty"`
 	// The face: a point [x,y,z] on it, `{"name": face name}` (`model.faces`) or `{"index": k}`, its index in the body's faces.
 	Face any `json:"face"`
 	// The frame the control points are in: `world` (default; where the body is placed) or `component` (the body's own component's frame).

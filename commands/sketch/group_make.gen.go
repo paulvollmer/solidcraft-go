@@ -6,7 +6,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // GroupMake is the input for "sketch.group.make". Make a group of sketch curves: they keep their shape relative to each other while the group moves and turns as one (and scales, with scale free). A construction line, the group's axis, is added: its start is the group origin. Coincident on the origin places the group; parallel, perpendicular or an angle on the axis turns it. Nothing moves. The constraints wholly inside the curves are held: kept, not solved, until the group is ungrouped.
 type GroupMake struct {
-	// The curves of the group, by id; a member spline brings its guide lines. Refused: curves already in a group, projected curves, text, offset outputs and pattern geometry.
+	// The curves of the group, by id; a member spline brings its guide lines, and any curve of a text brings the whole text. Refused: curves already in a group, projected curves, text on a path without its path, offset outputs and pattern geometry.
 	Curves expr.StringList `json:"curves"`
 	// The group's name, at most 200 characters. Default: none (it is named by its id).
 	Name string `json:"name,omitempty"`

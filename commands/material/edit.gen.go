@@ -14,9 +14,9 @@ type Edit struct {
 	Material string `json:"material"`
 	// Its new name, as for `material.create`.
 	Name string `json:"name,omitempty"`
-	// The new look's opacity: needs `appearance` or `color`.
-	Opacity Opacity `json:"opacity,omitempty"`
-	// The look's opaque PBR response; it needs `appearance` or `color`, and an opaque look. `null` selects scalar shading. Left out, a library appearance keeps its own response.
+	// The new look's opacity. Without `appearance` or `color` it changes the material's current look: a material without one needs `color`, and a PBR look needs `pbr: null` too.
+	Opacity *Opacity `json:"opacity,omitempty"`
+	// The look's opaque PBR response; it needs `appearance` or `color` (in an edit, or a material that has a look), and an opaque look. `null` selects scalar shading. Left out, a library appearance keeps its own response.
 	Pbr *PbrParameters `json:"pbr,omitempty"`
 	// A validated physical material card in SI units (see docs/physical-material-cards.md). The card's density never changes the assigned density. `null`: no card (an edit clears it). Left out: none for a new material; an edit keeps the current one.
 	PhysicalCard *map[string]any `json:"physical_card,omitempty"`

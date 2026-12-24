@@ -10,7 +10,7 @@ type Create struct {
 	A JointOriginArg `json:"a"`
 	// Optional persistent secondary reference on side a.
 	AAlignment SecondaryAlignment `json:"a_alignment,omitempty"`
-	// The turn about that distance, in degrees or an expression; for an angle relation, its tilt from mated. Default: none, or a half turn where that turns b less, so faces that already meet stay as they are.
+	// The turn about that distance, in degrees or an expression; for an angle relation, its tilt from mated. It is fixed: the joint's values start from there and don't include it. Default: none, or a half turn where that turns b less, so faces that already meet stay as they are.
 	Angle expr.Expr `json:"angle,omitempty"`
 	// Side b: a joint origin, as `a`.
 	B JointOriginArg `json:"b"`

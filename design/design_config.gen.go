@@ -9,12 +9,12 @@ func (d *Design) ConfigActivate(p config.Activate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// ConfigColumn queues "config.column". Add a column to the configuration table, or delete one: give exactly one of `param`, `feature`, `joint`, `material`, `appearance`, `component_appearance`, `face_appearance` and `folder`. An added column is filled in every row with the design's current value; the rows are checked against the table's rules afterwards. One undo step.
+// ConfigColumn queues "config.column". Add a column to the configuration table, or delete one: give exactly one of `param`, `feature`, `joint`, `occurrence`, `material`, `appearance`, `component_appearance`, `face_appearance` and `folder`. An added column is filled in every row with the design's current value; the rows are checked against the table's rules afterwards. One undo step.
 func (d *Design) ConfigColumn(p config.Column) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// ConfigConfigure queues "config.configure". Add columns to the configuration table: parameters, feature and joint suppressions, and bodies' and components' materials and looks, each filled in every row with the design's current value. A column the table has is left as it is. With no rows yet, a "Default" row takes the current values and becomes the active row. One undo step.
+// ConfigConfigure queues "config.configure". Add columns to the configuration table: parameters, feature, occurrence and joint suppressions, and bodies' and components' materials and looks, each filled in every row with the design's current value. A column the table has is left as it is. With no rows yet, a "Default" row takes the current values and becomes the active row. One undo step.
 func (d *Design) ConfigConfigure(p config.Configure) *Design {
 	return d.addStruct(p.GetID(), p)
 }

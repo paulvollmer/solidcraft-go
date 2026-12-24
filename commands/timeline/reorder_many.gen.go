@@ -2,6 +2,8 @@
 
 package timeline
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // FeatureListNonEmpty. Features, each by id or name.
 type FeatureListNonEmpty []any
 
@@ -9,12 +11,16 @@ type FeatureListNonEmpty []any
 type ReorderMany struct {
 	// True: the moved features end up before the history marker. False: behind it. Other features keep their state. Default: the marker stays where it is. `null` is read as absent.
 	Active *bool `json:"active,omitempty"`
+	// The block goes right after this feature, by id or name, found in the timeline as it is when the command runs. It can't be one of `features`.
+	After expr.Ref `json:"after,omitempty"`
 	// True: make the move even when it breaks features that worked; they are listed in `broken`. Default: false, the move is refused. `null` is read as absent.
 	AllowErrors *bool `json:"allow_errors,omitempty"`
+	// The block goes right before this feature, as `after` reads it.
+	Before expr.Ref `json:"before,omitempty"`
 	// The features to move, by id or name: at least one.
 	Features FeatureListNonEmpty `json:"features"`
-	// Where the block goes: the insertion slot among the timeline's features, counted before the block is taken out. A number below 0 is 0, a fraction is cut to a whole number, and a number past the end is the end.
-	Position SlotNumber `json:"position"`
+	// Where the block goes: the insertion slot among the timeline's features, counted before the block is taken out. A number below 0 is 0, a fraction is cut to a whole number, and a number past the end is the end. Give exactly one of `position`, `after` and `before`.
+	Position SlotNumber `json:"position,omitempty"`
 }
 
 // GetID returns the command id "timeline.reorder_many".

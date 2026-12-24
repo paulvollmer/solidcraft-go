@@ -14,6 +14,8 @@ type Create struct {
 	Name string `json:"name,omitempty"`
 	// The cable's outside diameter, in mm (above 0). Default: none.
 	Od any `json:"od,omitempty"`
+	// The cable's cross-section when it is flat: `{kind: "ribbon", width, thickness}` (mm). A ribbon route has no `od` and no lengths (a flat cable of set lengths is not solved yet); its anchors' `normal`s hold its face. Default: none (a round cable of `od`).
+	Section RouteSectionParam `json:"section,omitempty"`
 }
 
 // GetID returns the command id "route.create".

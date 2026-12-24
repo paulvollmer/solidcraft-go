@@ -25,7 +25,7 @@ type Edit struct {
 	Joint expr.Ref `json:"joint"`
 	// Keep both occurrences at their current world placements when changing `a`, `b`, alignment or `type` (default false): derives `flip`, `offset`, `offset_x`, `offset_y`, `angle` and relation values from the current poses instead of moving the ungrounded occurrence. Refuses if combined with explicit placement overrides (`offset`, `offset_x`, `offset_y`, `angle`, `flip`, `translate_world`), expression-driven offsets/angle, or origins/constraints that cannot hold the current poses.
 	KeepInPlace bool `json:"keep_in_place,omitempty"`
-	// The joint's new name, at most 128 characters once surrounding spaces are cut (the joint's own name is taken whatever its length). Blank text changes nothing.
+	// The joint's new name, at most 128 characters once surrounding spaces are cut (the joint's own name is taken whatever its length). Left out or blank, the joint keeps its name, but an automatic one (`Rigid Joint1`) follows a changed `type`.
 	Name string `json:"name,omitempty"`
 	// The distance from a's frame to b's along z: a length, or an expression the joint follows.
 	Offset expr.Expr `json:"offset,omitempty"`

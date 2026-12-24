@@ -6,15 +6,15 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // Sweep is the input for "joint.sweep". Drive one value of a joint from `from` toward `to` on a copy of the design, and stop at the first contact between the parts checked (bisected to `refine`), where a closed loop can't close, or at a limit. Closed loops follow; contact sets don't stop it. The design is not changed unless `apply` is true.
 type Sweep struct {
-	// The parts that stay: each of `occurrences` is checked only against these.
-	Against []expr.Ref `json:"against,omitempty"`
+	// Check the selected occurrences against these parts, or "*" for the rest of the design.
+	Against Against `json:"against,omitempty"`
 	// Leave the design where the sweep stopped, in one undo step. Default: false: the design is not changed.
 	Apply *bool `json:"apply,omitempty"`
 	// Seconds the sweep may take (above 0, at most 86400): past them it stops and returns what it found, `stopped_by` `budget`, and its work is then not capped. Default: no time budget; the work caps (4096 samples, 64 bisection steps, 500 million triangle tests) stop it the same way.
 	BudgetS any `json:"budget_s,omitempty"`
 	// Check the pairs of the design's contact sets instead (not with `occurrences`).
 	ContactSets *bool `json:"contact_sets,omitempty"`
-	// Pairs left out, such as a pin in its hole: `[a, b]`, each an occurrence's id or name; a pair of bodies is left out when one is under `a` and the other under `b`. Default: none.
+	// Pairs left out: `[a, b]`, each an occurrence id or name (all bodies under it) or a placed body name. Occurrence names take precedence. Default: none.
 	ExcludePairs []any `json:"exclude_pairs,omitempty"`
 	// Where the sweep starts.
 	From expr.Expr `json:"from"`

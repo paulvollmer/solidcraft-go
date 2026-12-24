@@ -36,6 +36,8 @@ type Dimension struct {
 	Sketch expr.Ref `json:"sketch,omitempty"`
 	// Where the dimension's text goes, in sketch coordinates [x, y] (mm): with type auto it also chooses what is measured (horizontal or vertical distance, an angle's sector, an ellipse's half-axis).
 	TextAt expr.Point2 `json:"text_at,omitempty"`
+	// Where the dimension's text goes in the form the dimension stores it, relative to the dimension (as the Dimension tool's automatic placement sends it): kept as given, so it holds when a first dimension scales the sketch. `text_at` still chooses what is measured.
+	TextOffset expr.Point2 `json:"text_offset,omitempty"`
 	// The dimension's tolerance or ISO 286 fit code (RFC 0025): `{plus, minus}` deviations or `{upper, lower}` limits in the design's units (degrees for an angle), or `{fit: "H7"}`.
 	Tolerance ToleranceParam `json:"tolerance,omitempty"`
 	// What to measure, in any case: auto (the default: from the entities and where `text_at` is), distance (or aligned), horizontal (or distance_x), vertical (or distance_y), length, radius, diameter, major or minor (an ellipse's half-axis), angle, sweep (an arc's angle), arc_length (arclength), overall_length (a slot's overall length), offset. Other text is no known type: the entities' default measure (a length or a radius), with no choice by `text_at`.

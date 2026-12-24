@@ -2,20 +2,26 @@
 
 package timeline
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // MoveMany is the input for "timeline.move_many". Move features and folders (with everything in them) to a place in the timeline and into a folder, together, as one block and one undo step. The block keeps the order its features had. Give at least one of `features` and `groups`. Refused when a feature that worked would fail, unless `allow_errors` is true.
 type MoveMany struct {
 	// True: the moved features end up before the history marker. False: behind it. Other features keep their state. Default: the marker stays where it is. `null` is read as absent.
 	Active *bool `json:"active,omitempty"`
+	// The block goes right after this feature, by id or name, found in the timeline as it is when the command runs. It can't be a feature the call moves.
+	After expr.Ref `json:"after,omitempty"`
 	// True: make the move even when it breaks features that worked; they are listed in `broken`. Default: false, the move is refused. `null` is read as absent.
 	AllowErrors *bool `json:"allow_errors,omitempty"`
+	// The block goes right before this feature, as `after` reads it.
+	Before expr.Ref `json:"before,omitempty"`
 	// Features to move, by id or name. Default: none.
 	Features FeatureList `json:"features,omitempty"`
 	// The folder to move them into, by id. Default: the top level, also when `null`.
 	Group *int `json:"group,omitempty"`
 	// Folders to move, by id, with their features and nested folders. A folder can't go into itself or one of its own folders. Default: none.
 	Groups FolderIds `json:"groups,omitempty"`
-	// Where the block goes: the insertion slot among the timeline's features, counted before the block is taken out. A number below 0 is 0, a fraction is cut to a whole number, and a number past the end is the end.
-	Position SlotNumber `json:"position"`
+	// Where the block goes: the insertion slot among the timeline's features, counted before the block is taken out. A number below 0 is 0, a fraction is cut to a whole number, and a number past the end is the end. Give exactly one of `position`, `after` and `before`.
+	Position SlotNumber `json:"position,omitempty"`
 }
 
 // GetID returns the command id "timeline.move_many".

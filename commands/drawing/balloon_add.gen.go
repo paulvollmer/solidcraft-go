@@ -12,7 +12,7 @@ type BalloonAdd struct {
 	Edge DrawingDimensionEdge `json:"edge"`
 	// The parts list it reads. Left out, its sheet's only one, else the drawing's only one.
 	PartsList string `json:"parts_list,omitempty"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

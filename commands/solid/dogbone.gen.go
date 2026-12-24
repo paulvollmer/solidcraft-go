@@ -32,7 +32,7 @@ type Dogbone struct {
 	Faces []expr.Face `json:"faces,omitempty"`
 	// Minimal style only: how far short of the sharp corner the relief stops, at least 0 and at most 100000 mm. Default: 5% of the diameter.
 	Gap expr.Expr `json:"gap,omitempty"`
-	// The largest corner angle relieved, more than 0 deg and at most 180 deg: corners more open are skipped. Default: 90 deg (square and sharper corners).
+	// The largest corner angle relieved, more than 0 deg and at most 180 deg: corners more open by over 0.01 deg are skipped. Default: 90 deg (square and sharper corners).
 	MaxAngle expr.Expr `json:"max_angle,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`

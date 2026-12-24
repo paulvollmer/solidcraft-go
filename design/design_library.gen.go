@@ -29,13 +29,33 @@ func (d *Design) LibraryEntryEdit(p library.EntryEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// LibraryEntryFavorite queues "library.entry.favorite". Star a library entry, or take its star away. A material entry's star is kept in the user's library favourites; an appearance entry's in the Render library's favourites, by its look, as `appearance.favorite` keeps one. The app keeps both; nothing in the design changes.
+func (d *Design) LibraryEntryFavorite(p library.EntryFavorite) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // LibraryEntryList queues "library.entry.list". List one library's entries, refused ones included. Reads no files: it answers from what the session holds.
 func (d *Design) LibraryEntryList(p library.EntryList) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// LibraryEntryPicks queues "library.entry.picks". List the user's starred material entries and the entries copied into a design most recently, each with whether the session's libraries can use it now. Reads no files.
+func (d *Design) LibraryEntryPicks() *Design {
+	return d.add("library.entry.picks", nil)
+}
+
 // LibraryEntryRemove queues "library.entry.remove". Move an entry's file to its library's `.removed` folder, when it still holds the revision read. Nothing is deleted.
 func (d *Design) LibraryEntryRemove(p library.EntryRemove) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// LibraryEntryStatus queues "library.entry.status". Say whether each of this design's copies of library entries is up to date, compared with the libraries the session holds. Reads no files and changes nothing.
+func (d *Design) LibraryEntryStatus(p library.EntryStatus) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// LibraryEntryUpdate queues "library.entry.update". Replace copies' values with their library entries' current ones, in one undo step. A copy changed in this design is replaced only with `discard_changes`; one whose entry can't be read is refused with the reason.
+func (d *Design) LibraryEntryUpdate(p library.EntryUpdate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 

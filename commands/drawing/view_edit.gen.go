@@ -82,7 +82,7 @@ type ViewSet struct {
 type ViewEdit struct {
 	// The settings `drawing.view.edit` changes, each only when given. For those that can follow the view's parent, `null` means follow it (a base or flat pattern view's scale follows its sheet's, and can't when the sheet has none; a base view's line group follows its sheet's, then its drawing's).
 	Set ViewSet `json:"set"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

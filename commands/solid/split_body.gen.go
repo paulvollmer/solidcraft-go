@@ -51,10 +51,12 @@ type SplitBody struct {
 	Plane Plane `json:"plane,omitempty"`
 	// With `line` or `curves`: the sketch, by feature id (not its name), whose curves split the body.
 	Sketch *int `json:"sketch,omitempty"`
-	// A face of a body to split along, its surface extended. Read when none of `sketch`, `line` and `curves` is given.
+	// A face of a body to split along, its surface extended (a plane, a cylinder or a cone runs on by itself; a bounded surface, such as a spline's, is continued straight past the edges where its cut would end inside the body). Read when none of `sketch`, `line` and `curves` is given.
 	Tool ToolFace `json:"tool,omitempty"`
 	// With `tool_sheet` `body`: more surface bodies, by name, that cut with the tool's body, each whole and exactly as it is. Each cuts the pieces it crosses through and must cut one.
 	ToolBodies []any `json:"tool_bodies,omitempty"`
+	// With `tool_sheet` `body`: upstream features (by id or name) whose live surface bodies cut alongside `tool` / `tool_bodies`, each whole and exactly as it is.
+	ToolBodyFeatures FeatureRefList `json:"tool_body_features,omitempty"`
 	// With `tool_sheet` `faces`: a point on each other face of the tool body that cuts.
 	ToolFaces []expr.Point3 `json:"tool_faces,omitempty"`
 	// With `tool`: use only the face's infinite plane, which follows the face. The face must remain planar. Default: false, use its extended surface and its sheet.

@@ -7,7 +7,7 @@ type CenterCircleAdd struct {
 	// Each hole's circular rim edge: three or more for a pitch circle, one or more for the centre marks the holes make.
 	Holes       []DrawingDimensionEdge `json:"holes"`
 	OvershootMm any                    `json:"overshoot_mm"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

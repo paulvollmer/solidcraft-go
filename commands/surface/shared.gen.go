@@ -7,9 +7,26 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // FeatureRefListNonEmpty. Upstream feature(s), by id or name, whose live created bodies are dynamically selected.
 type FeatureRefListNonEmpty any
 
+// FillEdgeOrder is a command input object. An edge of a fill's rim with its own continuity.
+type FillEdgeOrder struct {
+	// A world point on the edge (mm): one of the rim's edges.
+	Edge expr.Point3 `json:"edge"`
+	// How the fill meets the faces beside that edge alone.
+	Order FillEdgeOrderOrder `json:"order"`
+}
+
+// FillEdgeOrderOrder is the value of "order" for "surface.tspline.fill".
+type FillEdgeOrderOrder string
+
+const (
+	FillEdgeOrderOrderG0 FillEdgeOrderOrder = "g0"
+	FillEdgeOrderOrderG1 FillEdgeOrderOrder = "g1"
+	FillEdgeOrderOrderG2 FillEdgeOrderOrder = "g2"
+)
+
 // FilletFace is a command input object. One of the two faces to round between: a surface body (of any number of faces) or a solid body, and a point on the face. At most one of the two may be a solid.
 type FilletFace struct {
-	// The body, by name: a surface body (one face or several, such as a stitched or multi-segment sheet), or a solid body (the other of the two must then be a surface body). A solid is never changed: the blend rolls on its picked face and is sewn to the surface, not joined to the solid.
+	// The body, by name: a surface body (one face or several, such as a stitched or multi-segment sheet), or a solid body (the other of the two must then be a surface body). A solid is never changed: the blend rolls on its picked face (and on the faces joined to it that the seam runs on across) and is sewn to the surface, not joined to the solid.
 	Body string `json:"body"`
 	// A point [x, y, z] in mm on the face; on a solid it picks which of its faces the blend rolls on. It also picks the side of the other surface or face that is kept: the side the rolling ball (or the bevel) stays on. Pick it farther from the seam than the round or bevel reaches: a point the round or bevel would cut away is refused.
 	Point expr.Point3 `json:"point"`
@@ -43,7 +60,10 @@ const (
 	OperationIntersection Operation = "intersection"
 )
 
-// Profiles. Which sketch profiles to use: "all" (every drawn profile, drawn holes filled, letters keeping their counters; any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile. Left out, a solid feature takes every drawn profile, a loop inside another its hole, projected edges neither adding nor cutting; where the sketch has such a loop that is usually saved as {"type": "drawn_material"}, worked out again on every rebuild (a sketch past the size the nesting is worked out within saves "all", and whole faces a projection outlines keep their face pick).
+// Plane. A plane: XY, XZ or YZ (or Top, Front or Right; any case), a construction plane's name or feature id, or an explicit plane {"origin"?, "x_dir", "y_dir"} or {"origin"?, "normal"}: directions [x, y, z] (two that aren't parallel, or a normal that isn't zero; the two directions win over normal when both are points) and an origin in mm, each coordinate a number or a length expression (default: the origin).
+type Plane any
+
+// Profiles. Which sketch profiles to use: "all" (every drawn profile, drawn holes filled, letters keeping their counters; any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile. Left out, a solid feature takes every drawn profile, a loop inside another its hole, projected edges neither adding nor cutting; where the sketch has such a loop that is usually saved as {"type": "drawn_material_filled"}, worked out again on every rebuild (a sketch past the size the nesting is worked out within saves "all", and whole faces a projection outlines keep their face pick).
 type Profiles any
 
 // RailFit is the value of "rail_fit" for "surface.loft". How guide rails reshape the profile: scale (the default) grows and shrinks it evenly with the distance from the path to the rail (between the rails); stretch only across to the rail (between the rails). Matching ignores case.
@@ -53,3 +73,6 @@ const (
 	RailFitScale   RailFit = "scale"
 	RailFitStretch RailFit = "stretch"
 )
+
+// SquarePick. A grid square, named by a parameter point inside it: `[s, t]` in chart 0 (a cage's only chart unless it has several), or `{chart, at: [s, t]}` in any chart.
+type SquarePick any

@@ -4,7 +4,7 @@ package frame
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// CornersParam. Corners, crossings and overlaps finished their own way: the 2 to 1000 members that meet there (lines' or pairs' ids), in order (the first runs through, or stays whole), and the corner type. An older script's `corner` reads as `kind`, and its `flip` is saved as today's order with the first two swapped.
+// CornersParam. Corners, crossings and overlaps finished their own way: the 2 to 1000 members that meet there (lines' or pairs' ids), in order (the first runs through, or stays whole), and the corner type, with its own `gap` and `coped` (a butt there copes the butting tube; default: the frame's). An older script's `corner` reads as `kind`, and its `flip` is saved as today's order with the first two swapped.
 type CornersParam []any
 
 // MemberGroups is a command input value.
@@ -19,7 +19,7 @@ type MemberNames map[string]any
 // MemberPairs. Pairs of points, one member each, from `a` to `b`.
 type MemberPairs []any
 
-// Profiles. Which sketch profiles to use: "all" (every drawn profile, drawn holes filled, letters keeping their counters; any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile. Left out, a solid feature takes every drawn profile, a loop inside another its hole, projected edges neither adding nor cutting; where the sketch has such a loop that is usually saved as {"type": "drawn_material"}, worked out again on every rebuild (a sketch past the size the nesting is worked out within saves "all", and whole faces a projection outlines keep their face pick).
+// Profiles. Which sketch profiles to use: "all" (every drawn profile, drawn holes filled, letters keeping their counters; any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile. Left out, a solid feature takes every drawn profile, a loop inside another its hole, projected edges neither adding nor cutting; where the sketch has such a loop that is usually saved as {"type": "drawn_material_filled"}, worked out again on every rebuild (a sketch past the size the nesting is worked out within saves "all", and whole faces a projection outlines keep their face pick).
 type Profiles any
 
 // MemberTurns. Each member's own turn about its line in degrees, by line or pair id, added to its group's angle.
@@ -85,6 +85,8 @@ type Member struct {
 	Names MemberNames `json:"names,omitempty"`
 	// The number the next new pair's id takes, which Edit Feature gives back so that a removed pair's id is never given again. Default: one past the highest id given.
 	NextPair *int `json:"next_pair,omitempty"`
+	// How far the profile is moved from its `anchor`, [a, b] in mm along its own axes as drawn (mirrored when the member is). It is measured from the anchor again when the profile's size changes. Not together with `locate`.
+	Offset []any `json:"offset,omitempty"`
 	// Members between two points, one each, after the lines' members; each point is found again whenever the design changes, so the member follows it. Give it, `sketch` or both.
 	Pairs MemberPairs `json:"pairs,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. Members are new bodies, whatever this lists.

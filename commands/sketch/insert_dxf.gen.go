@@ -12,6 +12,8 @@ type InsertDxf struct {
 	Angle AngleDegrees `json:"angle,omitempty"`
 	// An offset, in mm, [x, y]. Default: [0, 0]. With `align` "origin" it is where the file's origin goes; with "center", where the drawing's middle goes.
 	At expr.Point2 `json:"at,omitempty"`
+	// DXF 3D import only (`three_d`), mm. Moves the placed drawing up or down, as `at` moves it across. It shifts the file's own heights (after `scale`) for both `align` choices, which leave the heights as they are. A value that is not finite is read as 0. Default: 0.
+	AtZ any `json:"at_z,omitempty"`
 	// DXF 3D import only. `true` puts each layer in a 3D sketch of its own, named after the layer, when no sketch is being edited; `false` puts everything in one sketch. An edited sketch always takes everything. Default: true.
 	ByLayer *bool `json:"by_layer,omitempty"`
 	// The dots per inch an SVG's pixels (its user units, and lengths without a unit) are read at, 1 to 10000: a file drawn at 72 dpi comes in at the size it was drawn at with 72. Lengths with their own unit (`mm`, `in`, `pt`) keep it. Default: 96, as CSS has it. For SVG drawings; a DXF has no pixels.
@@ -20,7 +22,7 @@ type InsertDxf struct {
 	Fixed *bool `json:"fixed,omitempty"`
 	// DXF 3D import only. A closed polyline whose corners lie within this many mm of one plane, measured after the drawing is placed, is snapped onto that plane (loops that share corners are flattened together and stay joined), so it is found as a planar 3D loop; one further off is left as measured. Default: none (0): nothing is moved.
 	Flatten any `json:"flatten,omitempty"`
-	// `true` makes the curves the drawing adds one group, as `sketch.group.make` makes one, with Fixed scale: they keep their shape and move and turn as one. The group's origin goes where `at` puts the file's origin (with `align` "center", the drawing's middle; with `size_from` "viewbox" as well, the sheet's middle) and its axis runs along `angle`, about as long as the drawing is large. Text stays outside the group (groups of text are not supported yet). The reply's `group` gives the group. Default: false.
+	// `true` makes the curves the drawing adds one group, as `sketch.group.make` makes one, with Fixed scale: they keep their shape and move and turn as one. The group's origin goes where `at` puts the file's origin (with `align` "center", the drawing's middle; with `size_from` "viewbox" as well, the sheet's middle) and its axis runs along `angle`, about as long as the drawing is large. Text in the drawing joins the group too. The reply's `group` gives the group. Default: false.
 	Group *bool `json:"group,omitempty"`
 	// The drawing's height in mm after sizing, before rotation; the aspect ratio is kept. Wins over `scale`; ignored when `width` is given. The drawing must have a height.
 	Height any `json:"height,omitempty"`

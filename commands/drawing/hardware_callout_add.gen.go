@@ -12,7 +12,7 @@ type HardwareCalloutAdd struct {
 	Corner DrawingDimensionCorner `json:"corner,omitempty"`
 	// The feature whose hole carries the hardware: the Hole feature, or the pattern or mirror that copied it (`sheet.flat_pattern` lists each hardware hole's feature).
 	Feature int `json:"feature"`
-	// The view to put the callout on: a view of the part, or its flat pattern view.
+	// The view to put the callout on: a view of the part, or its flat pattern view. An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

@@ -40,6 +40,8 @@ const (
 type InsertGerber struct {
 	// A KiCad board only: the substrate's colour, `#rrggbb` or [r, g, b] with values 0-255.
 	Color any `json:"color,omitempty"`
+	// A KiCad board only: STEP component models as `mesh` (the default) or `solid`.
+	ComponentBodies string `json:"component_bodies,omitempty"`
 	// A KiCad board only (ignored for a set of fabrication files): the components' 3D models. Default: true.
 	Components *bool `json:"components,omitempty"`
 	// A KiCad board only: `none`, `overlay` (the default: flat copper just above the board) or `mesh` (modelled with thickness); true means mesh, false none.
@@ -70,6 +72,8 @@ type InsertGerber struct {
 	Set string `json:"set,omitempty"`
 	// A KiCad board only: the silkscreen shapes and text. Default: true.
 	Silkscreen *bool `json:"silkscreen,omitempty"`
+	// A KiCad board only: `none` (default) or `mesh`, front and back solder mask with openings.
+	SolderMask string `json:"solder_mask,omitempty"`
 	// The board's thickness, in mm: more than 0. A KiCad board takes what `doc.open` takes, at most 1000; a board built from its files takes at most 20. Default: 1.6, or the board's own.
 	Thickness any `json:"thickness,omitempty"`
 }

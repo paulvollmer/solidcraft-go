@@ -7,7 +7,7 @@ type CenterMarkAdd struct {
 	// An edge: a point on it [x, y, z] in the design's frame, or {point} or {body, index} (its index among the body's edges as the model lists them), with path?: the ids of the occurrences its body is placed through, from the top.
 	Edge        DrawingDimensionEdge `json:"edge"`
 	OvershootMm any                  `json:"overshoot_mm"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

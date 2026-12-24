@@ -4,12 +4,18 @@ package form
 
 // PrototypeTopology is the input for "form.prototype.topology".
 type PrototypeTopology struct {
+	// Bridge with several segments: how far the rings follow the direction of the faces at both openings, from 0 (straight lines between the openings) to 1 (the default).
+	Blend        any   `json:"blend,omitempty"`
 	Displacement []any `json:"displacement,omitempty"`
 	// Default: 0.
 	Distance any      `json:"distance,omitempty"`
 	Edges    []any    `json:"edges,omitempty"`
 	Faces    []any    `json:"faces,omitempty"`
 	FillMode FillMode `json:"fill_mode,omitempty"`
+	// Bridge: turns the pairing of the two openings' points by this many points, negative the other way. 0 pairs the nearest points.
+	Offset *int `json:"offset,omitempty"`
+	// Bridge: rows of faces across the gap, 1 to 64. Each row after the first adds a ring of points between the two openings. At least 0.
+	Segments *uint64 `json:"segments,omitempty"`
 	// Default: true.
 	Sharp *bool `json:"sharp,omitempty"`
 	// CAD fit tolerance in millimetres for refined Fill, Erase and Fill or cap removal.

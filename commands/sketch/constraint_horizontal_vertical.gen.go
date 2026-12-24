@@ -4,15 +4,15 @@ package sketch
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// ConstraintHorizontalVertical is the input for "sketch.constraint.horizontal_vertical". Make a line horizontal or vertical, or two points level (same height) or plumb (one above the other), by `line` or by `points`.
+// ConstraintHorizontalVertical is the input for "sketch.constraint.horizontal_vertical". Make a line horizontal or vertical, or points level (same height) or plumb (one above the other), by `line` or by `points`.
 type ConstraintHorizontalVertical struct {
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only when the constraint turns out redundant.
 	IfRedundant string `json:"if_redundant,omitempty"`
 	// A line's id. Read when `points` is not a list; ignored when it is.
 	Line string `json:"line,omitempty"`
-	// `horizontal` or `vertical` (in any case). Default, and for any other text: horizontal when the line or the two points are further apart across than up, else vertical.
+	// `horizontal` or `vertical` (in any case). Default, and for any other text: horizontal when the line or the first two points are further apart across than up, else vertical. Every remaining point is aligned along that same direction.
 	Mode string `json:"mode,omitempty"`
-	// Exactly two points: ids, or a line's middle as `{midpoint: line_id}`. When it is a list, `line` is ignored; anything else is ignored, as if the key were left out.
+	// Two to 200 distinct points: ids, or a line's middle as `{midpoint: line_id}`. When it is a list, `line` is ignored; anything else is ignored, as if the key were left out.
 	Points []AlignPoint `json:"points,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch expr.Ref `json:"sketch,omitempty"`

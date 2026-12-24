@@ -14,7 +14,7 @@ func (d *Design) FileCopy(p file.Copy) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FileExport queues "file.export". Export bodies, or the whole design, to a file. `format` names the format; without it the path's extension does. STL, OBJ and 3MF take `quality` or `chord` (and 3MF `objects`); URDF takes `mesh_prefix`, `effort`, `velocity`, `mimic`, `place_meshes`, `images`, `quality` and `chord` and, as MJCF does, exports the whole assembly; SDF takes `name`, `static`, `model_uris`, `quality` and `chord` and writes a model folder; URDF, MJCF and SDF also take `expand_linked` (the linked designs' own links and joints) and `pose` (`current` or `reference`), and SDF `kinematics` (every link and joint instead of one link); with any of them the reply carries `report`; design JSON the complete document.
+// FileExport queues "file.export". Export bodies, or the whole design, to a file. `format` names the format; without it the path's extension does. STL, OBJ and 3MF take `quality` or `chord` (and 3MF `objects`); URDF takes `mesh_prefix`, `effort`, `velocity`, `mimic`, `place_meshes`, `images`, `quality` and `chord` and, as MJCF does, exports the whole assembly; SDF takes `name`, `static`, `gravity`, `mesh_uris`, `model_uris`, `simple_collisions`, `quality` and `chord` and writes a model folder; URDF, MJCF and SDF also take `expand_linked` (the linked designs' own links and joints) and `pose` (`current` or `reference`), and SDF `kinematics` (every link and joint instead of one link); with any of them the reply carries `report`; design JSON the complete document.
 func (d *Design) FileExport(p file.Export) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -101,7 +101,7 @@ func (d *Design) FileInsertMesh(p file.InsertMesh) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FileInsertStep queues "file.insert_step". Insert a STEP, IGES, FreeCAD or Rhino file into the design as an Import base feature, in a new component named after the file and placed in the active component. An assembly's products become nested components held as one rigid group until `component.unlock`, and a part the file places more than once becomes one component with an occurrence per placement. With `flatten`, every solid is a body of the import's own component instead, with no subcomponents or joints.
+// FileInsertStep queues "file.insert_step". Insert a STEP, IGES, FreeCAD, Rhino or Creo file into the design as an Import base feature, in a new component named after the file and placed in the active component. An assembly's products become nested components held as one rigid group until `component.unlock`, and a part the file places more than once becomes one component with an occurrence per placement. With `flatten`, every solid is a body of the import's own component instead, with no subcomponents or joints.
 func (d *Design) FileInsertStep(p file.InsertStep) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -175,22 +175,23 @@ func (d *Design) FileSendToApp(p file.SendToApp) *Design {
 // print face of its one body that has one); wait?: block|return|no (default block: a slicer that
 // drops a file at a cold start is started alone and the call waits up to 10 s for it to be ready,
 // then sends; return: start it and answer {starting}; no: send now); single_instance?: bool
-// (default true: PrusaSlicer, SuperSlicer and Cura load the file in the window that is open);
-// format?: 3mf|stl|3mf-tagged|step (default 3mf, in millimetres; a 3MF that can't be written goes
-// as STL; step: the bodies as exact B-rep with their colours, which the slicer meshes itself, for
-// slicers that read STEP); name?: the file's name without extension, as the slicer shows it
-// (default: the body's name when one body is sent, else the design's, and a code that tells designs
-// and body selections apart; a given name is used as it is, so two sends under one name share one
-// file; not used with copy_to, whose file is named the same way without the code; refused when it
-// is blank, over 240 bytes, starts or ends with a space or a dot, holds / \ : * ? " < > | or a
-// control character, or is a name Windows keeps for a device, such as CON or NUL); copy_to?: a
-// folder to keep the file in instead (made if missing): it is named after the design, or the body
-// when one is sent, with the next free -v<N>, and the reply has `version` and `copy`;
-// copy_overwrite?: bool (default false; with copy_to: one file named after the design or the one
-// body, replaced each time) → saves the bodies in this user's slicer folder and opens the file in
-// the slicer. The file name stays the same for the same design and bodies, so sending again
-// replaces it (use the slicer's Reload from disk); with copy_to the slicer opens the file in that
-// folder instead
+// (default true: PrusaSlicer, SuperSlicer and Cura load the file in the window that is open;
+// OrcaSlicer and Bambu Studio do it only with their own setting for one window on, and the reply's
+// one_window_setting names that setting when it is off); format?: 3mf|stl|3mf-tagged|step (default
+// 3mf, in millimetres; a 3MF that can't be written goes as STL; step: the bodies as exact B-rep
+// with their colours, which the slicer meshes itself, for slicers that read STEP); name?: the
+// file's name without extension, as the slicer shows it (default: the body's name when one body is
+// sent, else the design's, and a code that tells designs and body selections apart; a given name is
+// used as it is, so two sends under one name share one file; not used with copy_to, whose file is
+// named the same way without the code; refused when it is blank, over 240 bytes, starts or ends
+// with a space or a dot, holds / \ : * ? " < > | or a control character, or is a name Windows keeps
+// for a device, such as CON or NUL); copy_to?: a folder to keep the file in instead (made if
+// missing): it is named after the design, or the body when one is sent, with the next free -v<N>,
+// and the reply has `version` and `copy`; copy_overwrite?: bool (default false; with copy_to: one
+// file named after the design or the one body, replaced each time) → saves the bodies in this
+// user's slicer folder and opens the file in the slicer. The file name stays the same for the same
+// design and bodies, so sending again replaces it (use the slicer's Reload from disk); with copy_to
+// the slicer opens the file in that folder instead
 func (d *Design) FileSendToSlicer(p map[string]any) *Design {
 	return d.add("file.send_to_slicer", p)
 }

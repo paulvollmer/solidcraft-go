@@ -16,7 +16,7 @@ type Row struct {
 	Rename string `json:"rename,omitempty"`
 	// What the edit replies with: `full`, the whole table as `config.table` gives it, or `short`, an acknowledgment of the one row whose size doesn't grow with the table (for a script that adds many rows). Default: full.
 	Reply RowReplyKind `json:"reply,omitempty"`
-	// Cells to set, by column key as `config.table` lists it (`param:W`, `suppress:Block`, `suppress_joint:Angle1`, `material:Body1`…), or by a parameter's, suppressed feature's, or suppressed joint's name. A cell is an expression for a parameter, true or false (suppressed) for a feature or joint, a material's name for a material column, and a look's name or a look object for a look column; at most 4096 bytes. Each key must be a column the table has.
+	// Cells to set, by column key as `config.table` lists it (`param:W`, `suppress:Block`, `suppress_joint:Angle1`, `suppress_occurrence:42`, `material:Body1`…), or by a parameter's, suppressed feature's, or suppressed joint's name. A cell is an expression for a parameter, true or false (suppressed) for a feature, occurrence or joint, a material's name for a material column, and a look's name or a look object for a look column; at most 4096 bytes. Each key must be a column the table has.
 	Values map[string]any `json:"values,omitempty"`
 }
 

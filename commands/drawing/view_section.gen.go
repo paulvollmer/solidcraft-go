@@ -8,7 +8,7 @@ type ViewSection struct {
 	Line CuttingLineParam `json:"line,omitempty"`
 	// The same line as drawn across the parent on its sheet, its points in paper millimetres (give this or `line`).
 	LineMm CuttingLineParam `json:"line_mm,omitempty"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	Parent string `json:"parent"`
 	// Where it sits: a point (when not given, where the projected view looking its way would sit, lined up with its parent, a gap past the parent's boundary).
 	Place PlaceParam `json:"place,omitempty"`

@@ -2,5 +2,15 @@
 
 package inspect
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // AxisDir. An axis: X, Y or Z (any case), or a direction [x, y, z] that isn't zero.
 type AxisDir any
+
+// MeasureRegion is a command input object. The world-coordinate box used to filter measured bodies.
+type MeasureRegion struct {
+	// A point in mm: [x, y, z] or {"x", "y", "z"}.
+	Max expr.Point3 `json:"max"`
+	// A point in mm: [x, y, z] or {"x", "y", "z"}.
+	Min expr.Point3 `json:"min"`
+}

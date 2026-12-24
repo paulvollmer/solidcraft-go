@@ -10,6 +10,8 @@ type Body struct {
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames expr.StringList `json:"body_names,omitempty"`
+	// For a route without lengths: the bend radius, in mm (above 0), at which the body rounds every corner the route turns at and does not round itself, without changing the route. Where that arc does not fit between a corner's neighbours, the corner is rounded as large as fits and the feature's warning names it. Not for a route with lengths, whose body is the cable's solved shape. Default: none (such a corner is refused).
+	CornerRadius any `json:"corner_radius,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.

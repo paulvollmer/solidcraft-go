@@ -14,9 +14,9 @@ type Ellipse struct {
 	Construction *bool `json:"construction,omitempty"`
 	// The end of the major axis, [x, y] in mm, as `center` is given; not the centre.
 	Major CornerPoint `json:"major"`
-	// Without `minor_radius`: a point [x, y] in mm the ellipse passes through on its minor side; it must lie within the span of the major axis.
+	// A point [x, y] in mm the ellipse passes through on its minor side; it must lie within the span of the major axis.
 	Minor expr.Point2 `json:"minor,omitempty"`
-	// The minor radius in mm: a number, or an expression over the design's parameters, which makes it a dimension driven by them. Wins over `minor`, which is then not read.
+	// The minor radius in mm: a number, or an expression over the design's parameters, which makes it a dimension driven by them. With `minor` too, both must describe the same ellipse (to 1e-4 of the size), else the command is refused.
 	MinorRadius expr.Expr `json:"minor_radius,omitempty"`
 	// The sketch (default: the one being edited).
 	Sketch expr.Ref `json:"sketch,omitempty"`

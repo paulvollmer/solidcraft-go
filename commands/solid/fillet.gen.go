@@ -47,7 +47,7 @@ const (
 	FilletTurnParamSwept FilletTurnParam = "swept"
 )
 
-// FilletTypeParam is the value of "type" for "solid.fillet". The round's section: constant (the default; rolling_ball is an alias), chord (`radius` is the width across; alias chord_length), curvature (alias g2: matches the curvature of both faces, including along a closed spline edge or between lofted spline faces, `radius` sets the equivalent circular setback), variable (`radius` at the end nearest `start`, `radius2` at the other) two_distance (a tangent conic between `distance` and `distance2`), or spline (the radius a clamped B-spline from `start`: `radius`, then `radii`, over `knots`). Matching ignores case.
+// FilletTypeParam is the value of "type" for "solid.fillet". The round's section: constant (the default; rolling_ball is an alias), chord (`radius` is the width across; alias chord_length), curvature (alias g2: matches the curvature of both faces, including along a closed spline edge or between lofted spline faces, `radius` sets the equivalent circular setback), full_round (three planes, automatic radius), variable (`radius` at the end nearest `start`, `radius2` at the other), two_distance (a tangent conic between `distance` and `distance2`), or spline (the radius a clamped B-spline from `start`: `radius`, then `radii`, over `knots`). Matching ignores case.
 type FilletTypeParam string
 
 const (
@@ -60,10 +60,13 @@ const (
 	FilletTypeParamVariable    FilletTypeParam = "variable"
 	FilletTypeParamSpline      FilletTypeParam = "spline"
 	FilletTypeParamTwoDistance FilletTypeParam = "two_distance"
+	FilletTypeParamFullRound   FilletTypeParam = "full_round"
 )
 
 // Fillet is the input for "solid.fillet". Round edges of a body: a constant radius by default, or a chord, a curvature-continuous section, two face setbacks or a radius varying along each edge (`type`).
 type Fillet struct {
+	// Round only the edges shared by two adjacent faces on one solid. Saves the edges. Omit `faces`, `edges` and `edge_radii`. Tangent propagation must be off.
+	BetweenFaces []expr.Face `json:"between_faces,omitempty"`
 	// The body whose edges the points pick. Default: each point is looked up on every placed body, shown or hidden, and a point on edges of 2 bodies is refused, naming them.
 	Body string `json:"body,omitempty"`
 	// The new body's name.
@@ -80,7 +83,7 @@ type Fillet struct {
 	EdgeRadii []expr.Expr `json:"edge_radii,omitempty"`
 	// The edges to round: a point on each, or `{body, index}`.
 	Edges []expr.Edge `json:"edges,omitempty"`
-	// Faces whose boundary edges are found again on replay.
+	// With `type: full_round`, pick three flat faces of one prism in order. Pick a side, the end to round and the parallel side. Other types round each face's eligible boundary edges, found again on replay.
 	Faces []expr.Face `json:"faces,omitempty"`
 	// What a radius too large for the geometry around the edges does: exact (the default) refuses it naming the largest that fits, reduce reduces it where it doesn't fit, taper follows the room along straight edges between planar faces; keep_edge is kept for older scripts and is the same as exact. reduce and taper take type: constant. Matching ignores case.
 	Fit FilletFitParam `json:"fit,omitempty"`
@@ -98,7 +101,7 @@ type Fillet struct {
 	Participants expr.StringList `json:"participants,omitempty"`
 	// `type: spline`: the control radii after `radius`. At most 100 are read.
 	Radii []expr.Expr `json:"radii,omitempty"`
-	// The radius; the chord's width with `type: chord`, the equivalent circular setback with `type: curvature`, the start radius with `type: variable` or `spline`.
+	// The radius; the chord's width with `type: chord`, the equivalent circular setback with `type: curvature`, the start radius with `type: variable` or `spline`. Omit for a full round.
 	Radius expr.Expr `json:"radius,omitempty"`
 	// `type: variable`: the radius at the end away from `start`; it or `radius` may be 0, where the round closes to the corner.
 	Radius2 expr.Expr `json:"radius2,omitempty"`
@@ -108,11 +111,11 @@ type Fillet struct {
 	Smooth *bool `json:"smooth,omitempty"`
 	// `type: variable` or `spline`: a point near the end the radius starts from.
 	Start expr.Point3 `json:"start,omitempty"`
-	// Round each picked edge's tangent chain with it. Default: true; false rounds exactly the picked edges.
+	// Round each picked edge's tangent chain with it. Defaults to true except with `between_faces`, which rounds exactly the shared edges.
 	TangentChain *bool `json:"tangent_chain,omitempty"`
 	// How two rounds turn where they meet at a sharp side edge on a face they share (the rounds along a boss's base at its upright edges, a tray's rim at its inside corners): auto (the default) mitres them, and sweeps a turn only where the mitre does not build; mitre runs them on to meet in a mitre; swept rounds the turn where it can, ending the rounds at the side edge and filling the corner with their section revolved about it, a torus, and mitres every turn it cannot sweep (unequal or variable rounds, a curved or tangent side edge, a side edge the ball cannot pass: a box's outside corner edge), so it is never refused where the mitre builds. With edge_radii, auto and mitre build the mitre. Matching ignores case.
 	Turn FilletTurnParam `json:"turn,omitempty"`
-	// The round's section: constant (the default; rolling_ball is an alias), chord (`radius` is the width across; alias chord_length), curvature (alias g2: matches the curvature of both faces, including along a closed spline edge or between lofted spline faces, `radius` sets the equivalent circular setback), variable (`radius` at the end nearest `start`, `radius2` at the other) two_distance (a tangent conic between `distance` and `distance2`), or spline (the radius a clamped B-spline from `start`: `radius`, then `radii`, over `knots`). Matching ignores case.
+	// The round's section: constant (the default; rolling_ball is an alias), chord (`radius` is the width across; alias chord_length), curvature (alias g2: matches the curvature of both faces, including along a closed spline edge or between lofted spline faces, `radius` sets the equivalent circular setback), full_round (three planes, automatic radius), variable (`radius` at the end nearest `start`, `radius2` at the other), two_distance (a tangent conic between `distance` and `distance2`), or spline (the radius a clamped B-spline from `start`: `radius`, then `radii`, over `knots`). Matching ignores case.
 	Type FilletTypeParam `json:"type,omitempty"`
 }
 

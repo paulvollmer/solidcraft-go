@@ -11,7 +11,7 @@ type ConfigureFaceAppearances struct {
 	Target map[string]any `json:"target,omitempty"`
 }
 
-// Configure is the input for "config.configure". Add columns to the configuration table: parameters, feature and joint suppressions, and bodies' and components' materials and looks, each filled in every row with the design's current value. A column the table has is left as it is. With no rows yet, a "Default" row takes the current values and becomes the active row. One undo step.
+// Configure is the input for "config.configure". Add columns to the configuration table: parameters, feature, occurrence and joint suppressions, and bodies' and components' materials and looks, each filled in every row with the design's current value. A column the table has is left as it is. With no rows yet, a "Default" row takes the current values and becomes the active row. One undo step.
 type Configure struct {
 	// Bodies whose look to configure, by name.
 	Appearances expr.StringList `json:"appearances,omitempty"`
@@ -27,8 +27,12 @@ type Configure struct {
 	Joints []expr.Ref `json:"joints,omitempty"`
 	// Bodies whose material to configure, by name.
 	Materials expr.StringList `json:"materials,omitempty"`
+	// Occurrences whose suppression to configure, by placement id. At most 500.
+	Occurrences []any `json:"occurrences,omitempty"`
 	// Parameters to configure, by name, as `parameters.list` gives them.
 	Params expr.StringList `json:"params,omitempty"`
+	// Welds whose suppression to configure, each by the id weld.create returned. At most 500.
+	Welds []any `json:"welds,omitempty"`
 }
 
 // GetID returns the command id "config.configure".

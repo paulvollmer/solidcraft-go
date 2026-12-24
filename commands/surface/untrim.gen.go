@@ -23,9 +23,8 @@ type Untrim struct {
 	// True: untrim a surface body's face where it is, not as a copy. A solid's face is always copied out. Default: false.
 	InPlace *bool `json:"in_place,omitempty"`
 	// The feature's name in the timeline.
-	Name string `json:"name,omitempty"`
-	// True: restore the outer boundary to the surface's natural bounds (a free-form surface's own, an analytic surface's span of the face). Default: false.
-	Outer *bool `json:"outer,omitempty"`
+	Name  string `json:"name,omitempty"`
+	Outer any    `json:"outer,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
 }

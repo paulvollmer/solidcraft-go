@@ -6,13 +6,13 @@ package drawing
 type GdtDatumAdd struct {
 	// The middle of the box's lower side, in millimetres of paper from the view's centre.
 	At []any `json:"at"`
-	// What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view.
+	// What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view. For a position or concentricity frame, a rim or the wall of a whole round hole or boss controls its axis: the record then shows `{"axis": {"edge": …}}` or `{"axis": {"face": {"face": …, "end": […]}}}`. `drawing.gdt.choices` with `pick: surface` doesn't know a pick is such a rim or wall.
 	Controls ControlsParam `json:"controls"`
 	// Default: false.
 	DryRun bool `json:"dry_run,omitempty"`
 	// One or two capitals without I, O and Q; default: the next free letter.
 	Letters string `json:"letters,omitempty"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

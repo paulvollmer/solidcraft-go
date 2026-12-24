@@ -8,7 +8,7 @@ type ViewProjectionFor struct {
 	Axonometry Axonometry `json:"axonometry,omitempty"`
 	// The point, in paper millimetres from the parent's centre: `[dx, dy]`, each at most 10000 either way.
 	OffsetMm []any `json:"offset_mm"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	Parent string `json:"parent"`
 }
 

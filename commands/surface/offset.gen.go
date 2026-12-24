@@ -4,6 +4,16 @@ package surface
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// OffsetCornersParam is the value of "corners" for "surface.offset". Surface Offset's `corners`.
+type OffsetCornersParam string
+
+const (
+	// Faces across a sharp edge move as one sheet, extended or trimmed to meet.
+	OffsetCornersParamExtended OffsetCornersParam = "extended"
+	// Each face moves on its own; across a sharp edge they come apart.
+	OffsetCornersParamApart OffsetCornersParam = "apart"
+)
+
 // Offset is the input for "surface.offset". Copy faces at a distance along their normals, as a new surface body (a solid where its faces close). Every face moves to its exact offset, none is fitted; an offset that would fold a face over is refused. One undo step.
 type Offset struct {
 	// The body the faces are on, by name. Default: the body at the points.
@@ -14,6 +24,8 @@ type Offset struct {
 	BodyNames expr.StringList `json:"body_names,omitempty"`
 	// True: each point picks its face's whole chain of smoothly joined faces. Default: false.
 	Chain *bool `json:"chain,omitempty"`
+	// How picked faces that turn sharply across an edge they share move. "extended" (the default): as one sheet, each extended until the offsets meet or trimmed where they cross, joined exactly (the tolerance plays no part there); faces it cannot join move apart, with a warning naming them. "apart": each face on its own, so they come apart there, as features saved before it build.
+	Corners OffsetCornersParam `json:"corners,omitempty"`
 	// How far, along the faces' normals; negative: against them; 0 copies the faces.
 	Distance expr.Expr `json:"distance"`
 	// Points on the faces to offset: 1 to 10 000.

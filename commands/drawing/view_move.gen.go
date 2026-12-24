@@ -10,7 +10,7 @@ type ViewMove struct {
 	BreakAlignment bool `json:"break_alignment,omitempty"`
 	// Where its centre is dragged to, in paper millimetres from the sheet's lower-left corner.
 	ToMm expr.Point2 `json:"to_mm"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	View string `json:"view"`
 }
 

@@ -4,7 +4,7 @@ package solid
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// Cone is the input for "solid.cone". Add a cone or truncated cone: the base circle and, `height` along `axis`, the top circle (a point when its radius is 1e-6 mm or less). Its radii, height and base are within 1e7 mm.
+// Cone is the input for "solid.cone". Add a cone or truncated cone: the base circle and, `height` along `axis`, the top circle (either is a point when its radius is 1e-6 mm or less, not both). Its radii, height and base are within 1e7 mm.
 type Cone struct {
 	// True with no `targets`: a Join, Cut or Intersect takes every body it touches each time the model rebuilds, hidden or not, without a default of its own: the window's All.
 	AllBodiesTouched bool `json:"all_bodies_touched,omitempty"`
@@ -32,7 +32,7 @@ type Cone struct {
 	Operation Operation `json:"operation,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
-	// The base circle's radius, above 1e-6 mm. Give it or `diameter`; when both are given, `radius` is used.
+	// The base circle's radius, 0 or more; up to 1e-6 mm makes a cone pointed at its base (the top radius is then above 1e-6 mm). Give it or `diameter`; when both are given, `radius` is used.
 	Radius expr.Expr `json:"radius,omitempty"`
 	// Placed as `solid.cylinder` is: up to two straight edges of the face it stands on, each `{edge: [x, y, z], distance: expr}`, or one `{circle: [x, y, z], offset?: [x, y]}` whose centre it takes. With a numeric `base` only.
 	References []any `json:"references,omitempty"`

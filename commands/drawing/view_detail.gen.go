@@ -8,7 +8,7 @@ type ViewDetail struct {
 	Boundary DetailBoundaryParam `json:"boundary,omitempty"`
 	// The region as drawn round the parent on its sheet, in paper millimetres (give this or `boundary`).
 	BoundaryMm DetailBoundaryParam `json:"boundary_mm,omitempty"`
-	// A view's id: 13 characters of lowercase Crockford base32.
+	// An existing view id (priority), saved Browser name, printed label text, or structural label in the open drawing; text is trimmed, case-sensitive, and must identify exactly one view across all forms.
 	Parent string `json:"parent"`
 	// Where its centre sits on the sheet (right of its parent, a gap past the parent's boundary, when not given).
 	Place PlaceParam `json:"place,omitempty"`

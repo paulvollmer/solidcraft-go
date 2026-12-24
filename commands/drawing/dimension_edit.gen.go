@@ -34,6 +34,8 @@ type DimensionSet struct {
 	// Text shown instead of the number, or `null` to show the number again.
 	OverrideText *string `json:"override_text,omitempty"`
 	Reading      string  `json:"reading,omitempty"`
+	// `normal`, `auxiliary` (a reference dimension, in parentheses) or `exact` (a basic dimension, boxed); an auxiliary or exact one takes no tolerance.
+	Role RoleParam `json:"role,omitempty"`
 	// How its dimension lines end at the other end, or `null` to end them there as its sheet's do.
 	SecondEnd *EndStyle `json:"second_end,omitempty"`
 	// A set's targets: some taken out by number, then some added after the rest. It stays the one dimension.
