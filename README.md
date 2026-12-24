@@ -185,6 +185,18 @@ Each command's param types go in `commands/<group>/<command>.gen.go`. A helper t
 
 Enum fields become a named string or int type plus constants (`solid.ExtrudeOperationNew` is `"new"`). Optional integer enums, and optional string enums that include `""`, are pointers. Nested enums and unions that are not one of the shared `expr` types stay `any`.
 
+## Releases
+
+The module version is the git tag `v0.Y.Z`. `SolidCraftVersion` in `version.go` is the `solidcraft-cli` release the bindings were generated from. A tagged release is generated from one CLI release, and that CLI is the one the tag promises to run.
+
+The API is still `v0`. A new `SolidCraftVersion`, or any change that breaks existing callers, is a minor bump (`v0.Y.0`). A fix that keeps the same `SolidCraftVersion` and still compiles existing callers is a patch (`v0.Y.Z`). The first tag is `v0.1.0`.
+
+Tag a commit when you want `go get` to see it.
+
+1. Run `make gen` against the CLI this release will support. Commit the result, including the new `SolidCraftVersion`.
+2. Move `[Unreleased]` in `CHANGELOG.md` into `[0.Y.Z] - YYYY-MM-DD`. Name the CLI pin in that section. Point `[Unreleased]` at `https://github.com/paulvollmer/solidcraft-go/compare/v0.Y.Z...HEAD`.
+3. Tag `v0.Y.Z` on that commit and push the tag.
+
 ## License
 
 MIT or Apache-2.0, at your option. The same pair covers SolidCraft. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
