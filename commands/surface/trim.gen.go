@@ -14,7 +14,7 @@ type TrimCurves struct {
 	Sketch any `json:"sketch"`
 }
 
-// TrimTool is a command input object. The whole bounded cutting sheet (`body`), or one extended face (`body` and `point`).
+// TrimTool is a command input object. The whole bounded cutting sheet or solid (`body`), or one extended face (`body` and `point`). A solid cuts where its boundary meets the surface; one point in `keep` then keeps every part inside the solid (a point inside it) or outside it (a point outside it).
 type TrimTool struct {
 	// The body, by name.
 	Body string `json:"body"`
@@ -34,7 +34,7 @@ type Trim struct {
 	Curves TrimCurves `json:"curves,omitempty"`
 	// Mutual trim only (with `with`), default false: the side of a surface that stops short of the other, nearest the other, is continued naturally up to the other's surface, or up to its sheet as it is where its faces lie on several surfaces (refused where part of the extension would pass beside that sheet). Without it, a surface short of the other is refused.
 	Extend *bool `json:"extend,omitempty"`
-	// A point on the side to keep, or points on the regions to keep: the pieces that hang together once cut. Where the cut is by a sheet whose faces lie on several surfaces (a mutual trim or a whole-sheet tool), each point keeps the connected piece nearest it, and a point on the cut is refused.
+	// A point on the side to keep, or points on the regions to keep: the pieces that hang together once cut. Where the cut is by a sheet whose faces lie on several surfaces (a mutual trim or a whole-sheet tool), each point keeps the connected piece nearest it, and a point on the cut is refused. With a whole solid as the tool, one point keeps every piece on its side of the solid, inside or outside, and a list keeps the pieces nearest its points.
 	Keep any `json:"keep"`
 	// What to keep of the other surface, as `keep` says of `body`: a point on the side to keep, or points on the regions to keep. With a list of surfaces in `with`, a list with one such entry (a point, or a list of points) per surface, in order.
 	KeepWith any `json:"keep_with,omitempty"`
@@ -44,9 +44,9 @@ type Trim struct {
 	Participants expr.StringList `json:"participants,omitempty"`
 	// The plane to cut with.
 	Plane Plane `json:"plane,omitempty"`
-	// Mutual trim only (with `with`), default false: the kept pieces are sewn into `body`, and `with` is then gone; refused where they share no edge.
+	// Mutual trim only (with `with`), default false: the kept pieces are sewn into `body`, and `with` is then gone, the body a Stitch of the kept pieces makes: an edge joins two faces, so where a piece ends on the middle or a seam of another the faces are not all joined there, and the warning says so. Refused where they meet along no edge.
 	Stitch *bool `json:"stitch,omitempty"`
-	// The whole bounded cutting sheet (`body`), or one extended face (`body` and `point`).
+	// The whole bounded cutting sheet or solid (`body`), or one extended face (`body` and `point`). A solid cuts where its boundary meets the surface; one point in `keep` then keeps every part inside the solid (a point inside it) or outside it (a point outside it).
 	Tool TrimTool `json:"tool,omitempty"`
 	// Mutual trim: another surface body; either or both may have several faces. Each is cut where the other meets it: by the other's surface (extended) when the other is one face or all its faces lie on one surface (coplanar stitched patches), else by the other's whole bounded sheet as it is, which must cut it through (a sheet that meets it only inside is refused). A surface whose edge or corner lies on the other ends on it and is kept whole; one that touches it only at a corner has no edge to sew, so `stitch` refuses it. `keep_with` says what to keep of it. Leave out `plane`, `tool` and `curves`. A list of surface bodies trims every surface, `body` included, by each of the others as two are (three sheets closing a corner, say), with `keep_with` one entry per surface.
 	With any `json:"with,omitempty"`

@@ -50,6 +50,8 @@ type EndPick struct {
 	// The end's number; default: one past the highest the type has. At least 1.
 	Number *uint64 `json:"number,omitempty"`
 	Path   []any   `json:"path,omitempty"`
+	// How far the end's plates are turned in their plane about the profile's centre, in degrees, anticlockwise seen from outside the member (default 0; 180 flips them). The member doesn't move. At least -3600. At most 3600.
+	Turn any `json:"turn,omitempty"`
 }
 
 // HoleParams is a command input object. A hole's centre on the plates, and whether its slot runs along y.

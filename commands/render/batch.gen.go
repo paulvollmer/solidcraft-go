@@ -4,8 +4,10 @@ package render
 
 // Batch is the input for "render.batch".
 type Batch struct {
-	// Optional render.start request. Its setup is shared, with each saved shot's camera. Without a request, use the first saved shot's setup (name order).
+	// Optional render.start request. Its setup is shared, with each saved shot's camera. Without either option, use the first saved shot's setup (name order).
 	Request map[string]any `json:"request,omitempty"`
+	// Use each shot's own saved GPU path setup on Penumbra. Cannot be combined with request. Default: false.
+	SavedSettings bool `json:"saved_settings,omitempty"`
 }
 
 // GetID returns the command id "render.batch".

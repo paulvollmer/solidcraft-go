@@ -41,7 +41,7 @@ type Flange struct {
 	BendAllowance expr.Expr `json:"bend_allowance,omitempty"`
 	// Edge: the shape of the bend relief beside these flanges' bend ends where the sheet runs on past them (rectangular, obround or tear), in place of the rule's. Refused on a base or contour flange.
 	BendReliefShape string `json:"bend_relief_shape,omitempty"`
-	// Edge: the sheet metal body. Default: the sheet with an edge nearest the first point.
+	// Edge: the sheet metal body. Default: the active component's sheet with an edge nearest the first point, else one of a component inside it. Needed where two are as near.
 	Body string `json:"body,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`

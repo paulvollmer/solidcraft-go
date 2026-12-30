@@ -8,6 +8,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type EquationCurve struct {
 	// Make it construction geometry. Default false.
 	Construction *bool `json:"construction,omitempty"`
+	// What `x`, `y` and `z` give: x, y and z themselves, or distances and angles. The explicit form takes only "cartesian". Default "cartesian".
+	Coordinates EquationCoordinates `json:"coordinates,omitempty"`
 	// Where the variable ends, as `start`. Required.
 	End expr.Expr `json:"end,omitempty"`
 	// The explicit form, y = f(x): `y` is a formula of x and `x` is left out. Default false.

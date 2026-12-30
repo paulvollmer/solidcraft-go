@@ -16,6 +16,10 @@ type InsertSvg struct {
 	Dpi any `json:"dpi,omitempty"`
 	// `true` puts a Fix constraint on every point the drawing adds (as `sketch.constraint.fix` does), so it stays where it is put; a circle's or ellipse's radius stays free, and text and the points the sketch already had are not touched. With `group`, only the group's two axis ends are fixed (and any point no curve holds), which holds the whole group; Ungroup Group then leaves its curves free and only the axis line fixed. Default: false.
 	Fixed *bool `json:"fixed,omitempty"`
+	// SVG only. `true` mirrors the drawing left to right about the anchor (the file's origin with `align` "origin", or the drawing's or sheet's middle with `align` "center"), before `angle` turns it. Text keeps readable letters at its mirrored position, with a warning. Default: false.
+	FlipX *bool `json:"flip_x,omitempty"`
+	// SVG only. `true` mirrors the drawing top to bottom about the anchor (the file's origin with `align` "origin", or the drawing's or sheet's middle with `align` "center"), before `angle` turns it. Text keeps readable letters at its mirrored position, with a warning. With `flip_x` too, the drawing turns 180 degrees (including its text). Default: false.
+	FlipY *bool `json:"flip_y,omitempty"`
 	// `true` makes the curves the drawing adds one group, as `sketch.group.make` makes one, with Fixed scale: they keep their shape and move and turn as one. The group's origin goes where `at` puts the file's origin (with `align` "center", the drawing's middle; with `size_from` "viewbox" as well, the sheet's middle) and its axis runs along `angle`, about as long as the drawing is large. Text in the drawing joins the group too. The reply's `group` gives the group. Default: false.
 	Group *bool `json:"group,omitempty"`
 	// The drawing's height in mm after sizing, before rotation; the aspect ratio is kept. Wins over `scale`; ignored when `width` is given. The drawing must have a height.

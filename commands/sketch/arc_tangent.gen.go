@@ -7,10 +7,24 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // ArcEnd. Where the arc ends: [x, y] in mm (a new point), or an existing point's id such as "l2.start" (the arc ends on that point).
 type ArcEnd any
 
-// ArcTangent is the input for "sketch.arc.tangent". Draw an arc that leaves the end of a line, arc or spline tangent to it, and ends at `end`, held by a tangent constraint.
+// ArcDirection is the value of "direction" for "sketch.arc.tangent". How `sketch.arc.tangent`'s arc leaves the curve it starts on.
+type ArcDirection string
+
+const (
+	// Straight on, held by a tangent constraint.
+	ArcDirectionTangent ArcDirection = "tangent"
+	// Square to the line, a quarter turn to its left, held by a perpendicular constraint.
+	ArcDirectionLeft ArcDirection = "left"
+	// Square to the line, a quarter turn to its right, held by a perpendicular constraint.
+	ArcDirectionRight ArcDirection = "right"
+)
+
+// ArcTangent is the input for "sketch.arc.tangent". Draw an arc that leaves the end of a line, arc or spline tangent to it, and ends at `end`, held by a tangent constraint; or, from a line, square to it, held by a perpendicular one.
 type ArcTangent struct {
-	// The curve to be tangent to. Default: the first drawn curve that ends at `start`.
+	// The curve to be tangent (or square) to. Default: the first drawn curve that ends at `start`.
 	Curve string `json:"curve,omitempty"`
+	// How the arc leaves that curve, as the curve runs into `start`: `tangent`, straight on, or `left` or `right`, square to it (from a line only). Default: tangent.
+	Direction ArcDirection `json:"direction,omitempty"`
 	// Where it ends.
 	End ArcEnd `json:"end"`
 	// The sketch (default: the one being edited).

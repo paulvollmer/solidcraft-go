@@ -59,7 +59,7 @@ func (d *Design) BrowserReparent(p browser.Reparent) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// BrowserShowAll queues "browser.show_all". `browser.toggle_planes`, `browser.toggle_reference` and `browser.unisolate` take no parameters: an empty object.
+// BrowserShowAll queues "browser.show_all". `browser.toggle_bodies`, `browser.toggle_planes`, `browser.toggle_reference` and `browser.unisolate` take no parameters: an empty object.
 func (d *Design) BrowserShowAll() *Design {
 	return d.add("browser.show_all", nil)
 }
@@ -74,12 +74,17 @@ func (d *Design) BrowserSwapVisibility(p browser.SwapVisibility) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// BrowserTogglePlanes queues "browser.toggle_planes". `browser.toggle_planes`, `browser.toggle_reference` and `browser.unisolate` take no parameters: an empty object.
+// BrowserToggleBodies queues "browser.toggle_bodies". `browser.toggle_bodies`, `browser.toggle_planes`, `browser.toggle_reference` and `browser.unisolate` take no parameters: an empty object.
+func (d *Design) BrowserToggleBodies() *Design {
+	return d.add("browser.toggle_bodies", nil)
+}
+
+// BrowserTogglePlanes queues "browser.toggle_planes". `browser.toggle_bodies`, `browser.toggle_planes`, `browser.toggle_reference` and `browser.unisolate` take no parameters: an empty object.
 func (d *Design) BrowserTogglePlanes() *Design {
 	return d.add("browser.toggle_planes", nil)
 }
 
-// BrowserToggleReference queues "browser.toggle_reference". `browser.toggle_planes`, `browser.toggle_reference` and `browser.unisolate` take no parameters: an empty object.
+// BrowserToggleReference queues "browser.toggle_reference". `browser.toggle_bodies`, `browser.toggle_planes`, `browser.toggle_reference` and `browser.unisolate` take no parameters: an empty object.
 func (d *Design) BrowserToggleReference() *Design {
 	return d.add("browser.toggle_reference", nil)
 }
@@ -89,12 +94,12 @@ func (d *Design) BrowserUngroup(p browser.Ungroup) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// BrowserUnisolate queues "browser.unisolate". `browser.toggle_planes`, `browser.toggle_reference` and `browser.unisolate` take no parameters: an empty object.
+// BrowserUnisolate queues "browser.unisolate". `browser.toggle_bodies`, `browser.toggle_planes`, `browser.toggle_reference` and `browser.unisolate` take no parameters: an empty object.
 func (d *Design) BrowserUnisolate() *Design {
 	return d.add("browser.unisolate", nil)
 }
 
-// BrowserVisibility queues "browser.visibility". Show or hide what is in the Browser: name one kind of target (`items`, `joints`, `features`, `folder`, `tree_folders` or `paths`). Saved with the design and undone like any other change; the camera is not. With `isolate`, everything else is hidden; `unisolate` undoes that.
+// BrowserVisibility queues "browser.visibility". Show or hide what is in the Browser: name one kind of target (`items`, `joints`, `routes`, `features`, `folder`, `tree_folders` or `paths`). Saved with the design and undone like any other change; the camera is not. With `isolate`, everything else is hidden; `unisolate` undoes that.
 func (d *Design) BrowserVisibility(p browser.Visibility) *Design {
 	return d.addStruct(p.GetID(), p)
 }

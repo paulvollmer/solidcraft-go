@@ -4,7 +4,7 @@ package form
 
 // PrototypeSmooth is the input for "form.prototype.smooth".
 type PrototypeSmooth struct {
-	// 1 to 100. At least 0.
+	// 1 to 100.
 	Iterations *uint64    `json:"iterations,omitempty"`
 	Mode       SmoothMode `json:"mode,omitempty"`
 	// Control points unless `surface` is given.

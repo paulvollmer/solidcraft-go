@@ -26,7 +26,7 @@ type Patch struct {
 	Points []expr.Point3 `json:"points,omitempty"`
 	// Which of the sketch's planar regions to patch. Default: all of them — unless `profiles_3d` is given without `profiles`, which leaves the sketch's own-plane profiles untouched.
 	Profiles Profiles `json:"profiles,omitempty"`
-	// Indices of the sketch's planar 3D-sketch loops to patch, each in its own plane, as `sketch.inspect` lists them under `profiles_3d`: 1 to 128. Without `profiles`, the sketch's own-plane profiles stay untouched.
+	// Indices of the sketch's closed 3D-sketch loops to patch, as `sketch.inspect` lists them under `profiles_3d`: a planar loop in its own plane, one that lies in no plane (`planar: false`) with one smooth B-spline face on its curves. 1 to 128. Without `profiles`, the sketch's own-plane profiles stay untouched.
 	Profiles3D []any `json:"profiles_3d,omitempty"`
 	// The sketch to patch, by id or name. Default: the active sketch, else the last sketch. Ignored when `edges` is given.
 	Sketch expr.Ref `json:"sketch,omitempty"`

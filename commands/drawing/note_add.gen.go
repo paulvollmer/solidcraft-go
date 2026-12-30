@@ -28,6 +28,8 @@ type NoteAdd struct {
 	CapMm any `json:"cap_mm,omitempty"`
 	// What a note says: plain text, or a list of {text} and {field: {source: component|drawing|sheet|revision, key, format?}}.
 	Content NoteContent `json:"content"`
+	// How far its text is turned about its place, in degrees anticlockwise, kept as 0 up to 360, to 0.01. None: level.
+	Rotation any `json:"rotation,omitempty"`
 	// The width its lines wrap to on paper, in millimetres: 1 to 5000. A line longer than that breaks between words; a word wider stands on a line of its own. None: each line is as long as its text.
 	WrapMm any `json:"wrap_mm,omitempty"`
 }

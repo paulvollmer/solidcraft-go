@@ -8,6 +8,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type PlaneThreePoints struct {
 	// The first point (the plane's origin): a vertex, a construction point, a sketch point, a fixed point, or the centre of a circular edge, a sketch circle or arc, or a spherical or toroidal face.
 	A GeoRef `json:"a"`
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// The second point.
 	B GeoRef `json:"b"`
 	// The third point, not on the line through the first two.

@@ -2,8 +2,10 @@
 
 package edit
 
-// Checkpoint is the input for "edit.checkpoint". `edit.checkpoint`: remembers the design, the active sketch and the undo history, to go back to with `edit.restore_checkpoint`. Ordinary user checkpoints keep the last 16 (oldest dropped first); `internal: true` takes a temporary internal checkpoint that does not count toward or evict the 16 user slots.
+// Checkpoint is the input for "edit.checkpoint". `edit.checkpoint`: remembers the design, the active sketch and the undo history, to go back to with `edit.restore_checkpoint`. Ordinary user checkpoints keep the last 16 (oldest dropped first); `internal: true` takes a temporary internal checkpoint that does not count toward or evict the 16 user slots. `held: true` is for a tool that goes back to it itself: no other checkpoint pushes it out, and it pushes out none.
 type Checkpoint struct {
+	// True to take the checkpoint a tool itself goes back to while it runs: an internal one that takes no place of the others, ordinary or internal, and that none of them pushes out. Drop it at the end (`edit.restore_checkpoint` with `forget`): the last 16 held are kept. Default: false.
+	Held *bool `json:"held,omitempty"`
 	// True to take an internal temporary checkpoint that does not count toward or evict the user's 16 milestone slots. Default: false.
 	Internal *bool `json:"internal,omitempty"`
 }

@@ -74,6 +74,8 @@ type ExportViewDxf struct {
 	Path string `json:"path,omitempty"`
 	// The planes the view is cut with, as Section Analysis cuts it: what lies on the normal side of any one is left out, and the cut faces' outlines are drawn (#22913). Default: the session's Section Analysis planes; `[]` draws the bodies whole.
 	Section []DxfSectionPlane `json:"section,omitempty"`
+	// Whether to draw the edges where two faces run smoothly into each other, as a flat face into a fillet. One that is also the outline is always drawn. Default: true.
+	TangentEdges *bool `json:"tangent_edges,omitempty"`
 	// The chord tolerance for curves, in mm: 0.0001 to 1. Default: 0.01.
 	Tolerance any `json:"tolerance,omitempty"`
 	// Where the drawing's zero point is: the camera target or the model's origin. Default: target.

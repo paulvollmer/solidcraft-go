@@ -13,7 +13,7 @@ const (
 	ChamferCornerParamChamfer ChamferCornerParam = "chamfer"
 )
 
-// ChamferOverflowParam is the value of "overflow" for "solid.chamfer". What a chamfer bigger than a face beside its edge does at that face's far edge: roll_past (the default) cuts on past the edge at the same angle, also into the floor beside a low step; keep_edges runs the chamfer from its distance on the wider face to that far edge, so the edge and the face beyond it stay where they are and the chamfer is flatter or steeper than an equal one. Applies to one straight edge chamfered by equal distances; other chamfers cut past. The edge is kept only at the foot of a step: where the narrow face ends at an outside edge, such as the bottom of a plate, or where both faces beside the edge are narrower than the chamfer, it cuts past without a message. Matching ignores case.
+// ChamferOverflowParam is the value of "overflow" for "solid.chamfer". What a chamfer bigger than a face beside its edge does at that face's far edge: roll_past (the default) cuts on past the edge at the same angle, also into the floor beside a low step; keep_edges runs the chamfer from its distance on the wider face to that far edge, so the edge and the face beyond it stay where they are and the chamfer is flatter or steeper than an equal one. Applies to one straight edge chamfered by equal distances; other chamfers cut past. The edge is kept only at the foot of a step: where the narrow face ends at an outside edge, such as the bottom of a plate, where both faces beside the edge are narrower than the chamfer, or where something stands on the step or is cut into it across the line the chamfer starts on, it cuts past with a warning. Matching ignores case.
 type ChamferOverflowParam string
 
 const (
@@ -23,6 +23,10 @@ const (
 
 // Chamfer is the input for "solid.chamfer". Bevel edges of a body with a flat face: `distance` back from each edge along both faces, or along the first face with `distance2` along the second, or with the bevel at `angle` from the first. Giving both `distance2` and `angle` is the handler's to refuse.
 type Chamfer struct {
+	// The feature, by id or name, that the chamfer goes right after in the timeline, as `solid.fillet`'s `after`.
+	After expr.Ref `json:"after,omitempty"`
+	// With `after`: make the chamfer even when a later feature that worked fails, as `solid.fillet`'s `allow_errors`.
+	AllowErrors *bool `json:"allow_errors,omitempty"`
 	// The bevel's angle from the first face. Not with `distance2`.
 	Angle expr.Expr `json:"angle,omitempty"`
 	// The body whose edges the points pick. Default: whichever body has an edge there.
@@ -43,7 +47,7 @@ type Chamfer struct {
 	Flip *bool `json:"flip,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
-	// What a chamfer bigger than a face beside its edge does at that face's far edge: roll_past (the default) cuts on past the edge at the same angle, also into the floor beside a low step; keep_edges runs the chamfer from its distance on the wider face to that far edge, so the edge and the face beyond it stay where they are and the chamfer is flatter or steeper than an equal one. Applies to one straight edge chamfered by equal distances; other chamfers cut past. The edge is kept only at the foot of a step: where the narrow face ends at an outside edge, such as the bottom of a plate, or where both faces beside the edge are narrower than the chamfer, it cuts past without a message. Matching ignores case.
+	// What a chamfer bigger than a face beside its edge does at that face's far edge: roll_past (the default) cuts on past the edge at the same angle, also into the floor beside a low step; keep_edges runs the chamfer from its distance on the wider face to that far edge, so the edge and the face beyond it stay where they are and the chamfer is flatter or steeper than an equal one. Applies to one straight edge chamfered by equal distances; other chamfers cut past. The edge is kept only at the foot of a step: where the narrow face ends at an outside edge, such as the bottom of a plate, where both faces beside the edge are narrower than the chamfer, or where something stands on the step or is cut into it across the line the chamfer starts on, it cuts past with a warning. Matching ignores case.
 	Overflow ChamferOverflowParam `json:"overflow,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`

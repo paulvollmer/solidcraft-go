@@ -7,6 +7,20 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // JointRef. A joint's id (a number) or its name.
 type JointRef any
 
+// RouteGuideParam is a command input object. A support face meeting a perpendicular face at a rounded edge. The guide extends indefinitely along the edge (`along` × `normal`), not just across the part's width.
+type RouteGuideParam struct {
+	// A nonzero world direction `[x, y, z]` in the support face, perpendicular to `normal`. Points across the edge from the support towards the far side, not along the edge.
+	Along []any `json:"along"`
+	// The support face's outward normal towards the cable, a nonzero world direction `[x, y, z]`.
+	Normal []any `json:"normal"`
+	// The part the point is on: an occurrence's id (a number) or name (0 or "root": the root), at its first placement, or an occurrence path of ids (one instance inside sub-assemblies, at most 64).
+	Occurrence any `json:"occurrence"`
+	// A world point in mm on the edge where the faces would meet before rounding.
+	Point any `json:"point"`
+	// The guide's fillet radius in mm, not a minimum bend radius for the cable. At contact on the round, the centreline is this radius plus half the cable's `od` from its axis. Greater than 0.
+	Radius any `json:"radius"`
+}
+
 // RouteWallParam is a command input object. A plane or cylinder the cable leans on, anchored to a part.
 type RouteWallParam struct {
 	// A nonzero direction `[x, y, z]` read where `point` is. It points towards the cable's side of a plane or along a cylinder's axis.
@@ -29,17 +43,19 @@ type Check struct {
 	BudgetS any `json:"budget_s,omitempty"`
 	// Take one sample where the parts are placed, ignoring uncaptured moves and exploded views. Leave out `study`, `joint`, `from`, `to`, `index` and `samples`. Otherwise give a study or a joint with both endpoints. Default: false.
 	CurrentPose bool `json:"current_pose,omitempty"`
-	// The length the cable is cut to, in mm (above 0). With it, the spare length at every pose is reported, and the deepest slack loop a span forms with it.
+	// The length the cable is cut to, in mm (above 0). Reports spare length and the deepest slack loop relative to the anchor polyline. Does not set the solver's `lengths`.
 	CutLength any `json:"cut_length,omitempty"`
 	// With `joint`: the value the motion starts at.
 	From expr.Expr `json:"from,omitempty"`
+	// A support with a rounded right-angle corner, infinite along the edge. It moves with `occurrence` for this check only: it changes neither the saved route nor its Cable body. The bends, self-contact and `solved_against` read the shape solved against the guide; `shape.wall` reports contact or failure. Needs `lengths` and an `od`. Not with `wall`.
+	Guide RouteGuideParam `json:"guide,omitempty"`
 	// With `joint`: which of its values is driven (0 for a revolute's angle), below the joint's value count. Default: 0.
 	Index *uint64 `json:"index,omitempty"`
 	// The joint to drive, with `from` and `to`.
 	Joint JointRef `json:"joint,omitempty"`
 	// With `anchors`: the cable's length on each span, in mm (one a span, each at least its anchors' distance at every pose). With it, the check solves the shape a cable of those lengths takes at every pose and reports its bends (`shape`). A saved route uses its own.
 	Lengths []any `json:"lengths,omitempty"`
-	// The cable's outside diameter, in mm (above 0). The wall holds the cable's centreline half this distance from its surface. Defaults to the saved route's diameter.
+	// The cable's outside diameter, in mm (above 0). A `wall` or `guide` holds the cable's centreline half this distance from its surface. Defaults to the saved route's diameter.
 	Od any `json:"od,omitempty"`
 	// The smallest bend radius every anchor without its own allows, in mm (above 0).
 	Radius any `json:"radius,omitempty"`

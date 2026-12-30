@@ -2,7 +2,7 @@
 
 package appearance
 
-// Paint is the input for "appearance.paint". `appearance.paint` takes a look exactly as `appearance.assign` does — the same five keys, read by the same parser (`cmd::appearance_look`) — and `done: true` to end the UI's paint tool.
+// Paint is the input for "appearance.paint". `appearance.paint` takes a look exactly as `appearance.assign` does — the same six keys, read by the same parser (`cmd::appearance_look`) — and `done: true` to end the UI's paint tool.
 type Paint struct {
 	// A library appearance's name or a starter recipe's name or stable `starter.*` id (see `appearance.library`). With `color` too, that colour under this name.
 	Appearance string `json:"appearance,omitempty"`
@@ -10,6 +10,8 @@ type Paint struct {
 	Color Color `json:"color,omitempty"`
 	// `true` ends the UI's paint tool; no look is read.
 	Done *bool `json:"done,omitempty"`
+	// The glow of a lit surface, such as an LED (needs `color` or `appearance`). Left out or `null`, the look has none.
+	Emissive *Emissive `json:"emissive,omitempty"`
 	// A label for the look: needs `color`, not with `appearance`.
 	Name string `json:"name,omitempty"`
 	// 0 (clear) to 1 (opaque). Default: 1, or the appearance's own.

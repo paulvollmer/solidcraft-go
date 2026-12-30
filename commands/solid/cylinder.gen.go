@@ -36,6 +36,8 @@ type Cylinder struct {
 	Radius expr.Expr `json:"radius,omitempty"`
 	// Up to two straight edges of the face it stands on, each `{edge: [x, y, z], distance: expr}` (as `solid.hole`'s): the base centre goes that far from each edge's line, in the face's plane, and follows the edges. Or one circle or arc edge square to the axis, `{circle: [x, y, z], offset?: [x, y]}`: the base centre goes on its centre, moved by the offset. With a numeric `base` only.
 	References []any `json:"references,omitempty"`
+	// Upstream features whose live created or modified bodies are dynamically targeted by this join, cut, or intersect alongside `targets`.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies a join, cut or intersect works on. Default: every body in the active component (an intersect removes those the cylinder doesn't meet). Ignored when `participants` lists bodies.
 	Targets expr.StringList `json:"targets,omitempty"`
 }

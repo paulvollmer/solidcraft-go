@@ -15,7 +15,7 @@ const (
 
 // DimensionTolerance is the input for "sketch.dimension_tolerance". Set, change or clear a sketch dimension's tolerance, its role and its count (RFC 0025), without typing its value again. One undo step.
 type DimensionTolerance struct {
-	// How many like features it measures (`4×`), 2 to 10000, or null for one. Left out: unchanged. At least 0.
+	// How many like features it measures (`4×`), 2 to 10000, or null for one. Left out: unchanged.
 	Count *uint64 `json:"count,omitempty"`
 	// The dimension: its constraint id or its parameter name.
 	Dimension string `json:"dimension"`

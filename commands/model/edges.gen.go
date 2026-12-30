@@ -2,8 +2,12 @@
 
 package model
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
 // Edges is the input for "model.edges". List a body's edges or faces, with what picks each one.
 type Edges struct {
+	// A feature, by id or name: list the body as it was right after that feature, from the state the history holds, without moving the history marker. Not past the history marker. Default: the body at the history marker.
+	At expr.Ref `json:"at,omitempty"`
 	// The body, by name.
 	Body string `json:"body"`
 }

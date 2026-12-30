@@ -22,6 +22,10 @@ type InsertDxf struct {
 	Fixed *bool `json:"fixed,omitempty"`
 	// DXF 3D import only. A closed polyline whose corners lie within this many mm of one plane, measured after the drawing is placed, is snapped onto that plane (loops that share corners are flattened together and stay joined), so it is found as a planar 3D loop; one further off is left as measured. Default: none (0): nothing is moved.
 	Flatten any `json:"flatten,omitempty"`
+	// SVG only. `true` mirrors the drawing left to right about the anchor (the file's origin with `align` "origin", or the drawing's or sheet's middle with `align` "center"), before `angle` turns it. Text keeps readable letters at its mirrored position, with a warning. Default: false.
+	FlipX *bool `json:"flip_x,omitempty"`
+	// SVG only. `true` mirrors the drawing top to bottom about the anchor (the file's origin with `align` "origin", or the drawing's or sheet's middle with `align` "center"), before `angle` turns it. Text keeps readable letters at its mirrored position, with a warning. With `flip_x` too, the drawing turns 180 degrees (including its text). Default: false.
+	FlipY *bool `json:"flip_y,omitempty"`
 	// `true` makes the curves the drawing adds one group, as `sketch.group.make` makes one, with Fixed scale: they keep their shape and move and turn as one. The group's origin goes where `at` puts the file's origin (with `align` "center", the drawing's middle; with `size_from` "viewbox" as well, the sheet's middle) and its axis runs along `angle`, about as long as the drawing is large. Text in the drawing joins the group too. The reply's `group` gives the group. Default: false.
 	Group *bool `json:"group,omitempty"`
 	// The drawing's height in mm after sizing, before rotation; the aspect ratio is kept. Wins over `scale`; ignored when `width` is given. The drawing must have a height.
@@ -44,6 +48,8 @@ type InsertDxf struct {
 	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The drawing itself, as text. Wins over `path`. At most 64 MiB (`MAX_DRAWING_BYTES`).
 	Text string `json:"text,omitempty"`
+	// DXF only. `true` puts the drawing's text in a sketch of its own named "Text", on the same plane, when no sketch is being edited (an edited sketch keeps its text as before). With `three_d` this is also the only way text comes in: flat, at each label's X and Y, placed like the rest, from the `layers` read and not from inside blocks. That sketch lies at the mean height of the file's points, else the middle of the placed heights. Both sketches are finished. Default: false.
+	TextSketch bool `json:"text_sketch,omitempty"`
 	// DXF only. `true` reads the drawing in 3D: LINE, POINT, POLYLINE (3D vertices) and LWPOLYLINE keep their Z and come in as 3D lines and points in a 3D sketch (turned on for the sketch). Arcs, circles, splines, text and blocks are left out. The file's `$INSUNITS` apply, and `scale`, `width`, `height`, `angle` (about Z), `align` and `at` ([x, y]) place the drawing as they do in 2D. `group` and `simplify` are refused with it. Default: false, which flattens onto the sketch plane as before.
 	ThreeD *bool `json:"three_d,omitempty"`
 	// The distance in mm within which ends join into one point, 1e-9 to 10 (a value outside is brought inside; one that is not above 0 reads as the default). Default: 0.0001.

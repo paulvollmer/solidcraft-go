@@ -14,8 +14,13 @@ func (d *Design) SurfaceBoundary(p surface.Boundary) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SurfaceChamfer queues "surface.chamfer". Bevel the seam between two surface bodies, or between a surface body and a face of a solid body (`surface.chamfer`, #769): each is cut where the other meets it, keeping the side its point is on; the kept pieces are sewn into `a`'s body (`b`'s is then gone, with `trim` both) and the seam is bevelled `distance` back along each surface, or `distance` along the reference surface and `distance2` along the other, or `distance` along the reference surface at `angle` to it. The reference surface is not `a` by default: it is whichever of the two faces has its normal, at the middle of the seam on the sewn body, pointing most upward (along the design's +Z when the chamfer is made: a part tilted afterwards keeps it as it is, and so does an edit that leaves both surfaces picked where they were); `flip` takes the one pointing most downward (-Z) instead. A surface may have several faces, as for `surface.fillet`: the seam is bevelled across them, the bevels meeting in a mitre at a sharp edge of one surface. With a solid (`a` or `b`, not both) the solid is left as it was, as for `surface.fillet`: only the surface is cut back and sewn to the bevel (or the bevel alone, with `trim` none). Where they meet along more than one seam, every seam is bevelled, each with its own bevel and its reference surface chosen at that seam, so the reference may be `a` at one seam and `b` at another; under the same `trim` (with `none`, one body per seam, as for `surface.fillet`); if any seam's bevel does not fit, nothing is made and the refusal names that seam by a point on it. A seam across several faces must keep one reference surface along its whole length: where the rule would pick `a` at some of its edges and `b` at others, a bevel by `distance2` or `angle` is refused, naming the seam (`distance` alone builds it); seams that touch at a point count as one seam here. Each surface must be kept in one piece, as for `surface.fillet`. One undo step.
+// SurfaceChamfer queues "surface.chamfer". Bevel the seam between two surface bodies, or between a surface body and a face of a solid body (`surface.chamfer`, #769): each is cut where the other meets it, keeping the side its point is on; the kept pieces are sewn into `a`'s body (`b`'s is then gone, with `trim` both) and the seam is bevelled `distance` back along each surface, or `distance` along the reference surface and `distance2` along the other, or `distance` along the reference surface at `angle` to it. `reference` names the reference surface: `a` (first) or `b` (second), at every seam. It is not `a` by default (upward): it is whichever of the two faces has its normal, at the middle of the seam on the sewn body, pointing most upward (along the design's +Z when the chamfer is made: a part tilted afterwards keeps it as it is, and so does an edit that leaves both surfaces picked where they were); `flip` takes the one pointing most downward (-Z) instead (with `reference` first or second, the other surface). A surface may have several faces, as for `surface.fillet`: the seam is bevelled across them, the bevels meeting in a mitre at a sharp edge of one surface. With a solid (`a` or `b`, not both) the solid is left as it was, as for `surface.fillet`: only the surface is cut back and sewn to the bevel (or the bevel alone, with `trim` none). Where they meet along more than one seam, every seam is bevelled, each with its own bevel and, by default, its reference surface chosen at that seam, so the reference may be `a` at one seam and `b` at another; under the same `trim` (with `none`, one body per seam, as for `surface.fillet`); if any seam's bevel does not fit, nothing is made and the refusal names that seam by a point on it. A seam across several faces must keep one reference surface along its whole length: where the default rule would pick `a` at some of its edges and `b` at others, a bevel by `distance2` or `angle` is refused, naming the seam (`distance` alone, or `reference` first or second, builds it); seams that touch at a point count as one seam here. Each surface must be kept in one piece, as for `surface.fillet`. One undo step.
 func (d *Design) SurfaceChamfer(p surface.Chamfer) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceConvertToNurbs queues "surface.convert_to_nurbs". Convert faces of one body to their exact NURBS forms (`surface.convert_to_nurbs`): a plane, cylinder, cone, sphere or torus face put on the B-spline surface it is, its edges and names kept: on the net a freeform surface.edit_face moves where the face can be all of that net, else trimmed on its box (`trimmed` in the reply says which). One undo step.
+func (d *Design) SurfaceConvertToNurbs(p surface.ConvertToNurbs) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -29,7 +34,7 @@ func (d *Design) SurfaceExtend(p surface.Extend) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SurfaceExtrude queues "surface.extrude". Extrude a sketch's curves or profiles into a surface body: walls only, no caps. The extent keys `solid.extrude` has beyond these (`through_all`, `extent`, `taper2` and `from`) are left out: a surface extrude refuses them as "not supported yet".
+// SurfaceExtrude queues "surface.extrude". Extrude a sketch's curves or profiles into a surface body: walls only, no caps. The extent keys `solid.extrude` has beyond these (`through_all`, `extent`, `taper2` and `profile_offset`) are left out: a surface extrude refuses them as "not supported yet".
 func (d *Design) SurfaceExtrude(p surface.Extrude) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -46,6 +51,11 @@ func (d *Design) SurfaceFillet(p surface.Fillet) *Design {
 
 // SurfaceFromNet queues "surface.from_net". Make a sheet of one face on a B-spline surface given as data: its control points, degrees, knots and weights. One undo step.
 func (d *Design) SurfaceFromNet(p surface.FromNet) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SurfaceInset queues "surface.inset". Trim a surface body of one face back from its edges by a distance measured along the face; the surface itself is unchanged. One undo step.
+func (d *Design) SurfaceInset(p surface.Inset) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -114,7 +124,7 @@ func (d *Design) SurfaceRuled(p surface.Ruled) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SurfaceStitch queues "surface.stitch". Sew surface bodies into the first one along the edges they share; a solid when they close. Keeps the first body's name unless `body_name` is given. One undo step.
+// SurfaceStitch queues "surface.stitch". Sew surface bodies into the first one along the edges they share; a solid when they close, unless `stays_surface`. Keeps the first body's name unless `body_name` is given. One undo step.
 func (d *Design) SurfaceStitch(p surface.Stitch) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -214,7 +224,7 @@ func (d *Design) SurfaceTsplineWeightRange(p surface.TsplineWeightRange) *Design
 	return d.addStruct(p.GetID(), p)
 }
 
-// SurfaceUnstitch queues "surface.unstitch". Take faces out of a body, each a surface body of its own; the rest stay together under the body's name. A solid comes apart into surfaces. One undo step.
+// SurfaceUnstitch queues "surface.unstitch". Take faces out of a body, each a surface body of its own; the rest stay together under the body's name. A solid comes apart into surfaces. Or, with `edges`, open the body along edges. One undo step.
 func (d *Design) SurfaceUnstitch(p surface.Unstitch) *Design {
 	return d.addStruct(p.GetID(), p)
 }

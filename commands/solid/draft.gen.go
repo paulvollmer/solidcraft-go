@@ -6,7 +6,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // Draft is the input for "solid.draft". Draft faces so the part comes out of its mould along the pull direction. By default, faces tilt about their intersection with the neutral plane. One undo step.
 type Draft struct {
-	// The draft angle. Tangent draft takes 0° (the silhouette) up to but excluding 90°.
+	// The draft angle. Added to the wall's own slope. Tangent draft measures it from the pull direction instead, from 0° (the silhouette) up to but excluding 90°.
 	Angle expr.Expr `json:"angle"`
 	// The body the faces are on, by name. Default: the body at each face.
 	Body string `json:"body,omitempty"`

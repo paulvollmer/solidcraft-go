@@ -6,6 +6,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // PlaneAxisPoint is the input for "construct.plane.axis_point". Add a construction plane containing an axis and a point off that axis.
 type PlaneAxisPoint struct {
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// An origin axis, construction axis, straight edge or sketch line reference.
 	Axis GeoRef `json:"axis"`
 	// The plane's name in the timeline: not XY, XZ, YZ, Top, Front or Right (any case, with or without spaces around it), which name the origin planes.

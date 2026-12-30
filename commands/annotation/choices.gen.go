@@ -2,21 +2,28 @@
 
 package annotation
 
-// PickKind is the value of "pick" for "annotation.choices".
-type PickKind string
+// ModelPickKind is the value of "pick" for "annotation.choices". What a model frame is on: a surface (a face or an edge), or a size dimension on its plane.
+type ModelPickKind string
 
 const (
-	PickKindSurface PickKind = "surface"
-	PickKindSize    PickKind = "size"
+	ModelPickKindSurface ModelPickKind = "surface"
+	ModelPickKindSize    ModelPickKind = "size"
 )
 
-// Choices is the input for "annotation.choices". What `annotation.choices` takes.
+// Choices is the input for "annotation.choices". What `annotation.choices` takes: `pick` for what a kind of pick allows, or `plane` and `controls` for what fits the picked face, edge or dimension itself.
 type Choices struct {
 	// The geometric characteristic a frame controls
 	Characteristic GdtCharacteristic `json:"characteristic"`
-	// Default: 0.
-	Component *uint64  `json:"component,omitempty"`
-	Pick      PickKind `json:"pick"`
+	// With `plane`, the plane's component. Default: 0.
+	Component *uint64 `json:"component,omitempty"`
+	// What the frame would control, as `annotation.frame.add` takes it.
+	Controls ModelControlsParam `json:"controls,omitempty"`
+	// The datums the frame would name, in its order (default: whichever of the component's fits).
+	Datums []DatumRefParam `json:"datums,omitempty"`
+	// Needed without `controls`, which say it themselves.
+	Pick ModelPickKind `json:"pick,omitempty"`
+	// The annotation plane the frame would go on. At least 0.
+	Plane *uint64 `json:"plane,omitempty"`
 }
 
 // GetID returns the command id "annotation.choices".

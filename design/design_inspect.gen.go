@@ -21,6 +21,11 @@ func (d *Design) InspectCenterOfMass(p inspect.CenterOfMass) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// InspectCheckBody queues "inspect.check_body". Check whether bodies are sound: what the kernel's own check refuses, faces that cross, open edges and very short edges. It repairs nothing and changes nothing.
+func (d *Design) InspectCheckBody(p inspect.CheckBody) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // InspectClassifyPoints queues "inspect.classify_points". Classify world-space points against an exact body. In the interior of a face the gap may reach the sum of the body and face tolerances (0.00002 mm if each is 0.00001 mm). At a vertex the combined body and vertex tolerances apply separately along each axis.
 func (d *Design) InspectClassifyPoints(p inspect.ClassifyPoints) *Design {
 	return d.addStruct(p.GetID(), p)
@@ -187,7 +192,7 @@ func (d *Design) InspectParameterSweep(p inspect.ParameterSweep) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// InspectParameterVariants queues "inspect.parameter_variants". Compare independent sets of parameter values without editing the design.
+// InspectParameterVariants queues "inspect.parameter_variants". Compare independent sets of parameter values, and of features switched on or off, without editing the design.
 func (d *Design) InspectParameterVariants(p inspect.ParameterVariants) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -213,10 +218,14 @@ func (d *Design) InspectParameterVariants(p inspect.ParameterVariants) *Design {
 // does adding a plane it would bring back, which adds none); or clear: true (all planes); save?: a
 // name, to keep the plane made or moved as a saved section of that name too (one plane; replaces a
 // saved section of that name; saved with the design). Each change is one undo step; the design is
-// untouched unless `save` is given. Returns section: the plane made {id, origin, normal, hatch,
-// slice if a slice, and for a named plane axis and at} (null when the section is off, or for
-// remove, hide, show and folder), planes: [{id, origin, normal, hidden, slice?}], every plane of
-// the section by id, and folder: null, or while the folder is hidden the ids that come back with it
+// untouched unless `save` is given. follow?: true for a unique named construction plane,
+// {feature,path} for a placed plane or axis, {body,face} or {body,edge} for an exact indexed pick,
+// or {saved,plane} to reuse a support. Requires save. An explicit world plane, x_direction and
+// pivot are kept relative to the support. Omit follow to fix a cut in world space. Returns section:
+// the plane made {id, origin, normal, hatch, slice if a slice, and for a named plane axis and at}
+// (null when the section is off, or for remove, hide, show and folder), planes: [{id, origin,
+// normal, hidden, slice?}], every plane of the section by id, and folder: null, or while the folder
+// is hidden the ids that come back with it
 func (d *Design) InspectSection(p inspect.Section) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -229,6 +238,11 @@ func (d *Design) InspectSectionDelete(p inspect.SectionDelete) *Design {
 // InspectSectionList queues "inspect.section.list". `inspect.section.list` takes no parameters.
 func (d *Design) InspectSectionList() *Design {
 	return d.add("inspect.section.list", nil)
+}
+
+// InspectSectionMeasure queues "inspect.section.measure". Measure where a plane cuts the bodies (`inspect.section.measure`), without showing a section.
+func (d *Design) InspectSectionMeasure(p inspect.SectionMeasure) *Design {
+	return d.addStruct(p.GetID(), p)
 }
 
 // InspectSectionRename queues "inspect.section.rename". Rename a saved section (`inspect.section.rename`). One undo step.
@@ -284,9 +298,10 @@ func (d *Design) InspectTerminals(p inspect.Terminals) *Design {
 // face that has points under `min`, with its face name and count, thinnest first; default none);
 // limits given as expressions follow the parameters they name; clear?: true turns the analysis off.
 // Measured on the exact faces within a bounded amount of work (in the desktop app, beside the
-// window; Esc stops it). → method, for each body measured/unmeasured/near_edge counts, thinnest
-// and thickest ({thickness, point, face, center? in ball mode}), below_min/above_max counts (null
-// when none were measured), overall thinnest and thickest places, and left_out
+// window; Esc stops it). → complete (false: some points or bodies were not checked, so below_min
+// 0 is no pass; incomplete says which), method, for each body measured/unmeasured/near_edge counts,
+// thinnest and thickest ({thickness, point, face, center? in ball mode}), below_min/above_max
+// counts (null when none were measured), overall thinnest and thickest places, and left_out
 func (d *Design) InspectThickness(p inspect.Thickness) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -296,13 +311,26 @@ func (d *Design) InspectToleranceStack(p inspect.ToleranceStack) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// InspectUndercuts queues "inspect.undercuts". `inspect.undercuts`: which areas of a body can't come free along a pull direction.
+func (d *Design) InspectUndercuts(p inspect.Undercuts) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// InspectValueAt queues "inspect.value_at". Read the exact draft and curvature of a body's surface at one point.
+func (d *Design) InspectValueAt(p inspect.ValueAt) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // InspectWhereUsed queues "inspect.where_used". List the designs that link a design, directly or through other designs, by reading the link information of every `.sc` design under a folder (no geometry is opened or evaluated). Nothing is changed.
 func (d *Design) InspectWhereUsed(p inspect.WhereUsed) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
 // InspectZebra queues "inspect.zebra".
-// stripes?: number across the view (default 12); clear?: true turns the analysis off
+// stripes?: number across the view (default 12); pattern?: reflection (default: light bars mirrored
+// to the viewer, so the stripes move over the model as the view turns) or isophote (bands of equal
+// angle to the light, which stay where they are on the model); light?: {direction: X, Y, Z or
+// [x,y,z]} for isophote only (default +Z); clear?: true turns the analysis off
 func (d *Design) InspectZebra(p inspect.Zebra) *Design {
 	return d.addStruct(p.GetID(), p)
 }

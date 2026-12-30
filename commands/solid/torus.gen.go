@@ -30,6 +30,8 @@ type Torus struct {
 	Operation Operation `json:"operation,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
+	// Upstream features whose live created or modified bodies are dynamically targeted by this join, cut, or intersect alongside `targets`.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies a join, cut or intersect works on. Default: every body in the active component (an intersect removes those the torus doesn't meet). Ignored when `participants` lists bodies.
 	Targets expr.StringList `json:"targets,omitempty"`
 }

@@ -4,14 +4,18 @@ package construct
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// PlaneMidplane is the input for "construct.plane.midplane". Add a construction plane halfway between two planes: midway between parallel ones, else through the line where they meet, halving the angle between them.
+// PlaneMidplane is the input for "construct.plane.midplane". Add a construction plane halfway between two planes: midway between parallel ones, else through the line where they meet, halving the smaller angle between them.
 type PlaneMidplane struct {
 	// The first plane or planar face; between parallel planes, the new plane faces as this one.
 	A GeoRef `json:"a"`
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// The second plane or planar face.
 	B GeoRef `json:"b"`
 	// The plane's name in the timeline: not XY, XZ, YZ, Top, Front or Right (any case, with or without spaces around it), which name the origin planes.
 	Name string `json:"name,omitempty"`
+	// Of planes that meet, halve the larger angle, not the smaller: the plane square to the usual one (default false). Refused for parallel planes, which have one midplane.
+	OtherBisector *bool `json:"other_bisector,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
 	Participants expr.StringList `json:"participants,omitempty"`
 	// Reverse normal (#30164): the plane, in the same place, faces the other way (its normal and y axis reversed), so a sketch on it turns over and an offset plane from it goes to the other side. Default false.

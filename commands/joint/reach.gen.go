@@ -7,9 +7,6 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // ReachStarts. Joints and the values each starts from, as joint.list gives them (degrees and mm), one value for each of the joint's coordinates.
 type ReachStarts []any
 
-// JointKeyList. A list of joints, each by id or name.
-type JointKeyList []any
-
 // ReachScopeName is the value of "scope" for "joint.reach". `joint.reach`'s `scope`: which joints of the occurrence's chain may move.
 type ReachScopeName string
 

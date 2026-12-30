@@ -29,8 +29,8 @@ type Mirror struct {
 	Combine *bool `json:"combine,omitempty"`
 	// Whole components to mirror: occurrence or component names or ids, each as text (an id as `"17"`). Not with `features`, `bodies` or what only those take. The plane is then read in the active component's frame.
 	Components expr.StringList `json:"components,omitempty"`
-	// The features to mirror, by name. Read when `bodies` lists none.
-	Features expr.StringList `json:"features,omitempty"`
+	// The features to mirror, by name or id. Read when `bodies` lists none.
+	Features NameOrIdList `json:"features,omitempty"`
 	// With `components`: keep each mirrored occurrence at the mirror image of its source. Default: true.
 	Follow *bool `json:"follow,omitempty"`
 	// The feature's name in the timeline.

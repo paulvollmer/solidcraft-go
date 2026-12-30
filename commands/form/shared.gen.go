@@ -44,6 +44,17 @@ const (
 	MirrorKeepAverage MirrorKeep = "average"
 )
 
+// PipeEnd is the value of "end" for "form.pipe". How a free end of a Form Pipe is finished: `soft`, a flat grid whose rim the surface rounds off; `flat`, flat behind a sharp rim; `round`, a half sphere; `point`, a cone one radius long to a creased tip; `open`, no cap, so the Form finishes to a surface.
+type PipeEnd string
+
+const (
+	PipeEndSoft  PipeEnd = "soft"
+	PipeEndFlat  PipeEnd = "flat"
+	PipeEndRound PipeEnd = "round"
+	PipeEndPoint PipeEnd = "point"
+	PipeEndOpen  PipeEnd = "open"
+)
+
 // PipeOverride is a command input object.
 type PipeOverride struct {
 	Diameter any `json:"diameter,omitempty"`
@@ -55,7 +66,7 @@ type PipeOverride struct {
 // PlaneOrFace. A plane, or a planar face of a body {"face": [x, y, z] in world coordinates, "body"?, "index"?, "path"?, "fixed"?}, which the plane follows as the model changes ("fixed": true keeps it where the face is now). "body" (the picked body's world name) and "index" (the face's index in it) pick the face exactly and go together; "path" is the occurrence path of the body's placement, at most 64 ids.
 type PlaneOrFace any
 
-// ProjectionPoints is the value of "points" for "form.prototype.project".
+// ProjectionPoints is the value of "points" for "form.prototype.edit_curve".
 type ProjectionPoints string
 
 const (
@@ -81,6 +92,9 @@ const (
 	ResultKindSolid   ResultKind = "solid"
 	ResultKindSurface ResultKind = "surface"
 )
+
+// RevolveAxis. The axis to turn about: a sketch line's id or name (a line of the profile's sketch wins over a construction axis of the same name); {"sketch"?: an id or name, "curve": an id} — a line of that sketch, which the revolve follows when that sketch is edited; x or y, the sketch's own axes; X, Y or Z, the world axes (any other case is a name); a construction axis's name, which the revolve follows when it is edited; {"type": "world", "axis": X, Y or Z}, as timeline.inspect gives one back; {"origin"?: [x, y, z] (numbers or length expressions; default: the world origin), "dir": [x, y, z]}, which the revolve follows when parameters change; or an edge or face of a body ({"edge": [x, y, z]} or {"face": [x, y, z]}, a point on a straight or circular edge, or on a cylinder, cone or torus face, or as saved: {"type": "edge" or "face", "at", "name"?}), about whose axis it turns, followed as the model changes.
+type RevolveAxis any
 
 // SmoothMode is the value of "mode" for "form.prototype.smooth".
 type SmoothMode string

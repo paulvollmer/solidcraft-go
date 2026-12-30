@@ -22,6 +22,8 @@ const (
 type Create struct {
 	// Only on a face of a body of another component than the active one: activate that component at the picked placement first, as `component.activate` would, and make the sketch there. It stays active afterwards and the reply's `activated` names it. Default: false.
 	ActivatePart *bool `json:"activate_part,omitempty"`
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// Refused: it belongs inside `plane`.
 	Face InsidePlane `json:"face,omitempty"`
 	// Not on a face: sketch the plane from its other side, so the normal and the default extrude direction are reversed. Default: false.

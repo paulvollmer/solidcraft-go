@@ -4,9 +4,6 @@ package sketch
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// DrawIds. Ids for the lines, in order: the first for the first segment and so on. One id is a list of one. Segments past the end of the list get an id of the sketch's own. An id may not hold `|`, `,`, `~`, `#` or `]`.
-type DrawIds any
-
 // LinePoints. The points the line runs through, in order: 2 to 10 000. Each is a SnapPoint.
 type LinePoints []any
 

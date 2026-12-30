@@ -6,7 +6,7 @@ package drawing
 type GdtDatumAdd struct {
 	// The middle of the box's lower side, in millimetres of paper from the view's centre.
 	At []any `json:"at"`
-	// What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view. For a position or concentricity frame, a rim or the wall of a whole round hole or boss controls its axis: the record then shows `{"axis": {"edge": …}}` or `{"axis": {"face": {"face": …, "end": […]}}}`. `drawing.gdt.choices` with `pick: surface` doesn't know a pick is such a rim or wall.
+	// What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view. Runout goes on a cylinder's or a circular edge's diameter dimension: it controls the surface the diameter measures. For a position or concentricity frame, a rim or the wall of a whole round hole or boss controls its axis: the record then shows `{"axis": {"edge": …}}` or `{"axis": {"face": {"face": …, "end": […]}}}`. `drawing.gdt.choices` with `pick: surface` doesn't know a pick is such a rim or wall.
 	Controls ControlsParam `json:"controls"`
 	// Default: false.
 	DryRun bool `json:"dry_run,omitempty"`

@@ -10,7 +10,7 @@ type Offset struct {
 	Chain *bool `json:"chain,omitempty"`
 	// Make the offset curves construction geometry, which is not part of a profile. Default: false.
 	Construction *bool `json:"construction,omitempty"`
-	// The curves to offset, 1 to 500 ids (one id is taken as a list of one).
+	// The curves to offset, 1 to 2000 ids (one id is taken as a list of one), in at most 500 separate chains.
 	Curves expr.StringList `json:"curves"`
 	// `one_side` (the default) or `symmetric` (the same distance each way; no `side`). Read without regard to case. Text that is not one of these, and `negative`, `reverse` and `flip`, which mean nothing here, are refused; a value that is not text is ignored.
 	Direction string `json:"direction,omitempty"`

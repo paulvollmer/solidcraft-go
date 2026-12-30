@@ -14,6 +14,8 @@ type PlaneOrFace any
 type PlaneAtAngle struct {
 	// How far to turn, counterclockwise looking back along `axis`'s direction.
 	Angle expr.Expr `json:"angle"`
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// The axis it turns about. A picked edge's or face's axis points the way its largest component is positive. A sketch line `{sketch, curve}` needs `base` if the sketch is 3D.
 	Axis PlaneAxis `json:"axis"`
 	// The plane to turn. Omit for an origin, construction or `{origin, dir}` axis to turn XY brought onto the current axis (XZ when the sine of the angle to vertical is at most 1e-6). This always goes through the axis and excludes `direction_only`. A straight edge needs an adjacent flat face along it to measure `angle` from (#20233). A 2D sketch line alone gives a plane through the line, square to its sketch at 0° (#17274).

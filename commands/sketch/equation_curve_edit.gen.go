@@ -6,6 +6,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // EquationCurveEdit is the input for "sketch.equation_curve.edit". Change an equation curve's formulas, range or tolerance.
 type EquationCurveEdit struct {
+	// What `x`, `y` and `z` give. Kept when left out; `explicit: true` makes it "cartesian".
+	Coordinates EquationCoordinates `json:"coordinates,omitempty"`
 	// The equation curve. Required.
 	Curve string `json:"curve,omitempty"`
 	// Where the variable ends. Kept when left out.

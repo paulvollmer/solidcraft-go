@@ -62,13 +62,13 @@ type Create struct {
 	BeadColour []any `json:"bead_colour,omitempty"`
 	// blend toes. Default: false.
 	BlendToes *bool `json:"blend_toes,omitempty"`
-	// both sides. Default: false.
+	// both sides. weld.create refuses it for a fillet, butt, edge, tack or surfacing weld with path, except a groove x, k, uu or jj with no other_side. Default: false.
 	BothSides *bool `json:"both_sides,omitempty"`
 	// How the bead turns its path's corners, for edge welds and fillets alike: mitred, rounded or wrapped. Omitted: the type's own (an edge weld's wrap_corners).
 	Corners string `json:"corners,omitempty"`
 	// Corners turned on their own, each by its point. Omitted: every corner as `corners`.
 	CornersAt []WeldCornerAtParams `json:"corners_at,omitempty"`
-	// Material density in kg/m³, as a number or unitless expression. Omitted: no mass.
+	// Material density in kg/m³, as a number or unitless expression. The bead itself adds no mass; the bodies weld.to_bodies makes of it have this density. Omitted: they are given no material.
 	Density expr.Expr `json:"density,omitempty"`
 	// Each half of a fillet's face set on its own (face2, size h2). Default: false.
 	DifferentHalves *bool `json:"different_halves,omitempty"`
@@ -96,7 +96,7 @@ type Create struct {
 	Ndt WeldNdtParams `json:"ndt,omitempty"`
 	// A seam weld's nugget depth: the fraction, over 0 and under 1, of each sheet it reaches into. Omitted: half. Drawn when spot_look is ball (the nugget alone) or marks_ball.
 	NuggetDepth any `json:"nugget_depth,omitempty"`
-	// With both_sides: the other side's own weld where it differs from the arrow side's (its type, groove, penetration, face and sizes). Omitted: the same weld on both sides.
+	// With both_sides: the other side's own weld where it differs from the arrow side's (its type, groove, penetration, face and sizes). Omitted: the same weld on both sides. weld.create refuses it without both_sides, and for a weld with path.
 	OtherSide WeldOtherSideParams `json:"other_side,omitempty"`
 	// Optional overlap (mm); omitted follows h.
 	Overlap expr.Expr `json:"overlap,omitempty"`

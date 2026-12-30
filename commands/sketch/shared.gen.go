@@ -10,6 +10,30 @@ type AlignPoint any
 // AngleDegrees. An angle in degrees.
 type AngleDegrees any
 
+// AttachmentAxis is the value of "axis" for "sketch.create". Which in-plane axis to align with a direction.
+type AttachmentAxis string
+
+const (
+	AttachmentAxisX AttachmentAxis = "x"
+	AttachmentAxisY AttachmentAxis = "y"
+)
+
+// AttachmentParams is a command input object. Place the local frame on its support after any offset and flip or reversal.
+type AttachmentParams struct {
+	// Project a line or axis onto the support for the direction. Excludes toward.
+	Along GeoRef `json:"along,omitempty"`
+	// Which axis follows along or toward. Defaults to x.
+	Axis AttachmentAxis `json:"axis,omitempty"`
+	// Translate along local X, Y and Z before rotating.
+	Offset []expr.Expr `json:"offset,omitempty"`
+	// Project this point onto the support for the local origin.
+	Origin GeoRef `json:"origin,omitempty"`
+	// Rotate about successive local X, Y and Z axes at the translated origin, in that order.
+	Rotation []expr.Expr `json:"rotation,omitempty"`
+	// Aim from the local origin toward this point projected onto the support. Excludes along.
+	Toward GeoRef `json:"toward,omitempty"`
+}
+
 // ConstructionMethod is the value of "mode" for "sketch.construction_line".
 type ConstructionMethod string
 
@@ -32,6 +56,9 @@ type CornerPoint any
 // Direction2. A direction in the sketch: [x, y] or {"x", "y"}. Only which way it points counts, so it has no unit.
 type Direction2 any
 
+// DrawIds. Ids for the lines, in order: the first for the first segment and so on. One id is a list of one. Segments past the end of the list get an id of the sketch's own. An id may not hold `|`, `,`, `~`, `#` or `]`.
+type DrawIds any
+
 // DrawingAlign is the value of "align" for "sketch.insert_dxf". What `at` places: "origin" (the file's origin goes there) or "center" (the drawing's middle goes there, and it turns and scales about it). Lower case only.
 type DrawingAlign string
 
@@ -51,6 +78,15 @@ const (
 // DrawnPoints. World points [x, y, z] in mm, 2 to 500, each coordinate a number or an expression over the design's parameters.
 type DrawnPoints []any
 
+// EquationCoordinates is the value of "coordinates" for "sketch.equation_curve". What the formulas give. "cartesian": x, y and z. "cylindrical": `x` is rho, the distance from the z axis; `y` is phi, the angle about it from x; `z` is the height, or left out for a plane curve in polar coordinates. "spherical": `x` is r, the distance from the origin; `y` is theta, the angle from the z axis; `z` is phi, the angle about it from x. A plain angle is in degrees. Default "cartesian".
+type EquationCoordinates string
+
+const (
+	EquationCoordinatesCartesian   EquationCoordinates = "cartesian"
+	EquationCoordinatesCylindrical EquationCoordinates = "cylindrical"
+	EquationCoordinatesSpherical   EquationCoordinates = "spherical"
+)
+
 // EquationTolerance. How far (mm) the curve may stray from its formulas: 0.0001 to 10. Default 0.01.
 type EquationTolerance any
 
@@ -61,6 +97,9 @@ const (
 	EquationVariableUnitNumber EquationVariableUnit = "number"
 	EquationVariableUnitRange  EquationVariableUnit = "range"
 )
+
+// GeoRef. Geometry to build from, the first of these forms that fits: a reference as saved ({"type": …}, as timeline.inspect gives one back); a point in mm on a face, edge or vertex of a body ({"face": [x, y, z]}, {"edge": …} or {"vertex": …}), kept by its persistent name; a sketch's point or curve ({"sketch": id or name, "point" or "curve": its id}); a fixed point {"point": [x, y, z]}; a plane {"plane": …}; an axis {"axis": X, Y, Z or a construction axis's name}; a construction point {"construct_point": name}; or a plane's name.
+type GeoRef any
 
 // GroupScale is the value of "scale" for "sketch.group.make". fixed: the group keeps its size (3 degrees of freedom); free: it keeps its proportions, and one length dimension sets its size (4 degrees of freedom).
 type GroupScale string
@@ -86,7 +125,7 @@ type LineIds any
 // Move2. A move in the sketch, in mm, how far along its X and Y: [x, y] or {"x", "y"}.
 type Move2 any
 
-// ParallelOperand. A sketch line by its id, or a model edge {"edge": [x, y, z], "body"?} or vertex {"vertex": [x, y, z], "body"?}, projected into the sketch first. In a 3D sketch also a plane: xy, yz or xz, a construction plane's name, or a planar model face {"face": [x, y, z], "body"?}.
+// ParallelOperand. A sketch line by its id, or a model edge {"edge": [x, y, z], "body"?} or vertex {"vertex": [x, y, z], "body"?}, projected into the sketch first. In a 3D sketch also an origin axis {"axis": "X"}, or a plane: xy, yz or xz, a construction plane's name, or a planar model face {"face": [x, y, z], "body"?}.
 type ParallelOperand any
 
 // PositiveMm. A size in mm, above 0.

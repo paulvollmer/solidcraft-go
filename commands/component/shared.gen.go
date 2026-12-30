@@ -2,6 +2,9 @@
 
 package component
 
+// ComponentList. Components, each by id or name.
+type ComponentList []any
+
 // DefinitionBodies. 1 to 1000 different body names.
 type DefinitionBodies []any
 

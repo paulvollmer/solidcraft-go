@@ -2,15 +2,17 @@
 
 package inspect
 
-// ParameterVariant is a command input object.
+// ParameterVariant is a command input object. Give `set`, `suppress` or both.
 type ParameterVariant struct {
 	// A unique nonblank label, at most 80 bytes.
 	Name string `json:"name"`
 	// One to 16 existing parameters. Expressions are evaluated together.
-	Set map[string]any `json:"set"`
+	Set map[string]any `json:"set,omitempty"`
+	// One to 16 existing features, each by name or by its id as text: true switches the feature off, false switches it on. Applied after `set`, so it wins over a configuration rule that a changed parameter switches.
+	Suppress map[string]any `json:"suppress,omitempty"`
 }
 
-// ParameterVariants is the input for "inspect.parameter_variants". Compare independent sets of parameter values without editing the design.
+// ParameterVariants is the input for "inspect.parameter_variants". Compare independent sets of parameter values, and of features switched on or off, without editing the design.
 type ParameterVariants struct {
 	// Candidates to evaluate, in order, each starting from the open design.
 	Variants []ParameterVariant `json:"variants"`

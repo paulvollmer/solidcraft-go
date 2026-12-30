@@ -8,7 +8,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type SlotOverall struct {
 	// Make a new point that lands exactly on an existing point (the origin too) coincident with it. Default: true.
 	Connect *bool `json:"connect,omitempty"`
-	// The outer end of one round end, on the slot's axis, as [x, y] or {x, y} in mm. A coordinate typed as an expression over the design's parameters adds a point there, on the round end and the slot's centre line, fixed where the parameters put it, so the slot follows them. A point's id or a snap is not taken.
+	// The outer end of one round end, on the slot's axis, as [x, y] or {x, y} in mm. A point is always kept there, held at the round end's midpoint (and as an end of the slot's centre line). A coordinate typed as an expression over the design's parameters fixes that point where the parameters put it, so the slot follows them. A point's id or a snap is not taken.
 	P0 CornerPoint `json:"p0"`
 	// The outer end of the other round end, given as `p0` is. The distance from `p0` must be more than `width`.
 	P1 CornerPoint `json:"p1"`

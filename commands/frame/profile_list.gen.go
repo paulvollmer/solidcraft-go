@@ -9,9 +9,16 @@ const (
 	FamilyParamRSC FamilyParam = "RSC"
 	FamilyParamPFC FamilyParam = "PFC"
 	FamilyParamRSA FamilyParam = "RSA"
+	FamilyParamUA  FamilyParam = "UA"
 	FamilyParamSHS FamilyParam = "SHS"
 	FamilyParamRHS FamilyParam = "RHS"
 	FamilyParamCHS FamilyParam = "CHS"
+	FamilyParamIPE FamilyParam = "IPE"
+	FamilyParamHEA FamilyParam = "HEA"
+	FamilyParamHEB FamilyParam = "HEB"
+	FamilyParamHEM FamilyParam = "HEM"
+	FamilyParamUPE FamilyParam = "UPE"
+	FamilyParamUPN FamilyParam = "UPN"
 )
 
 // ProfileList is the input for "frame.profile.list". List the built-in profiles and the standard steel sizes.

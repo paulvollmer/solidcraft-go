@@ -8,6 +8,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type Arc3d struct {
 	// The arc's other end, as a world point [x, y, z] in mm.
 	End expr.Point3 `json:"end"`
+	// Optional name for the arc, unique within this sketch. The same 512-byte limit and character restrictions apply as for `sketch.line3d`.
+	ID string `json:"id,omitempty"`
 	// The sketch to draw in: its feature id or its name. Default: the one being edited.
 	Sketch expr.Ref `json:"sketch,omitempty"`
 	// The arc's first end, as a world point [x, y, z] in mm.

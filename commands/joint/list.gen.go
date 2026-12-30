@@ -12,7 +12,7 @@ type List struct {
 	ExcludeRigidGroups *bool `json:"exclude_rigid_groups,omitempty"`
 	// Keep only joints of these types (as the reply's `type` names them). Default: every type.
 	Kinds []JointType `json:"kinds,omitempty"`
-	// Keep only joints that let something move: leave out rigid joints and suppressed joints (a suppressed joint places nothing). Default: false.
+	// Keep only joints that let something move: leave out rigid joints, suppressed joints and `inactive` ones (they place nothing). Default: false.
 	MovingOnly *bool `json:"moving_only,omitempty"`
 	// Keep only joints with an end at one of these occurrences (by id or name) or at an occurrence placed inside one, at any depth (a component placed twice shares its contents, so they count for both); `dof` then lists only those occurrences. The root (0) matches only joints on the root itself. Default: every joint.
 	Occurrences []OccurrenceKey `json:"occurrences,omitempty"`

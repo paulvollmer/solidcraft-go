@@ -34,7 +34,7 @@ type LibrarySurfaceUnbindTarget struct {
 
 // LibrarySurfaceUnbind is the input for "render.library.surface.unbind". Remove one body's surface binding from a render setup, in one undo step. The design's geometry, and any render device, aren't needed.
 type LibrarySurfaceUnbind struct {
-	// The render setup.
+	// The saved render setup. A name that no setup has is refused.
 	Name string `json:"name"`
 	// Changes to the setup made with the binding, as `render.settings.set` takes them: at most 13 of the setup's fields. Default: none.
 	Set LibrarySurfaceUnbindSet `json:"set,omitempty"`

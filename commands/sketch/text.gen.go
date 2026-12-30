@@ -12,11 +12,11 @@ type Text struct {
 	Angle expr.Expr `json:"angle,omitempty"`
 	// The baseline start, [x, y] in mm, or {x, y}; in `[x, y]` each is a number or an expression over the design's parameters as a string (`"plate_width / 2"`), which the text keeps and follows. Needed to make a text; when editing, kept when left out (and moving a text replaces its expressions with numbers). Does not place a text on a `path`.
 	At any `json:"at"`
-	// An installed family's bold face. Default: false. When editing, kept when left out.
+	// An installed family's bold face (without one, the letters are drawn heavier). Default: false. When editing, kept when left out.
 	Bold bool `json:"bold,omitempty"`
 	// The text's RGB colour (0–255); `null` restores the theme colour. When editing, kept when left out.
 	Color *[]any `json:"color,omitempty"`
-	// An installed font's family or full name, or a .ttf or .otf file path (`~` and `%VAR%` expand); empty: the built-in Liberation Sans. Default: the built-in font. When editing, kept when left out.
+	// An installed font's family or full name, or a .ttf or .otf file path (`~` and `%VAR%` expand). Use `=LabelFont` to follow a text parameter naming an installed family. Empty selects the built-in Liberation Sans (the default). Omit to keep the current choice when editing. Choosing a literal font removes the parameter reference.
 	Font string `json:"font,omitempty"`
 	// The capital height in mm (above 0, below 100 000), a number or an expression over the design's parameters. Default: 5. When editing, kept when left out.
 	Height expr.Expr `json:"height,omitempty"`
@@ -32,7 +32,7 @@ type Text struct {
 	Reverse bool `json:"reverse,omitempty"`
 	// Only for the reply's `created`, which compares this sketch (default: the one being edited); the text always goes into the sketch being edited.
 	Sketch any `json:"sketch,omitempty"`
-	// The words, at most 4096 characters, `\n` breaking lines; not blank. Not with `text_expression`. When editing, kept when left out.
+	// The words, at most 1000 characters, `\n` breaking lines; not blank. Not with `text_expression`. When editing, kept when left out.
 	Text string `json:"text,omitempty"`
 	// The words built from text parameters (`parameters.add` with unit text), number parameters and quoted texts joined by `+` (`"Label + '-L'"`, `"'W' + Width"`; `number(Width, 2)` is a number with 2 decimals). The text keeps it and follows the parameters; the reply's `exprs` returns it as `text`. Not with `text`. When editing, typed words replace it.
 	TextExpression string `json:"text_expression,omitempty"`

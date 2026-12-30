@@ -6,6 +6,8 @@ package component
 type FromBodies struct {
 	// The bodies, by name.
 	Bodies DefinitionBodies `json:"bodies"`
+	// Take each body's history along: the features that built it, and the sketches and construction geometry only they use, move into its component. A body whose history something else depends on moves without it, and `notices` says why. Default: `false`.
+	History *bool `json:"history,omitempty"`
 }
 
 // GetID returns the command id "component.from_bodies".

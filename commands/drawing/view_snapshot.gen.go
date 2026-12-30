@@ -46,7 +46,7 @@ type ViewSnapshot struct {
 	TangentEdges TangentEdges `json:"tangent_edges,omitempty"`
 	// The length unit of the labels, `mm`, `cm`, `m`, `in` or `ft` (the design's when not given).
 	Units string `json:"units,omitempty"`
-	// Which way the view looks: a named view (front when not given; iso is iso_front_right), or {direction, up, origin?}: the line of sight, the way up the paper (not along the direction) and the point the view's plane passes through (the world origin when not given).
+	// Which way the view looks: a named view (front when not given; iso is iso_front_right), or {direction, up, origin?}: the line of sight, the way up the paper (not along the direction) and the point the view's plane passes through (the world origin when not given); or {saved}: the way the design's named view of that name looks now, without its zoom or perspective.
 	View DrawingView `json:"view,omitempty"`
 	// How the model draws: visible (the default), visible_hidden, shaded, shaded_visible, shaded_visible_hidden or unlit_visible (assigned colours without lighting, with visible edges).
 	VisualStyle VisualStyle `json:"visual_style,omitempty"`

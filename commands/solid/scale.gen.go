@@ -10,6 +10,9 @@ type ScaleAboutParam any
 // ScaleFactors. Factors along X, Y and Z: three numbers or expressions.
 type ScaleFactors []any
 
+// ScaleSize. Sizes along X, Y and Z: three lengths, null for an axis that keeps its size.
+type ScaleSize []any
+
 // Scale is the input for "solid.scale". Scale bodies about a point.
 type Scale struct {
 	// What stays where it is, found again each time the design updates: `"centre"` (the centre of the bodies' box as the features before the Scale leave them) or a reference (a vertex, a sketch or construction point, a circular edge's centre, a flat face's middle or a round face's end), which follows the model. Not with `origin`.
@@ -18,7 +21,7 @@ type Scale struct {
 	Bodies expr.StringList `json:"bodies,omitempty"`
 	// Upstream features whose live created bodies are scaled.
 	BodyFeatures FeatureRefListNonEmpty `json:"body_features,omitempty"`
-	// The same factor in every direction, above 1e-9 and below 1e6. Give it or `factors`.
+	// The same factor in every direction, above 1e-9 and below 1e6. Give it, `factors` or `size`.
 	Factor expr.Expr `json:"factor,omitempty"`
 	// Different factors along X, Y and Z, each above 1e-9 and below 1e6. When given, these set the scale; a `factor` given too has no effect but must still evaluate.
 	Factors ScaleFactors `json:"factors,omitempty"`
@@ -28,6 +31,8 @@ type Scale struct {
 	Origin expr.Point3 `json:"origin,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A scale changes only `bodies`, whatever this lists.
 	Participants expr.StringList `json:"participants,omitempty"`
+	// The size the bodies get along X, Y and Z of their part, instead of factors: three lengths, null for an axis that keeps its size, `[100, null, "w / 2"]`. It is the size of the box round all of them. The feature keeps each length over the size the bodies have now: a parameter in the length still drives it, and a later change of the bodies scales with it.
+	Size *ScaleSize `json:"size,omitempty"`
 }
 
 // GetID returns the command id "solid.scale".

@@ -6,7 +6,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // MinimumRadius is the input for "inspect.minimum_radius". The smallest radius of curvature of each sketch curve, edge or face, and where it is. With none of `curves`, `edges` and `faces`: every face of every shown body. A pick finds only a shown body's edge or face.
 type MinimumRadius struct {
-	// Sketch curve ids (the first 1000 are used).
+	// Sketch curve ids, flat or 3D (the first 1000 are used).
 	Curves expr.StringList `json:"curves,omitempty"`
 	// A point in mm: [x, y, z] or {"x", "y", "z"}.
 	Edges []expr.Point3 `json:"edges,omitempty"`

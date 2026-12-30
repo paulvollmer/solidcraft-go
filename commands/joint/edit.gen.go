@@ -4,7 +4,7 @@ package joint
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// JointOrigin. A joint origin, as joint.create takes a side: a joint origin's name, or an object with occurrence and face, circle, edge or point (world coordinates, or a face's name), with path?, z?, x?, end?, on?, corner?, with `faces` (two world points on one occurrence, plus optional `snap` projected onto their midplane), or with a frame {origin, z, x?}.
+// JointOrigin. A joint origin, as joint.create takes a side: a joint origin's name, or an object with occurrence and face, circle, edge or point (world coordinates, or a face's name), with path?, z?, x?, end?, past_chamfer?, on?, corner?, with `faces` (two world points on one occurrence, plus optional `snap` projected onto their midplane), or with a frame {origin, z, x?}.
 type JointOrigin any
 
 // Edit is the input for "joint.edit". Edit a joint in place. The sides `a` and `b` take a joint origin as joint.create does; a side left out keeps its place, and the two must stay on different occurrences. The joint re-solves and keeps its limits, its drive and the expressions it follows; a relation's values start again where its parts are when its sides, type, offset, angle or flip change.

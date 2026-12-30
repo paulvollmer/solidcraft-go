@@ -8,6 +8,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type PlaneTwoEdges struct {
 	// The first line: a straight edge, a sketch line, X, Y, Z or a construction axis (a circular edge or a cylinder, cone or torus face gives its axis).
 	A GeoRef `json:"a"`
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// The second line, in one plane with the first but not on the same line.
 	B GeoRef `json:"b"`
 	// The plane's name in the timeline: not XY, XZ, YZ, Top, Front or Right (any case, with or without spaces around it), which name the origin planes.

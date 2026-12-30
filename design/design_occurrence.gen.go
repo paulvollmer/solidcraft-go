@@ -44,6 +44,11 @@ func (d *Design) OccurrenceProperties(p occurrence.Properties) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// OccurrenceRename queues "occurrence.rename". Rename one placement of a component. The component and its other placements keep their names.
+func (d *Design) OccurrenceRename(p occurrence.Rename) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // OccurrenceReparent queues "occurrence.reparent". Move to Component
 //
 // occurrence; path?: exact placement; parent: component id or name (0 or "root" for the design);

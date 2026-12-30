@@ -35,13 +35,13 @@ type Origin struct {
 	Axis OriginAxis `json:"axis,omitempty"`
 	// The body the origin is on, by its name as `model.bodies` lists it: the origin goes on that body's placement, even where another part is as near the point (a copy's name says which copy; the body's own name, its placement nearest the point). With `occurrence` or `path`: a body of that placement. Also the body a face name is on.
 	Body string `json:"body,omitempty"`
-	// The centre of a round end: a point on its wall or rim, the end's centre, or the round face's name.
+	// The centre of a round end: a point on its wall or rim, the end's centre, or the round face's name. The usual form for a hole, which it follows when the part changes.
 	Circle OriginFace `json:"circle,omitempty"`
 	// With `edge`: a point near one end of the edge, for the corner there (x and y along its two edges into the face), found again by name.
 	Corner expr.Point3 `json:"corner,omitempty"`
 	// With `sketch`: a circle, arc or ellipse curve id whose centre the origin snaps to.
 	Curve string `json:"curve,omitempty"`
-	// A point on an edge of a planar face: the edge's middle, z out of the face, y into it.
+	// A point on an edge of a planar face: the edge's middle, z out of the face, y into it. On a round edge that is a point on the rim, not the centre: use `circle` for a hole.
 	Edge expr.Point3 `json:"edge,omitempty"`
 	// With `circle`: the end, by the name of the face across its rim there. Default: the end nearer the pick. Refused for any other origin; for a circle given as a point with `z` it is not checked.
 	End string `json:"end,omitempty"`
@@ -59,14 +59,18 @@ type Origin struct {
 	Occurrence OccurrenceKey `json:"occurrence,omitempty"`
 	// With `edge`: a point on the face to use. Default: the larger planar face beside the edge.
 	On expr.Point3 `json:"on,omitempty"`
+	// With `circle` on a hole's cylindrical wall: reach the flat end over widening internal cones. Default false.
+	PastChamfer bool `json:"past_chamfer,omitempty"`
 	// The placement picked on: occurrence ids from the top of the assembly down, ending at `occurrence`, so a part in a sub-assembly placed more than once is on that copy. Default: the occurrence's first placement, or with no occurrence the placement of `body` or else the placement nearest the pick.
 	Path OccurrencePath `json:"path,omitempty"`
 	// The plane to sit on: `XY`, `XZ` or `YZ` (the design's own), `o:<ids>/origin/<item>` (a placement's origin plane), a construction plane's name, or a plane definition object. Read before the other keys: an origin with `plane` sits on the plane.
 	Plane OriginPlane `json:"plane,omitempty"`
-	// A point: the frame's origin there, z along `z` (default: the world's z), x along `x`; or with `sketch`, a sketch point id (e.g. `c1.center`, `p1`, `origin`).
+	// A point: the frame's origin there, z along `z` (default: the world's z), x along `x`. It is fixed in the part unless `slot_faces` names a slot opening. Use `circle` for a hole. Or with `sketch`, a sketch point id (e.g. `c1.center`, `p1`, `origin`), which follows the sketch.
 	Point OriginFace `json:"point,omitempty"`
 	// A sketch on the component, by id or name, paired with `point` (a point id or `<curve>.center`) or `curve` (a circle, arc or ellipse id).
 	Sketch expr.Ref `json:"sketch,omitempty"`
+	// With `point`, follow the middle of a straight slot by the names of the face around the opening and the two round walls.
+	SlotFaces []any `json:"slot_faces,omitempty"`
 	// With `faces`: an optional snap reference on the same occurrence whose resolved point is projected onto the midplane between the two faces (a hole circle, face, edge, point, sketch point, plane, axis, frame, or named origin — not another `faces`).
 	Snap BetweenFacesSnap `json:"snap,omitempty"`
 	// The frame's x, its turn about z: a direction, a face's name or {face}. Read for a `face`, a `circle` and a `point` (a direction there). Default: chosen from z alone, or the x the face's frame has now.

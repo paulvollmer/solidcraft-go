@@ -12,8 +12,10 @@ type Mass struct {
 	Body string `json:"body,omitempty"`
 	// The component whose own bodies to set, by id or name. Give this, `body` or `bodies`.
 	Component expr.Ref `json:"component,omitempty"`
-	// `false` leaves the bodies out of the mass: they add no mass, centre of mass or inertia to physical properties, the bill of materials' weight or a physics export, and are still drawn and exported as geometry. `true` counts them again.
-	Include bool `json:"include"`
+	// `false` leaves the bodies out of the mass: they add no mass, centre of mass or inertia to physical properties, the bill of materials' weight or a physics export, and are still drawn and exported as geometry. `true` counts them again. Give this, `mass` or both.
+	Include *bool `json:"include,omitempty"`
+	// The mass the body weighs, in kg, in place of its volume times its material's density, in physical properties, the bill of materials, the joint tools and every export: its centre of mass stays its shape's and its inertia scales with the mass; it keeps its material and look. One `body` only; `null` takes the given mass off (any bodies), so it weighs what its material says again. Above 0, at most 1e9. A body of a linked design has the mass given in that design until this command sets the body here.
+	Mass *any `json:"mass,omitempty"`
 }
 
 // GetID returns the command id "body.mass".

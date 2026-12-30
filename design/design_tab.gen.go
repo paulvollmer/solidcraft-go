@@ -104,6 +104,11 @@ func (d *Design) TabViewPopOut(p tab.ViewPopOut) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// TabViewPreviewSelection queues "tab.view.preview_selection". `tab.view.preview_selection`: a temporary model view with its own camera.
+func (d *Design) TabViewPreviewSelection(p tab.ViewPreviewSelection) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // TabViewRename queues "tab.view.rename". `tab.view.rename`: give a view a new name.
 func (d *Design) TabViewRename(p tab.ViewRename) *Design {
 	return d.addStruct(p.GetID(), p)

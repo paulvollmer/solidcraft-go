@@ -35,7 +35,7 @@ type Fastener struct {
 	AutoLength *bool `json:"auto_length,omitempty"`
 	// With `point`: the direction the part's +Z turns to (default +Z), a non-zero `[x, y, z]`.
 	Direction expr.Point3 `json:"direction,omitempty"`
-	// The family, as `parts.library` lists it: socket_head_cap_screw, button_head_cap_screw, countersunk_socket_screw, pan_head_screw, hex_bolt, hex_nut, hex_nut_thin (ISO 4035; also taken as iso_4035), washer, set_screw, dowel_pin, parallel_pin_unhardened (ISO 2338; also taken as iso_2338), bearing, hex_bolt_gost, socket_head_cap_screw_gost, set_screw_gost, hex_nut_gost, hex_nut_thin_gost, washer_gost, washer_large_gost, dowel_pin_gost, hex_cap_screw_inch, hex_nut_inch, washer_sae, washer_uss or washer_narrow (ISO 7092 / DIN 433; also taken as iso_7092, din_433 or narrow_washer), wood_screw or tee_nut.
+	// The family, as `parts.library` lists it: socket_head_cap_screw, button_head_cap_screw, countersunk_socket_screw, pan_head_screw, hex_bolt, hex_nut, hex_nut_thin (ISO 4035; also taken as iso_4035), coupling_nut (DIN 6334; also taken as din_6334), hex_nut_flange (ISO 4161; also taken as iso_4161 or flange_nut), washer, set_screw, dowel_pin, parallel_pin_unhardened (ISO 2338; also taken as iso_2338), bearing, hex_bolt_gost, socket_head_cap_screw_gost, set_screw_gost, hex_nut_gost, hex_nut_thin_gost, washer_gost, washer_large_gost, dowel_pin_gost, hex_cap_screw_inch, hex_nut_inch, washer_sae, washer_uss, washer_narrow (ISO 7092 / DIN 433; also taken as iso_7092, din_433 or narrow_washer), washer_large (ISO 7093-1 / DIN 9021; also taken as iso_7093, din_9021 or fender_washer), washer_extra_large (ISO 7094; also taken as iso_7094), wood_screw or tee_nut.
 	Family string `json:"family"`
 	// Turn the part over from the way it is placed: with `at`, head into the material and shank out of the face; with `point`, its +Z against `direction`; with `placements`, each turned over about its own X axis, its +X kept (default false).
 	Flip *bool `json:"flip,omitempty"`
@@ -51,6 +51,8 @@ type Fastener struct {
 	MinEngagementD any `json:"min_engagement_d,omitempty"`
 	// The component's name (default: the part's, such as `Socket Head Cap Screw M6x20`).
 	Name string `json:"name,omitempty"`
+	// With `at` or `picks`: how far each part is moved out of its face along the hole, in mm, negative into the hole. It is its joint's offset, so an expression makes the part follow the parameters it names.
+	Offset expr.Expr `json:"offset,omitempty"`
 	// The component the new part goes inside, by id or name (default: the active component). Its placements (`point`, `placements`) are in this component's frame.
 	Parent any `json:"parent,omitempty"`
 	// Structured face or edge selections on bore walls, countersinks, their rims, or flat faces (at most 1000). Preserves the exact picked surface when coordinates would be ambiguous. Mutually exclusive with `at`.
@@ -61,7 +63,7 @@ type Fastener struct {
 	Point expr.Point3 `json:"point,omitempty"`
 	// For a screw or bolt: its property class (ISO 898-1), saved as a part property. A washer of 200 HV under a screw of 10.9 or 12.9 makes the insert warn.
 	PropertyClass FastenerPropertyClass `json:"property_class,omitempty"`
-	// The size, as `parts.library` lists it: `M6`, `608` or `683ZZ` for a bearing, `1/2-13 UNC` for an inch screw or nut, `1/2` for an inch washer, `4` for a wood screw. Left out with `at` or `picks`: the size the first picked hole was made for.
+	// The size, as `parts.library` lists it: `M6`, `M10x1` with one of the size's `fine_pitches` (hex_bolt, hex_nut, socket_head_cap_screw), `608` or `683ZZ` for a bearing, `1/2-13 UNC` for an inch screw or nut, `1/2` for an inch washer, `4` for a wood screw. Left out with `at` or `picks`: the size the first picked hole was made for.
 	Size string `json:"size,omitempty"`
 	// For a part with a metric thread: `cosmetic` (default: recorded on the face, the body unchanged) or `modeled` (cut into the body over the standard's thread length from the tip, the start chamfered; slower, and refused past 80 turns).
 	Thread string `json:"thread,omitempty"`

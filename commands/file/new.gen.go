@@ -2,7 +2,7 @@
 
 package file
 
-// New is the input for "file.new". Start a new, empty design and make it the current one. Without `new_tab` it replaces the design that is open (save it first: this does not ask). A name you give is kept by Save As. Not an undo step.
+// New is the input for "file.new". Start a new, empty design and make it the current one. It replaces the design that is open. In the desktop window one with unsaved changes stays open instead, and the new design gets a tab of its own; the command line and headless servers hold one design, so there those changes are lost (save it first: this does not ask). A name you give is kept by Save As. Not an undo step.
 type New struct {
 	// The design's name. Default: "Untitled". A name other than "Untitled" (and not blank) is the user's own, so Save As offers it as the file name.
 	Name string `json:"name,omitempty"`

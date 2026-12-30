@@ -4,13 +4,29 @@ package file
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// UsdCouplings is the value of "couplings" for "file.export". How an OpenUSD physics export writes motion links ([`ExportParams::couplings`]).
+type UsdCouplings string
+
+const (
+	UsdCouplingsMimic  UsdCouplings = "mimic"
+	UsdCouplingsJoints UsdCouplings = "joints"
+)
+
+// UsdLinkNames is the value of "link_names" for "file.export". How an OpenUSD export names placements ([`ExportParams::link_names`]).
+type UsdLinkNames string
+
+const (
+	UsdLinkNamesOccurrence UsdLinkNames = "occurrence"
+	UsdLinkNamesComponent  UsdLinkNames = "component"
+)
+
 // UsdPurpose is the value of "purpose" for "file.export". What an OpenUSD file is for: the defaults of what it holds.
 type UsdPurpose string
 
 const (
 	// For another CAD program: each body's exact shape beside its mesh (the default).
 	UsdPurposeInterchange UsdPurpose = "interchange"
-	// For a viewer, a game engine or a store: meshes only, with the pictures shown on the model.
+	// For a viewer (an iPhone's AR Quick Look among them), a game engine or a store: meshes only, with the pictures shown on the model, and Y up (Z up when `physics` is written).
 	UsdPurposeDistribution UsdPurpose = "distribution"
 )
 
@@ -26,10 +42,14 @@ const (
 
 // Export is the input for "file.export". Export bodies, or the whole design, to a file. `format` names the format; without it the path's extension does. STL, OBJ and 3MF take `quality` or `chord` (and 3MF `objects`); URDF takes `mesh_prefix`, `effort`, `velocity`, `mimic`, `place_meshes`, `images`, `quality` and `chord` and, as MJCF does, exports the whole assembly; SDF takes `name`, `static`, `gravity`, `mesh_uris`, `model_uris`, `simple_collisions`, `quality` and `chord` and writes a model folder; URDF, MJCF and SDF also take `expand_linked` (the linked designs' own links and joints) and `pose` (`current` or `reference`), and SDF `kinematics` (every link and joint instead of one link); with any of them the reply carries `report`; design JSON the complete document.
 type Export struct {
+	// OpenUSD physics only: a named joint origin (`joint.origin`) on a part placed in the design itself: that part's link is written about the origin's point (an IMU's, so the base's velocity is the one it measures), its axes kept; its meshes, mass and joint frames follow, so nothing moves in the world. Default: the part's own frame.
+	BaseFrame string `json:"base_frame,omitempty"`
 	// The bodies to export, by name. Default: every body. Design JSON, URDF and MJCF export the complete design, so they refuse a list.
 	Bodies expr.StringList `json:"bodies,omitempty"`
 	// Instead of `quality`, for the same formats: one chord tolerance for every body, in mm, from 0.001 to 1000. Refused with `quality`. Default: none, `quality` decides.
 	Chord any `json:"chord,omitempty"`
+	// OpenUSD physics only: how motion links are written. `joints`: PhysX gear and rack-and-pinion joints beside the articulation, which Newton does not read; `mimic`: a mimic constraint on the follower joint (`PhysxMimicJointAPI`), inside the articulation, read by Newton and PhysX (a link whose driver has no limits, or whose joints are in different articulations, stays a joint, with a warning). Default: joints.
+	Couplings UsdCouplings `json:"couplings,omitempty"`
 	// STL, 3MF and OBJ only: how the curved faces are meshed, shaped (refined to the chord, then shaped to a smallest angle of 25 degrees) or chord (refined to the chord alone; far fewer triangles on narrow or long faces); refused for the other formats. Default: shaped.
 	CurvedFaces CurvedFacesParam `json:"curved_faces,omitempty"`
 	// URDF only: each joint's effort limit, a positive number. Default: 1000.
@@ -38,9 +58,15 @@ type Export struct {
 	ExactBrep *bool `json:"exact_brep,omitempty"`
 	// URDF, MJCF and SDF only: read the designs linked components name and put their links, joints, motion links, joint dynamics and physical overrides into the robot, in place of one welded block each (SDF: implies `kinematics`). Default: false.
 	ExpandLinked *bool `json:"expand_linked,omitempty"`
+	// GLB only: true gives every vertex the number of the B-rep face it is on, as the vertex attribute `_FACE_ID` (0-based, in the body's own face order, as 3mf-tagged has it); refused for the other formats. Default: false.
+	FaceIds *bool `json:"face_ids,omitempty"`
 	// STL, 3MF and OBJ only: how the faces on a plane are meshed, shaped (as every curved face) or compact (from the face's boundary alone; a box is 12 triangles); refused for the other formats. Default: shaped.
 	FlatFaces FlatFacesParam `json:"flat_faces,omitempty"`
-	// The format: stl, stla, obj, osd, step, 3mf, 3mf-tagged, glb, usd, 3dm, urdf, mjcf, sdf or json, or a file name whose extension names it (a `.xml` path alone is not MJCF), or an installed exporter plugin as `plugin_id.entry` (`plugin.list`'s `exporters`). Default: from the path's extension; an extension SolidCraft does not write goes to the exporter plugin that claims it.
+	// OpenUSD physics only: leave each grounded placement free rather than fixed to the world, so a robot floats; its articulation stays rooted there. Default: false.
+	FloatingBase *bool `json:"floating_base,omitempty"`
+	// OpenUSD physics only: how far past its leader's range a follower without limits of its own may move (degrees for a revolute follower, mm for a slider), so that the leader's limit stops the pair first. Default: 0.
+	FollowerMargin any `json:"follower_margin,omitempty"`
+	// The format: stl, stla, obj, osd, step, 3mf, 3mf-tagged, glb, usd, 3dm, urdf, mjcf, sdf, scad (the design's steps as OpenSCAD code, docs/openscad.md) or json, or a file name whose extension names it (a `.xml` path alone is not MJCF), or an installed exporter plugin as `plugin_id.entry` (`plugin.list`'s `exporters`). Default: from the path's extension; an extension SolidCraft does not write goes to the exporter plugin that claims it.
 	Format string `json:"format,omitempty"`
 	// SDF only: false writes `<gravity>false</gravity>` on every link. Default: true.
 	Gravity *bool `json:"gravity,omitempty"`
@@ -54,6 +80,8 @@ type Export struct {
 	Kinematics *bool `json:"kinematics,omitempty"`
 	// STL and 3MF only: true writes each body with a print face laid on it, as `file.export_stl` has it; refused for the other formats. Default: false. Not read for URDF.
 	LayOnPrintFaces *bool `json:"lay_on_print_faces,omitempty"`
+	// OpenUSD only: `occurrence` names each placement as the design does (`Arm_1`); `component` names a component placed once after the component (`Arm`). Default: occurrence.
+	LinkNames UsdLinkNames `json:"link_names,omitempty"`
 	// URDF only: put before each mesh file name, such as `package://robot/meshes/`. Default: none.
 	MeshPrefix string `json:"mesh_prefix,omitempty"`
 	// SDF only: how `model.sdf` names its meshes and images, `relative`, `model` (`model://`), `file` (`file://` and the model folder's full path) or `both` (`model.sdf` with `model://` and `model_file_uris.sdf` with `file://`). Default: relative.
@@ -64,7 +92,7 @@ type Export struct {
 	ModelThreads any `json:"model_threads,omitempty"`
 	// SDF only, older: true is `mesh_uris: model`, false `relative`; refused when it says otherwise than a given `mesh_uris`. Default: false.
 	ModelUris *bool `json:"model_uris,omitempty"`
-	// SDF only: the model's name. Default: the folder's name.
+	// SDF and OpenUSD only: the model's name (OpenUSD: the root prim's). Default: the folder's name (SDF); the design's name (OpenUSD).
 	Name string `json:"name,omitempty"`
 	// What each object in a 3MF file holds. Default: body; `component` is refused for the other formats. Not read for URDF.
 	Objects ObjectsParam `json:"objects,omitempty"`
@@ -76,18 +104,26 @@ type Export struct {
 	Path string `json:"path"`
 	// OpenUSD only: also write the joints, the grounded placements and each component's mass as OpenUSD physics, for a simulator. Default: false.
 	Physics *bool `json:"physics,omitempty"`
+	// OpenUSD physics only: write a `PhysicsScene` (gravity) into the file. An asset loaded into a simulator's own scene leaves it out (false). Default: true.
+	PhysicsScene *bool `json:"physics_scene,omitempty"`
 	// URDF only: write the meshes where `mesh_prefix` points, making the folder. Default: false, next to the `.urdf` whatever the prefix says.
 	PlaceMeshes *bool `json:"place_meshes,omitempty"`
 	// URDF, MJCF and SDF only: the joint values the file is written at, `current` or `reference` (every joint at its zero, moved into its limits). Default: current.
 	Pose RobotPose `json:"pose,omitempty"`
-	// OpenUSD only: what the file is for. `interchange` (for another CAD program: each body's exact shape beside its mesh) or `distribution` (for a viewer or a game engine: meshes only, with the pictures shown on the model). `exact_brep` and `images` override it. Default: interchange.
+	// OpenUSD only: what the file is for. `interchange` (for another CAD program: each body's exact shape beside its mesh, Z up) or `distribution` (for a viewer, such as AR Quick Look on an iPhone, or a game engine: meshes only, with the pictures shown on the model, a grey material on each body with no colour, Y up unless `physics` is written). `exact_brep` and `images` override what it holds. Default: interchange.
 	Purpose UsdPurpose `json:"purpose,omitempty"`
 	// How closely the mesh follows curved faces (STL, OBJ, 3MF, GLB, OpenUSD, Rhino, URDF and SDF). Default: standard.
 	Quality MeshQualityParam `json:"quality,omitempty"`
 	// OpenUSD only: the saved render setup whose image textures a `.usdz` package holds. Default: none, each body written with its look.
 	RenderSetup string `json:"render_setup,omitempty"`
+	// OpenUSD physics only: whether an articulation's links collide with each other (`physxArticulation:enabledSelfCollisions`). Default: not written, the simulator decides.
+	SelfCollision *bool `json:"self_collision,omitempty"`
 	// SDF with `kinematics` only: each closed body whose collision shape is Automatic collides as the box, cylinder or sphere that fits it best. Default: false, as its mesh.
 	SimpleCollisions *bool `json:"simple_collisions,omitempty"`
+	// STEP and IGES (SolidCraft's own writers) only: the curves of sketches to write beside the bodies, as `file.export_step` has it: true for every sketch the view shows, or the sketches by name or id. In IGES each sketch is one named group, where the design shows it. Default: false, no curves; refused for the other formats.
+	SketchCurves SketchCurvesParam `json:"sketch_curves,omitempty"`
+	// With `sketch_curves`: true writes the curves alone, without a body. Refused with a non-empty `bodies` and with `visible_only`. Default: false, the bodies too.
+	SketchCurvesOnly *bool `json:"sketch_curves_only,omitempty"`
 	// ASCII STL (`stla`) only: `face` writes one named solid for each B-rep face, as `file.export_stl` has it; refused for the other formats. Default: body.
 	Solids SolidsParam `json:"solids,omitempty"`
 	// STEP (SolidCraft's own writer) only: add the design's provenance stamp to the header's FILE_DESCRIPTION, for `file.verify_export`. Default: false, the header as before; refused for the other formats.
@@ -98,7 +134,7 @@ type Export struct {
 	Tendons any `json:"tendons,omitempty"`
 	// URDF only: each joint's velocity limit, a positive number. Default: 10.
 	Velocity any `json:"velocity,omitempty"`
-	// True writes only the bodies the view shows, leaving hidden bodies out; when a body is hidden, a design with components is written flat, as with `bodies`. Refused with a non-empty `bodies`, when no body is visible, for an exporter plugin, and for design JSON, URDF, MJCF and SDF. Default: false, every body.
+	// True writes only the bodies the view shows, leaving hidden bodies out. When a body is hidden, STEP by SolidCraft's own writer keeps the components of the bodies shown, and the other formats write those bodies as they write a list of `bodies`. Refused with a non-empty `bodies`, when no body is visible, for an exporter plugin, and for design JSON, URDF, MJCF and SDF. Default: false, every body.
 	VisibleOnly *bool `json:"visible_only,omitempty"`
 	// STEP and IGES only: which program writes the file. Default: solidcraft, SolidCraft's own writers; cadmpeg writes it from the design through cadmpeg's neutral model (STEP AP242 with the components, IGES 5.3 with each body where the design shows it), with warnings for what it leaves out. Refused for the other formats.
 	Writer ExportWriter `json:"writer,omitempty"`

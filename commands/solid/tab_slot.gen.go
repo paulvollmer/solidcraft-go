@@ -47,12 +47,16 @@ type TabSlot struct {
 	ReliefTabRoots *bool `json:"relief_tab_roots,omitempty"`
 	// Seed of the tab width variation, a whole number from 0. The same seed gives the same widths. Default: 1000.
 	Seed expr.Expr `json:"seed,omitempty"`
-	// The plates that get slots, 1 to 64, each once.
-	SlotPlates []PlateParam `json:"slot_plates"`
+	// Upstream features whose live created bodies are resolved as slot plates alongside `slot_plates`, tracked across rebuilds as their body counts change.
+	SlotPlateFeatures FeatureRefList `json:"slot_plate_features,omitempty"`
+	// The plates that get slots, 1 to 64, each once. May be omitted when `slot_plate_features` is given.
+	SlotPlates []PlateParam `json:"slot_plates,omitempty"`
 	// Center to center between tabs, more than 0. Not with `count`.
 	Spacing expr.Expr `json:"spacing,omitempty"`
-	// The plates that get tabs, 1 to 64, each once and not a slot plate.
-	TabPlates []PlateParam `json:"tab_plates"`
+	// Upstream features whose live created bodies are resolved as tab plates alongside `tab_plates`, tracked across rebuilds as their body counts change.
+	TabPlateFeatures FeatureRefList `json:"tab_plate_features,omitempty"`
+	// The plates that get tabs, 1 to 64, each once and not a slot plate. May be omitted when `tab_plate_features` is given.
+	TabPlates []PlateParam `json:"tab_plates,omitempty"`
 	// A tab's width, more than 0. Default: three times the tab plate's thickness.
 	TabWidth expr.Expr `json:"tab_width,omitempty"`
 	// The room each side of a tab's faces in its slot, across the tab plate's thickness, 0 or more. Default: the clearance.

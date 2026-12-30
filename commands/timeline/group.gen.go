@@ -21,7 +21,7 @@ func (Group) GetID() string {
 	return "timeline.group"
 }
 
-// GetLabel returns the command label "New Feature Folder".
+// GetLabel returns the command label "New Folder".
 func (Group) GetLabel() string {
-	return "New Feature Folder"
+	return "New Folder"
 }

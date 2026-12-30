@@ -22,7 +22,7 @@ const (
 
 // Perforate is the input for "sheet.perforate". Add a field of round perforations over a whole flat sheet, or inside a sketch's outline: holes in the flat pattern, the DXF (layer PERFORATION) and the measured volume, and with `cut: model` in the solid too. `participants` changes nothing.
 type Perforate struct {
-	// The sheet metal body. Default: the newest sheet.
+	// The sheet metal body. Default: the one sheet the outline lies on, else the only sheet there is. Needed where more than one fits.
 	Body string `json:"body,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`

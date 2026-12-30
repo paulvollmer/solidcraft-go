@@ -21,9 +21,9 @@ type PatternCircular struct {
 	Angle expr.Expr `json:"angle,omitempty"`
 	// The centre: a point [x, y] in mm (it makes a point you can constrain) or an existing point's id. Left out only with `pattern`.
 	Center SketchPointOrId `json:"center,omitempty"`
-	// How many, the original included: a whole number from 2 to 500 or a unitless expression (kept as an expression). Left out only with `pattern`.
+	// How many, the original included: a whole number from 1 to 500 (1 keeps the original alone, with no copy) or a unitless expression that works out to a whole number from 2 to 500 (kept as an expression). Left out only with `pattern`.
 	Count expr.Expr `json:"count,omitempty"`
-	// The curves and points to copy, by id (one id is taken as a list of one). Left out only with `pattern`.
+	// The curves, points or closed sketch groups to copy, by id (one id is taken as a list of one). Left out only with `pattern`.
 	Entities expr.StringList `json:"entities,omitempty"`
 	// The id of an existing circular pattern to edit instead of making a new one.
 	Pattern string `json:"pattern,omitempty"`

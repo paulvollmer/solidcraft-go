@@ -4,6 +4,13 @@ package surface
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// HoldLine is a command input object. A hold line: {"sketch": the sketch its curves are in, "curves": its curve ids in order, 1 to 1000}; a piece drawn in another sketch is {"sketch": <sketch>, "curve": <id>}, the pieces meeting end to end.
+type HoldLine struct {
+	Curves any `json:"curves"`
+	// A sketch's feature id (a number) or its name.
+	Sketch expr.Ref `json:"sketch"`
+}
+
 // SurfaceFilletTypeParam is the value of "type" for "surface.fillet". Surface Fillet's cross-section, as the handler spells it (any case; `g2` is `curvature`).
 type SurfaceFilletTypeParam string
 
@@ -25,12 +32,14 @@ type Fillet struct {
 	BodyNames expr.StringList `json:"body_names,omitempty"`
 	// Default false. True extends a surface that stops short of the other so that they meet; with false such surfaces are refused.
 	Extend *bool `json:"extend,omitempty"`
+	// A hold line in place of `radius` (#30367): {"sketch": the sketch, "curves": its curve ids in order (a piece in another sketch as {"sketch", "curve"})}, a chain of curves on `a`'s face (each point taken to the nearest point of that face) running from one end of the seam to the other. The round meets `a` along that line: at each point of it the radius is the rolling ball's that touches `a` there and `b` too, so it varies along the seam. The two surfaces must meet along one seam between one face of each; a line that touches `b`, crosses the seam, turns back along it or stops short of an end of it is refused, saying which. Draw it smooth: a slight corner builds, one of more than a degree or so is refused as a corner.
+	Hold HoldLine `json:"hold,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
-	// The radius of the rolling ball, a length (> 0).
-	Radius expr.Expr `json:"radius"`
+	// The radius of the rolling ball, a length (> 0). Required unless `hold` is given.
+	Radius expr.Expr `json:"radius,omitempty"`
 	// What is left of the two surfaces. `both` (the default): each is cut back to the round and sewn to it, one body under `a`'s name (`b`'s body is gone). `first`: only `a` is cut back and sewn to the round; `b` is left as it was. `none`: neither changes, and the round alone is a new surface body, all of a seam's rounds one body (across several faces they meet in mitres or run on into each other; where they meet along several seams, one body per seam, named in the order of the rounds' face names (each round's first by name), which follow the design's history, not the order of the seams: tell the bodies apart by where they lie, not by their names' order; rounds that run into each other, as the halves of a closed seam, are one body). With a solid face, `both` and `first` alike cut back only the surface and sew it to the round, under the surface's name (the solid is never cut). With several seams, `both` and `first` sew every round.
 	Trim FilletTrimParam `json:"trim,omitempty"`
 	// The round's cross-section, as Fillet's `type` names it. `constant` (the default): a circular arc of `radius`. `chord`: a circular arc whose chord, the width across the round between where it meets the two surfaces, is `radius`. `curvature` (also `g2`): a curvature-continuous (G2) round, meeting the surfaces where a circular one of `radius` would and matching their curvature there.

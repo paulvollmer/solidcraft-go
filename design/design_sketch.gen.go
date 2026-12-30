@@ -9,7 +9,7 @@ func (d *Design) SketchArcCenterPoint(p sketch.ArcCenterPoint) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchArcTangent queues "sketch.arc.tangent". Draw an arc that leaves the end of a line, arc or spline tangent to it, and ends at `end`, held by a tangent constraint.
+// SketchArcTangent queues "sketch.arc.tangent". Draw an arc that leaves the end of a line, arc or spline tangent to it, and ends at `end`, held by a tangent constraint; or, from a line, square to it, held by a perpendicular one.
 func (d *Design) SketchArcTangent(p sketch.ArcTangent) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -159,7 +159,7 @@ func (d *Design) SketchConstraintCurvature(p sketch.ConstraintCurvature) *Design
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchConstraintEqual queues "sketch.constraint.equal". Make two curves equal (two lines the same length, two circles or arcs the same radius, two ellipses the same size), or each of a list of curves equal to the first, in one undo step.
+// SketchConstraintEqual queues "sketch.constraint.equal". Match lengths for two lines or a 2D line and circular arc, radii for circles and arcs, or both half-axes for ellipses. A list matches each curve to the first in one undo step.
 func (d *Design) SketchConstraintEqual(p sketch.ConstraintEqual) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -413,7 +413,8 @@ func (d *Design) SketchFillet(p sketch.Fillet) *Design {
 // SketchFinish queues "sketch.finish".
 // restore_marker?: bool (default true); false transfers the temporary marker directly to another
 // editor without rebuilding the intervening timeline. A model sketch reports features that worked
-// before the edit and now fail in `failing`
+// before the edit and now fail in `failing`, and in `warnings` the features whose warning the edit
+// gave, changed or ended, as {feature, warning}: the warning now, null when it ended
 func (d *Design) SketchFinish(p sketch.Finish) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -520,6 +521,11 @@ func (d *Design) SketchLine(p sketch.Line) *Design {
 
 // SketchLineMidpoint queues "sketch.line.midpoint". Make a line through a midpoint: the line's middle is `mid` and one end is `end`, the other is the mirror image, held by a midpoint constraint.
 func (d *Design) SketchLineMidpoint(p sketch.LineMidpoint) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// SketchLineSegmentKind queues "sketch.line.segment_kind". Switch the window's Line tool between lines and arcs, until switched again, while its chain is being drawn and its option for arcs by pointer direction is on. Changes nothing in the design; to draw such an arc in a call, use `sketch.arc.tangent` with `direction`.
+func (d *Design) SketchLineSegmentKind(p sketch.LineSegmentKind) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -651,7 +657,7 @@ func (d *Design) SketchProject(p sketch.Project) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// SketchProjectToSurface queues "sketch.project_to_surface". Project curves of other sketches along the active sketch's normal onto a face of the model, as linked 3D curves. One undo step.
+// SketchProjectToSurface queues "sketch.project_to_surface". Project curves of other sketches along the active sketch's normal onto one or more faces of the model, as linked 3D curves. One undo step.
 func (d *Design) SketchProjectToSurface(p sketch.ProjectToSurface) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -754,6 +760,16 @@ func (d *Design) SketchSlotOverall(p sketch.SlotOverall) *Design {
 // SketchSnap queues "sketch.snap". What a click at a point in the sketch being edited would snap to or infer, best first: a point, a line's midpoint, a point on a curve, and horizontal or vertical alignment with the previous click. Changes nothing.
 func (d *Design) SketchSnap(p sketch.Snap) *Design {
 	return d.addStruct(p.GetID(), p)
+}
+
+// SketchSnapNext queues "sketch.snap.next". `sketch.snap.next` and `sketch.snap.previous` take no parameters.
+func (d *Design) SketchSnapNext() *Design {
+	return d.add("sketch.snap.next", nil)
+}
+
+// SketchSnapPrevious queues "sketch.snap.previous". `sketch.snap.next` and `sketch.snap.previous` take no parameters.
+func (d *Design) SketchSnapPrevious() *Design {
+	return d.add("sketch.snap.previous", nil)
 }
 
 // SketchSolve queues "sketch.solve". Report a sketch's solver status and degrees of freedom, as last evaluated. The design is not changed.

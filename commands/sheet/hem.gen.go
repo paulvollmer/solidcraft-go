@@ -6,7 +6,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // Hem is the input for "sheet.hem". Add hems: the sheet folded back on itself along edges. `participants` changes nothing.
 type Hem struct {
-	// The sheet metal body. Default: the sheet with an edge nearest the first point.
+	// The sheet metal body. Default: the active component's sheet with an edge nearest the first point, else one of a component inside it. Needed where two are as near.
 	Body string `json:"body,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`

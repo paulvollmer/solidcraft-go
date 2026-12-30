@@ -14,3 +14,6 @@ type MeasureRegion struct {
 	// A point in mm: [x, y, z] or {"x", "y", "z"}.
 	Min expr.Point3 `json:"min"`
 }
+
+// Plane. XY/XZ/YZ, construction name/id, or {origin?,normal}. Defaults to the support frame with an explicit reference.
+type Plane any

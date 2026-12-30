@@ -42,6 +42,14 @@ type StudyParams struct {
 	Value any `json:"value"`
 }
 
+// MotionStudyJointTrack is a command input object. Stable identity of a joint track, not its order or display label.
+type MotionStudyJointTrack struct {
+	// Zero-based degree of freedom on that joint. At least 0.
+	Index uint64 `json:"index"`
+	// Saved joint ID from motion.list. At least 0.
+	Joint uint64 `json:"joint"`
+}
+
 // Study is the input for "motion.study". Make a motion study, which drives joints along a timeline of steps: each key gives one value of one joint at some steps, linear in between and held before the first and after the last, with optional step-keyed configuration switches (`configs`) and parameter overrides (`params`). With `study`, change that study instead. One undo step.
 type Study struct {
 	// Step-keyed configuration row switches `[{step, config}]`, replacing any the study has.
@@ -52,6 +60,8 @@ type Study struct {
 	Name string `json:"name,omitempty"`
 	// Step-keyed parameter overrides `[{step, name, value}]`, replacing any the study has.
 	Params []StudyParams `json:"params,omitempty"`
+	// Remove exactly one saved (joint, degree of freedom) track; cannot be combined with `keys`.
+	RemoveJointTrack MotionStudyJointTrack `json:"remove_joint_track,omitempty"`
 	// How many steps the timeline has: 1 to 100 000 (a fraction rounds). Default for a new one: 100. At most 100000.
 	Steps any `json:"steps,omitempty"`
 	// A study to change, by id (a number) or name; left out, a new one is made.

@@ -22,6 +22,8 @@ type PrototypeTopology struct {
 	Tolerance any    `json:"tolerance,omitempty"`
 	Tool      string `json:"tool"`
 	Vertices  []any  `json:"vertices,omitempty"`
+	// Weld within a distance, in mm: every two points on open rims at most this far apart join (only the picked `vertices` when there are any), instead of the picked points into one.
+	Within any `json:"within,omitempty"`
 }
 
 // GetID returns the command id "form.prototype.topology".

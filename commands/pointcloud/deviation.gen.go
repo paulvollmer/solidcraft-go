@@ -4,18 +4,22 @@ package pointcloud
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// Deviation is the input for "pointcloud.deviation". Measure how far each point of a point cloud lies from a body, on the body's exact faces as they are trimmed (their edges and vertices included), never on a mesh. The cloud and the body are measured where they are placed now; nothing in the design changes. Distances are sampled at the points only: they say nothing about parts of the body that no point lies near.
+// Deviation is the input for "pointcloud.deviation". Measure a point cloud or the vertices of a mesh body against the exact trimmed faces of a CAD body, including their edges and vertices. Both inputs keep their current placements. Distances say nothing about parts of the body that no sample lies near.
 type Deviation struct {
 	// The body to measure against, by name. A mesh body is refused: its triangles are not exact faces.
 	Body string `json:"body"`
-	// The point cloud, by id or name.
-	Cloud expr.Ref `json:"cloud"`
+	// The point cloud, by id or name. Give exactly one of `cloud` and `mesh`.
+	Cloud expr.Ref `json:"cloud,omitempty"`
 	// Measure against only these faces of the body, by index as `model.faces` lists them. Default: every face. Distances to a face set are always unsigned.
 	Faces []any `json:"faces,omitempty"`
-	// The most points measured: 1 to 2000000 (default 100000). A cloud with more points is sampled at every n-th point, with n the smallest whole number that keeps the count within this limit, starting at the first point.
+	// The most points measured: 1 to 2000000 (default 100000). A larger scan is sampled at every n-th point, with n the smallest whole number that keeps the count within this limit, starting at the first point.
 	MaxSamples any `json:"max_samples,omitempty"`
-	// `true` adds `distances`: one entry per measured point, in the order the points were measured. Default: false.
+	// The placed mesh body, by name. Measure its shared vertices in mesh index order.
+	Mesh string `json:"mesh,omitempty"`
+	// `true` adds `distances`: one entry per sampled point in order, null for a failure. Default: false.
 	PerPoint *bool `json:"per_point,omitempty"`
+	// For a point cloud, apply visibility and up to four point filters before sampling. Default false.
+	ShownOnly *bool `json:"shown_only,omitempty"`
 	// `true` gives each distance a sign: positive outside the body's material, negative inside it, zero on its boundary. Only a body that encloses a volume, measured on all its faces, has an inside; `true` is refused for any other. Default: `true` when the body encloses a volume and `faces` is not given, else `false`.
 	Signed *bool `json:"signed,omitempty"`
 	// A point within this distance of the body counts as within tolerance, in mm: 0.0001 to 1000 (default 0.1).

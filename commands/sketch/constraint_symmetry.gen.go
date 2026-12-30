@@ -16,12 +16,12 @@ const (
 
 // ConstraintSymmetry is the input for "sketch.constraint.symmetry". Make two points, two lines or two circles or arcs mirror images about a line or a sketch axis (`line`), or about a point (`point`): each pair then joined by a construction line that the point is the middle of.
 type ConstraintSymmetry struct {
-	// The first point or curve (circles and arcs mirror their centres). It stays; the second moves onto its mirror image.
+	// The first point or curve (circles and arcs mirror their centres). It stays; the second moves onto its mirror image. In 3D, either may move unless it is fixed.
 	A SketchOperand `json:"a"`
 	// The second point or curve, as `a`.
 	B SketchOperand `json:"b"`
-	// The symmetry line's id, or `x` / `y` for the sketch's own axis (a curve with that id wins; an axis becomes a linked construction line, reported in `created`). A point's id (or `origin`) instead makes the symmetry about that point. Read when `point` is not given.
-	Line SketchOperand `json:"line,omitempty"`
+	// The symmetry line's id, or `x` / `y` for the sketch's own axis (a curve with that id wins; an axis becomes a linked construction line, reported in `created`). A point's id (or `origin`) instead makes the symmetry about that point. For 3D points and curves, the plane they mirror across. Read when `point` is not given.
+	Line ParallelOperand `json:"line,omitempty"`
 	// Use `lines` with two lines and a symmetry line or sketch axis. Left out: `endpoints`, except that two lines whose ends cannot mirror (such as lines that keep different lengths) are tried as `lines` before the call is refused.
 	Mode SymmetryMode `json:"mode,omitempty"`
 	// The point the symmetry is about. When the key is given (`null` too), `line` is ignored.

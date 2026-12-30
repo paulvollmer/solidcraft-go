@@ -14,7 +14,7 @@ type PolygonCircumscribed struct {
 	Connect *bool `json:"connect,omitempty"`
 	// Twice the distance from the centre to the middle of each side (the width across flats), in mm, as `radius` is given. Used when `radius` is not.
 	Diameter expr.Expr `json:"diameter,omitempty"`
-	// The distance from the centre to the middle of each side, in mm: a number, or an expression over the design's parameters, which makes the size a dimension driven by them so the polygon follows them. Positive. Wins over `diameter`. Give one of the two.
+	// The distance from the centre to the middle of each side, in mm: a number, or an expression over the design's parameters, which makes the size a dimension driven by them so the polygon follows them. Positive. Give one of the two. Given both, they must name the same size (the diameter twice the radius, to 1e-4 of it) or the call is refused; a number beside an expression is not compared and `radius` is used.
 	Radius expr.Expr `json:"radius,omitempty"`
 	// The number of sides: a whole number from 3 to 200, or an expression over the design's parameters that comes to one. It is read when the polygon is drawn and does not follow a later change of the parameter. Default: 6.
 	Sides expr.Expr `json:"sides,omitempty"`

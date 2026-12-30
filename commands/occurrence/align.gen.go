@@ -7,6 +7,9 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // AlignPick. A world point [x, y, z], "origin", or a snap point {"snap": "vertex"|"edge_mid"|"face_center"|"circle_center", "at": [x, y, z]}.
 type AlignPick any
 
+// JointOriginArg. A joint origin: the name of a joint origin made with joint.origin, or an object that says where it is, in world coordinates. Give one of face, circle, edge, point, sketch (with point or curve), plane or axis (a point [x, y, z]; for face and circle also a face's name; a plane or axis by name or definition object), faces (two points, one on each of two faces of one part: the plane midway between them, with optional `snap` projected onto that midplane), or a frame {origin, z, x?}.
+type JointOriginArg any
+
 // AlignPlane. XY, XZ, YZ, a construction plane name or feature id, or an explicit plane {origin?, normal} / {origin?, x_dir, y_dir}.
 type AlignPlane any
 
@@ -18,6 +21,8 @@ type OccurrencePaths []any
 
 // Align is the input for "occurrence.align". Align one or more component occurrence placements in world coordinates without modifying shared component geometry.
 type Align struct {
+	// Extra turn about the target frame's Z direction in degrees or as an expression.
+	Angle expr.Expr `json:"angle,omitempty"`
 	// Capture the aligned position immediately (default: `true`); `false` leaves it pending.
 	Capture bool `json:"capture,omitempty"`
 	// Line up two round sides (circle_center snaps) on the target's axis only, keeping the place along it (default: `false`, the picked rims meet).
@@ -28,8 +33,12 @@ type Align struct {
 	From AlignPick `json:"from,omitempty"`
 	// Point on a planar source face in world coordinates (turns to meet `to_face` or `to_plane`).
 	FromFace expr.Point3 `json:"from_face,omitempty"`
+	// Match a pair of joint origins in world coordinates with `match_axes`.
+	FromFrame JointOriginArg `json:"from_frame,omitempty"`
 	// Source plane (`XY`, `XZ`, `YZ`, a construction plane, or `{origin, normal}`).
 	FromPlane AlignPlane `json:"from_plane,omitempty"`
+	// Local movements in source X/Y/Z order, translation then rotation.
+	MatchAxes []any `json:"match_axes,omitempty"`
 	// Allow aligning a grounded occurrence while keeping it grounded (default: `false`).
 	MoveGrounded bool `json:"move_grounded,omitempty"`
 	// A single occurrence to align, by id or name (optionally disambiguated by `path`).
@@ -44,6 +53,8 @@ type Align struct {
 	To AlignPick `json:"to,omitempty"`
 	// Point on a planar destination face in world coordinates.
 	ToFace expr.Point3 `json:"to_face,omitempty"`
+	// Destination joint origin when matching frames.
+	ToFrame JointOriginArg `json:"to_frame,omitempty"`
 	// Destination plane (`XY`, `XZ`, `YZ`, a construction plane, or `{origin, normal}`).
 	ToPlane AlignPlane `json:"to_plane,omitempty"`
 }

@@ -16,6 +16,8 @@ type Assign struct {
 	Color *Color `json:"color,omitempty"`
 	// Components, by name or id, or a placement's name (`K:2`).
 	Components expr.StringList `json:"components,omitempty"`
+	// The glow of a lit surface, such as an LED (needs `color` or `appearance`). Left out or `null`, the look has none.
+	Emissive *Emissive `json:"emissive,omitempty"`
 	// A library appearance entry's id (`library.entry.list`), in place of the look keys: its look, copied into the design with a receipt (`library.entry.status`).
 	Entry string `json:"entry,omitempty"`
 	// Faces, by a point on each or by name (as `model.faces` lists it), at most 10000.

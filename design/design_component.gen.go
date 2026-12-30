@@ -50,7 +50,7 @@ func (d *Design) ComponentCycleColor(p component.CycleColor) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// ComponentDelete queues "component.delete". Delete a component with its subcomponents, placements and features. Refused for the design itself, and for a tree that supplies a body transfer recorded outside it. Features outside it that fail without it stay and are named in `failing`.
+// ComponentDelete queues "component.delete". Delete a component, or several together, with their subcomponents, placements and features, as one undo step. Refused for the design itself, and for a tree that supplies a body transfer recorded outside it. Features outside them that fail without them stay and are named in `failing`.
 func (d *Design) ComponentDelete(p component.Delete) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -90,9 +90,9 @@ func (d *Design) ComponentLinkMode(p component.LinkMode) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// ComponentLinks queues "component.links". `component.links` takes no parameters.
-func (d *Design) ComponentLinks() *Design {
-	return d.add("component.links", nil)
+// ComponentLinks queues "component.links". List the linked components, or find the design file one component is made in.
+func (d *Design) ComponentLinks(p component.Links) *Design {
+	return d.addStruct(p.GetID(), p)
 }
 
 // ComponentList queues "component.list". List the components as a tree: each with its bodies, features, sketches, construction planes, placements and children, the active component and the pending moves. The design is not changed.

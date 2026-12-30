@@ -15,7 +15,7 @@ const (
 
 // SaveMesh is the input for "file.save_mesh". Save bodies as a mesh file: binary or ASCII STL, 3MF, or 3MF with a face tag on each triangle. The format is `format`, else the extension of `path`, else STL. With `slicer`, the saved file is then sent to that program. Nothing is added to undo.
 type SaveMesh struct {
-	// STL only (read only when `format` is `stl`): true writes ASCII STL instead of binary. Default: false.
+	// STL only: true writes ASCII STL instead of binary, whether `format` is `stl` or the STL format comes from `path`. Its type is checked only when `format` is `stl`. Default: false.
 	Ascii any `json:"ascii,omitempty"`
 	// The bodies to save, by name. Default: every body.
 	Bodies MeshBodies `json:"bodies,omitempty"`

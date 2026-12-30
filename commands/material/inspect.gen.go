@@ -2,7 +2,7 @@
 
 package material
 
-// Inspect is the input for "material.inspect". Read a material, built-in or this design's: its density, default look and physical card, with the card's check and how its density compares. The design doesn't change.
+// Inspect is the input for "material.inspect". Read a material, built-in or this design's: its density, default look, contact properties and physical card, with the card's check and how its density compares. The design doesn't change.
 type Inspect struct {
 	// A built-in material or one this design defines.
 	Material string `json:"material"`

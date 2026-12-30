@@ -6,8 +6,16 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // Dynamics is the input for "joint.dynamics". Set or clear what a simulator reads for one value of a joint. URDF export writes these; the joint solver does not use them. Give none of the four to clear the value's dynamics.
 type Dynamics struct {
+	// The rotor inertia a motor adds at the joint through its gearing, in kg m² (a turning value) or kg (a sliding one). 0 or more.
+	Armature any `json:"armature,omitempty"`
 	// Damping, in N s/m or N m s/rad. 0 or more.
 	Damping any `json:"damping,omitempty"`
+	// The drive's damping, in N m s/rad or N s/m. 0 or more; needs `drive_stiffness`. Default: 0.
+	DriveDamping any `json:"drive_damping,omitempty"`
+	// A position drive's stiffness, in N m/rad or N/m: a drive holds the value at `drive_target`, its output limited by `effort`. 0 or more. Default: no drive.
+	DriveStiffness any `json:"drive_stiffness,omitempty"`
+	// The drive's target, in rad or m; needs `drive_stiffness`. Default: 0.
+	DriveTarget any `json:"drive_target,omitempty"`
 	// The most force or torque, in N or N m. Above 0.
 	Effort any `json:"effort,omitempty"`
 	// Friction, in N or N m. 0 or more.

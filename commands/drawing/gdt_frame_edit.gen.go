@@ -7,7 +7,7 @@ type FrameSet struct {
 	At []any `json:"at,omitempty"`
 	// The geometric characteristic a frame controls
 	Characteristic GdtCharacteristic `json:"characteristic,omitempty"`
-	// What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view. For a position or concentricity frame, a rim or the wall of a whole round hole or boss controls its axis: the record then shows `{"axis": {"edge": …}}` or `{"axis": {"face": {"face": …, "end": […]}}}`. `drawing.gdt.choices` with `pick: surface` doesn't know a pick is such a rim or wall.
+	// What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view. Runout goes on a cylinder's or a circular edge's diameter dimension: it controls the surface the diameter measures. For a position or concentricity frame, a rim or the wall of a whole round hole or boss controls its axis: the record then shows `{"axis": {"edge": …}}` or `{"axis": {"face": {"face": …, "end": […]}}}`. `drawing.gdt.choices` with `pick: surface` doesn't know a pick is such a rim or wall.
 	Controls ControlsParam `json:"controls,omitempty"`
 	// One datum compartment: its letters and an optional modifier on the datum.
 	Datums   []DatumRefParam `json:"datums,omitempty"`
@@ -17,6 +17,8 @@ type FrameSet struct {
 	// A height, or 0 to take the projected zone away.
 	ProjectedHeightMm any `json:"projected_height_mm,omitempty"`
 	ToleranceMm       any `json:"tolerance_mm,omitempty"`
+	// Words or a mark right after the number, or "" to take them away.
+	ToleranceText string `json:"tolerance_text,omitempty"`
 }
 
 // GdtFrameEdit is the input for "drawing.gdt.frame.edit".

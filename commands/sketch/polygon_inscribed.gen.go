@@ -14,7 +14,7 @@ type PolygonInscribed struct {
 	Connect *bool `json:"connect,omitempty"`
 	// Twice the distance from the centre to each corner, in mm. Used when `radius` is not.
 	Diameter any `json:"diameter,omitempty"`
-	// The distance from the centre to each corner, in mm. Positive. Wins over `diameter`. Give one of the two.
+	// The distance from the centre to each corner, in mm. Positive. Give one of the two. Given both, they must name the same size (the diameter twice the radius, to 1e-4 of it) or the call is refused; a number beside an expression is not compared and `radius` is used.
 	Radius any `json:"radius,omitempty"`
 	// The number of sides: a whole number from 3 to 200. Default: 6.
 	Sides any `json:"sides,omitempty"`

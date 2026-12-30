@@ -25,6 +25,8 @@ type Sweep struct {
 	ExactRegions *bool `json:"exact_regions,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
+	// Default true: a construction curve is not swept as a profile. The path and the rails are followed either way. False sweeps a construction profile curve, as surface sweeps saved before it keep.
+	OmitConstruction *bool `json:"omit_construction,omitempty"`
 	// How the profile turns as it follows the path. Default: perpendicular.
 	Orientation SweepOrientation `json:"orientation,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.

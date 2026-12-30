@@ -39,6 +39,8 @@ type Align struct {
 	FromFrame AlignFrame `json:"from_frame,omitempty"`
 	// A plane to start from, kept as a plane so the bodies follow it when it moves; the bodies turn so that it meets the target. Not with `from`, `from_face` or `from_frame`.
 	FromPlane Plane `json:"from_plane,omitempty"`
+	// Match both frames. Enable source-local X/Y/Z translations, then X/Y/Z turns. Omit to keep the shortest normal-only alignment.
+	MatchAxes []any `json:"match_axes,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.

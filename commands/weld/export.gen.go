@@ -41,7 +41,7 @@ type Export struct {
 	Statuses []WeldStatusKind `json:"statuses,omitempty"`
 	// Only welds of these types (fillet, butt, edge, plug, spot, seam, stud, surfacing, tack).
 	WeldType []any `json:"weld_type,omitempty"`
-	// Fill each weld's `status` and `status_reason` as weld.status gives them: each weld is found again on its parts as they are now and built on a copy of the design, which takes longer. Left out: those columns stay empty and nothing is built. Default: false.
+	// Fill each weld's `status` and `status_reason` as weld.status gives them: each weld is found again on its parts as they are now and built on a copy of the design, which takes longer. Left out: those columns stay empty, and only a weld whose passes or intermittent lengths are not at hand is built, to list them. Default: false.
 	WithStatus bool `json:"with_status,omitempty"`
 }
 

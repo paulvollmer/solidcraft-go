@@ -6,7 +6,7 @@ package drawing
 type BalloonRepair struct {
 	// A balloon's id: 13 characters of lowercase Crockford base32.
 	Balloon string `json:"balloon"`
-	// What a reference names now: {edge: an edge}, {corner: a corner} or {face: a face}, each as drawing.dimension.add takes it but without path (the reference keeps its own); a candidate inspect lists is one as it stands.
+	// What a reference names now: {edge: an edge}, {corner: a corner} or {face: a face}, each as drawing.dimension.add takes it but without path (the reference keeps its own); a candidate inspect lists is one as it stands. A centre annotation is named again by {centre: {mark}, {line_end: {line, end}}, {line}, {circle} or {radius: {circle, hole}}}, each by its id.
 	Pick DrawingReferencePick `json:"pick"`
 }
 

@@ -48,3 +48,8 @@ func (d *Design) BodyRepair(p body.Repair) *Design {
 func (d *Design) BodyTriangleEdges(p body.TriangleEdges) *Design {
 	return d.addStruct(p.GetID(), p)
 }
+
+// BodyVisualStyle queues "body.visual_style". Save a visual style for one or more bodies, or clear their saved style.
+func (d *Design) BodyVisualStyle(p body.VisualStyle) *Design {
+	return d.addStruct(p.GetID(), p)
+}

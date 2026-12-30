@@ -4,9 +4,6 @@ package surface
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// RebuildFaces. The faces to rebuild: points on them, or {"name": face name} (model.faces).
-type RebuildFaces []any
-
 // RebuildDegree is a command input object. The degree along u and along v: 1 (straight) to 16.
 type RebuildDegree struct {
 	// At least 1. At most 16.

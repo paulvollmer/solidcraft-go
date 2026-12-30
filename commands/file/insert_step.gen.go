@@ -80,9 +80,9 @@ type InsertStep struct {
 	Overwrite bool `json:"overwrite,omitempty"`
 	// Importer placement, as component.insert_design accepts it.
 	Parent expr.Ref `json:"parent,omitempty"`
-	// The file to insert: `.step`, `.stp`, `.igs`, `.iges`, `.fcstd` or `.3dm` (any case), not blank and fewer than 4096 UTF-8 bytes; also accepts files an installed importer reads.
+	// The file to insert: `.step`, `.stp`, `.stpz` or `.step.gz` (a packed STEP file), `.stpx` (STEP XML), `.igs`, `.iges`, `.fcstd` or `.3dm` (any case), not blank and fewer than 4096 UTF-8 bytes; also accepts files an installed importer reads.
 	Path string `json:"path"`
-	// For a STEP file read by SolidCraft's own reader: true brings its AP242 semantic PMI in as model annotations (datums and geometric tolerances on the imported faces and edges, on a new annotation plane), as `file.export_step` with `pmi: true` writes it. Default: false.
+	// For a STEP file read by SolidCraft's own reader: true brings its AP242 semantic PMI in as model annotations (datums and geometric tolerances on the imported faces and edges, on a new annotation plane of each component whose bodies have some), as `file.export_step` with `pmi: true` writes it. Default: false.
 	Pmi bool `json:"pmi,omitempty"`
 	// For a STEP (`.step`, `.stp`), IGES (`.igs`, `.iges`), FreeCAD or Rhino file (ignored for other files): which reader reads it, `solidcraft` (the default) or `cadmpeg`.
 	Reader ReaderParam `json:"reader,omitempty"`

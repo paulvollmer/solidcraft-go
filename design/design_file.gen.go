@@ -39,12 +39,17 @@ func (d *Design) FileExportObj(p file.ExportObj) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// FileExportParts queues "file.export_parts". One STEP file for each part the bill of materials counts, in the part's own coordinates.
+func (d *Design) FileExportParts(p file.ExportParts) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // FileExportSdf queues "file.export_sdf". Export the design as a Gazebo model folder (docs/sdf.md): `model.config`, `model.sdf`, a `meshes/` folder with an STL mesh for each body and, for each shown decal, an OBJ quad with texture coordinates, and a `textures/` folder with each decal's image, which `model.sdf` names as the visual's mesh and its albedo map.
 func (d *Design) FileExportSdf(p file.ExportSdf) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FileExportStep queues "file.export_step". Export bodies as a STEP file. By default a design with components and no `bodies` selection exports as an assembly, otherwise as one product. The file is STEP whatever the path's extension.
+// FileExportStep queues "file.export_step". Export bodies as a STEP file. By default a design with components exports as an assembly, with `bodies` only of the components those are in, and a design without as one product. The file is STEP whatever the path's extension; `.stpx`, STEP written as XML, is refused.
 func (d *Design) FileExportStep(p file.ExportStep) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -116,7 +121,7 @@ func (d *Design) FileMove(p file.Move) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// FileNew queues "file.new". Start a new, empty design and make it the current one. Without `new_tab` it replaces the design that is open (save it first: this does not ask). A name you give is kept by Save As. Not an undo step.
+// FileNew queues "file.new". Start a new, empty design and make it the current one. It replaces the design that is open. In the desktop window one with unsaved changes stays open instead, and the new design gets a tab of its own; the command line and headless servers hold one design, so there those changes are lost (save it first: this does not ask). A name you give is kept by Save As. Not an undo step.
 func (d *Design) FileNew(p file.New) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -172,9 +177,11 @@ func (d *Design) FileSendToApp(p file.SendToApp) *Design {
 // slicer: id or name from file.slicers, or a program the user added under Custom…; bodies?:
 // [names] (default: the selected bodies; in a 3MF, two or more bodies of one placed component are
 // one object with parts, so the slicer keeps them where they are to each other, laid as one on the
-// print face of its one body that has one); wait?: block|return|no (default block: a slicer that
-// drops a file at a cold start is started alone and the call waits up to 10 s for it to be ready,
-// then sends; return: start it and answer {starting}; no: send now); single_instance?: bool
+// print face of its one body that has one); objects?: component|body (3MF only; default component:
+// as `bodies` says; body: each body an object of its own, laid on its own print face, so the slicer
+// can arrange the bodies of one component apart); wait?: block|return|no (default block: a slicer
+// that drops a file at a cold start is started alone and the call waits up to 10 s for it to be
+// ready, then sends; return: start it and answer {starting}; no: send now); single_instance?: bool
 // (default true: PrusaSlicer, SuperSlicer and Cura load the file in the window that is open;
 // OrcaSlicer and Bambu Studio do it only with their own setting for one window on, and the reply's
 // one_window_setting names that setting when it is off); format?: 3mf|stl|3mf-tagged|step (default

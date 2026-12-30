@@ -8,6 +8,9 @@ type Against any
 // CouplingSize. A length: a number (mm), an expression (text of at most 1000 bytes, kept as typed so it follows the design's parameters), or {circle: [x, y, z], occurrence?}, the round face there, by its radius, read again whenever the design changes. The circle is a point on the round face (not its centre), or the face's name as model.faces lists it.
 type CouplingSize any
 
+// JointKeyList. A list of joints, each by id or name.
+type JointKeyList []any
+
 // JointLimits. The limits of each value in order: [min, max] (degrees or mm, or expressions), or null for a value without limits. Not more pairs than the joint has values.
 type JointLimits []any
 

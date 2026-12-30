@@ -14,7 +14,7 @@ type Inspect struct {
 	Joint expr.Ref `json:"joint,omitempty"`
 	// As `joint.list`'s: only joints of these types. Not used with `joint`.
 	Kinds []JointType `json:"kinds,omitempty"`
-	// As `joint.list`'s: leave out rigid and suppressed joints. Not used with `joint`.
+	// As `joint.list`'s: leave out rigid, suppressed and inactive joints. Not used with `joint`.
 	MovingOnly *bool `json:"moving_only,omitempty"`
 	// As `joint.list`'s: only joints with an end at (or inside) one of these occurrences. Not used with `joint`.
 	Occurrences []OccurrenceKey `json:"occurrences,omitempty"`

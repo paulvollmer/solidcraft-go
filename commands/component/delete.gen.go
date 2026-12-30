@@ -4,10 +4,12 @@ package component
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// Delete is the input for "component.delete". Delete a component with its subcomponents, placements and features. Refused for the design itself, and for a tree that supplies a body transfer recorded outside it. Features outside it that fail without it stay and are named in `failing`.
+// Delete is the input for "component.delete". Delete a component, or several together, with their subcomponents, placements and features, as one undo step. Refused for the design itself, and for a tree that supplies a body transfer recorded outside it. Features outside them that fail without them stay and are named in `failing`.
 type Delete struct {
-	// The component, by id or name.
-	Component expr.Ref `json:"component"`
+	// One component, by id or name. Not with `components`.
+	Component expr.Ref `json:"component,omitempty"`
+	// Several components, by id or name, deleted together: the design is computed once after the last, where a call for each computes it every time. Not with `component`.
+	Components ComponentList `json:"components,omitempty"`
 }
 
 // GetID returns the command id "component.delete".

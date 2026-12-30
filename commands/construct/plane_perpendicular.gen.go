@@ -6,6 +6,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // PlanePerpendicular is the input for "construct.plane.perpendicular". Add a construction plane that holds a line and is square to a plane.
 type PlanePerpendicular struct {
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// The line it holds: a straight edge, a sketch line, X, Y, Z or a construction axis (a circular edge or a cylinder, cone or torus face gives its axis), not square to `plane`.
 	Line GeoRef `json:"line"`
 	// The plane's name in the timeline: not XY, XZ, YZ, Top, Front or Right (any case, with or without spaces around it), which name the origin planes.

@@ -7,16 +7,23 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // SurfaceCurves. From 1 to 500 curves of other sketches, each {"sketch": id or name, "curve": curve id}.
 type SurfaceCurves []any
 
-// ProjectToSurface is the input for "sketch.project_to_surface". Project curves of other sketches along the active sketch's normal onto a face of the model, as linked 3D curves. One undo step.
+// TargetFaces. From 1 to 100 faces, each {"face": [x, y, z] in mm on it, "body": its body's name, optional}. Give one point on each face.
+type TargetFaces []any
+
+// ProjectToSurface is the input for "sketch.project_to_surface". Project curves of other sketches along the active sketch's normal onto one or more faces of the model, as linked 3D curves. One undo step.
 type ProjectToSurface struct {
 	// The face's body. Default: any body the point is on. Text only; anything else is read as left out.
 	Body string `json:"body,omitempty"`
 	// The curves to project: 1 to 500 of `{"sketch": id or name, "curve": id}`, curves of other sketches.
 	Curves SurfaceCurves `json:"curves"`
-	// Which normal the curves are projected along: `sketch` (default), the active sketch's; `curve`, that of the sketch each curve is drawn in.
+	// Which normal the curves are projected along: `sketch` (default), the active sketch's; `curve`, that of the sketch each curve is drawn in (refused for a 3D curve, which is drawn in no plane); `face_normal`, the face's own, each point going to its nearest point on the face's surface.
 	Direction string `json:"direction,omitempty"`
-	// A point [x, y, z] in mm on the target face.
-	Face expr.Point3 `json:"face"`
+	// A point [x, y, z] in mm on the target face. Needed unless `faces` is given.
+	Face expr.Point3 `json:"face,omitempty"`
+	// Further faces to project onto in the same step, or all of them: each curve gets its piece on each face it runs over, so a curve can cross from one face to the next. At most 1000 curves times faces.
+	Faces TargetFaces `json:"faces,omitempty"`
+	// A curve that runs past the face's edge goes on along the face's surface continued (the cylinder, cone, sphere, plane or spline surface the face lies on) until the curve ends, instead of stopping at the edge. Default: false.
+	PastEdge bool `json:"past_edge,omitempty"`
 }
 
 // GetID returns the command id "sketch.project_to_surface".

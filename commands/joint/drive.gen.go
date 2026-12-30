@@ -12,6 +12,8 @@ type Drive struct {
 	Index *uint64 `json:"index,omitempty"`
 	// The joint, by id or name. A rigid joint does not move.
 	Joint expr.Ref `json:"joint"`
+	// Joints that keep the values they have now while the rest of a closed loop follows: the second axis of a universal joint, say, while the first is driven. The drive stops where the loop cannot close with them there. Not the driven joint, nor one a motion link sets.
+	Keep JointKeyList `json:"keep,omitempty"`
 	// Leave out `dof` and `fixed` in the reply. Default: false.
 	Quiet *bool `json:"quiet,omitempty"`
 	// Where a contact check runs past its sample or work budget: false fails the drive; true stops it at the last placement checked clear (`stopped_by_budget`). Default: false.

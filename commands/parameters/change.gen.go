@@ -20,7 +20,7 @@ type Change struct {
 	Name string `json:"name,omitempty"`
 	// Rename the parameter: the expressions, feature inputs and dimensions that use it follow. With an `expression` the new value is set too.
 	NewName string `json:"new_name,omitempty"`
-	// The unit: a unit expressions know (`mm`, `in`, `deg`, `kg`, `mm³`, `m²`…; each is listed in docs/book/src/guide/parameters.md), `""` (no unit) or `text`. Default: the parameter's own, or for a new one its value's kind's unit, a length in the design's units.
+	// The unit: a unit expressions know (`mm`, `in`, `deg`, `kg`, `mm³`, `m²`…; each is listed in docs/book/src/guide/parameters.md), `""` (no unit) or `text`. Default: the parameter's own, or for a new one its value's kind's unit, a length in the design's units. A sketch dimension keeps the one given, as a user parameter does. A feature's size has no unit of its own: a plain number is read in the one given, and another expression that would change with it is refused.
 	Unit string `json:"unit,omitempty"`
 	// Another name for `expression`, read when `expression` isn't a number or text.
 	Value expr.Expr `json:"value,omitempty"`

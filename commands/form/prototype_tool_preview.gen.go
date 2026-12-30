@@ -2,6 +2,20 @@
 
 package form
 
+// EditCurve is a command input object.
+type EditCurve struct {
+	// The chain: edges of the Form as [a, b] point IDs that join end to end, in any order. An open chain or a closed one (a ring).
+	Edges []any `json:"edges"`
+	// How many handles the curve has: 2 to 16 on an open chain, 3 to 16 on a closed one, and at most as many as the chain has points. Omitted: the count of `positions`, else 5 on an open chain and 6 on a closed one, or the chain's points when it has fewer. On a chain that is its own image under the Form's symmetry: an even count where no point stays in place, a multiple of the sectors on a ring around the axis; omitted, the nearest count that has such places. At least 0.
+	Handles *uint64 `json:"handles,omitempty"`
+	// Put the points onto the curve, each at its place along the chain, which evens the chain out. Omitted or false: each point keeps its offset from the curve and moves by as much as the curve has moved at its place since it was fitted, so the fitted curve moves nothing.
+	OnCurve bool `json:"on_curve,omitempty"`
+	// `surface` (the curve carries points of the evaluated Form) or `control` (cage points).
+	Points ProjectionPoints `json:"points,omitempty"`
+	// Where the handles are (mm), one for each, in the chain's order as the reply's `edit_curve.handles` gives them. Omitted: the handles that bring the curve nearest the chain as it is.
+	Positions []any `json:"positions,omitempty"`
+}
+
 // PrototypeToolPreviewExtrude is a command input object. One closed, flat profile of sketch curves or CAD edges, extruded along the normal of its plane. At most 128 curves or edges, which do not cross or touch one another: curved parts that pass within 0.0011 mm of each other may count as touching, a thin tip such as a trailing edge does not. A 3D sketch curve known only as points (as from a mesh body) is refused.
 type PrototypeToolPreviewExtrude struct {
 	Body string `json:"body,omitempty"`
@@ -25,6 +39,12 @@ type PrototypeToolPreviewExtrude struct {
 	Symmetric bool `json:"symmetric,omitempty"`
 }
 
+// Interpolate is a command input object.
+type Interpolate struct {
+	// The points the surface is to pass through, where they are now; every point when empty.
+	Vertices []any `json:"vertices,omitempty"`
+}
+
 // MakeCircular is a command input object.
 type MakeCircular struct {
 	// One of the Form's own axes through its origin: 0 (X), 1 (Y), 2 (Z). Give this or `line`.
@@ -35,7 +55,7 @@ type MakeCircular struct {
 	Line AxisLine `json:"line,omitempty"`
 	// A Form point (control id) off the axis whose sector is kept; required with keep `sector`. At least 0.
 	SectorPoint *uint64 `json:"sector_point,omitempty"`
-	// Number of equal sectors around the axis, 2..64. At least 0.
+	// Number of equal sectors around the axis, 2..64.
 	Sectors uint64 `json:"sectors"`
 	// In mm (0.01): the report counts differences larger than this. It changes nothing else.
 	Tolerance any `json:"tolerance,omitempty"`
@@ -74,10 +94,12 @@ type Match struct {
 
 // PrototypeToolPreviewPipe is a command input object.
 type PrototypeToolPreviewPipe struct {
-	Body      string         `json:"body,omitempty"`
-	Curves    []any          `json:"curves,omitempty"`
-	Diameter  any            `json:"diameter,omitempty"`
-	Edges     []any          `json:"edges,omitempty"`
+	Body     string `json:"body,omitempty"`
+	Curves   []any  `json:"curves,omitempty"`
+	Diameter any    `json:"diameter,omitempty"`
+	Edges    []any  `json:"edges,omitempty"`
+	// How the free ends where a path segment ends are finished (soft).
+	End       PipeEnd        `json:"end,omitempty"`
 	Overrides []PipeOverride `json:"overrides,omitempty"`
 	// At least 0.
 	PathSamples *uint64 `json:"path_samples,omitempty"`
@@ -87,6 +109,8 @@ type PrototypeToolPreviewPipe struct {
 	SectionDensity *uint64 `json:"section_density,omitempty"`
 	// At least 0.
 	Sketch *uint64 `json:"sketch,omitempty"`
+	// How the free ends where a path segment starts are finished (soft). Closed loops have no ends, and an end at a junction joins the other segments.
+	Start PipeEnd `json:"start,omitempty"`
 }
 
 // Project is a command input object.
@@ -118,9 +142,34 @@ type Pull struct {
 	Vertices []any `json:"vertices,omitempty"`
 }
 
+// PrototypeToolPreviewRevolve is a command input object. One profile of sketch curves or CAD edges, open or closed, turned about an axis in its plane. At most 128 curves or edges in one half-plane beside the axis. The profile may meet the axis at its ends, or along one whole side when it is closed; a curve that lies on the axis is the axis drawn beside the profile and is left out.
+type PrototypeToolPreviewRevolve struct {
+	// Degrees, 0.001..360 either way (360). A positive angle turns a profile drawn in a sketch out of the sketch plane towards the side the sketch's normal points, whichever way the axis points, as `solid.revolve` does; a profile of CAD edges or 3D sketch curves turns right-handed about the axis. 360 closes on itself.
+	Angle any `json:"angle,omitempty"`
+	// Segments around the axis, 1..256 (16), and at least 3 for a full turn. A profile that meets the axis takes the next multiple of 8 for a full turn, and of two for each started quarter of a partial one. Each segment spans less than a half turn, so a profile off the axis takes at least 2 from a half turn up. The cage has at most 1875 faces. At least 0.
+	Around *uint64 `json:"around,omitempty"`
+	// The axis to turn about, as `solid.revolve` takes its own, a construction line of the sketch included. A profile drawn in a sketch takes an axis in the sketch's plane. A profile of CAD edges or 3D sketch curves has no such plane: it takes an edge or face, a construction axis, X, Y, Z, `{sketch, curve}` or `{origin, dir}`. Without an axis, the open Form keeps the one it has. `{origin, dir}` and the point of `{edge|face}` are read in the world, as a new feature's geometry is, and kept in the Form's component. The reply's `pipe` gives the picks of edges and faces in the world, and a stated line in that component, as the design saves it: in a component placed elsewhere, send no axis to keep the Form's rather than sending that line back.
+	Axis RevolveAxis `json:"axis,omitempty"`
+	Body string      `json:"body,omitempty"`
+	// Close both ends of a partial turn of a closed profile (true).
+	Caps bool `json:"caps,omitempty"`
+	// The change of direction in degrees above which the profile has a sharp corner, and above which a profile that leaves the axis makes a pointed tip, 1..180 (30).
+	CornerAngle any   `json:"corner_angle,omitempty"`
+	Curves      []any `json:"curves,omitempty"`
+	Edges       []any `json:"edges,omitempty"`
+	// Default: false.
+	Regenerate bool `json:"regenerate,omitempty"`
+	// Segments along the profile, 1..256 (16), and at least 3 for a closed profile and for one that meets the axis at both ends. Closed ends raise an odd number by one. At least 0.
+	Segments *uint64 `json:"segments,omitempty"`
+	// At least 0.
+	Sketch *uint64 `json:"sketch,omitempty"`
+	// Half of the angle to each side of the profile (false).
+	Symmetric bool `json:"symmetric,omitempty"`
+}
+
 // Smooth is a command input object.
 type Smooth struct {
-	// 1 to 100. At least 0.
+	// 1 to 100.
 	Iterations *uint64    `json:"iterations,omitempty"`
 	Mode       SmoothMode `json:"mode,omitempty"`
 	// Control points unless `surface` is given.
@@ -166,6 +215,8 @@ type Topology struct {
 	Tolerance any    `json:"tolerance,omitempty"`
 	Tool      string `json:"tool"`
 	Vertices  []any  `json:"vertices,omitempty"`
+	// Weld within a distance, in mm: every two points on open rims at most this far apart join (only the picked `vertices` when there are any), instead of the picked points into one.
+	Within any `json:"within,omitempty"`
 }
 
 // Unweld is a command input object.
@@ -178,26 +229,33 @@ type Unweld struct {
 
 // Weld is a command input object.
 type Weld struct {
-	FirstEdge  []any      `json:"first_edge"`
+	// A free edge of the opening on this Form and one on the other: the two equal openings join.
+	FirstEdge  []any      `json:"first_edge,omitempty"`
 	Other      FormObject `json:"other"`
-	SecondEdge []any      `json:"second_edge"`
+	SecondEdge []any      `json:"second_edge,omitempty"`
+	// Instead of the openings, a distance in mm: every rim point of the other Form at most this far from a rim point of this one joins it.
+	Within any `json:"within,omitempty"`
 }
 
 // PrototypeToolPreview is the input for "form.prototype.tool.preview".
 type PrototypeToolPreview struct {
+	EditCurve EditCurve `json:"edit_curve,omitempty"`
 	// One closed, flat profile of sketch curves or CAD edges, extruded along the normal of its plane. At most 128 curves or edges, which do not cross or touch one another: curved parts that pass within 0.0011 mm of each other may count as touching, a thin tip such as a trailing edge does not. A 3D sketch curve known only as points (as from a mesh body) is refused.
 	Extrude       PrototypeToolPreviewExtrude `json:"extrude,omitempty"`
+	Interpolate   Interpolate                 `json:"interpolate,omitempty"`
 	MakeCircular  MakeCircular                `json:"make_circular,omitempty"`
 	MakeSymmetric MakeSymmetric               `json:"make_symmetric,omitempty"`
 	Matching      Match                       `json:"matching,omitempty"`
 	Pipe          PrototypeToolPreviewPipe    `json:"pipe,omitempty"`
 	Project       Project                     `json:"project,omitempty"`
 	Pull          Pull                        `json:"pull,omitempty"`
-	Smooth        Smooth                      `json:"smooth,omitempty"`
-	Surface       PrototypeToolPreviewSurface `json:"surface,omitempty"`
-	Topology      Topology                    `json:"topology,omitempty"`
-	Unweld        Unweld                      `json:"unweld,omitempty"`
-	Weld          Weld                        `json:"weld,omitempty"`
+	// One profile of sketch curves or CAD edges, open or closed, turned about an axis in its plane. At most 128 curves or edges in one half-plane beside the axis. The profile may meet the axis at its ends, or along one whole side when it is closed; a curve that lies on the axis is the axis drawn beside the profile and is left out.
+	Revolve  PrototypeToolPreviewRevolve `json:"revolve,omitempty"`
+	Smooth   Smooth                      `json:"smooth,omitempty"`
+	Surface  PrototypeToolPreviewSurface `json:"surface,omitempty"`
+	Topology Topology                    `json:"topology,omitempty"`
+	Unweld   Unweld                      `json:"unweld,omitempty"`
+	Weld     Weld                        `json:"weld,omitempty"`
 }
 
 // GetID returns the command id "form.prototype.tool.preview".

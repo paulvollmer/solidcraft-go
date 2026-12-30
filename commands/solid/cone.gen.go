@@ -36,6 +36,8 @@ type Cone struct {
 	Radius expr.Expr `json:"radius,omitempty"`
 	// Placed as `solid.cylinder` is: up to two straight edges of the face it stands on, each `{edge: [x, y, z], distance: expr}`, or one `{circle: [x, y, z], offset?: [x, y]}` whose centre it takes. With a numeric `base` only.
 	References []any `json:"references,omitempty"`
+	// Upstream features whose live created or modified bodies are dynamically targeted by this join, cut, or intersect alongside `targets`.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies a join, cut or intersect works on. Default: every body in the active component (an intersect removes those the cone doesn't meet). Ignored when `participants` lists bodies.
 	Targets expr.StringList `json:"targets,omitempty"`
 	// The top circle's diameter, instead of `top_radius`.

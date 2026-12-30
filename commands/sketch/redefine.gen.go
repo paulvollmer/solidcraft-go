@@ -23,6 +23,8 @@ const (
 
 // Redefine is the input for "sketch.redefine". Move a sketch to another plane, keeping its geometry and its dimension names: an origin or construction plane, an explicit plane, or a planar face of the model. A face it follows is refused where the sketch's own geometry would depend on later features. One undo step.
 type Redefine struct {
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// The placement the sketch is authored in, as occurrence ids from the outermost down. Default: the sketch's saved one, else the active occurrence, else the component's only placement; a component sketch in a design with several placements needs it.
 	AuthorPath AuthorPath `json:"author_path,omitempty"`
 	// Not on a face: `true`, `"x"` or `"y"` turns the new plane half way about that in-plane axis (as `sketch.create`'s `flip`), `false` keeps the new plane's own side. Default: when the new plane faces the other way, it is turned so the sketch keeps facing the way it did and stays upright (the reply's `flip` says about which axis).
@@ -31,8 +33,8 @@ type Redefine struct {
 	Frame PlaneFrame `json:"frame,omitempty"`
 	// Move the plane this far along its normal (mm or a length expression). Default: 0.
 	Offset expr.Expr `json:"offset,omitempty"`
-	// The new plane, as `sketch.create` takes it. A picked face is read as it reads one.
-	Plane CanvasPlane `json:"plane"`
+	// The new plane, as `sketch.create` takes it. Omit to edit just the attachment on the current support.
+	Plane CanvasPlane `json:"plane,omitempty"`
 	// The sketch to move, by feature id or name.
 	Sketch expr.Ref `json:"sketch"`
 }

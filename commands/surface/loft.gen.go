@@ -7,7 +7,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // LoftRails. Guide rails (the command checks how many a loft takes), each {"sketch": the sketch its curves are in, "curves": its curve ids in order, 1 to 1000 (one id may be given as text)}. A piece of the rail drawn in another sketch is given as {"sketch": <sketch>, "curve": <id>}; the pieces must meet end to end. Both ends g0.
 type LoftRails []any
 
-// LoftCenterline is a command input object. The walls follow this chain between closed planar sketch sections, as `solid.loft`'s centerline: the walls of that solid loft without its two ends. Omit for rails, open or 3D sections, body edges, connectors or ends above g0.
+// LoftCenterline is a command input object. The walls follow this chain between closed planar sketch sections, as `solid.loft`'s centerline: the walls of that solid loft without its two ends. Omit for rails, open or 3D sections, body edges, connectors, `keep_between` or ends above g0.
 type LoftCenterline struct {
 	Curves any `json:"curves"`
 	// A sketch's feature id (a number) or its name.
@@ -28,7 +28,7 @@ type Loft struct {
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames expr.StringList `json:"body_names,omitempty"`
-	// The walls follow this chain between closed planar sketch sections, as `solid.loft`'s centerline: the walls of that solid loft without its two ends. Omit for rails, open or 3D sections, body edges, connectors or ends above g0.
+	// The walls follow this chain between closed planar sketch sections, as `solid.loft`'s centerline: the walls of that solid loft without its two ends. Omit for rails, open or 3D sections, body edges, connectors, `keep_between` or ends above g0.
 	Centerline LoftCenterline `json:"centerline,omitempty"`
 	// Points the walls join (at most 64): each connector one point on every section, in the sections' order. The vertices between two connectors pair as the loft pairs them without connectors. Planar sketch sections, both ends g0; a surface loft without rails also takes them on open sections drawn in 3D sketches (not yet on closed ones, or on a body's edges).
 	Connectors []any `json:"connectors,omitempty"`
@@ -38,10 +38,14 @@ type Loft struct {
 	Crown []any `json:"crown,omitempty"`
 	// Through planar sketch sections, the walls face out of the region closed sections bound, as `solid.loft`'s faces do, and along an open section's direction crossed with its sketch normal, as `surface.extrude`'s. Default: true. False keeps each wall along its skinned surface's normal, as surface lofts saved before it build.
 	Faced *bool `json:"faced,omitempty"`
+	// Two section indices, counted from 0 in `sections` order, the first before the second: the loft still runs through every section, shaped by all of them, but keeps only its part between these two, each wall cut back exactly to where they lie on it. Refused where the sections are blended through sampled points, and with a centerline. Default: the whole loft.
+	KeepBetween []any `json:"keep_between,omitempty"`
 	// How the loft leaves its first section and arrives at its last: two entries, each null (as without it) or {angle, strength}. Planar sketch sections, both ends g0, no rails.
 	Leave *[]LoftLeave `json:"leave,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
+	// Default true: a construction curve is not part of a section. False lofts one, as surface lofts saved before it keep.
+	OmitConstruction *bool `json:"omit_construction,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
 	// How the rails reshape the sections. Default: scale. Used only with `rails`. A side whose edge lies in one plane in every section (within 1e-9 of the loft's size) stays in that plane when one of one or two rails lies in it: the sections are sized along and across the plane instead of turned. With one rail `rail_fit` still decides both ways (scale: the rail's size both ways; stretch: each way its share of the stretch toward the rail); with two rails each way is sized by the rails and `rail_fit` only decides a way they do not set. Where that sizing cannot keep every such plane and follow the rails, the sections turn as without the plane: a rail crossing a kept plane, two rails almost level (under 1/1000 of their distance) along a way they move apart, two kept planes almost parallel (within 1e-6 rad) or crossing at under about 1e-3 rad (for a section the rails grow k times, under about 1e-3 times the square root of k) that the rails size differently across and along them, or a section whose sizing would round past 1e-9 of the loft's size (the loft within about 1e-6 rad of square to a kept plane; one rail running ahead of the other, along the line the kept planes run along, by more than about a million times the distance between the section's two guided points across that line; rails that grow the section about a million times or more).
@@ -50,9 +54,9 @@ type Loft struct {
 	Rails LoftRails `json:"rails,omitempty"`
 	// Ends above g0 through planar sketch sections leave towards the next section's centre, sampled, as surface lofts saved before #20545 build them. Default: false, each such end square to its section's plane, meeting the straight extrusion of the section with the continuity asked, exactly, as `solid.loft`'s.
 	SampledEnds *bool `json:"sampled_ends,omitempty"`
-	// Open sections drawn in a 3D sketch, with both ends g0 and no guide rails, are blended through points sampled along each section, which rounds their corners, as surface lofts saved before #32055 build them. Default: false, the loft runs through the sections' own curves, exactly, as it does with guide rails; where it cannot (a section of more than 4096 pieces, or a strip with no area) it is blended, with a warning saying why. Closed sections are always lofted exactly, whatever this says (the blend never built them).
+	// Open sections drawn in a 3D sketch, with both ends g0 and no guide rails, are blended through points sampled along each section, which rounds their corners, as surface lofts saved before #32055 build them. Default: false, the loft runs through the sections' own curves, exactly, as it does with guide rails; where it cannot (a section of more than 4096 pieces, or a strip with no area) it is blended, with a warning saying why. Where every section is a sketch's, closed ones are always lofted exactly, whatever this says, and so is a loft with `connectors`. A loft with a body's edges is always blended through sampled points, open or closed, and may round its sections' corners.
 	SampledSections *bool `json:"sampled_sections,omitempty"`
-	// The sections in order, 2 to 50, all open or all closed. Each is one chain: {"sketch", "curves"?, "profiles"?} (a profile without holes, or curves meeting end to end) or {"body", "edges"} (points on a chain of a body's edges; the face the chain bounds is the surface that end repeats).
+	// The sections in order, 2 to 50, all open or all closed. Each is one chain: {"sketch", "curves"?, "profiles"?} (a profile without holes, or curves meeting end to end; a planar sketch's open curves are taken only where `curves` lists them) or {"body", "edges"} (points on a chain of a body's edges; the face the chain bounds is the surface that end repeats).
 	Sections []any `json:"sections"`
 	// A result whose shells close stays a surface body, which Stitch makes a solid. Default: true. False makes a solid of it, as features saved before it keep.
 	StaysSurface *bool `json:"stays_surface,omitempty"`

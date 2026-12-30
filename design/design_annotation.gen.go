@@ -19,7 +19,16 @@ func (d *Design) AnnotationCheck(p annotation.Check) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// AnnotationChoices queues "annotation.choices". What `annotation.choices` takes.
+// AnnotationCheckAudit queues "annotation.check.audit".
+// catalog: {scope, obligations}, report: {scope, checks}. Both scopes name the same document,
+// plane, edition and catalog_version. Match by rule and dimension, frame or datum ID on that model
+// plane. Returns one row per obligation, counts and unmapped checks. A waiver never counts as a
+// check. Read-only. No standards certification is implied.
+func (d *Design) AnnotationCheckAudit(p annotation.CheckAudit) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// AnnotationChoices queues "annotation.choices". What `annotation.choices` takes: `pick` for what a kind of pick allows, or `plane` and `controls` for what fits the picked face, edge or dimension itself.
 func (d *Design) AnnotationChoices(p annotation.Choices) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -69,6 +78,15 @@ func (d *Design) AnnotationFrameInspect(p annotation.FrameInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// AnnotationGraphicsRead queues "annotation.graphics.read".
+// feature: Import id from file.insert_step, items?: [STEP callout ids] (default all), search?:
+// substring of text, name or kind → readings with source texts, occurrences, plane and face
+// records, semantic links, state and reasons. Linked items already have data. Check all other
+// readings against the drawing before entering any requirement. Read-only.
+func (d *Design) AnnotationGraphicsRead(p annotation.GraphicsRead) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // AnnotationList queues "annotation.list". What `annotation.list` takes.
 func (d *Design) AnnotationList(p annotation.List) *Design {
 	return d.addStruct(p.GetID(), p)
@@ -96,5 +114,20 @@ func (d *Design) AnnotationPlaneList(p annotation.PlaneList) *Design {
 
 // AnnotationStandard queues "annotation.standard". What `annotation.standard` takes.
 func (d *Design) AnnotationStandard(p annotation.Standard) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// AnnotationZone queues "annotation.zone". What `annotation.zone` takes.
+func (d *Design) AnnotationZone(p annotation.Zone) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// AnnotationZoneCheck queues "annotation.zone.check". What `annotation.zone.check` takes.
+func (d *Design) AnnotationZoneCheck(p annotation.ZoneCheck) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// AnnotationZoneSaveCheck queues "annotation.zone.save_check". What `annotation.zone.check` takes.
+func (d *Design) AnnotationZoneSaveCheck(p annotation.ZoneSaveCheck) *Design {
 	return d.addStruct(p.GetID(), p)
 }

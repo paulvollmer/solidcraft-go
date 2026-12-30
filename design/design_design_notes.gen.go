@@ -4,9 +4,19 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/design_notes"
 
+// DesignNotesAdd queues "design_notes.add". Write a note: a reason, and the features it is about.
+func (d *Design) DesignNotesAdd(p design_notes.Add) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // DesignNotesClear queues "design_notes.clear". Delete every entry of the design's notes. No parameters.
 func (d *Design) DesignNotesClear() *Design {
 	return d.add("design_notes.clear", nil)
+}
+
+// DesignNotesDelete queues "design_notes.delete". Delete single notes.
+func (d *Design) DesignNotesDelete(p design_notes.Delete) *Design {
+	return d.addStruct(p.GetID(), p)
 }
 
 // DesignNotesList queues "design_notes.list". List the design's notes. No parameters.
@@ -16,5 +26,10 @@ func (d *Design) DesignNotesList() *Design {
 
 // DesignNotesRecord queues "design_notes.record". Turn recording of design notes on or off, or read whether it is on.
 func (d *Design) DesignNotesRecord(p design_notes.Record) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DesignNotesUpdate queues "design_notes.update". Change a note. What is left out stays as it is.
+func (d *Design) DesignNotesUpdate(p design_notes.Update) *Design {
 	return d.addStruct(p.GetID(), p)
 }

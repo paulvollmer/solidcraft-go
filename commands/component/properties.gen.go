@@ -4,10 +4,13 @@ package component
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// InertiaAboutParam. A point in mm, {"point": …} or {"axis": …}. A picked vertex, edge or face is a point on it in world mm; `body` beside it, the body's name as the view shows it ("Block (Block:2)"), says which placement of a part is meant.
+type InertiaAboutParam any
+
 // Properties is the input for "component.properties". Measure a component where its first placement puts it (every placement for the design): material-aware mass and centre of mass in world coordinates, volume, density, and inertia for closed, consistently oriented bodies, with totals and principal moments. Pending moves are included. The design is not changed.
 type Properties struct {
-	// A point in mm, also given the total inertia about it (`total.inertia_about`).
-	About expr.Point3 `json:"about,omitempty"`
+	// A point or an axis to give the total moment of inertia about too (`total.inertia_about`).
+	About InertiaAboutParam `json:"about,omitempty"`
 	// The component, by id or name. Default: the active component.
 	Component expr.Ref `json:"component,omitempty"`
 	// Include the components and placements inside it. Default: `true`.

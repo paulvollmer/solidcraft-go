@@ -14,10 +14,13 @@ type ShownJoints []any
 // PlacementPath. A placement, by the occurrence ids from the design down.
 type PlacementPath []any
 
-// TreeFolderKeys. Browser folder or group keys: `c0` (the design) or `o:` and the placement's occurrence ids joined by `/`, then `/bodies`, `/sketches`, `/construction`, `/joints`, `/canvases`, `/point_clouds` or `/g` and a group id.
+// ShownRoutes. Cable route ids (numbers) or names.
+type ShownRoutes []any
+
+// TreeFolderKeys. Browser folder or group keys: `c0` (the design) or `o:` and the placement's occurrence ids joined by `/`, then `/bodies`, `/sketches`, `/construction`, `/joints`, `/routes`, `/canvases`, `/point_clouds` or `/g` and a group id.
 type TreeFolderKeys []any
 
-// VisibilityFolder is the value of "folder" for "browser.visibility". A folder, whole: bodies, sketches, construction, origin, joints or all.
+// VisibilityFolder is the value of "folder" for "browser.visibility". A folder, whole: bodies, sketches, construction, origin, joints, routes (cable routes) or all.
 type VisibilityFolder string
 
 const (
@@ -26,16 +29,17 @@ const (
 	VisibilityFolderConstruction VisibilityFolder = "construction"
 	VisibilityFolderOrigin       VisibilityFolder = "origin"
 	VisibilityFolderJoints       VisibilityFolder = "joints"
+	VisibilityFolderRoutes       VisibilityFolder = "routes"
 	VisibilityFolderAll          VisibilityFolder = "all"
 )
 
-// Visibility is the input for "browser.visibility". Show or hide what is in the Browser: name one kind of target (`items`, `joints`, `features`, `folder`, `tree_folders` or `paths`). Saved with the design and undone like any other change; the camera is not. With `isolate`, everything else is hidden; `unisolate` undoes that.
+// Visibility is the input for "browser.visibility". Show or hide what is in the Browser: name one kind of target (`items`, `joints`, `routes`, `features`, `folder`, `tree_folders` or `paths`). Saved with the design and undone like any other change; the camera is not. With `isolate`, everything else is hidden; `unisolate` undoes that.
 type Visibility struct {
 	// With `tree_folders` of groups, Bodies folders, Sketches folders or the Canvases folder only: also the groups inside them and every item in them, in one step. Default: false.
 	Contents *bool `json:"contents,omitempty"`
 	// Features, by id or name: the bodies they made. Sketches go in `items`.
 	Features ShownFeatures `json:"features,omitempty"`
-	// All of a kind: bodies, sketches, construction, origin, joints or all. Showing also shows the browser folders and groups that hold it, and `all` takes in the occurrence hides.
+	// All of a kind: bodies, sketches, construction, origin, joints, routes or all. Showing also shows the browser folders and groups that hold it, and `all` takes in the occurrence hides. With `paths` and `visible: true`, `bodies` shows every body in those placements and leaves the rest as it is.
 	Folder VisibilityFolder `json:"folder,omitempty"`
 	// With `paths`, or `items` of bodies, and `visible: true`: show only those and hide everything else, other placements as placements. Default: false.
 	Isolate *bool `json:"isolate,omitempty"`
@@ -45,8 +49,10 @@ type Visibility struct {
 	Joints ShownJoints `json:"joints,omitempty"`
 	// With `features`: only the bodies of this placement, which must be one of the features' component.
 	Path PlacementPath `json:"path,omitempty"`
-	// Exact placements and their descendants, each by its occurrence ids.
+	// Exact placements and their descendants, each by its occurrence ids. Hiding one and showing it again leaves the bodies hidden one by one below it hidden. Showing one that is not hidden itself, or whose bodies are all hidden, shows them too.
 	Paths PlacementPaths `json:"paths,omitempty"`
+	// Saved cable routes, by id or name: their centrelines (their Cable bodies stay).
+	Routes ShownRoutes `json:"routes,omitempty"`
 	// The folders or groups themselves, by tree key; their items keep their own state.
 	TreeFolders TreeFolderKeys `json:"tree_folders,omitempty"`
 	// With `visible: true` and no target: put back what the Isolates since the last Unisolate hid, leaving changes made since alone; with none in effect, show every body and placement (as `folder: bodies`), leaving sketches, construction items and joints as they are. Default: false.

@@ -42,8 +42,8 @@ type PatternCircular struct {
 	Count expr.Expr `json:"count"`
 	// The faces of a pocket, hole or boss of one body, by a point on each or their names: what they close in is copied, and each copy cut from or joined to that body. Where the picked faces alone do not close, the rest of the pocket or boss is taken too and the reply warns. Not with `features`, `bodies`, `components`, `occurrences` or `join`.
 	Faces []expr.Face `json:"faces,omitempty"`
-	// The features to copy, by name. Used when `bodies` and `components` are left out or empty.
-	Features expr.StringList `json:"features,omitempty"`
+	// The features to copy, by name or id. Used when `bodies` and `components` are left out or empty.
+	Features NameOrIdList `json:"features,omitempty"`
 	// Join the bodies copied from and their copies where they touch or overlap, so a part patterned from one piece is one body at any count; copies that touch nothing stay bodies of their own (#21625). Default: false, every copy a body of its own.
 	Join bool `json:"join,omitempty"`
 	// The feature's name in the timeline.

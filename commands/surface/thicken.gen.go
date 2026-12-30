@@ -45,8 +45,8 @@ type Thicken struct {
 	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies a join, cut or intersect works on, by name. Default: every body in the active component.
 	Targets expr.StringList `json:"targets,omitempty"`
-	// How thick, along each surface's normal; negative: against it.
-	Thickness expr.Expr `json:"thickness"`
+	// How thick, along each surface's normal; negative: against it. One length, or one that varies across the sheet.
+	Thickness any `json:"thickness"`
 	// What a join makes of pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`
 }

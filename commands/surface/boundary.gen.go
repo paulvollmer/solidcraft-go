@@ -17,6 +17,8 @@ type Boundary struct {
 	Curves any `json:"curves,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
+	// Default true: a construction curve is not a side of the patch. False keeps one as a side, as boundaries saved before it keep.
+	OmitConstruction *bool `json:"omit_construction,omitempty"`
 	// A network's: `new` (the default) or `join`, which sews the surface into the body of its first edge curve, a solid when it closes the gap.
 	Operation Operation `json:"operation,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.

@@ -4,7 +4,7 @@ package surface
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// Unstitch is the input for "surface.unstitch". Take faces out of a body, each a surface body of its own; the rest stay together under the body's name. A solid comes apart into surfaces. One undo step.
+// Unstitch is the input for "surface.unstitch". Take faces out of a body, each a surface body of its own; the rest stay together under the body's name. A solid comes apart into surfaces. Or, with `edges`, open the body along edges. One undo step.
 type Unstitch struct {
 	// The body, by name.
 	Body string `json:"body"`
@@ -12,6 +12,8 @@ type Unstitch struct {
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames expr.StringList `json:"body_names,omitempty"`
+	// Points on edges to open instead of faces to take out.
+	Edges []expr.Point3 `json:"edges,omitempty"`
 	// Points on the faces to take out. Default: every face, each its own surface body.
 	Faces []expr.Point3 `json:"faces,omitempty"`
 	// The feature's name in the timeline.

@@ -22,6 +22,8 @@ type Create struct {
 	Language string `json:"language,omitempty"`
 	// The ISO 128 line group its lines are drawn in (the template's when not given).
 	LineGroup LineGroup `json:"line_group,omitempty"`
+	// Line weights by layer (`visible`, `hidden`, `tangent`, `centre`, `dimension`, `section_line`, `hatching`, `section_outline`, `sketch`): each a width in millimetres from 0.05 to 2.11, or text with `mm`, `in` or `"`; `null` for a layer follows the line group.
+	LineWeights *any `json:"line_weights,omitempty"`
 	// The drawing's name (the design's when not given).
 	Name string `json:"name,omitempty"`
 	// Starts the first sheet without a title block when true. Default: false.

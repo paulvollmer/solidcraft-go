@@ -41,6 +41,9 @@ type FeatureRefListNonEmpty any
 // GeoRef. Geometry to build from, the first of these forms that fits: a reference as saved ({"type": …}, as timeline.inspect gives one back); a point in mm on a face, edge or vertex of a body ({"face": [x, y, z]}, {"edge": …} or {"vertex": …}), kept by its persistent name; a sketch's point or curve ({"sketch": id or name, "point" or "curve": its id}); a fixed point {"point": [x, y, z]}; a plane {"plane": …}; an axis {"axis": X, Y, Z or a construction axis's name}; a construction point {"construct_point": name}; or a plane's name.
 type GeoRef any
 
+// NameOrIdList. A name, or a list of names and ids (at most 10000). A number is an id.
+type NameOrIdList any
+
 // Operation is the value of "operation" for "solid.boundary_fill". How the feature combines with existing bodies: new, join, cut or intersect. The others are aliases. Matching ignores case, spaces, '_' and '-'.
 type Operation string
 
@@ -72,14 +75,28 @@ type Plane any
 // Profiles. Which sketch profiles to use: "all" (every drawn profile, drawn holes filled, letters keeping their counters; any case), an index, or a list of indices, of {"point": [x, y]} inside a profile, or of curve selections (a list of curve ids, {"curves": [ids]} or {"loops": [...]}), or a list mixing those picks, read with the feature's sketch. Picks by index or point are stored by the curves around the profile. Left out, a solid feature takes every drawn profile, a loop inside another its hole, projected edges neither adding nor cutting; where the sketch has such a loop that is usually saved as {"type": "drawn_material_filled"}, worked out again on every rebuild (a sketch past the size the nesting is worked out within saves "all", and whole faces a projection outlines keep their face pick).
 type Profiles any
 
-// RibDirectionParam is the value of "direction" for "solid.rib". Which way the wall grows from the curves: in_plane (the default; plane is an alias), across the sketch plane, or normal, along the sketch plane's normal. Matching ignores case.
+// RibDirectionParam is the value of "direction" for "solid.rib". Which way the wall grows: in_plane (the default; plane is an alias), normal to the sketch, or custom along the given growth vector or reference. Matching ignores case.
 type RibDirectionParam string
 
 const (
 	RibDirectionParamInPlane RibDirectionParam = "in_plane"
 	RibDirectionParamPlane   RibDirectionParam = "plane"
 	RibDirectionParamNormal  RibDirectionParam = "normal"
+	RibDirectionParamCustom  RibDirectionParam = "custom"
 )
+
+// RibEndParam is the value of "end_mode" for "solid.rib". A wall end can follow Extend ends (auto), stay at its sketch endpoint (sketch), trim along the path (distance) or stop at the nearest support (support).
+type RibEndParam string
+
+const (
+	RibEndParamAuto     RibEndParam = "auto"
+	RibEndParamSketch   RibEndParam = "sketch"
+	RibEndParamDistance RibEndParam = "distance"
+	RibEndParamSupport  RibEndParam = "support"
+)
+
+// RibGrowthParam. A unitless vector, or a construction reference whose straightness is checked against the current model when the feature evaluates.
+type RibGrowthParam any
 
 // RibOperationParam is the value of "operation" for "solid.rib". Join the walls to the part (join, the default) or keep the fitted walls separate (new).
 type RibOperationParam string
