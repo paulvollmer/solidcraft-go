@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-31
+
+Generated from `solidcraft-cli` 0.78.0.
+
+### Fixed
+
+- Command encoding treats a struct as empty when every field it would send is empty. An unset `attachment` is left out of `sketch.create` instead of being sent as `{}`. A point at `Pt3MM(0, 0, 0)` is still sent.
+
 ## [0.2.0] - 2026-12-30
 
 Generated from `solidcraft-cli` 0.78.0.
@@ -59,6 +67,7 @@ Generated from `solidcraft-cli` 0.72.0.
 - `material.Edit.Opacity` is `*Opacity`. `solid.Revolve.Direction` and `surface.Revolve.Direction` are `*RevolveDirection`. `weld.Delete.ID` is `*uint64`.
 - `file.ExportStep.Structure` is `StepStructureParam`.
 
-[Unreleased]: https://github.com/paulvollmer/solidcraft-go/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/paulvollmer/solidcraft-go/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/paulvollmer/solidcraft-go/releases/tag/v0.2.1
 [0.2.0]: https://github.com/paulvollmer/solidcraft-go/releases/tag/v0.2.0
 [0.1.0]: https://github.com/paulvollmer/solidcraft-go/releases/tag/v0.1.0
