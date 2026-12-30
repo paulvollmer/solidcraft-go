@@ -6,9 +6,9 @@ package drawing
 type DimensionRepair struct {
 	// A dimension's id: 13 characters of lowercase Crockford base32.
 	Dimension string `json:"dimension"`
-	// What a reference names now: {edge: an edge}, {corner: a corner} or {face: a face}, each as drawing.dimension.add takes it but without path (the reference keeps its own); a candidate inspect lists is one as it stands.
+	// What a reference names now: {edge: an edge}, {corner: a corner} or {face: a face}, each as drawing.dimension.add takes it but without path (the reference keeps its own); a candidate inspect lists is one as it stands. A centre annotation is named again by {centre: {mark}, {line_end: {line, end}}, {line}, {circle} or {radius: {circle, hole}}}, each by its id.
 	Pick DrawingReferencePick `json:"pick"`
-	// Which of a dimension's references: `a` or `b` (a linear dimension's corners, an angle's lines, or the faces of silhouettes or of faces), `edge` (a length's or a radial dimension's), `face` (a cylinder's or a sphere's), `origin` (a set's), or a chain's point or a set's target by its number from 0.
+	// Which of a dimension's references: `a` or `b` (a linear dimension's corners, an angle's lines, or the faces of silhouettes or of faces), `edge` (a length's or a radial dimension's), `face` (a cylinder's or a sphere's), `origin` (a set's), `circle` (a pitch circle's dimension's), or a chain's point or a set's target by its number from 0.
 	Slot DrawingDimensionSlot `json:"slot"`
 }
 

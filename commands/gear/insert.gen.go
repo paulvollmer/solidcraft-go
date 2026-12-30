@@ -18,7 +18,7 @@ type Insert struct {
 	DoubleHelical *bool `json:"double_helical,omitempty"`
 	// Thickness of the gear along +Z in millimetres. Above 0 (default: the module times 10).
 	FaceWidth any `json:"face_width,omitempty"`
-	// Points along each tooth flank, 2 to 64 (default 8). More points follow the involute more closely and build more slowly. At least 0.
+	// Points along each tooth flank, 2 to 64 (default 8). More points follow the involute more closely and build more slowly.
 	FlankPoints *uint64 `json:"flank_points,omitempty"`
 	// Helix angle on the pitch circle in degrees, from -45 to 45 (default 0: straight teeth). The teeth turn over the face width; a positive angle is a right-hand helix.
 	HelixAngle any `json:"helix_angle,omitempty"`
@@ -34,7 +34,7 @@ type Insert struct {
 	ProfileShift any `json:"profile_shift,omitempty"`
 	// Internal gears only: ring thickness outside the tooth roots in millimetres (default: twice the module).
 	RimThickness any `json:"rim_thickness,omitempty"`
-	// Number of teeth, 6 to 1000. At least 0.
+	// Number of teeth, 6 to 1000.
 	Teeth uint64 `json:"teeth"`
 }
 

@@ -34,7 +34,7 @@ type Boundary struct {
 	Outer []any `json:"outer"`
 }
 
-// BranchParam. Another leader of a note on a view, picked as its anchor's edge or corner is.
+// BranchParam. Another leader of a note on a view, picked as its anchor's edge, corner or centre annotation is.
 type BranchParam any
 
 // BreakBand is a command input object.
@@ -44,7 +44,16 @@ type BreakBand struct {
 	Start any `json:"start"`
 }
 
-// ControlsParam. What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view. For a position or concentricity frame, a rim or the wall of a whole round hole or boss controls its axis: the record then shows `{"axis": {"edge": …}}` or `{"axis": {"face": {"face": …, "end": […]}}}`. `drawing.gdt.choices` with `pick: surface` doesn't know a pick is such a rim or wall.
+// Contour is the value of "contour" for "drawing.manual_weld.add".
+type Contour string
+
+const (
+	ContourFlush   Contour = "flush"
+	ContourConvex  Contour = "convex"
+	ContourConcave Contour = "concave"
+)
+
+// ControlsParam. What a frame controls, or what a datum feature is: `{edge}` a model edge of the view (a face seen edge-on shows as one), `{face, end}` a curved face by its outline with the leader's end on paper from the view's centre, or `{dimension}` a size dimension of the same view. Runout goes on a cylinder's or a circular edge's diameter dimension: it controls the surface the diameter measures. For a position or concentricity frame, a rim or the wall of a whole round hole or boss controls its axis: the record then shows `{"axis": {"edge": …}}` or `{"axis": {"face": {"face": …, "end": […]}}}`. `drawing.gdt.choices` with `pick: surface` doesn't know a pick is such a rim or wall.
 type ControlsParam any
 
 // CuttingLineParam is a command input object. A section view's cutting line, as the drawing saves it.
@@ -67,16 +76,16 @@ type DatumRefParam struct {
 // DetailBoundaryParam. A detail's region: a circle or a rectangle with its sides along x and y.
 type DetailBoundaryParam any
 
-// DrawingDimensionCorner. A corner: a point [x, y, z] in the design's frame, or {point} (on a dimension measured horizontally, vertically or along a direction, a point where no corner is can be the outermost point of a circle or an arc that way, or the other way, saved as that edge), {edges: [2 to 16 edges that meet there, or one edge: its end that no other edge reaches, as a dome's tip on its axis]}, {centre: an edge that is a circle or an arc} for its centre (a hole's), {midpoint: a straight edge} for its middle, {extreme: an edge that is a circle or an arc, side: "low" or "high"} for its point least far or farthest along a dimension's direction (horizontally, vertically or along a direction; only drawing.dimension.add and a set's new targets, and not on a section view), or {intersection: {a, b}} for the virtual sharp where two lines meet (each line {edge: an edge} or {axis: a cylinder or cone face}, with its own path?), with path? as an edge's.
+// DrawingDimensionCorner. A corner: a point [x, y, z] in the design's frame, or {point} (on a dimension measured horizontally, vertically or along a direction, a point where no corner is can be the outermost point of a circle, an arc or another curved edge that way, or the other way, saved as that edge), {edges: [2 to 16 edges that meet there, or one edge: its end that no other edge reaches, as a dome's tip on its axis]}, {centre: an edge that is a circle or an arc} for its centre (a hole's), {midpoint: a straight edge} for its middle, {extreme: an edge that is a circle, an arc or another curve, side: "low" or "high"} for its point least far or farthest along a dimension's direction (horizontally, vertically or along a direction; only drawing.dimension.add and a set's new targets, and not on a section view), or {intersection: {a, b}} for the virtual sharp where two lines meet (each line {edge: an edge} or {axis: a cylinder or cone face}, with its own path?), with path? as an edge's.
 type DrawingDimensionCorner any
 
 // DrawingDimensionEdge. An edge: a point on it [x, y, z] in the design's frame, or {point} or {body, index} (its index among the body's edges as the model lists them), with path?: the ids of the occurrences its body is placed through, from the top.
 type DrawingDimensionEdge any
 
-// DrawingDimensionSlot. Which of a dimension's references: `a` or `b` (a linear dimension's corners, an angle's lines, or the faces of silhouettes or of faces), `edge` (a length's or a radial dimension's), `face` (a cylinder's or a sphere's), `origin` (a set's), or a chain's point or a set's target by its number from 0.
+// DrawingDimensionSlot. Which of a dimension's references: `a` or `b` (a linear dimension's corners, an angle's lines, or the faces of silhouettes or of faces), `edge` (a length's or a radial dimension's), `face` (a cylinder's or a sphere's), `origin` (a set's), `circle` (a pitch circle's dimension's), or a chain's point or a set's target by its number from 0.
 type DrawingDimensionSlot any
 
-// DrawingReferencePick. What a reference names now: {edge: an edge}, {corner: a corner} or {face: a face}, each as drawing.dimension.add takes it but without path (the reference keeps its own); a candidate inspect lists is one as it stands.
+// DrawingReferencePick. What a reference names now: {edge: an edge}, {corner: a corner} or {face: a face}, each as drawing.dimension.add takes it but without path (the reference keeps its own); a candidate inspect lists is one as it stands. A centre annotation is named again by {centre: {mark}, {line_end: {line, end}}, {line}, {circle} or {radius: {circle, hole}}}, each by its id.
 type DrawingReferencePick map[string]any
 
 // DrawingReplyKind is the value of "reply" for "drawing.create". How creating or opening a drawing replies.
@@ -92,7 +101,7 @@ const (
 // DrawingSymbolPieces. A symbol's pieces, in mm from its insertion point: {stroke: {path: [segments], closed?, line: visible|hidden|centre|thin}}, {fill: {path}} (a closed outline) or {text: {at: [x, y], content: [{text} or {field: {source, key}}], cap_mm?, align?: left|centre|right}}. A segment is {type: line, a, b} or {type: arc, center, radius, start, sweep}, as a drawing saves it.
 type DrawingSymbolPieces []any
 
-// DrawingView. Which way the view looks: a named view (front when not given; iso is iso_front_right), or {direction, up, origin?}: the line of sight, the way up the paper (not along the direction) and the point the view's plane passes through (the world origin when not given).
+// DrawingView. Which way the view looks: a named view (front when not given; iso is iso_front_right), or {direction, up, origin?}: the line of sight, the way up the paper (not along the direction) and the point the view's plane passes through (the world origin when not given); or {saved}: the way the design's named view of that name looks now, without its zoom or perspective.
 type DrawingView any
 
 // EndStyle is the value of "first_end" for "drawing.dimension.add". How dimension lines and leaders end: a filled, closed or open arrowhead, an oblique stroke, a dot, an open circle or none.
@@ -147,6 +156,33 @@ type HiddenBodyParam struct {
 	Path []any  `json:"path,omitempty"`
 }
 
+// Intermittent is a command input object.
+type Intermittent struct {
+	// At least 0. At most 65535.
+	Count   *int `json:"count,omitempty"`
+	PitchMm any  `json:"pitch_mm"`
+}
+
+// KindsParams is a command input object. Which automatic centre marks and lines are drawn. One left out keeps its value.
+type KindsParams struct {
+	// Centre lines of round features seen from the side.
+	Axes *bool `json:"axes,omitempty"`
+	// Circles through holes laid evenly round one circle.
+	BoltCircles *bool `json:"bolt_circles,omitempty"`
+	// Marks on round holes.
+	Holes *bool `json:"holes,omitempty"`
+	// The largest radius that gets a mark, in model millimetres; 0 for no upper limit.
+	MaxRadiusMm any `json:"max_radius_mm,omitempty"`
+	// The least angle an arc short of a whole circle covers to get a mark, in degrees; 360 for whole circles only.
+	MinArcDeg any `json:"min_arc_deg,omitempty"`
+	// The smallest radius that gets a mark, in model millimetres.
+	MinRadiusMm any `json:"min_radius_mm,omitempty"`
+	// Centre lines through the rows and columns of holes laid out as a rectangular grid.
+	Patterns *bool `json:"patterns,omitempty"`
+	// Marks on other round edges: bosses, rims, fillets' arcs.
+	Rounds *bool `json:"rounds,omitempty"`
+}
+
 // LineColours is a command input object. A person's own colour for each kind of line on white paper, as opaque sRGB bytes; a kind not given keeps SolidCraft's (hidden magenta, centre red, dimension lines green, their words blue).
 type LineColours struct {
 	// Centre lines and other chain lines.
@@ -187,6 +223,9 @@ type ListSet struct {
 	PressInHardware       bool `json:"press_in_hardware,omitempty"`
 	ShowPurchasedContents bool `json:"show_purchased_contents,omitempty"`
 }
+
+// ManualWeldControlsParam. What a weld symbol points at: `{edge: pick}` a model edge of the view (a face seen edge-on shows as one), or `{face: {face: pick, end: [x, y]}}` a curved face by its outline with the leader's end on paper from the view's centre. Dimensions are not accepted.
+type ManualWeldControlsParam any
 
 // MaterialParam is the value of "material" for "drawing.gdt.frame.add". A material modifier, or none.
 type MaterialParam string
@@ -230,6 +269,9 @@ type RowSet struct {
 	Revision string `json:"revision,omitempty"`
 }
 
+// SecondUnitChoice is a command input value.
+type SecondUnitChoice any
+
 // SectionKind is the value of "kind" for "drawing.view.edit". full: one straight cut; half: a cut to the middle that turns away from its arrows; offset: a stepped cut; aligned is refused as not supported yet.
 type SectionKind string
 
@@ -268,6 +310,36 @@ const (
 type SourceParam struct {
 	Occurrences []any `json:"occurrences"`
 }
+
+// SymbolKind is the value of "kind" for "drawing.manual_weld.add".
+type SymbolKind string
+
+const (
+	SymbolKindFillet      SymbolKind = "fillet"
+	SymbolKindSquareButt  SymbolKind = "square_butt"
+	SymbolKindSingleVButt SymbolKind = "single_v_butt"
+)
+
+// SymbolSchema is a command input object. Optional manufacturing symbol, independent of bead geometry.
+type SymbolSchema struct {
+	AllRound  bool       `json:"all_round"`
+	ArrowSide SymbolSide `json:"arrow_side,omitempty"`
+	Field     bool       `json:"field"`
+	OtherSide SymbolSide `json:"other_side,omitempty"`
+	Tail      string     `json:"tail,omitempty"`
+}
+
+// SymbolSide is a command input object.
+type SymbolSide struct {
+	Contour      Contour      `json:"contour,omitempty"`
+	Intermittent Intermittent `json:"intermittent,omitempty"`
+	Kind         SymbolKind   `json:"kind"`
+	LengthMm     any          `json:"length_mm,omitempty"`
+	Size         SymbolSize   `json:"size,omitempty"`
+}
+
+// SymbolSize is a command input value.
+type SymbolSize any
 
 // TableSet is a command input object. What a table reads like and where it sits: each left out stays as it is.
 type TableSet struct {

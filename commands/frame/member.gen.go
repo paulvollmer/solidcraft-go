@@ -25,6 +25,36 @@ type Profiles any
 // MemberTurns. Each member's own turn about its line in degrees, by line or pair id, added to its group's angle.
 type MemberTurns map[string]any
 
+// ProfileCustomParam is a command input object. Embedded custom section geometry for `frame.member` (`profile_custom`), as sent by the Section Picker dialog and Edit Feature.
+type ProfileCustomParam struct {
+	// Optional human-readable label for default member naming.
+	Label string `json:"label,omitempty"`
+	// Optional provenance metadata from the source DXF or SolidCraft file.
+	Origin any `json:"origin,omitempty"`
+	// Exact 2D section regions in millimetres around the section's origin.
+	Regions []any `json:"regions"`
+}
+
+// ProfileFileParam is a command input object. An external DXF or SolidCraft file section specification for `frame.member` (`profile_file`).
+type ProfileFileParam struct {
+	// Optional display file name when supplying `text`.
+	FileName string `json:"file_name,omitempty"`
+	// Optional explicit file format (`"dxf"` or `"solidcraft"`).
+	Format string `json:"format,omitempty"`
+	// For DXF files: optional list of layer names to include.
+	Layers []any `json:"layers,omitempty"`
+	// Path to a DXF or SolidCraft design/part file on disk. Give `path` or `text`.
+	Path string `json:"path,omitempty"`
+	// Enclosed area indices to combine into the frame member section (default: all outer material faces).
+	Regions []any `json:"regions,omitempty"`
+	// For SolidCraft files: sketch id or name inside the file.
+	Sketch expr.Ref `json:"sketch,omitempty"`
+	// Inline DXF or JSON design text. Give `text` or `path`.
+	Text string `json:"text,omitempty"`
+	// For DXF files: unit mode (`"file"`, `"mm"`, `"in"`, or `"cm"`). Default: `"file"`.
+	Units string `json:"units,omitempty"`
+}
+
 // CornerParam is the value of "corner" for "frame.member". How members ending at one point are cut.
 type CornerParam string
 
@@ -93,7 +123,11 @@ type Member struct {
 	Participants expr.StringList `json:"participants,omitempty"`
 	// The section as a built-in profile. Give it or `profile_sketch`, not both.
 	Profile ProfileParam `json:"profile,omitempty"`
-	// The section as a sketch: its profiles, in the sketch's own x and y around its origin. It can't be the frame sketch. Give it or `profile`, not both.
+	// The section as embedded exact 2D regions (from the Section Picker or Edit Feature). Give one of `profile`, `profile_sketch`, `profile_file` or `profile_custom`.
+	ProfileCustom ProfileCustomParam `json:"profile_custom,omitempty"`
+	// The section from an external DXF or SolidCraft design/part file. Give one of `profile`, `profile_sketch`, `profile_file` or `profile_custom`.
+	ProfileFile ProfileFileParam `json:"profile_file,omitempty"`
+	// The section as a sketch: its profiles, in the sketch's own x and y around its origin. It can't be the frame sketch. Give one of `profile`, `profile_sketch`, `profile_file` or `profile_custom`.
 	ProfileSketch expr.Ref `json:"profile_sketch,omitempty"`
 	// With `profile_sketch`: which of its profiles are the section, as `solid.extrude` takes them. Default: its material, nested loops alternating, so two circles make a tube. Not used with `profile`.
 	Profiles Profiles `json:"profiles,omitempty"`

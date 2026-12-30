@@ -32,6 +32,8 @@ type Box struct {
 	Operation Operation `json:"operation,omitempty"`
 	// The bodies a join, cut or intersect works on, in place of `targets`.
 	Participants expr.StringList `json:"participants,omitempty"`
+	// Upstream features whose live created or modified bodies are dynamically targeted by this join, cut, or intersect alongside `targets`.
+	TargetFeatures FeatureRefList `json:"target_features,omitempty"`
 	// The bodies a join, cut or intersect works on. Default: every body in the active component (an intersect removes those the box doesn't meet). Ignored when `participants` lists bodies.
 	Targets expr.StringList `json:"targets,omitempty"`
 	// What a join makes of pieces that share no face. Default: separate.

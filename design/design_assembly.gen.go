@@ -35,6 +35,21 @@ func (d *Design) AssemblyBomRenumber(p map[string]any) *Design {
 	return d.add("assembly.bom.renumber", p)
 }
 
+// AssemblyClashReviewList queues "assembly.clash_review.list". No parameters: `assembly.clash_review.list` lists every decision.
+func (d *Design) AssemblyClashReviewList() *Design {
+	return d.add("assembly.clash_review.list", nil)
+}
+
+// AssemblyClashReviewSaveCheck queues "assembly.clash_review.save_check". Check the whole design and save what it finds as the check to compare later ones with. A decided pair keeps the values it was decided on, so a changed one stays changed until it is decided again; a finding that could not be checked is kept as it was. One undo step.
+func (d *Design) AssemblyClashReviewSaveCheck(p assembly.ClashReviewSaveCheck) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// AssemblyClashReviewSet queues "assembly.clash_review.set". Save what was decided about a pair of parts that clash or come too close: accepted (they are meant to meet), to fix, or open (not settled). The overlap or gap the pair has now is saved with it, so a later check says when it is another one. A pair decided again takes the new decision and the new values. One undo step.
+func (d *Design) AssemblyClashReviewSet(p assembly.ClashReviewSet) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // AssemblyConstraintCreate queues "assembly.constraint.create". Constrain two parts by a geometric rule between a reference on each: the rule is kept as a joint of the kind it needs (a mate is planar), made where the parts are, so b moves no further than the rule needs and keeps every motion it leaves free. Several constraints between one pair add up. One undo step.
 func (d *Design) AssemblyConstraintCreate(p assembly.ConstraintCreate) *Design {
 	return d.addStruct(p.GetID(), p)

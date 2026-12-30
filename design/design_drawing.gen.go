@@ -4,13 +4,34 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/drawing"
 
+// DrawingAutoCenterMarkDefaults queues "drawing.auto_center_mark.defaults".
+// new_views?: bool, whether new views start with automatic centre marks (a base view on, a view
+// made from another as its parent has them); kinds?: as drawing.auto_center_mark.set's, the kinds a
+// view follows when neither it nor a parent sets its own. Those left out keep their values →
+// {new_views, kinds, own, changed}. One undo step; back at the default the drawing saves no rule.
+func (d *Design) DrawingAutoCenterMarkDefaults(p drawing.AutoCenterMarkDefaults) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // DrawingAutoCenterMarkExclude queues "drawing.auto_center_mark.exclude".
 // view: id or unambiguous saved Browser name, printed label text, or structural label (trimmed,
 // case-sensitive; ids take priority); edge: model edge pick with optional occurrence path: a rim of
-// a centre mark, or of a round feature whose centre line it drops; or reference: that rim as
-// drawing.scene's auto_marks or inspect name it, instead of edge. Refused on a view that draws
-// another configuration or position. One undo step.
+// a centre mark (an arc's too, whatever the view's kinds draw now), or of a round feature whose
+// centre line it drops; or reference: that rim as drawing.scene's auto_marks or inspect name it,
+// instead of edge. Refused on a view that draws another configuration or position. One undo step.
 func (d *Design) DrawingAutoCenterMarkExclude(p drawing.AutoCenterMarkExclude) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingAutoCenterMarkHide queues "drawing.auto_center_mark.hide".
+// view: id or unambiguous saved Browser name, printed label text, or structural label (trimmed,
+// case-sensitive; ids take priority); at: [x, y] on its sheet, paper mm from the lower-left corner;
+// band_mm?: 0 to 50, 1 when left out. Hides the automatic centre mark or line of the view drawn
+// nearest the point, within the band, by excluding its first rim (as
+// drawing.auto_center_mark.exclude does), so it stays hidden when the view's kinds change. A bolt
+// circle or a hole grid's centre line goes when its holes' marks are hidden. One undo step. The
+// answer is inspect's.
+func (d *Design) DrawingAutoCenterMarkHide(p drawing.AutoCenterMarkHide) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -26,14 +47,16 @@ func (d *Design) DrawingAutoCenterMarkInclude(p drawing.AutoCenterMarkInclude) *
 // DrawingAutoCenterMarkInspect queues "drawing.auto_center_mark.inspect".
 // view: id or unambiguous saved Browser name, printed label text, or structural label (trimmed,
 // case-sensitive; ids take priority) → {view, enabled, exclusions: [{reference, status, why?,
-// exact, candidates?}], changed, reason?, bolt_circles?: [{centre, diameter, marks}],
-// no_bolt_circle?: [{body?, path?, holes, why}]}: the saved exclusions and their reference
-// statuses, and, when automatic marks are on, why the current model cannot be scanned for them, the
-// bolt circles the view's holes make (model millimetres; read before exclusions, each drawn while
-// any of its marks is) and, for each placed body with none, why (fewer than three hole centres, not
-// on one circle, not evenly round it, or more than 64). All are read from the model and the view's
-// settings as they are now. A deferred drawing's sheet keeps showing the marks and failures it last
-// drew until drawing.update, and drawing.scene lists that view in out_of_date meanwhile.
+// exact, candidates?}], changed, reason?, kinds?, own_kinds?, grid_lines?: [{ends, marks}],
+// bolt_circles?: [{centre, diameter, marks}], no_bolt_circle?: [{body?, path?, holes, why}]}: the
+// saved exclusions and their reference statuses, and, when automatic marks are on, why the current
+// model cannot be scanned for them, the bolt circles the view's holes make (model millimetres; read
+// before exclusions, each drawn while any of its marks is) and, for each placed body with none, why
+// (fewer than three hole centres, not on one circle, not evenly round it, or more than 64), and the
+// centre lines through the rows and columns of its hole grids while its kinds draw them (model
+// millimetres, read before exclusions). All are read from the model and the view's settings as they
+// are now. A deferred drawing's sheet keeps showing the marks and failures it last drew until
+// drawing.update, and drawing.scene lists that view in out_of_date meanwhile.
 func (d *Design) DrawingAutoCenterMarkInspect(p drawing.AutoCenterMarkInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -45,9 +68,18 @@ func (d *Design) DrawingAutoCenterMarkInspect(p drawing.AutoCenterMarkInspect) *
 // supported yet); disabling is always allowed. With the rule on, the view also draws a chain-dashed
 // centre line along the axis of each round feature it sees from the side (a body's cylinder and
 // cone faces on one axis, more than half a turn round it: one line over a stepped shaft or a
-// counterbored hole), 2 mm past each end, which a rim's exclusion drops; and a chain-dashed bolt
+// counterbored hole), the drawing's centre style's extension past each end (2 mm unless
+// drawing.center_style.set sets another), which a rim's exclusion drops; and a chain-dashed bolt
 // circle through each body's holes that lie evenly round one circle (three to 64 of them, of any
-// sizes); it stays while any of its holes keeps its mark. The answer is inspect's.
+// sizes); it stays while any of its holes' marks isn't hidden. kinds?: {holes?, rounds?, axes?,
+// bolt_circles?, patterns? (off unless set: a chain-dashed centre line through each row and column
+// of a body's holes laid out as a full rectangular grid, or along a row of three or more evenly
+// spaced, drawn while any of its holes' marks isn't hidden): bool; min_radius_mm?, max_radius_mm?
+// (0: no upper limit): model mm; min_arc_deg? (360: whole circles only; less also marks the centres
+// of arcs that aren't a hole's, a fillet's quarter at 90)}: the view's own kinds, those left out
+// kept from what it follows now; inherit?: true drops them, so it follows its nearest parent's,
+// then the drawing's (drawing.auto_center_mark.defaults). Both need enabled true and aren't given
+// together. The answer is inspect's.
 func (d *Design) DrawingAutoCenterMarkSet(p drawing.AutoCenterMarkSet) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -90,16 +122,18 @@ func (d *Design) DrawingBreakPreview(p drawing.BreakPreview) *Design {
 // DrawingCenterCircleAdd queues "drawing.center_circle.add".
 // view: saved view id or unambiguous saved Browser name, printed label text, or structural label
 // (trimmed, case-sensitive; ids take priority); holes: 3 to 1024 rim edge picks, each a circle seen
-// face-on; overshoot_mm: how far each radial line runs past its hole on paper. The hole centres
-// must lie on one circle within the bodies' tolerance: never a best fit. The view must draw the
-// parts and show the assembled design. One undo step.
+// face-on; overshoot_mm: how far each radial line runs past its hole on paper; from_centre: true
+// starts each radial line at the circle's centre, out through its hole (default false: across the
+// hole alone). The hole centres must lie on one circle within the bodies' tolerance: never a best
+// fit. The view must draw the parts and show the assembled design. One undo step.
 func (d *Design) DrawingCenterCircleAdd(p drawing.CenterCircleAdd) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingCenterCircleEdit queues "drawing.center_circle.edit".
-// circle: id; overshoot_mm: how far each radial line runs past its hole on paper. One undo step if
-// changed.
+// circle: id; overshoot_mm: how far each radial line runs past its hole on paper; from_centre:
+// whether each radial line starts at the circle's centre. Give one or both; what is left out stays.
+// One undo step if changed.
 func (d *Design) DrawingCenterCircleEdit(p drawing.CenterCircleEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -122,6 +156,11 @@ func (d *Design) DrawingCenterCircleRemove(p drawing.CenterCircleRemove) *Design
 // (trimmed, case-sensitive; ids take priority); a and b: model point picks; overshoot_mm: extension
 // on paper at each end. The view must draw both parts and show the assembled design. One undo step.
 func (d *Design) DrawingCenterLineAdd(p drawing.CenterLineAdd) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingCenterLineBetween queues "drawing.center_line.between". A centre line between two straight edges of one view: midway between them when they are parallel, otherwise halving the angle between them.
+func (d *Design) DrawingCenterLineBetween(p drawing.CenterLineBetween) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -154,9 +193,15 @@ func (d *Design) DrawingCenterMarkAdd(p drawing.CenterMarkAdd) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// DrawingCenterMarkAlign queues "drawing.center_mark.align". Centre marks of one view turned to lie along a straight edge, or put back on the sheet's axes.
+func (d *Design) DrawingCenterMarkAlign(p drawing.CenterMarkAlign) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // DrawingCenterMarkEdit queues "drawing.center_mark.edit".
 // mark: id; overshoot_mm: extension on paper at each end; end?: one arm only, +x, +y, -x or -y
-// along the sheet, as a drag on its end sets it. One undo step if changed.
+// along the mark's own axes (the sheet's, or its edge's when it lies along one), as a drag on its
+// end sets it. One undo step if changed.
 func (d *Design) DrawingCenterMarkEdit(p drawing.CenterMarkEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -179,10 +224,16 @@ func (d *Design) DrawingCenterMarkRemove(p drawing.CenterMarkRemove) *Design {
 // (trimmed, case-sensitive; ids take priority); holes: 1 to 1024 face-on rim picks (one or two
 // picks may also be open model arcs seen obliquely); overshoot_mm: on paper, how far each centre
 // mark and radial line runs past its hole's rim, and a centre line past each hole's centre (its
-// mark's arm already reaches past the rim) → made (mark, line or circle) and the new ids. One
-// hole makes a centre mark; two make a mark on each and a centre line between them; three or more
-// make a pitch circle, as drawing.center_circle.add does. One undo step.
+// mark's arm already reaches past the rim); from_centre: true starts a pitch circle's radial lines
+// at its centre (default false; no effect on one or two holes) → made (mark, line or circle) and
+// the new ids. One hole makes a centre mark; two make a mark on each and a centre line between
+// them; three or more make a pitch circle, as drawing.center_circle.add does. One undo step.
 func (d *Design) DrawingCenterMarksFromHoles(p drawing.CenterMarksFromHoles) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingCenterStyleSet queues "drawing.center_style.set". The drawing's centre style: each length on paper, in millimetres, and where centre marks and lines break. One left out keeps its value.
+func (d *Design) DrawingCenterStyleSet(p drawing.CenterStyleSet) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
@@ -293,21 +344,27 @@ func (d *Design) DrawingGdtChoices(p drawing.GdtChoices) *Design {
 // view: id or unambiguous saved Browser name, printed label text, or structural label (trimmed,
 // case-sensitive; ids take priority); controls; at: [x, y] the middle of the box's lower side,
 // paper mm from the view's centre; letters?: one or two capitals without I, O and Q, not already
-// used (default: the next free letter); dry_run? → the datum feature. One undo step.
+// used (default: the next free letter); dry_run? → what drawing.gdt.datum.inspect answers for it,
+// its layout on the sheet included. One undo step.
 func (d *Design) DrawingGdtDatumAdd(p drawing.GdtDatumAdd) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtDatumEdit queues "drawing.gdt.datum.edit".
-// datum: id; set: {controls?, at?, letters?}; dry_run? → what changed, and needs_attention: the
-// frames that name its old letters, which no datum feature has now. Frames are never changed by it.
-// One undo step if changed.
+// datum: id; set: {controls?, at?, letters?}; dry_run? → what changed, its layout after the
+// change (drawing.gdt.datum.inspect), and needs_attention: the frames that name its old letters,
+// which no datum feature has now. Frames are never changed by it. One undo step if changed.
 func (d *Design) DrawingGdtDatumEdit(p drawing.GdtDatumEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtDatumInspect queues "drawing.gdt.datum.inspect".
-// datum: id → the saved record, its reference's status, the frames that name its letters.
+// datum: id → the saved record, its reference's status, the frames that name its letters, and
+// where its sheet draws it now, layout: {text_box: [4 corners], its box in paper mm from the
+// sheet's lower-left corner: start and end along its foot, then end and start along its top;
+// leaders: [[[x, y], [x, y]]], from what it is on to its box; triangle?: [3 corners], its base's
+// ends either side of its apex; arrows: []}, or layout_why: why it isn't drawn, or has no triangle.
+// Read-only.
 func (d *Design) DrawingGdtDatumInspect(p drawing.GdtDatumInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -324,28 +381,36 @@ func (d *Design) DrawingGdtDatumRemove(p drawing.GdtDatumRemove) *Design {
 // case-sensitive; ids take priority); controls; at: [x, y] the frame's lower-left corner, paper mm
 // from the view's centre; characteristic:
 // straightness|flatness|roundness|cylindricity|line_profile|surface_profile|parallelism|perpendicularity|angularity|position|concentricity|symmetry|circular_runout|total_runout;
-// tolerance_mm; diameter?: bool; material?: none|maximum|least; projected_height_mm?; datums?:
-// [{letters, material?}] primary to tertiary, letters of the drawing's datum features; dry_run? →
-// the frame, its text and status. The drawing's standard (drawing.gdt.standard) and the pick decide
-// what is allowed (drawing.gdt.choices): an edge or a face is a surface, a size dimension a feature
-// of size; for position or concentricity, a rim (edge) or the wall (face) of a whole round hole or
+// tolerance_mm; tolerance_text?: words or a mark right after the number, such as TBD (at most 24
+// capital letters, digits, spaces and . , - / ( ) *, starting with a letter, a bracket or *; the
+// standard's checks don't read it); diameter?: bool; material?: none|maximum|least;
+// projected_height_mm?; datums?: [{letters, material?}] primary to tertiary, letters of the
+// drawing's datum features; dry_run? → what drawing.gdt.frame.inspect answers for it, its layout
+// on the sheet included. The drawing's standard (drawing.gdt.standard) and the pick decide what is
+// allowed (drawing.gdt.choices): an edge or a face is a surface, a size dimension a feature of
+// size; for position or concentricity, a rim (edge) or the wall (face) of a whole round hole or
 // boss is its axis, a feature of size too, saved as controls {axis: {edge|face}}. One undo step.
 func (d *Design) DrawingGdtFrameAdd(p drawing.GdtFrameAdd) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtFrameEdit queues "drawing.gdt.frame.edit".
-// frame: id; set: {controls?, at?, characteristic?, tolerance_mm?, diameter?, material?,
-// projected_height_mm? (0 removes it), datums?}; dry_run? → what changed. The frame after the
-// change keeps the add rules: a changed characteristic reads the pick again (a hole's axis for
-// position or concentricity, else the surface it was picked by). One undo step if changed.
+// frame: id; set: {controls?, at?, characteristic?, tolerance_mm?, tolerance_text? ("" removes it),
+// diameter?, material?, projected_height_mm? (0 removes it), datums?}; dry_run? → what changed,
+// and its layout after the change (drawing.gdt.frame.inspect). The frame after the change keeps the
+// add rules: a changed characteristic reads the pick again (a hole's axis for position or
+// concentricity, else the surface it was picked by). One undo step if changed.
 func (d *Design) DrawingGdtFrameEdit(p drawing.GdtFrameEdit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingGdtFrameInspect queues "drawing.gdt.frame.inspect".
 // frame: id → the saved record, its text, its reference's status and why it needs attention (a
-// datum letter no datum feature has, a grammar the standard or pick refuses, a lost reference).
+// datum letter no datum feature has, a grammar the standard or pick refuses, a lost reference), and
+// where its sheet draws it now, layout: {text_box: [4 corners], its box in paper mm from the
+// sheet's lower-left corner: start and end along its foot, then end and start along its top;
+// leaders: [[[x, y], [x, y]]], from what it controls to its box (none on a dimension); arrows:
+// [{tip, points: the unit direction}]}, or layout_why: why it isn't drawn. Read-only.
 func (d *Design) DrawingGdtFrameInspect(p drawing.GdtFrameInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -385,29 +450,37 @@ func (d *Design) DrawingImageAdd(p drawing.ImageAdd) *Design {
 // → {id, name, profile (the effective drafting profile, or null if unreadable),
 // profile_differs_from_library: {saved_version, library_version} or null, profile_note: why the
 // saved profile is unreadable, or null, units, projection, updates: automatic or deferred,
-// language, font, line_group, tangent_edges: hide or show (what its views follow unless one
-// chooses), length_format: "decimal" or {fractional_inch: {denominator}}, view_letters: {reuse,
-// given} (whether a deleted view's letter is given again, and how many letters have been given),
-// font_note: why its text is set in the built-in font instead (the font isn't on this computer, or
-// can't be set on paper), or null, font_fallbacks: which font set each script of its title blocks'
-// text that the drawing's font lacks, as lines such as "Kana set in BIZ UDPGothic", properties,
-// sources: [{id, path?: another design's file, as this design's file keeps it; none for the design
-// itself}], sheets: [{id, name, size_mm, orientation, margins: {left_mm, right_mm, top_mm,
-// bottom_mm} and filing_margin (both null without a border), title_block (its definition, or null),
-// title_block_cells: [{name, text, value?, notes?}] (each text cell as the sheet shows it, a cell
-// that shows a logo, its `image` in `title_block`, left out: its fields' values, nothing for one
-// with none, or the text typed over it with the value it hides as `value`; `notes` are what doesn't
-// fit on paper, each {fit: chars (with count and max), height or width}, shown whole, or {refused:
-// why} for a label or value the drawing's font can't set, left off the sheet),
-// title_block_overrides, dpi, line_group (its own, or null for the drawing's), terminator (how its
-// dimension lines and leaders end, or null for a filled arrow), documents, excluded, views: [{id,
-// kind: base|projected|section, parent?, side?, label, dimensions: [ids], balloons: [ids], notes:
-// [ids]}], base views by id, each followed by those projected or cut from it, notes: [ids] (on the
-// sheet itself), tables, images, revision_tags: [ids], each list by id: what the sheet shows, as
-// the Browser lists it}], symbols: [{id, name, prompts: [keys]}], placed_symbols: [each as saved:
-// {id, symbol, anchor, at, scale, angle in radians, answers?}], revisions: {rows: [{row, revision,
-// description, designer, checker, date, hidden}], the oldest first (the newest is the drawing's
-// revision), next: the revision a new row gets}}. Read-only.
+// language, font, line_group, line_weights: {layer: mm} (the layers it sets; the rest are the line
+// group's), tangent_edges: hide or show (what its views follow unless one chooses), length_format:
+// "decimal" or {fractional_inch: {denominator}}, show_units: whether its dimensions write the unit
+// after a length, alternate_unit: {unit, decimals, place} or null, dates: how its revision dates
+// show, as drawing.set takes it, view_letters: {reuse, given} (whether a deleted view's letter is
+// given again, and how many letters have been given), font_note: why its text is set in the
+// built-in font instead (the font isn't on this computer, or can't be set on paper), or null,
+// font_fallbacks: which font set each script of its title blocks' text that the drawing's font
+// lacks, as lines such as "Kana set in BIZ UDPGothic", properties, sources: [{id, path?: another
+// design's file, as this design's file keeps it; none for the design itself}], sheets: [{id, name,
+// size_mm, orientation, margins: {left_mm, right_mm, top_mm, bottom_mm} and filing_margin (both
+// null without a border), title_block (its definition, or null), title_block_cells: [{name, text,
+// value?, notes?}] (each text cell as the sheet shows it, a cell that shows a logo, its `image` in
+// `title_block`, left out: its fields' values, nothing for one with none, or the text typed over it
+// with the value it hides as `value`; `notes` are what doesn't fit on paper, each {fit: chars (with
+// count and max), height or width}, shown whole, or {refused: why} for a label or value the
+// drawing's font can't set, left off the sheet), title_block_overrides ({cell: the text typed over
+// it, or {message: id} for a built-in template's words, as the title block's labels}), dpi,
+// line_group (its own, or null for the drawing's), line_weights (its own, over the drawing's),
+// terminator (how its dimension lines and leaders end, or null for a filled arrow), documents,
+// excluded, views: [{id, kind: base|projected|section, parent?, side?, label, dimensions: [ids],
+// balloons: [ids], notes: [ids]}], base views by id, each followed by those projected or cut from
+// it, notes: [ids] (on the sheet itself), tables, images, revision_tags: [ids], each list by id,
+// gdt: {frames: [{id, view, text?: as ⌖ | ⌀0.1Ⓜ | A | B, none while its standard or pick
+// refuses it}], datums: [{id, view, letters}]}, the feature control frames and datum features in
+// its views, by id (drawing.gdt.frame.inspect and drawing.gdt.datum.inspect say what each controls
+// and where it sits): what the sheet shows, as the Browser lists it}], symbols: [{id, name,
+// prompts: [keys]}], placed_symbols: [each as saved: {id, symbol, anchor, at, scale, angle in
+// radians, answers?}], revisions: {rows: [{row, revision, description, designer, checker, date,
+// hidden}], the oldest first (the newest is the drawing's revision), next: the revision a new row
+// gets}}. Read-only.
 func (d *Design) DrawingInspect(p map[string]any) *Design {
 	return d.add("drawing.inspect", p)
 }
@@ -417,6 +490,40 @@ func (d *Design) DrawingInspect(p map[string]any) *Design {
 // → drawings: [{id, name, sheets (how many), open}], by name, then id
 func (d *Design) DrawingList(p map[string]any) *Design {
 	return d.add("drawing.list", p)
+}
+
+// DrawingManualWeldAdd queues "drawing.manual_weld.add".
+// view: id or unambiguous saved Browser name, printed label text, or structural label (trimmed,
+// case-sensitive; ids take priority); controls: {edge: pick} or {face: {face: pick, end: [x, y]}}
+// (no dimension); at: [x, y] the symbol's elbow, paper mm from the view's centre; weld:
+// {arrow_side?, other_side?, all_round, field, tail?}; system_b?: ISO 2553 system B instead of
+// system A (default false; drawn only on an ISO-profile drawing — the drawing's drafting profile
+// otherwise picks the convention: AWS A2.4 on asme_y14_5, ISO 2553-A, identification line below,
+// elsewhere); dry_run? → {weld, view, record, drawn_to, text?, status, attention, dry_run}. One
+// undo step.
+func (d *Design) DrawingManualWeldAdd(p drawing.ManualWeldAdd) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingManualWeldEdit queues "drawing.manual_weld.edit".
+// weld: id; set: {controls?, at?, weld?, system_b?}; dry_run? → what changed. Editing weld,
+// system_b or at succeeds even if the model reference is lost; changing controls requires a live
+// reference. One undo step if changed.
+func (d *Design) DrawingManualWeldEdit(p drawing.ManualWeldEdit) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingManualWeldInspect queues "drawing.manual_weld.inspect".
+// weld: id → {weld, view, record, drawn_to: the convention the drawing's profile draws it in now,
+// text?, status, attention, dry_run}. Read-only.
+func (d *Design) DrawingManualWeldInspect(p drawing.ManualWeldInspect) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingManualWeldRemove queues "drawing.manual_weld.remove".
+// weld: id → removed. One undo step.
+func (d *Design) DrawingManualWeldRemove(p drawing.ManualWeldRemove) *Design {
+	return d.addStruct(p.GetID(), p)
 }
 
 // DrawingNoteAdd queues "drawing.note.add". What `drawing.note.add` takes.
@@ -630,8 +737,14 @@ func (d *Design) DrawingSketchFill(p drawing.SketchFill) *Design {
 // DrawingSketchInspect queues "drawing.sketch.inspect".
 // sketch?: exact encoded id, else the active sheet sketch. Reports resolved points in its owner's
 // frame (paper millimetres for a sheet's sketch, model millimetres in the view's plane for a
-// view's) and local entity ids without adopting the solution.
+// view's), local entity ids and what its lines are drawn with (weights) without adopting the
+// solution.
 func (d *Design) DrawingSketchInspect(p drawing.SketchInspect) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// DrawingSketchLineWeight queues "drawing.sketch.line_weight". What a sheet sketch's lines, or some of them, are drawn with (#25625).
+func (d *Design) DrawingSketchLineWeight(p drawing.SketchLineWeight) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 

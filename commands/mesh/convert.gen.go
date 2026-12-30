@@ -24,8 +24,10 @@ type Convert struct {
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A conversion changes only `body`, whatever this lists.
 	Participants expr.StringList `json:"participants,omitempty"`
-	// Repair the mesh first, without moving it: corners a hair apart made one, doubled facets and fins taken out, faces that meet part way along an edge split there, edges of more than two triangles left with two, every sheet turned outward, holes filled over their own corners, loose debris taken out. A mesh the repair cannot close is refused, with the edges left. Default: false, the mesh as it is.
+	// Repair the mesh first, without moving it: corners a hair apart made one, doubled facets and fins taken out, faces that meet part way along an edge split there, edges of more than two triangles left with two, every sheet turned outward, holes filled over their own corners, loose debris taken out. A mesh the repair cannot close is refused, with the edges left. By the standard method, a repaired mesh refused for open edges gives way to the mesh as given, and the feature says so. Default: false, the mesh as it is.
 	Repair *bool `json:"repair,omitempty"`
+	// The solid takes the mesh body's place and name. False keeps the mesh and adds the solid beside it, as `<mesh> Solid`. Default: true.
+	ReplaceSource *bool `json:"replace_source,omitempty"`
 	// How far the rebuilt faces may stray from the mesh's triangles: a run of facets within it of an arc becomes a cylinder. From 0.000001 mm to 1 mm. Default: 0.05 mm.
 	Tolerance expr.Expr `json:"tolerance,omitempty"`
 }

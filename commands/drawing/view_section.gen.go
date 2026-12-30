@@ -2,8 +2,18 @@
 
 package drawing
 
+// CutOnly is the value of "cut_only" for "drawing.view.section". Where a section that shows its cut faces alone puts them: turned into its parent view at the cutting line, or at a place of its own.
+type CutOnly string
+
+const (
+	CutOnlyRevolved CutOnly = "revolved"
+	CutOnlyRemoved  CutOnly = "removed"
+)
+
 // ViewSection is the input for "drawing.view.section". What `drawing.view.section` takes: its parent, the cutting line drawn across the parent, and where it sits.
 type ViewSection struct {
+	// Show only the hatched cut faces, with nothing of what lies behind them, for a line of kind `full` (when not given, the whole part behind the cut). `revolved` turns them into the parent view at the cutting line, and takes no `place`; `removed` puts them at `place`.
+	CutOnly CutOnly `json:"cut_only,omitempty"`
 	// The cutting line on the parent's plane, in model millimetres from its origin (give this or `line_mm`).
 	Line CuttingLineParam `json:"line,omitempty"`
 	// The same line as drawn across the parent on its sheet, its points in paper millimetres (give this or `line`).

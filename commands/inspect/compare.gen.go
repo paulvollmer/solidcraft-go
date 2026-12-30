@@ -9,7 +9,7 @@ type Compare struct {
 	// The second body, by name.
 	B     string `json:"b,omitempty"`
 	Color any    `json:"color,omitempty"`
-	// The most samples per body: 10 000 to 50 million (default 8 million). At least 10000.
+	// About the most samples per body: 10 000 to 50 million (default 2 million, 8 million for a mesh body). On a B-rep it counts the samples that stand for an area; those of the faces' edges come on top. At least 10000.
 	MaxPoints any `json:"max_points,omitempty"`
 	// The most regions measured: 1 to 1000 (default 50); more are counted in `unlisted_regions`.
 	MaxRegions any `json:"max_regions,omitempty"`

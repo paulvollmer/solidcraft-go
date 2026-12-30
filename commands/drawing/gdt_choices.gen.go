@@ -6,15 +6,16 @@ package drawing
 type PickKind string
 
 const (
-	PickKindSurface PickKind = "surface"
-	PickKindSize    PickKind = "size"
+	PickKindSurface  PickKind = "surface"
+	PickKindSize     PickKind = "size"
+	PickKindDiameter PickKind = "diameter"
 )
 
 // GdtChoices is the input for "drawing.gdt.choices". What a pick of `controls` (or frame `frame`'s) may take, for `characteristic`.
 type GdtChoices struct {
 	// The geometric characteristic a frame controls
 	Characteristic GdtCharacteristic `json:"characteristic"`
-	// `surface` (an edge or a face) or `size` (a size dimension).
+	// `surface` (an edge or a face), `diameter` (a cylinder's or a circular edge's diameter dimension) or `size` (any other size dimension).
 	Pick PickKind `json:"pick"`
 }
 

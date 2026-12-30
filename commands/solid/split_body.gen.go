@@ -23,7 +23,7 @@ const (
 	ToolSheetExtended ToolSheet = "extended"
 	// The picked faces, exactly as they are.
 	ToolSheetFaces ToolSheet = "faces"
-	// Every face of the tool's surface body, exactly as it is.
+	// The whole tool body, a surface body or a solid, exactly as it is.
 	ToolSheetBody ToolSheet = "body"
 )
 
@@ -39,7 +39,7 @@ type SplitBody struct {
 	Curves []any `json:"curves,omitempty"`
 	// With `sketch`: true (the default) continues an open chain's ends along their tangents past the body; false cuts with the curves exactly as drawn, refused where they do not cut the body through.
 	Extend *bool `json:"extend,omitempty"`
-	// The world point on or inside exactly one piece. That piece keeps the original body's name. Omit this point to use the usual piece order. Use it when keeping all pieces.
+	// The world point on or inside exactly one piece. That piece keeps the original body's name. Without it the largest piece keeps the name, or, where a whole solid cuts, the part inside the solid. Use it when keeping all pieces.
 	KeepNameAt expr.Point3 `json:"keep_name_at,omitempty"`
 	// With `sketch`: a curve's id. A straight line splits the body by the plane through it along the sketch's normal; any other curve (an arc, a spline) by the sheet it sweeps along the normal through the body, its open ends continued along their tangents past the body. The split follows the curve when the sketch changes.
 	Line string `json:"line,omitempty"`
@@ -53,15 +53,15 @@ type SplitBody struct {
 	Sketch *int `json:"sketch,omitempty"`
 	// A face of a body to split along, its surface extended (a plane, a cylinder or a cone runs on by itself; a bounded surface, such as a spline's, is continued straight past the edges where its cut would end inside the body). Read when none of `sketch`, `line` and `curves` is given.
 	Tool ToolFace `json:"tool,omitempty"`
-	// With `tool_sheet` `body`: more surface bodies, by name, that cut with the tool's body, each whole and exactly as it is. Each cuts the pieces it crosses through and must cut one.
+	// With `tool_sheet` `body`: more bodies, by name, that cut with the tool's body, each whole and exactly as it is. Each cuts the pieces it crosses through and must cut one.
 	ToolBodies []any `json:"tool_bodies,omitempty"`
-	// With `tool_sheet` `body`: upstream features (by id or name) whose live surface bodies cut alongside `tool` / `tool_bodies`, each whole and exactly as it is.
+	// With `tool_sheet` `body`: upstream features (by id or name) whose live bodies cut alongside `tool` / `tool_bodies`, each whole and exactly as it is.
 	ToolBodyFeatures FeatureRefList `json:"tool_body_features,omitempty"`
 	// With `tool_sheet` `faces`: a point on each other face of the tool body that cuts.
 	ToolFaces []expr.Point3 `json:"tool_faces,omitempty"`
 	// With `tool`: use only the face's infinite plane, which follows the face. The face must remain planar. Default: false, use its extended surface and its sheet.
 	ToolPlane *bool `json:"tool_plane,omitempty"`
-	// With `tool`: what of the tool body cuts. `extended` (the default): the face's surface extended. `faces`: the `tool` face and the faces at `tool_faces`, exactly as they are, not extended. `body`: every face of the tool's surface body, exactly as it is; it also splits a surface body, into the regions the tool bodies cut it into.
+	// With `tool`: what of the tool body cuts. `extended` (the default): the face's surface extended. `faces`: the `tool` face and the faces at `tool_faces`, exactly as they are, not extended. `body`: the whole tool body, exactly as it is: every face of a surface body, or a solid's boundary, which leaves the part inside the solid and the rest; it also splits a surface body, into the regions the tool bodies cut it into.
 	ToolSheet ToolSheet `json:"tool_sheet,omitempty"`
 	// The piece to keep. Omit it to split into all pieces for a preview.
 	TrimPiece TrimPieceParams `json:"trim_piece,omitempty"`

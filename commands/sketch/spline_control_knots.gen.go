@@ -8,7 +8,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type SplineControlKnots struct {
 	// Make it construction geometry. Default: false.
 	Construction *bool `json:"construction,omitempty"`
-	// The degree: 1 to 9. At least 0. At most 255.
+	// The degree: 1 to 9.
 	Degree uint64 `json:"degree"`
 	// The clamped knot vector: points + degree + 1 non-decreasing numbers, the first and last degree + 1 equal to the domain's ends, no interior knot repeated more than degree times.
 	Knots []any `json:"knots"`

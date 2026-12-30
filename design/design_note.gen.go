@@ -19,7 +19,7 @@ func (d *Design) NoteList() *Design {
 	return d.add("note.list", nil)
 }
 
-// NoteUpdate queues "note.update". Change a note's text, anchor, or hidden flag.
+// NoteUpdate queues "note.update". Change a note's text, anchor, color, or hidden flag.
 func (d *Design) NoteUpdate(p note.Update) *Design {
 	return d.addStruct(p.GetID(), p)
 }

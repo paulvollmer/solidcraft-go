@@ -6,7 +6,7 @@ package joint
 type AsBuilt struct {
 	// Occurrence a, by id or name; it stays where it is.
 	A OccurrenceKey `json:"a"`
-	// The joint's frame: a joint origin, as joint.create takes one. Default: b's origin.
+	// The joint's frame: a joint origin, as joint.create takes one. Default: b's origin, which is fixed in both parts: for a part in a hole give the hole's `circle`, which the joint follows.
 	At JointOriginArg `json:"at,omitempty"`
 	// Occurrence b, by id or name; it stays where it is.
 	B OccurrenceKey `json:"b"`

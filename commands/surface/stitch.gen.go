@@ -4,7 +4,7 @@ package surface
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// Stitch is the input for "surface.stitch". Sew surface bodies into the first one along the edges they share; a solid when they close. Keeps the first body's name unless `body_name` is given. One undo step.
+// Stitch is the input for "surface.stitch". Sew surface bodies into the first one along the edges they share; a solid when they close, unless `stays_surface`. Keeps the first body's name unless `body_name` is given. One undo step.
 type Stitch struct {
 	// Suppress the open-boundary warning when an open sheet is intended. Default: false.
 	AllowOpen bool `json:"allow_open,omitempty"`
@@ -16,10 +16,14 @@ type Stitch struct {
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames expr.StringList `json:"body_names,omitempty"`
+	// Default true: two sheets that run on into each other across a seam a third ends on are joined there, so they face the same way whatever the order they come in. False: sewn in that order, as features saved before it keep.
+	FacesOneWay *bool `json:"faces_one_way,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
+	// A result whose shells close stays a closed surface body (no volume), until a Stitch without it makes it a solid. Default: false, a result that closes is a solid.
+	StaysSurface *bool `json:"stays_surface,omitempty"`
 	// How far apart two edges may be and still be sewn together. Default: 0, edges that meet.
 	Tolerance expr.Expr `json:"tolerance,omitempty"`
 }

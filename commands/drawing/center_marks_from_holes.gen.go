@@ -4,6 +4,8 @@ package drawing
 
 // CenterMarksFromHoles is the input for "drawing.center_marks.from_holes".
 type CenterMarksFromHoles struct {
+	// Start a pitch circle's radial centre lines at the circle's centre, out through each hole, instead of drawing them across the holes alone. One or two holes make no such lines. Default: false.
+	FromCentre bool `json:"from_centre,omitempty"`
 	// Each hole's circular rim edge: three or more for a pitch circle, one or more for the centre marks the holes make.
 	Holes       []DrawingDimensionEdge `json:"holes"`
 	OvershootMm any                    `json:"overshoot_mm"`

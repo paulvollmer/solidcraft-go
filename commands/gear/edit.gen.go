@@ -20,9 +20,9 @@ type Edit struct {
 	DoubleHelical *bool `json:"double_helical,omitempty"`
 	// New thickness along +Z in millimetres.
 	FaceWidth any `json:"face_width,omitempty"`
-	// New points per flank, 2 to 64. At least 0.
+	// New points per flank, 2 to 64.
 	FlankPoints *uint64 `json:"flank_points,omitempty"`
-	// New helix angle in degrees; 0 makes the teeth straight.
+	// New helix angle in degrees, from -45 to 45; 0 makes the teeth straight.
 	HelixAngle any `json:"helix_angle,omitempty"`
 	// Make it an internal gear (true) or an external one (false).
 	Internal *bool `json:"internal,omitempty"`
@@ -34,7 +34,7 @@ type Edit struct {
 	ProfileShift any `json:"profile_shift,omitempty"`
 	// New ring thickness outside the tooth roots of an internal gear, in millimetres.
 	RimThickness any `json:"rim_thickness,omitempty"`
-	// New number of teeth, 6 to 1000. At least 0.
+	// New number of teeth, 6 to 1000.
 	Teeth *uint64 `json:"teeth,omitempty"`
 }
 

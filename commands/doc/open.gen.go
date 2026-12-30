@@ -25,6 +25,10 @@ type SvgPlacement struct {
 	At expr.Point2 `json:"at,omitempty"`
 	// The resolution used to interpret SVG pixels. Default: 96 dpi.
 	Dpi any `json:"dpi,omitempty"`
+	// Mirror left to right about the anchor before turning. Default: false.
+	FlipX bool `json:"flip_x,omitempty"`
+	// Mirror top to bottom about the anchor before turning. Default: false.
+	FlipY bool `json:"flip_y,omitempty"`
 	// Size factor. Default: 1.
 	Scale any `json:"scale,omitempty"`
 	// How far in millimetres simplification may deviate from the outline. Default: 0.
@@ -37,6 +41,17 @@ type OpenComponentBodies string
 const (
 	OpenComponentBodiesMesh  OpenComponentBodies = "mesh"
 	OpenComponentBodiesSolid OpenComponentBodies = "solid"
+)
+
+// DesignUnits is the value of "design_units" for "doc.open". The units the design shows lengths in.
+type DesignUnits string
+
+const (
+	DesignUnitsMm DesignUnits = "mm"
+	DesignUnitsCm DesignUnits = "cm"
+	DesignUnitsM  DesignUnits = "m"
+	DesignUnitsIn DesignUnits = "in"
+	DesignUnitsFt DesignUnits = "ft"
 )
 
 // HistoryParam is the value of "history" for "doc.open". `history` of `doc.open`: rebuild a FreeCAD file's sketches and features, or bring in only its solids.
@@ -132,6 +147,8 @@ type Open struct {
 	Components bool `json:"components,omitempty"`
 	// For a KiCad board only (ignored for other files): the copper, `overlay`, `none` or `mesh`. Default: overlay.
 	Copper any `json:"copper,omitempty"`
+	// For a file of another kind that SolidCraft reads itself: the units the new design it opens as shows lengths in and reads a bare number in; the bodies keep their size. Refused for a design, its backup or a drawing, which keep their own, for a file an importer plugin opens, and with `split_to_files`. Default: mm.
+	DesignUnits DesignUnits `json:"design_units,omitempty"`
 	// For a STEP, IGES, FreeCAD or Rhino file (ignored for other files): true puts an import that brings more than one item into the history (its Import feature and the rigid joints holding its parts) into a new history folder named `Group #N`. Default: false.
 	Folder *bool `json:"folder,omitempty"`
 	// An installed importer plugin to open the file with, as `plugin_id.entry` (see `plugin.list`'s `importers`). Default: SolidCraft's own reader when it reads the file, else the installed importer that claims its extension.

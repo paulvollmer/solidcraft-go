@@ -2,12 +2,14 @@
 
 package appearance
 
-// FavoriteLook is a command input object. The look `appearance.favorite` asks about: the same five keys `appearance.assign` and `appearance.paint` take, read by the same parser (`cmd::appearance_look`), so a call either names a library appearance or a starter recipe, or describes a look by `color`.
+// FavoriteLook is a command input object. The look `appearance.favorite` asks about: the same six keys `appearance.assign` and `appearance.paint` take, read by the same parser (`cmd::appearance_look`), so a call either names a library appearance or a starter recipe, or describes a look by `color`.
 type FavoriteLook struct {
 	// A library appearance's name or a starter recipe's name or stable `starter.*` id (see `appearance.library`). With `color` too, that colour under this name.
 	Appearance string `json:"appearance,omitempty"`
 	// The colour, `"#rrggbb"` or `[r, g, b]` (0–255); with `appearance`, it replaces the recipe's colour.
 	Color Color `json:"color,omitempty"`
+	// The glow of a lit surface, such as an LED (needs `color` or `appearance`). Left out or `null`, the look has none.
+	Emissive *Emissive `json:"emissive,omitempty"`
 	// A label for the look: needs `color`, not with `appearance`.
 	Name string `json:"name,omitempty"`
 	// 0 (clear) to 1 (opaque). Default: 1, or the appearance's own.

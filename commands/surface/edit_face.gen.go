@@ -7,7 +7,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // EditFacePick. The face to edit: a point on it, or {"name": face name} (model.faces).
 type EditFacePick any
 
-// EditMoves. The control points moved: each its u and v index in the face's net (inspect.control_net) and its displacement, in the body's frame. A displacement given as text is kept as length expressions and follows the design's parameters.
+// EditMoves. The control points moved: one point, a whole row or column, or a region of the face's net (inspect.control_net), and its displacement, in the body's frame. A point in two moves takes both. A displacement given as text is kept as length expressions and follows the design's parameters.
 type EditMoves []any
 
 // EditLocksUMax is the value of "u_max" for "surface.edit_face".
@@ -76,7 +76,7 @@ type EditFace struct {
 	Freeform *bool `json:"freeform,omitempty"`
 	// What each side of the face keeps: free (moves with the edit), g0 (its edge stays), g1 (and the tangent across it), g2 (and the curvature). u_min is the side at net row 0.
 	Locks EditLocks `json:"locks,omitempty"`
-	// The control points moved: each its u and v index in the face's net (inspect.control_net) and its displacement, in the body's frame. A displacement given as text is kept as length expressions and follows the design's parameters.
+	// The control points moved: one point, a whole row or column, or a region of the face's net (inspect.control_net), and its displacement, in the body's frame. A point in two moves takes both. A displacement given as text is kept as length expressions and follows the design's parameters.
 	Moves EditMoves `json:"moves"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`

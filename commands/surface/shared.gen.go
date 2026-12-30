@@ -74,5 +74,8 @@ const (
 	RailFitStretch RailFit = "stretch"
 )
 
+// RebuildFaces. The faces to rebuild: points on them, or {"name": face name} (model.faces).
+type RebuildFaces []any
+
 // SquarePick. A grid square, named by a parameter point inside it: `[s, t]` in chart 0 (a cage's only chart unless it has several), or `{chart, at: [s, t]}` in any chart.
 type SquarePick any

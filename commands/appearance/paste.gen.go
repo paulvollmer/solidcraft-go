@@ -4,7 +4,7 @@ package appearance
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// Paste is the input for "appearance.paste". `appearance.paste` takes the targets of `appearance.assign` and no look of its own: it applies what `appearance.copy` put in the session's look clipboard. Naming a look here (`appearance`, `color`, `opacity`, `name` or `pbr`) is refused rather than dropped in silence, and the reply is the same object `appearance.assign` answers with.
+// Paste is the input for "appearance.paste". `appearance.paste` takes the targets of `appearance.assign` and no look of its own: it applies what `appearance.copy` put in the session's look clipboard. Naming a look here (`appearance`, `color`, `opacity`, `name`, `pbr` or `emissive`) is refused rather than dropped in silence, and the reply is the same object `appearance.assign` answers with.
 type Paste struct {
 	// Bodies, by name (a placed copy's name, `KB (K:2)`, means the body it shows).
 	Bodies expr.StringList `json:"bodies,omitempty"`

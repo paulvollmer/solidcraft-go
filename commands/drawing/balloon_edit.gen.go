@@ -5,8 +5,9 @@ package drawing
 // BalloonSet is a command input object. What `drawing.balloon.edit` changes, each only when given. The part a balloon numbers stays: to number another part, add a new one.
 type BalloonSet struct {
 	// Where its arrow ends along its edge (0 to 1), or `null` for the edge's middle.
-	Along *any  `json:"along,omitempty"`
-	At    []any `json:"at,omitempty"`
+	Along *any `json:"along,omitempty"`
+	// The balloon's centre on paper, in millimetres from the view's centre, as add takes it.
+	At []any `json:"at,omitempty"`
 	// The parts list it reads, or `null` to read its sheet's only one, else the drawing's.
 	PartsList *string `json:"parts_list,omitempty"`
 	// Manual arrow tip position on paper, in millimetres from its view's centre, or `null` to return the arrow tip to its edge.

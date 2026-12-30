@@ -5,6 +5,24 @@ package drawing
 // DraftingProfileParam. A built-in id or complete profile record, copied into this drawing to format its dimensions.
 type DraftingProfileParam any
 
+// SecondUnitParamPlace is the value of "place" for "drawing.set".
+type SecondUnitParamPlace string
+
+const (
+	SecondUnitParamPlaceBrackets SecondUnitParamPlace = "brackets"
+	SecondUnitParamPlaceBelow    SecondUnitParamPlace = "below"
+)
+
+// SecondUnitParam is a command input object.
+type SecondUnitParam struct {
+	// At least 0. At most 8.
+	Decimals int `json:"decimals"`
+	// after the first value, in brackets, or on a line under it
+	Place SecondUnitParamPlace `json:"place"`
+	// a length unit, such as in or mm
+	Unit string `json:"unit"`
+}
+
 // SetRevisionNumberingStart is the value of "start" for "drawing.set".
 type SetRevisionNumberingStart int
 
@@ -17,6 +35,17 @@ const (
 type SetRevisionNumbering struct {
 	Start SetRevisionNumberingStart `json:"start"`
 }
+
+// SetDates is the value of "dates" for "drawing.set".
+type SetDates string
+
+const (
+	SetDatesIso               SetDates = "iso"
+	SetDatesDayMonthYearSlash SetDates = "day_month_year_slash"
+	SetDatesMonthDayYearSlash SetDates = "month_day_year_slash"
+	SetDatesDayMonthYearDot   SetDates = "day_month_year_dot"
+	SetDatesComputer          SetDates = "computer"
+)
 
 // SetProjection is the value of "projection" for "drawing.set".
 type SetProjection string
@@ -36,6 +65,10 @@ const (
 
 // Set is the input for "drawing.set". Change the open drawing's own settings: one undo step.
 type Set struct {
+	// The second unit its dimensions' lengths show (#22084), or `null` for none.
+	AlternateUnit *SecondUnitParam `json:"alternate_unit,omitempty"`
+	// How its revision dates show (#22084).
+	Dates SetDates `json:"dates,omitempty"`
 	// The font family its text is set in, by name, never a file ("": the built-in font).
 	Font string `json:"font,omitempty"`
 	// For `fractional_inch`: 2, 4, 8, 16, 32 or 64, the fraction a length is rounded to. At least 0. At most 255.
@@ -46,13 +79,17 @@ type Set struct {
 	LengthFormat string `json:"length_format,omitempty"`
 	// The ISO 128 line group its lines are drawn in; a sheet or a view may choose another.
 	LineGroup LineGroup `json:"line_group,omitempty"`
-	Name      string    `json:"name,omitempty"`
+	// Line weights by layer (`visible`, `hidden`, `tangent`, `centre`, `dimension`, `section_line`, `hatching`, `section_outline`, `sketch`): each a width in millimetres from 0.05 to 2.11, or text with `mm`, `in` or `"`; `null` for a layer follows the line group.
+	LineWeights *any   `json:"line_weights,omitempty"`
+	Name        string `json:"name,omitempty"`
 	// A built-in id or complete profile record, copied into this drawing to format its dimensions.
 	Profile DraftingProfileParam `json:"profile,omitempty"`
 	// Which every projected view follows.
 	Projection SetProjection `json:"projection,omitempty"`
 	// The number new revisions count from: rows already there stay as typed.
 	RevisionNumbering SetRevisionNumbering `json:"revision_numbering,omitempty"`
+	// Whether a dimension writes the unit after its length, as `80 mm`.
+	ShowUnits bool `json:"show_units,omitempty"`
 	// Whether its views draw tangent edges unless a view chooses: hide or show.
 	TangentEdges TangentEdges `json:"tangent_edges,omitempty"`
 	// The height its dimension texts are set at, in millimetres; a dimension may still set its own.

@@ -24,6 +24,11 @@ func (d *Design) AppearanceFavorite(p appearance.Favorite) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// AppearanceIdentificationColor queues "appearance.identification_color". Assign an identification colour to exactly one target in the modelling view.
+func (d *Design) AppearanceIdentificationColor(p appearance.IdentificationColor) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // AppearanceLibrary queues "appearance.library". `appearance.library` takes no parameters.
 func (d *Design) AppearanceLibrary() *Design {
 	return d.add("appearance.library", nil)
@@ -34,12 +39,12 @@ func (d *Design) AppearanceList(p appearance.List) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// AppearancePaint queues "appearance.paint". `appearance.paint` takes a look exactly as `appearance.assign` does — the same five keys, read by the same parser (`cmd::appearance_look`) — and `done: true` to end the UI's paint tool.
+// AppearancePaint queues "appearance.paint". `appearance.paint` takes a look exactly as `appearance.assign` does — the same six keys, read by the same parser (`cmd::appearance_look`) — and `done: true` to end the UI's paint tool.
 func (d *Design) AppearancePaint(p appearance.Paint) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// AppearancePaste queues "appearance.paste". `appearance.paste` takes the targets of `appearance.assign` and no look of its own: it applies what `appearance.copy` put in the session's look clipboard. Naming a look here (`appearance`, `color`, `opacity`, `name` or `pbr`) is refused rather than dropped in silence, and the reply is the same object `appearance.assign` answers with.
+// AppearancePaste queues "appearance.paste". `appearance.paste` takes the targets of `appearance.assign` and no look of its own: it applies what `appearance.copy` put in the session's look clipboard. Naming a look here (`appearance`, `color`, `opacity`, `name`, `pbr` or `emissive`) is refused rather than dropped in silence, and the reply is the same object `appearance.assign` answers with.
 func (d *Design) AppearancePaste(p appearance.Paste) *Design {
 	return d.addStruct(p.GetID(), p)
 }

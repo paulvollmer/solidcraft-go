@@ -4,7 +4,7 @@ package inspect
 
 // SectionShow is the input for "inspect.section.show". Show a saved section (`inspect.section.show`): in place of the one on show, or with `add` beside the planes on show.
 type SectionShow struct {
-	// Add its planes to the section on show (a plane already there stays as it is) instead of replacing the section.
+	// Add instead of replacing. Coincident fixed cuts share a slot. An attached cut shares a slot only with the same saved plane, since different supports can move apart. Each distinct cut counts towards the limit, even when the planes coincide.
 	Add bool `json:"add,omitempty"`
 	// The saved section, by name.
 	Section string `json:"section"`

@@ -4,7 +4,7 @@ package motion
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// JointOrigin. A joint origin, as joint.create takes a side: a joint origin's name, or an object with occurrence and face, circle, edge or point (world coordinates, or a face's name), with path?, z?, x?, end?, on?, corner?, with `faces` (two world points on one occurrence, plus optional `snap` projected onto their midplane), or with a frame {origin, z, x?}.
+// JointOrigin. A joint origin, as joint.create takes a side: a joint origin's name, or an object with occurrence and face, circle, edge or point (world coordinates, or a face's name), with path?, z?, x?, end?, past_chamfer?, on?, corner?, with `faces` (two world points on one occurrence, plus optional `snap` projected onto their midplane), or with a frame {origin, z, x?}.
 type JointOrigin any
 
 // TraceKeep is the input for "motion.trace.keep". Keep a trace as a spline in a new 3D sketch of the root component. One undo step.

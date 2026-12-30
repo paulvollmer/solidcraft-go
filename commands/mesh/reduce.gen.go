@@ -14,6 +14,8 @@ type Reduce struct {
 	Participants expr.StringList `json:"participants,omitempty"`
 	// Percentage of triangles to retain, strictly between 0 and 100.
 	Percentage any `json:"percentage,omitempty"`
+	// The reduced mesh takes the source body's place and name, the source left in the timeline only. Default: false, a separate copy beside the source.
+	ReplaceSource *bool `json:"replace_source,omitempty"`
 	// Desired positive triangle count. Specify this or `percentage`, not both. At least 0.
 	TriangleCount *uint64 `json:"triangle_count,omitempty"`
 }

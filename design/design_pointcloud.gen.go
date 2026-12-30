@@ -9,7 +9,7 @@ func (d *Design) PointcloudDelete(p pointcloud.Delete) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// PointcloudDeviation queues "pointcloud.deviation". Measure how far each point of a point cloud lies from a body, on the body's exact faces as they are trimmed (their edges and vertices included), never on a mesh. The cloud and the body are measured where they are placed now; nothing in the design changes. Distances are sampled at the points only: they say nothing about parts of the body that no point lies near.
+// PointcloudDeviation queues "pointcloud.deviation". Measure a point cloud or the vertices of a mesh body against the exact trimmed faces of a CAD body, including their edges and vertices. Both inputs keep their current placements. Distances say nothing about parts of the body that no sample lies near.
 func (d *Design) PointcloudDeviation(p pointcloud.Deviation) *Design {
 	return d.addStruct(p.GetID(), p)
 }

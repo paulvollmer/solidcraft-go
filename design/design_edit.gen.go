@@ -4,7 +4,7 @@ package design
 
 import "github.com/paulvollmer/solidcraft-go/commands/edit"
 
-// EditCheckpoint queues "edit.checkpoint". `edit.checkpoint`: remembers the design, the active sketch and the undo history, to go back to with `edit.restore_checkpoint`. Ordinary user checkpoints keep the last 16 (oldest dropped first); `internal: true` takes a temporary internal checkpoint that does not count toward or evict the 16 user slots.
+// EditCheckpoint queues "edit.checkpoint". `edit.checkpoint`: remembers the design, the active sketch and the undo history, to go back to with `edit.restore_checkpoint`. Ordinary user checkpoints keep the last 16 (oldest dropped first); `internal: true` takes a temporary internal checkpoint that does not count toward or evict the 16 user slots. `held: true` is for a tool that goes back to it itself: no other checkpoint pushes it out, and it pushes out none.
 func (d *Design) EditCheckpoint(p edit.Checkpoint) *Design {
 	return d.addStruct(p.GetID(), p)
 }

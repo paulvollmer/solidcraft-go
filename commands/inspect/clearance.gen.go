@@ -33,6 +33,8 @@ type Clearance struct {
 	Nearest any `json:"nearest,omitempty"`
 	// Exactly these pairs of bodies, each `[body_a, body_b]`, instead of every `bodies` × `against` pair: not together with `bodies` or `against`. A body paired with itself is refused; a pair listed twice, or in both orders, is checked once.
 	Pairs PairList `json:"pairs,omitempty"`
+	// True says of each pair found what became of it since the last saved check (`assembly.clash_review.save_check`): new, changed, open, to fix or accepted, and lists the saved findings that are fixed or could not be checked. `clearance`, `min_volume`, `tolerance`, `skip_within`, `envelopes` and `ignore_thread_engagement` are then the saved check's where they are left out. Only reads. Default false.
+	Review *bool `json:"review,omitempty"`
 	// Pairs not to check: of bodies of one occurrence (`occurrence`), or inside one placed component, its subcomponents included (`component`). null checks every pair.
 	SkipWithin *ClearanceSkipWithin `json:"skip_within,omitempty"`
 	// A gap below this is contact, 0, in mm: 0 to 1 (default 1e-6).

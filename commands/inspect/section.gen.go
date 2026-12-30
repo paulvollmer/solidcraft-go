@@ -4,11 +4,11 @@ package inspect
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// SectionReference. A one-time pick. A face or edge index is converted to persistent topology on save.
+type SectionReference any
+
 // PlaneIds. One plane's id or a list of them.
 type PlaneIds any
-
-// Plane. Required unless clearing. XY/XZ/YZ, construction name/id, or {origin?,normal}.
-type Plane any
 
 // Section is the input for "inspect.section".
 type Section struct {
@@ -20,12 +20,16 @@ type Section struct {
 	Flip  bool      `json:"flip,omitempty"`
 	// The Analysis folder's eye: false hides the planes on show until true brings them back.
 	Folder bool `json:"folder,omitempty"`
-	Hatch  bool `json:"hatch,omitempty"`
+	// Follow the named construction plane (true), or place the given world cut relative to this support. Requires a saved section. Omit to keep the cut fixed.
+	Follow SectionReference `json:"follow,omitempty"`
+	Hatch  bool             `json:"hatch,omitempty"`
 	// Hide planes (by id): they stay in the section and cut nothing.
 	Hide PlaneIds `json:"hide,omitempty"`
 	// Signed distance against the original plane normal (positive cuts more away), in design units or an expression.
 	Offset expr.Expr `json:"offset,omitempty"`
-	// Required unless clearing. XY/XZ/YZ, construction name/id, or {origin?,normal}.
+	// A point in mm: [x, y, z] or {"x", "y", "z"}.
+	Pivot expr.Point3 `json:"pivot,omitempty"`
+	// XY/XZ/YZ, construction name/id, or {origin?,normal}. Defaults to the support frame with an explicit reference.
 	Plane Plane `json:"plane,omitempty"`
 	// Take this plane (by id) out of the section. At least 0.
 	Remove *uint64 `json:"remove,omitempty"`
@@ -37,6 +41,8 @@ type Section struct {
 	Show PlaneIds `json:"show,omitempty"`
 	// Keep only a slab this thick about the plane, hiding both sides (0: just the cut), in design units or an expression; without it the normal side alone is hidden.
 	Slice expr.Expr `json:"slice,omitempty"`
+	// World X direction of the cut and pivot before storing them relative to the reference.
+	XDirection AxisDir `json:"x_direction,omitempty"`
 }
 
 // GetID returns the command id "inspect.section".

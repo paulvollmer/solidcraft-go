@@ -65,7 +65,11 @@ const (
 
 // Fillet is the input for "solid.fillet". Round edges of a body: a constant radius by default, or a chord, a curvature-continuous section, two face setbacks or a radius varying along each edge (`type`).
 type Fillet struct {
-	// Round only the edges shared by two adjacent faces on one solid. Saves the edges. Omit `faces`, `edges` and `edge_radii`. Tangent propagation must be off.
+	// The feature, by id or name, that the fillet goes right after in the timeline. The edges are picked on the bodies as they were right after it, and the history marker stays after the same features. Not past the history marker. Default: at the history marker.
+	After expr.Ref `json:"after,omitempty"`
+	// With `after`: make the fillet even when a later feature that worked fails; the reply's `broken` lists them. Default: false, the fillet is refused.
+	AllowErrors *bool `json:"allow_errors,omitempty"`
+	// Round only the edges shared by two faces on one solid, saving those edges. If a single straight Chamfer separates two planar faces, replace its bevel with a constant, exact round instead. This saves both faces and the bevel. Omit `faces`, `edges` and `edge_radii`. Tangent propagation must be off.
 	BetweenFaces []expr.Face `json:"between_faces,omitempty"`
 	// The body whose edges the points pick. Default: each point is looked up on every placed body, shown or hidden, and a point on edges of 2 bodies is refused, naming them.
 	Body string `json:"body,omitempty"`
@@ -111,7 +115,7 @@ type Fillet struct {
 	Smooth *bool `json:"smooth,omitempty"`
 	// `type: variable` or `spline`: a point near the end the radius starts from.
 	Start expr.Point3 `json:"start,omitempty"`
-	// Round each picked edge's tangent chain with it. Defaults to true except with `between_faces`, which rounds exactly the shared edges.
+	// Round each picked edge's tangent chain with it. Defaults to true except with `between_faces`, which requires tangent propagation off.
 	TangentChain *bool `json:"tangent_chain,omitempty"`
 	// How two rounds turn where they meet at a sharp side edge on a face they share (the rounds along a boss's base at its upright edges, a tray's rim at its inside corners): auto (the default) mitres them, and sweeps a turn only where the mitre does not build; mitre runs them on to meet in a mitre; swept rounds the turn where it can, ending the rounds at the side edge and filling the corner with their section revolved about it, a torus, and mitres every turn it cannot sweep (unequal or variable rounds, a curved or tangent side edge, a side edge the ball cannot pass: a box's outside corner edge), so it is never refused where the mitre builds. With edge_radii, auto and mitre build the mitre. Matching ignores case.
 	Turn FilletTurnParam `json:"turn,omitempty"`

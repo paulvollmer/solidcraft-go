@@ -4,9 +4,12 @@ package form
 
 // PrototypeWeld is the input for "form.prototype.weld".
 type PrototypeWeld struct {
-	FirstEdge  []any      `json:"first_edge"`
+	// A free edge of the opening on this Form and one on the other: the two equal openings join.
+	FirstEdge  []any      `json:"first_edge,omitempty"`
 	Other      FormObject `json:"other"`
-	SecondEdge []any      `json:"second_edge"`
+	SecondEdge []any      `json:"second_edge,omitempty"`
+	// Instead of the openings, a distance in mm: every rim point of the other Form at most this far from a rim point of this one joins it.
+	Within any `json:"within,omitempty"`
 }
 
 // GetID returns the command id "form.prototype.weld".

@@ -2,5 +2,31 @@
 
 package construct
 
+import "github.com/paulvollmer/solidcraft-go/expr"
+
+// AttachmentAxis is the value of "axis" for "construct.plane.along_path". Which in-plane axis to align with a direction.
+type AttachmentAxis string
+
+const (
+	AttachmentAxisX AttachmentAxis = "x"
+	AttachmentAxisY AttachmentAxis = "y"
+)
+
+// AttachmentParams is a command input object. Place the local frame on its support after any offset and flip or reversal.
+type AttachmentParams struct {
+	// Project a line or axis onto the support for the direction. Excludes toward.
+	Along GeoRef `json:"along,omitempty"`
+	// Which axis follows along or toward. Defaults to x.
+	Axis AttachmentAxis `json:"axis,omitempty"`
+	// Translate along local X, Y and Z before rotating.
+	Offset []expr.Expr `json:"offset,omitempty"`
+	// Project this point onto the support for the local origin.
+	Origin GeoRef `json:"origin,omitempty"`
+	// Rotate about successive local X, Y and Z axes at the translated origin, in that order.
+	Rotation []expr.Expr `json:"rotation,omitempty"`
+	// Aim from the local origin toward this point projected onto the support. Excludes along.
+	Toward GeoRef `json:"toward,omitempty"`
+}
+
 // GeoRef. Geometry to build from, the first of these forms that fits: a reference as saved ({"type": …}, as timeline.inspect gives one back); a point in mm on a face, edge or vertex of a body ({"face": [x, y, z]}, {"edge": …} or {"vertex": …}), kept by its persistent name; a sketch's point or curve ({"sketch": id or name, "point" or "curve": its id}); a fixed point {"point": [x, y, z]}; a plane {"plane": …}; an axis {"axis": X, Y, Z or a construction axis's name}; a construction point {"construct_point": name}; or a plane's name.
 type GeoRef any

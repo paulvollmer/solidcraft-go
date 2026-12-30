@@ -2,10 +2,30 @@
 
 package inspect
 
+// ZebraLight is a command input object. The light of Zebra's isophotes.
+type ZebraLight struct {
+	// The way to the light: X, Y, Z or a nonzero direction. A reply gives it normalised.
+	Direction AxisDir `json:"direction"`
+}
+
+// ZebraPattern is the value of "pattern" for "inspect.zebra". What Zebra's stripes follow.
+type ZebraPattern string
+
+const (
+	// Light bars reflected to the viewer: the stripes move over the model as the view turns.
+	ZebraPatternReflection ZebraPattern = "reflection"
+	// Equal angles between the surface and the `light`: the stripes stay where they are on the model as the view turns.
+	ZebraPatternIsophote ZebraPattern = "isophote"
+)
+
 // Zebra is the input for "inspect.zebra".
 type Zebra struct {
 	Clear bool `json:"clear,omitempty"`
-	// Stripe frequency across the view, including fractional values. Default 12; 1…200.
+	// The light, for `pattern: isophote` only. Default +Z.
+	Light ZebraLight `json:"light,omitempty"`
+	// What the stripes follow. Default `reflection`.
+	Pattern ZebraPattern `json:"pattern,omitempty"`
+	// Stripe frequency across the view, including fractional values. Default 12; 1…200. Isophotes: from facing the light to facing away from it.
 	Stripes any `json:"stripes,omitempty"`
 }
 

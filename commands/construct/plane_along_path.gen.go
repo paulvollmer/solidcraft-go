@@ -16,6 +16,8 @@ const (
 
 // PlaneAlongPath is the input for "construct.plane.along_path". Add a construction plane square to a path, part way along it.
 type PlaneAlongPath struct {
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// Whether the path brings what continues it tangentially, so `t` runs along the whole chain: an edge the edges Fillet's Tangent chain takes, a sketch curve the curves of its sketch (#26900). Default: false.
 	Chain bool `json:"chain,omitempty"`
 	// The plane's name in the timeline: not XY, XZ, YZ, Top, Front or Right (any case, with or without spaces around it), which name the origin planes.

@@ -5,8 +5,11 @@ package drawing
 // CenterCircleEdit is the input for "drawing.center_circle.edit".
 type CenterCircleEdit struct {
 	// Centre circle id, in lowercase Crockford base32
-	Circle      string `json:"circle"`
-	OvershootMm any    `json:"overshoot_mm"`
+	Circle string `json:"circle"`
+	// Whether the radial lines start at the circle's centre. Left out: as it is.
+	FromCentre *bool `json:"from_centre,omitempty"`
+	// Left out: as it is.
+	OvershootMm any `json:"overshoot_mm,omitempty"`
 }
 
 // GetID returns the command id "drawing.center_circle.edit".

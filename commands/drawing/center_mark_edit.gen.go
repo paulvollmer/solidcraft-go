@@ -2,7 +2,7 @@
 
 package drawing
 
-// DrawingCentreMarkArm is the value of "end" for "drawing.center_mark.edit". A centre mark's arm, out from its centre along the sheet's axes.
+// DrawingCentreMarkArm is the value of "end" for "drawing.center_mark.edit". A centre mark's arm, out from its centre along its own axes (the sheet's, or its edge's).
 type DrawingCentreMarkArm string
 
 const (

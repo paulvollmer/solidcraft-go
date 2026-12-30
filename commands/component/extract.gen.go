@@ -10,6 +10,8 @@ type Extract struct {
 	Component expr.Ref `json:"component"`
 	// The design file to write, a `.sc`.
 	Path string `json:"path"`
+	// Keep the component's own subcomponents as components inside it (a linked subassembly). Default: false: every body goes into the one linked component. With true the reply names no `copies`, which `component.replace_with_link` can't link to such a link.
+	Structure *bool `json:"structure,omitempty"`
 }
 
 // GetID returns the command id "component.extract".

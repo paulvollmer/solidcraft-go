@@ -11,7 +11,7 @@ type Density any
 // Opacity. 0 (clear) to 1 (opaque).
 type Opacity any
 
-// PbrParameters is a command input object. An opaque PBR response.
+// PbrParameters is a command input object. An opaque PBR response. All three values are required.
 type PbrParameters struct {
 	// At least 1. At most 3.
 	DielectricIor any `json:"dielectric_ior"`

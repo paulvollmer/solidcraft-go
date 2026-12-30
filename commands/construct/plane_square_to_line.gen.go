@@ -6,6 +6,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // PlaneSquareToLine is the input for "construct.plane.square_to_line". Add a construction plane that passes through a point and is square to a line.
 type PlaneSquareToLine struct {
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// The line the new plane is square to: a straight edge, a sketch line, X, Y, Z or a construction axis (a circular edge or a cylinder, cone or torus face gives its axis).
 	Line GeoRef `json:"line"`
 	// The plane's name in the timeline: not XY, XZ, YZ, Top, Front or Right (any case, with or without spaces around it), which name the origin planes.

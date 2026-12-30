@@ -9,6 +9,8 @@ type OffsetBase any
 
 // PlaneOffset is the input for "construct.plane.offset". Add a construction plane parallel to `base`: `offset` away along its normal, or through a point.
 type PlaneOffset struct {
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// The plane it is parallel to: a plane, a planar face (the plane's origin at its middle) or a sketch (its plane, the origin at the middle of its geometry).
 	Base OffsetBase `json:"base"`
 	// With a planar face as `base`: true (the default) puts the plane's origin at the face's middle, which it follows as the face changes; false keeps it where the world origin falls on the face, as Offset Planes made before had it, so an edit leaves such a plane where it is. `null` counts as not given.

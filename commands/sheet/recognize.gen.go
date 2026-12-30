@@ -16,6 +16,8 @@ type Recognize struct {
 	BodyNames expr.StringList `json:"body_names,omitempty"`
 	// A face whose side is the sheet's surface. Default: the body's largest face's side.
 	Face expr.Face `json:"face,omitempty"`
+	// Whether each bend modelled with its radius keeps it, in place of the rule's. Default: false.
+	KeepRadii *bool `json:"keep_radii,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
 	// The name of a new rule made from the body, which the sheet takes (not with `rule`).

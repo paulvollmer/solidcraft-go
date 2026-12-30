@@ -12,7 +12,7 @@ type DxfProfile any
 type ExportDxf struct {
 	// The bend lines on layers BEND_UP and BEND_DOWN. Default: true; false leaves them out, for a cutter that would cut them.
 	BendLines *bool `json:"bend_lines,omitempty"`
-	// A note beside each bend line on layer BEND_NOTES, `B1 UP 90° R1`. Default: false.
+	// A note beside each bend line, `B1 UP 90° R1`, and each formed bead, `BEAD UP D2 W10`, on layer BEND_NOTES. Default: false.
 	BendNotes *bool `json:"bend_notes,omitempty"`
 	// The sheet metal body. Default: the last sheet. Not with `per_body`.
 	Body string `json:"body,omitempty"`
@@ -22,9 +22,9 @@ type ExportDxf struct {
 	HardwareNotes *bool `json:"hardware_notes,omitempty"`
 	// roles: the layer for each role (and, with `hardware_notes`, layer HARDWARE). single: every entity on layer 0, with no hardware notes. Default: roles.
 	Layers string `json:"layers,omitempty"`
-	// The markings: the letters' contours on TEXT/ETCH and the bend notes. Default: true; false leaves them out, for a cutter that would etch them.
+	// The markings: the letters' contours on TEXT/ETCH and the notes of bends and formed beads. Default: true; false leaves them out, for a cutter that would etch them. The notes beside hardware holes are asked for on their own (`hardware_notes`).
 	Markings *bool `json:"markings,omitempty"`
-	// How high those notes' letters are, in mm. Default: 3; only a call with `bend_notes` uses it, but a value out of range is refused either way.
+	// How high the letters of `bend_notes` and `hardware_notes` are, in mm. Default: 3; a call with neither doesn't use it, but a value out of range is refused either way.
 	NoteHeight DxfNoteHeight `json:"note_height,omitempty"`
 	// The file to write. Default (or blank): no file, and the reply holds the DXF text. With `per_body`, one file per sheet body, `<path>-<body>.dxf`.
 	Path string `json:"path,omitempty"`

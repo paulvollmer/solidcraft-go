@@ -68,6 +68,9 @@ const (
 	RobotPoseReference RobotPose = "reference"
 )
 
+// SketchCurvesParam. True for the sketches the view shows, the name of one sketch, or a list of names and ids. In the list a number is an id; a string is an exact name, then an id.
+type SketchCurvesParam any
+
 // SolidsParam is the value of "solids" for "file.export". What `solids` splits an STL export into.
 type SolidsParam string
 

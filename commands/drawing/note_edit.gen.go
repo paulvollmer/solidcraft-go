@@ -31,6 +31,8 @@ type NoteSet struct {
 	CapMm *any `json:"cap_mm,omitempty"`
 	// What a note says: plain text, or a list of {text} and {field: {source: component|drawing|sheet|revision, key, format?}}.
 	Content NoteContent `json:"content,omitempty"`
+	// How far its text is turned about its place, in degrees anticlockwise; 0 makes it level again.
+	Rotation any `json:"rotation,omitempty"`
 	// The width its lines wrap to, or `null` for lines as long as its text.
 	WrapMm *any `json:"wrap_mm,omitempty"`
 }

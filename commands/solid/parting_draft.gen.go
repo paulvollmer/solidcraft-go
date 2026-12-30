@@ -8,7 +8,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type PartingDraftMethod string
 
 const (
-	// Both sides grow to one outline at the parting line; the taller side's far end keeps its size. The draft adds material.
+	// Both sides grow to one outline at the parting line. The side that needs more growth keeps its size at the far end. The draft adds material.
 	PartingDraftMethodEnlarge PartingDraftMethod = "enlarge"
 	// The walls keep their size at the parting line and get smaller toward the far ends. The draft removes material.
 	PartingDraftMethodShrink PartingDraftMethod = "shrink"
@@ -16,8 +16,10 @@ const (
 
 // PartingDraft is the input for "solid.parting_draft". Draft every wall of a body away from a parting plane, on both sides, with no face picking. `body_names` (with `split`) names the side on the plane's normal first, then the other.
 type PartingDraft struct {
-	// The draft angle, more than 0 deg and less than 45 deg.
+	// The angle on the side the plane normal points to, more than 0 deg and less than 45 deg.
 	Angle expr.Expr `json:"angle"`
+	// The angle on the opposite side, in the same range. Omit to use `angle` on both sides.
+	Angle2 expr.Expr `json:"angle2,omitempty"`
 	// The body to draft, by name. Default: the only body.
 	Body string `json:"body,omitempty"`
 	// The new body's name.

@@ -14,6 +14,14 @@ type RotateMember struct {
 	BodyNames expr.StringList `json:"body_names,omitempty"`
 	// A flat side or end face of the frame member to turn, picked in world mm.
 	Face FacePick `json:"face"`
+	// Then move the turned member square to its line until its outside just touches this straight edge, sketch line or axis, seen along the member, from the side its centre is on. With `line_2`, both; alone with `parallel_to`, that line too. The move is worked out once and stored, the line is not. It wins over `move_across` and `move_up`.
+	Line1 any `json:"line_1,omitempty"`
+	// A second line to touch, as `line_1`.
+	Line2 any `json:"line_2,omitempty"`
+	// How far the member stands from where the Frame Member laid it, along its profile's x as it lies before this turn (default 0).
+	MoveAcross expr.Expr `json:"move_across,omitempty"`
+	// The same along its profile's y (default 0).
+	MoveUp expr.Expr `json:"move_up,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
 	// Turn the member so a side is parallel to this straight edge, sketch line or axis: the angle is worked out once and stored, the line is not. It wins over `angle`.

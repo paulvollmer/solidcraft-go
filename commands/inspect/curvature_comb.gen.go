@@ -6,13 +6,13 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // CurvatureComb is the input for "inspect.curvature_comb". Curvature combs: teeth along each curve, edge or face isocurve, each as long as the curvature there times `scale`, standing out on the convex side. Give `curves`, `edges` or `faces`, or more than one.
 type CurvatureComb struct {
-	// Keep the combs shown and add these, every comb again at one scale. With nothing picked it draws those shown again with this call's options.
+	// Keep the combs shown and add these, every comb again at one scale. With nothing picked it draws those shown again with this call's options. Saved picks that cannot be drawn are reported in `missing`.
 	Add *bool `json:"add,omitempty"`
 	// Turn the analysis off.
 	Clear *bool `json:"clear,omitempty"`
 	// With `faces`: how many isoparametric curves each way (default 4; 1 to 50).
 	Count any `json:"count,omitempty"`
-	// Sketch curve ids (the first 1000 are used).
+	// Sketch curve ids, flat or 3D (the first 1000 are used).
 	Curves expr.StringList `json:"curves,omitempty"`
 	// Teeth per curve (default 40; 2 to 2000).
 	Density any `json:"density,omitempty"`

@@ -2,6 +2,39 @@
 
 package annotation
 
+// FrameAddFiltersParameters is a command input object.
+type FrameAddFiltersParameters struct {
+	// At least 1.
+	Count *int `json:"count,omitempty"`
+	// Greater than 0.
+	Mm any `json:"mm,omitempty"`
+	// Greater than 0.
+	Um any `json:"um,omitempty"`
+}
+
+// FrameAddFiltersKind is the value of "kind" for "annotation.frame.add".
+type FrameAddFiltersKind string
+
+const (
+	FrameAddFiltersKindGaussian FrameAddFiltersKind = "gaussian"
+)
+
+// FrameAddFiltersOwner is the value of "owner" for "annotation.frame.add".
+type FrameAddFiltersOwner string
+
+const (
+	FrameAddFiltersOwnerFeature   FrameAddFiltersOwner = "feature"
+	FrameAddFiltersOwnerTolerance FrameAddFiltersOwner = "tolerance"
+)
+
+// FrameAddFilters is a command input object.
+type FrameAddFilters struct {
+	Kind  FrameAddFiltersKind  `json:"kind"`
+	Owner FrameAddFiltersOwner `json:"owner"`
+	// Cut-off length first. Keep subsequent length and count parameters in order.
+	Parameters []FrameAddFiltersParameters `json:"parameters"`
+}
+
 // FrameAdd is the input for "annotation.frame.add". What `annotation.frame.add` takes: `drawing.gdt.frame.add`'s parameters on a plane.
 type FrameAdd struct {
 	// The frame's lower-left corner, in mm on the plane.
@@ -16,6 +49,8 @@ type FrameAdd struct {
 	Diameter bool `json:"diameter,omitempty"`
 	// Check and answer without adding. Default: false.
 	DryRun bool `json:"dry_run,omitempty"`
+	// Filter declarations for flatness on a face. Omitted means no filter.
+	Filters []FrameAddFilters `json:"filters,omitempty"`
 	// A material modifier, or none.
 	Material MaterialParam `json:"material,omitempty"`
 	// At least 0.

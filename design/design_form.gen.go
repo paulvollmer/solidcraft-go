@@ -47,9 +47,26 @@ func (d *Design) FormExtrude(p form.Extrude) *Design {
 // FormPipe queues "form.pipe".
 // sketch and optional curves, or body and optional edges: source path; diameter?,
 // section_density?:1..12, path_samples?:1..20. Overrides replace the segment list; zero
-// diameter/samples inherit globals. regenerate?: false, required to replace a sculpted pipe cage.
+// diameter/samples inherit globals. start?, end?: soft|flat|round|point|open (soft), shape of the
+// free ends; closed loops and junction ends ignore them. Round and Point reach one radius beyond
+// the end of the path with their controls (the surface about 0.44 and 0.85 of a radius at one
+// section segment); Soft and Flat end at it. regenerate?: false, required to replace a sculpted
+// pipe cage.
 func (d *Design) FormPipe(p form.Pipe) *Design {
 	return d.addStruct(p.GetID(), p)
+}
+
+// FormPrototypeCageCheck queues "form.prototype.cage_check".
+// No parameters. Changes nothing. Where the active Form's cage is irregular, which is where its
+// surface tends to ripple, for the whole Form (both sides of a mirror): star_points (point IDs
+// where, in the cage the subdivision runs on, other than four edges meet, or more than three on an
+// open rim, with valence and rim; one inside a dissolved region is listed though no face names it),
+// n_gons (faces with other than four sides; a refined Form, or one with a dissolved edge, has
+// none), t_points (points on the side of a refined Form's face where an edge of a finer neighbour
+// ends), free_edges ([a,b], edges of one face) and open_rims (how many rims they make). The IDs are
+// the ones the selection and the other Form commands take.
+func (d *Design) FormPrototypeCageCheck() *Design {
+	return d.add("form.prototype.cage_check", nil)
 }
 
 // FormPrototypeClose queues "form.prototype.close".
@@ -85,6 +102,29 @@ func (d *Design) FormPrototypeCreate(p form.PrototypeCreate) *Design {
 // topology tools. Finish defaults to New Body. Undo restores the attached surface.
 func (d *Design) FormPrototypeDetachSurface() *Design {
 	return d.add("form.prototype.detach_surface", nil)
+}
+
+// FormPrototypeEditCurve queues "form.prototype.edit_curve".
+// edges: [[a,b]] Form edges that join end to end into one chain, open or closed; handles?: 2..16 on
+// an open chain, 3..16 on a closed one, at most the chain's points (5 open, 6 closed, fewer on a
+// shorter chain); positions?: [[x,y,z]] mm, one per handle in the chain's order (the handles that
+// bring the curve nearest the chain as it is); points?: surface|control; on_curve?: bool (false).
+// The curve is the smooth spline through the handles; handle j has the place along the curve that
+// chain point stations[j] has along the chain. Every chain point keeps its offset from the curve:
+// it moves by as much as the curve has moved at its own place along the chain since it was fitted,
+// so the fitted curve moves nothing; with on_curve the points go onto the curve there, which evens
+// the chain out. The reply's edit_curve gives vertices (the chain in order), closed, handles,
+// stations, curve (a polyline to draw) and held (frozen points and the rim of a Form Surface, which
+// the curve does not move; a frozen point keeps its control point, and the surface there still
+// follows the points moved beside it). Symmetry partners follow. A chain that is its own image
+// under the Form's symmetry has handles that are images of each other: positions that are not meet
+// at their mean, one at a point on the plane or axis goes onto it, and the handles are told as
+// used; a chain that holds partners of its points without being its own image is refused. The
+// handles of a chain that is its own image under the Form's symmetry: an even count where no point
+// stays in place, a multiple of the sectors on a ring around the axis; omitted, the nearest count
+// that has such places. One undoable edit; a chain that would not move is left as it is.
+func (d *Design) FormPrototypeEditCurve(p form.PrototypeEditCurve) *Design {
+	return d.addStruct(p.GetID(), p)
 }
 
 // FormPrototypeExtrudeDrag queues "form.prototype.extrude_drag".
@@ -132,7 +172,9 @@ func (d *Design) FormPrototypeInsertLoop() *Design {
 // FormPrototypeInsertPoints queues "form.prototype.insert_points".
 // points: [{edge:[a,b],fraction:0..1}], ordered chain on opposite logical face sides. Fractions
 // start at the lower vertex ID on exact fitted CAD source curves, not arc length. tolerance?:
-// active/saved Finish tolerance (0.01 mm). One undoable topology edit.
+// active/saved Finish tolerance (0.01 mm). With mirror symmetry the mirrored chain is inserted too;
+// where both chains cut one edge the point goes midway between the two positions, on an edge across
+// the mirror plane to its middle. One undoable topology edit.
 func (d *Design) FormPrototypeInsertPoints(p form.PrototypeInsertPoints) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -146,6 +188,19 @@ func (d *Design) FormPrototypeInsertPoints(p form.PrototypeInsertPoints) *Design
 // Form edits each can step through), revision
 func (d *Design) FormPrototypeInspect() *Design {
 	return d.add("form.prototype.inspect", nil)
+}
+
+// FormPrototypeInterpolate queues "form.prototype.interpolate".
+// vertices?: distinct indices, all points when empty. Moves these control points, and their
+// symmetry partners, until the surface passes through where they are now, within 1e-6 mm; the other
+// control points stay. Frozen points stay and are not solved for; a trim wall's rim is left out.
+// The reply's interpolate gives points (solved for), held (frozen), moved, largest_move, before and
+// deviation (mm). Any number of points on an unrefined Form, at most 256 on a refined one. Refused
+// with Match, on a Form Surface (its guide points are on the surface), in Edit Face (its points are
+// the control net of a CAD face), when the surface passes through the points already and when no
+// points bring it through. One undoable edit.
+func (d *Design) FormPrototypeInterpolate(p form.PrototypeInterpolate) *Design {
+	return d.addStruct(p.GetID(), p)
 }
 
 // FormPrototypeIsolate queues "form.prototype.isolate".
@@ -308,25 +363,44 @@ func (d *Design) FormPrototypeToolCancel() *Design {
 }
 
 // FormPrototypeToolPreview queues "form.prototype.tool.preview".
-// Exactly one of topology, project, pull or smooth: typed parameters of that Form command. Every
-// update starts from the original tool source.
+// Exactly one of the tools in the schema: typed parameters of that Form command. Every update
+// starts from the original tool source.
 func (d *Design) FormPrototypeToolPreview(p form.PrototypeToolPreview) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
 // FormPrototypeTopology queues "form.prototype.topology".
 // tool:
-// extrude_faces|extrude_edges|delete_faces|delete_edges|dissolve|erase_and_fill|fill_hole|bridge|weld|unweld|thicken|subdivide|crease|uncrease;
+// extrude_faces|extrude_edges|delete_faces|delete_edges|add_face|dissolve|erase_and_fill|fill_hole|bridge|weld|unweld|thicken|subdivide|crease|uncrease;
 // faces?, edges?, vertices?, displacement?, distance?. Crease uses distance as sharpness 0..10.
-// Delete Edges takes edges and vertices on a base cage without local refinement or dissolved seams:
-// the faces beside each deleted edge merge, the edges between selected vertices go too, and a point
-// left with two edges is removed; every changed face must end with four sides. Bridge takes free
-// edges of two openings, or one vertex on each, segments?: 1..64 rows of faces (1), offset?: whole
-// points by which the pairing is turned (0) and blend?: 0..1, how far the rings between the rows
-// follow the faces' direction at both openings (1; 0 is straight); the openings may differ in point
-// count when both counts are even or both odd. Refined Fill accepts fill_mode:
-// automatic|single|new_cap. Delete a derived cap by its sole face ID. Refined Fill, Erase and Fill
-// and cap deletion accept tolerance? in mm. Atomic validated topology edit.
+// Delete Edges takes edges and vertices: the faces beside each deleted edge merge, the edges
+// between selected vertices go too, and a point left with two edges is removed; every changed face
+// must end with four sides. On a refined Form without dissolved seams it takes only seams that
+// refinement or Insert Edge added inside a face, not edges of the base cage or between extruded
+// faces; the merged faces must make one rectangle, the surface keeps its shape, and a selected
+// point must be left a corner of no face. Add Face takes vertices only: 3 or 4 existing points in
+// order around the new face, on a base cage. The face must share an edge with the Form and runs the
+// way its neighbours do; it may not have its points on one line, give an edge a third face, lie on
+// or fold back over an existing face, or touch the Form only at a point. With symmetry its mirror
+// image or turned copies are added too. Bridge takes free edges of two openings, or one vertex on
+// each, segments?: 1..64 rows of faces (1), offset?: whole points by which the pairing is turned
+// (0) and blend?: 0..1, how far the rings between the rows follow the faces' direction at both
+// openings (1; 0 is straight); the openings may differ in point count when both counts are even or
+// both odd. Refined Fill accepts fill_mode: automatic|single|new_cap. Delete a derived cap by its
+// sole face ID. Refined Fill, Erase and Fill and cap deletion accept tolerance? in mm. Weld joins
+// the picked vertices into one; with within?: mm on a base cage it joins every two points on open
+// rims at most that far apart instead (only the picked vertices when there are any), chains of such
+// points as one, at their centroid, never a point inside the surface nor two points of one face;
+// refused when nothing is that close, when a point would land where another point of one of its
+// faces lies, or when the result is not a valid cage, and the reply's weld: {points, into} tells
+// what joined. Weld with within needs symmetry off. With symmetry on, bridge and weld (points of a
+// base cage) take the copies of their picks along: two boundaries on one side of the mirror plane
+// are bridged with their mirror images, a boundary and its mirror image point to partner, and two
+// boundaries that are their own copies with the shortest symmetric bridge; the copies get the rings
+// at the mirrored or turned places, and an offset that leaves a bridge between boundaries that are
+// their own or each other's copies without the symmetry is refused with the offsets that keep it;
+// welded points that meet their own copies become one point on the plane or axis. Picks on both
+// sides of the mirror plane that are not partners are refused. Atomic validated topology edit.
 func (d *Design) FormPrototypeTopology(p form.PrototypeTopology) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -352,8 +426,9 @@ func (d *Design) FormPrototypeUndo() *Design {
 
 // FormPrototypeUnweld queues "form.prototype.unweld".
 // edges: one separating interior seam; separate?: true; name?. Refined Unweld retains both source
-// hierarchies and requires separate Forms. Base cages may stay in one disjoint Form. Finish
-// publishes both pieces; Cancel restores the source.
+// hierarchies and requires separate Forms. Base cages may stay in one disjoint Form. With symmetry
+// on, two separate Forms that each still have it keep it; any other cut turns it off and replies
+// symmetry_off: true. Finish publishes both pieces; Cancel restores the source.
 func (d *Design) FormPrototypeUnweld(p form.PrototypeUnweld) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -368,8 +443,14 @@ func (d *Design) FormPrototypeValidate(p form.PrototypeValidate) *Design {
 }
 
 // FormPrototypeWeld queues "form.prototype.weld".
-// other: {kind:draft,part} or {kind:feature,feature}; first_edge,second_edge. Identify equal free
-// openings, opposite winding, midpoint controls, maximum sharpness. The second object is consumed
+// other: {kind:draft,part} or {kind:feature,feature}; first_edge?, second_edge?: one free edge of
+// each of two equal openings; within?: mm, instead of the edges. Openings: identify equal free
+// openings, opposite winding, midpoint controls, maximum sharpness. Within: every rim point of the
+// other Form at most that far from a rim point of this Form joins it, chains of such points as one,
+// at their centroid; refused when nothing is that close, when two points of one face would join or
+// one would land where another point of one of its faces lies, or when the result is not a valid
+// cage. The reply's weld: {points, into} tells what joined. Symmetry stays on when the joined cage
+// has it; otherwise it goes off and the reply has symmetry_off: true. The second object is consumed
 // only on Finish; Cancel and undo restore it.
 func (d *Design) FormPrototypeWeld(p form.PrototypeWeld) *Design {
 	return d.addStruct(p.GetID(), p)
@@ -395,6 +476,11 @@ func (d *Design) FormRefinedWeldRemove(p form.RefinedWeldRemove) *Design {
 // support resolution fails; ordinary edit stays strict. Reattach through a qualified tool preview
 // and Apply, or Cancel; unresolved source cannot Finish.
 func (d *Design) FormRepair(p form.Repair) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// FormRevolve queues "form.revolve". One profile of sketch curves or CAD edges, open or closed, turned about an axis in its plane. At most 128 curves or edges in one half-plane beside the axis. The profile may meet the axis at its ends, or along one whole side when it is closed; a curve that lies on the axis is the axis drawn beside the profile and is left out.
+func (d *Design) FormRevolve(p form.Revolve) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 

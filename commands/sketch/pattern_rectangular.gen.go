@@ -68,7 +68,7 @@ type PatternRectangular struct {
 	Distance1 PatternRectangularDistance1 `json:"distance1,omitempty"`
 	// What sets the copies along the second direction, as a solid Rectangular Pattern's distance type does: `count_spacing` (`count2` and `spacing2`), `count_extent` (`count2` copies spread evenly over `extent2`), `spacing_extent` (as many copies `spacing2` apart as fit in `extent2`) or `count_list` (`count2` copies with the gaps of `spacing_list2`). The count or spacing a type works out is not read. Default: count_spacing.
 	Distance2 PatternRectangularDistance2 `json:"distance2,omitempty"`
-	// The curves and points to copy, by id (one id is taken as a list of one). Left out only with `pattern`.
+	// The curves, points or closed sketch groups to copy, by id (one id is taken as a list of one). Left out only with `pattern`.
 	Entities expr.StringList `json:"entities,omitempty"`
 	// The distance from the original to the last copy along the first direction, in mm: a number or a length expression, greater than zero. Needed by `count_extent` and `spacing_extent`.
 	Extent1 expr.Expr `json:"extent1,omitempty"`

@@ -4,6 +4,16 @@ package file
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// StepEditionParam is the value of "ap242_edition" for "file.export_step". 1 (ISO 10303-242:2014, the default), 2 (2020), 3 (2022) or 4 (2025).
+type StepEditionParam int
+
+const (
+	StepEditionParamCmd1 StepEditionParam = 1
+	StepEditionParamCmd2 StepEditionParam = 2
+	StepEditionParamCmd3 StepEditionParam = 3
+	StepEditionParamCmd4 StepEditionParam = 4
+)
+
 // StepStructureParam is the value of "structure" for "file.export_step". How to group the bodies of a STEP export.
 type StepStructureParam string
 
@@ -14,10 +24,14 @@ const (
 	StepStructureParamProducts StepStructureParam = "products"
 )
 
-// ExportStep is the input for "file.export_step". Export bodies as a STEP file. By default a design with components and no `bodies` selection exports as an assembly, otherwise as one product. The file is STEP whatever the path's extension.
+// ExportStep is the input for "file.export_step". Export bodies as a STEP file. By default a design with components exports as an assembly, with `bodies` only of the components those are in, and a design without as one product. The file is STEP whatever the path's extension; `.stpx`, STEP written as XML, is refused.
 type ExportStep struct {
+	// The edition of AP242 the file declares, for a receiver that asks for a later one. The model and PMI records are the same in each. Default: 1.
+	Ap242Edition *StepEditionParam `json:"ap242_edition,omitempty"`
 	// The bodies to export, by name. Default: every body.
 	Bodies expr.StringList `json:"bodies,omitempty"`
+	// Read the final AP242 file before replacing the destination. Refuse duplicate uncertainty names within a context or an inconclusive check. Default: false.
+	CheckUncertainty *bool `json:"check_uncertainty,omitempty"`
 	// Per-export names by placed body and persistent face reference. Each name can appear on several faces.
 	FaceNames map[string]any `json:"face_names,omitempty"`
 	// Keep the `:1`, `:2`, ... occurrence index suffix on exported STEP assembly occurrence names. `false` strips the trailing `:n` suffix to preserve clean base names (#31153). Default: true.
@@ -28,8 +42,10 @@ type ExportStep struct {
 	Path string `json:"path"`
 	// Name every exported face that `face_names` leaves out by its persistent name, the one `model.faces` lists. Default: false.
 	PersistentFaceNames *bool `json:"persistent_face_names,omitempty"`
-	// Write the model annotations' datums, geometric tolerances and dimensions as AP242 semantic PMI on the faces and edges they control (a flat export: an assembly needs `bodies`). What can't be written yet is listed in the reply's `pmi.not_written`. Default: false, no PMI.
+	// Write the model annotations' datums, geometric tolerances and dimensions, and the sketch dimensions that have a tolerance or are exact, as AP242 semantic PMI on the faces and edges they control (a flat export: an assembly needs `bodies`). What can't be written yet is listed in the reply's `pmi.not_written`. Default: false, no PMI.
 	Pmi *bool `json:"pmi,omitempty"`
+	// The curves of sketches to write beside the bodies: true for every sketch the view shows, or the sketches by name or id, hidden ones too. Each sketch is one named set of curves at its place in the assembly; lines, arcs, circles, ellipses and splines are exact, and the reply's `warnings` name each curve that is not. Construction curves and points are left out. A design without bodies exports with it. Default: false, no curves.
+	SketchCurves SketchCurvesParam `json:"sketch_curves,omitempty"`
 	// Add the design's provenance stamp to the header's FILE_DESCRIPTION, for `file.verify_export`. Default: false, the header as before.
 	Stamp *bool `json:"stamp,omitempty"`
 	// `products` writes each placed body as a separate product named after it under one assembly. `component` exports the only top-level occurrence as the root. It must have no rotation or translation, the design must have no root bodies, no bodies may be selected, and with `visible_only` no body may be hidden. Face names, named selections and PMI need a flat export, so omit them with either choice. `instance_suffix: false` is refused with `products`.

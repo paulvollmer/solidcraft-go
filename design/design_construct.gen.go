@@ -54,7 +54,7 @@ func (d *Design) ConstructPlaneAxisPoint(p construct.PlaneAxisPoint) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// ConstructPlaneMidplane queues "construct.plane.midplane". Add a construction plane halfway between two planes: midway between parallel ones, else through the line where they meet, halving the angle between them.
+// ConstructPlaneMidplane queues "construct.plane.midplane". Add a construction plane halfway between two planes: midway between parallel ones, else through the line where they meet, halving the smaller angle between them.
 func (d *Design) ConstructPlaneMidplane(p construct.PlaneMidplane) *Design {
 	return d.addStruct(p.GetID(), p)
 }

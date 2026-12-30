@@ -6,6 +6,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // Line3d is the input for "sketch.line3d". Draw 3D lines through world points, one line per segment, joined end to end. Needs 3D Sketch on for the sketch (`sketch.options` with `sketch_3d: true`). One undo step.
 type Line3d struct {
+	// One name or a list in segment order, at most one per segment. The sketch names the rest. Each name must be unique in the sketch and fit in 512 UTF-8 bytes. As well as the 2D restrictions, 3D names exclude whitespace and the reference separators `.`, `:` and `@`.
+	Ids DrawIds `json:"ids,omitempty"`
 	// The world points [x, y, z] in mm, 2 to 500: one line per segment between neighbours.
 	Points DrawnPoints `json:"points"`
 	// The sketch to draw in: its feature id or its name. Default: the one being edited.

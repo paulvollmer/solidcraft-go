@@ -4,9 +4,6 @@ package component
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// ComponentList. Components, each by id or name.
-type ComponentList []any
-
 // UpdateLinksLinkedBodies is the value of "linked_bodies" for "component.update_links".
 type UpdateLinksLinkedBodies string
 
@@ -23,6 +20,8 @@ type UpdateLinks struct {
 	Component expr.Ref `json:"component,omitempty"`
 	// Linked components, by id or name. Not with `component`. With a list, or with neither key, an update goes on past a design or STEP file it cannot read: that component keeps its bodies, is named in `failed` and gets a warning.
 	Components ComponentList `json:"components,omitempty"`
+	// A STEP part saved by a version that read an inch as 1 mm where the file writes it as a complex instance (up to 0.73.0) keeps the size it was saved with, also where its file changed. Default `false`: it gets its real size, with a warning.
+	KeepUnits bool `json:"keep_units,omitempty"`
 	// For a linked design that was itself saved without the bodies of its linked designs: which of those files are read for them. `all` (the default): every file the caller may read. `folder`: only files in this design's folder or the linked design's own; a linked design reaching further is not read, and is named in `failed` or refused.
 	LinkedBodies UpdateLinksLinkedBodies `json:"linked_bodies,omitempty"`
 }

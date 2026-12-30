@@ -7,13 +7,13 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 // EqualCurves. A list of curve ids or external edges/curves (projected into the sketch first).
 type EqualCurves any
 
-// ConstraintEqual is the input for "sketch.constraint.equal". Make two curves equal (two lines the same length, two circles or arcs the same radius, two ellipses the same size), or each of a list of curves equal to the first, in one undo step.
+// ConstraintEqual is the input for "sketch.constraint.equal". Match lengths for two lines or a 2D line and circular arc, radii for circles and arcs, or both half-axes for ellipses. A list matches each curve to the first in one undo step.
 type ConstraintEqual struct {
 	// A line, circle, arc or ellipse, or a model edge. Read when `curves` is not given.
 	A SketchOperand `json:"a,omitempty"`
-	// The other line, circle, arc or ellipse, of the same kind as `a` (a circle and an arc go together). Read when `curves` is not given.
+	// A curve of the same kind as `a`, a circle paired with an arc, or a line paired with a circular arc in a 2D sketch. The line matches the length along the arc in either pick order. Read when `curves` is not given.
 	B SketchOperand `json:"b,omitempty"`
-	// 2 to 200 lines, circles or arcs, or ellipses (ids or external edges/curves projected into the sketch first), each made equal to the first. When the key is given (`null` too), `a` and `b` are ignored, and so is `if_redundant`.
+	// 2 to 200 lines, circles or arcs, or ellipses (ids or external edges/curves projected into the sketch first), each made equal to the first. A pair can also be a 2D line and circular arc. When the key is given (`null` too), `a` and `b` are ignored, and so is `if_redundant`.
 	Curves *EqualCurves `json:"curves,omitempty"`
 	// `refuse` (in any case) refuses the call when the sketch already determines the new constraint, instead of keeping it as a redundant one (any other text keeps it). Read only with `a` and `b`, and when the constraint turns out redundant.
 	IfRedundant string `json:"if_redundant,omitempty"`

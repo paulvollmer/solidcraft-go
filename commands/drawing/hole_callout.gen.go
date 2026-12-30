@@ -6,15 +6,15 @@ package drawing
 type CountPlaceParam string
 
 const (
-	// Before its first line: `2× Ø6 THRU`.
+	// Before its first line: `2× ⌀6 THRU`.
 	CountPlaceParamBefore CountPlaceParam = "before"
-	// After its first line: `Ø6 THRU (x2)`.
+	// After its first line: `⌀6 THRU (x2)`.
 	CountPlaceParamAfter CountPlaceParam = "after"
 )
 
 // HoleCallout is the input for "drawing.hole_callout". What a drawing's callout of one Hole feature's hole says, worked out from the model. Read-only: nothing is saved and nothing is placed on a sheet. Works with a drawing open or with none.
 type HoleCallout struct {
-	// Where the count of holes alike goes: `before` (the default, `2× Ø6 THRU`) or `after` (`Ø6 THRU (x2)`).
+	// Where the count of holes alike goes: `before` (the default, `2× ⌀6 THRU`) or `after` (`⌀6 THRU (x2)`).
 	Count CountPlaceParam `json:"count,omitempty"`
 	// 0 to 6 (inches show at least 3). Default: 2, as a new dimension's.
 	Decimals *int `json:"decimals,omitempty"`

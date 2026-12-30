@@ -12,10 +12,14 @@ type Midsurface struct {
 	BodyName string `json:"body_name,omitempty"`
 	// Names for the new bodies, in order.
 	BodyNames expr.StringList `json:"body_names,omitempty"`
+	// Carry walls joined by a root fillet to the sharp corner behind it, where their sheets meet (sheets that cannot be joined there end at the fillet, and the `warning` says so). False: each wall's sheet ends at its fillet. Default: true. A redefine that leaves it out keeps what the feature has: a midsurface saved before this has false. Changing it there can move the steps made from its sheets to other sheets.
+	BridgeRootFillets *bool `json:"bridge_root_fillets,omitempty"`
 	// Carry holes through both faces into the sheets. Default: true. A round wall's holes cannot be filled yet: false with a built round pair that has holes refuses the build, whatever their size; keep the holes, or leave that pair out (`exclude`).
 	CarryHoles *bool `json:"carry_holes,omitempty"`
 	// Points on faces whose pairs are not built, 10,000 at most. Default: none.
 	Exclude []expr.Point3 `json:"exclude,omitempty"`
+	// Default true: two sheets that run on into each other across a seam a third ends on are joined there, so they face the same way whatever the order they come in. False: sewn in that order, as features saved before it keep.
+	FacesOneWay *bool `json:"faces_one_way,omitempty"`
 	// Also build the pairs that need a decision (chunky, partial, competing, blocked). A round wall whose two faces do not cover the same part of the wall (partial, or an opening in one face only) is not built even then: the reply's `warning` names its faces. Default: false. Ignored with `pairs`.
 	IncludeReviewPairs *bool `json:"include_review_pairs,omitempty"`
 	// Keep the solid. Default: true.
@@ -36,7 +40,7 @@ type Midsurface struct {
 	Stitch *bool `json:"stitch,omitempty"`
 	// Fill holes no wider than this. Default: 0 (keep all). Any size above 0 with a built round pair that has holes refuses the build, even when every hole is wider: keep all holes, or leave that pair out (`exclude`).
 	SuppressHolesBelow expr.Expr `json:"suppress_holes_below,omitempty"`
-	// How far the sheet of a freeform wall may lie from the wall's true mid-surface (the centres of the balls that touch both faces). A freeform wall is two faces, at least one neither a plane nor a cylinder (a sphere, cone, torus or spline), one the other's offset: its sheet is one face offset by half the wall, built when the other face is proved within twice this of that offset (the wall is then `thickness` ± twice this thick everywhere, and the sheet within this of the true mid-surface; the pair's `deviation` is the bound proved). A wall whose thickness varies by more is left for review with its thickness field. Default: each wall's own, 1% of its thickness and at most 0.05 mm. A shell element carries the wall's stiffness at its mid-surface: a sheet off it by 1% of the thickness changes the wall's bending stiffness by about 0.1%, and the cap keeps a thick wall's sheet within what an exchanged model's own tolerance can tell. Flat, drafted and round walls' sheets are exact and do not read it.
+	// How far the sheet of a freeform wall may lie from the wall's true mid-surface (the centres of the balls that touch both faces). A freeform wall is two faces, at least one neither a plane nor a cylinder (a sphere, cone, torus or spline), one the other's offset: its sheet is one face offset by half the wall, built when the other face is proved within twice this of that offset (the wall is then `thickness` ± twice this thick everywhere, and the sheet within this of the true mid-surface; the pair's `deviation` is the bound proved). A wall whose thickness varies by more is left for review with its thickness field. Default: each wall's own, 1% of its thickness and at most 0.05 mm. A shell element carries the wall's stiffness at its mid-surface: a sheet off it by 1% of the thickness changes the wall's bending stiffness by about 0.1%, and the cap keeps a thick wall's sheet within what an exchanged model's own tolerance can tell. A round wall whose two faces' axes lie a little apart (a bend's rounds) is built when they are no further apart than this. Flat and drafted walls' sheets, and those of round walls with one axis, are exact and do not read it.
 	Tolerance expr.Expr `json:"tolerance,omitempty"`
 }
 

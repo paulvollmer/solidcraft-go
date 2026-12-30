@@ -42,8 +42,10 @@ type PatternPath struct {
 	Count expr.Expr `json:"count"`
 	// The length along the path from the first copy to the last, instead of `spacing`.
 	Distance expr.Expr `json:"distance,omitempty"`
-	// The features to copy, by name. Used when `bodies` and `components` are left out or empty.
-	Features expr.StringList `json:"features,omitempty"`
+	// Fit the count to the path instead of specifying spacing or distance. Default: false.
+	EvenSpacing bool `json:"even_spacing,omitempty"`
+	// The features to copy, by name or id. Used when `bodies` and `components` are left out or empty.
+	Features NameOrIdList `json:"features,omitempty"`
 	// Run along the path from its other end. Default: false.
 	Flip *bool `json:"flip,omitempty"`
 	// The feature's name in the timeline.

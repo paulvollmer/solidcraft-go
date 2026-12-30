@@ -33,7 +33,7 @@ const (
 	DirectionFlip      Direction = "flip"
 )
 
-// Extrude is the input for "surface.extrude". Extrude a sketch's curves or profiles into a surface body: walls only, no caps. The extent keys `solid.extrude` has beyond these (`through_all`, `extent`, `taper2` and `from`) are left out: a surface extrude refuses them as "not supported yet".
+// Extrude is the input for "surface.extrude". Extrude a sketch's curves or profiles into a surface body: walls only, no caps. The extent keys `solid.extrude` has beyond these (`through_all`, `extent`, `taper2` and `profile_offset`) are left out: a surface extrude refuses them as "not supported yet".
 type Extrude struct {
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`
@@ -53,8 +53,12 @@ type Extrude struct {
 	Distance2 expr.Expr `json:"distance2,omitempty"`
 	// Each index or point pick is exactly the region it names. Without it, a pick on a drawn profile that reference geometry (a face's projected outline) cuts into regions takes the whole drawn profile.
 	ExactRegions *bool `json:"exact_regions,omitempty"`
+	// From Object: start at this face or point instead of the sketch plane (plus `start_offset`), or at a plane or point the extrude follows when it moves. A face or plane at a slant to the sketch, and a curved face, are refused.
+	From any `json:"from,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
+	// Default true: a construction curve is not swept into a wall. False sweeps one, as surface extrudes saved before it keep.
+	OmitConstruction *bool `json:"omit_construction,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
 	// The profiles whose boundaries to extrude, as `solid.extrude` picks them. Default: every profile when no `curves` are given; none when they are.

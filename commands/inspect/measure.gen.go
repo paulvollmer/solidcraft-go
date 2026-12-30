@@ -14,9 +14,11 @@ const (
 type Measure struct {
 	// The bodies to measure, by name. Default: all. Not read with `items`.
 	Bodies any `json:"bodies,omitempty"`
+	// One body to measure, by name, instead of `bodies` (both together are refused). Not read with `items`.
+	Body string `json:"body,omitempty"`
 	// Return only `body_count` (matching `bodies` and `within`/`mode`), without listing or measuring bodies. Default: false. Refused with `items`.
 	CountOnly *bool `json:"count_only,omitempty"`
-	// One or two selections to measure, instead of bodies: a face or edge `{type, body, point}`, `{type, body, index}` (as `model.faces` and `model.edges` list it) or both, or a body, vertex, sketch curve or profile as `Sel` has it. Or 3 to 64 round edges or cylinder faces with parallel axes (a row of holes, a bolt circle), for their `spacing`.
+	// One or two selections to measure, instead of bodies: a face or edge `{type, body, point}`, `{type, body, index}` (as `model.faces` and `model.edges` list it) or both, or a body, vertex, sketch curve or profile as `Sel` has it. Or 3 to 64 round edges or cylinder faces with parallel axes (a row of holes, a bolt circle), for their `spacing`. Or 2 to 64 edges of one body that make one closed flat loop, in any order, for the area inside (`enclosed`).
 	Items []any `json:"items,omitempty"`
 	// At most this many bodies in the reply; adds `offset` and `truncated`, while `body_count` keeps the total matching count and `total` sums the returned page. Default: all. Refused with `items`, not read with `count_only`. At least 1.
 	Limit *uint64 `json:"limit,omitempty"`
@@ -26,6 +28,8 @@ type Measure struct {
 	NamesOnly *bool `json:"names_only,omitempty"`
 	// Skip this many matching bodies first (default 0); adds `offset` and `truncated`. Refused with `items`, not read with `count_only`.
 	Offset *uint64 `json:"offset,omitempty"`
+	// Keep only the stage-check fields per body (`name`, `volume_mm3`, `bbox`, `faces`, `closed`, or `name` and `error`) and `total` (`volume_mm3`, `bbox`). Default: false. Ignored with `items`, `count_only` or `names_only`.
+	Summary *bool `json:"summary,omitempty"`
 	// Limit the bodies to a world-coordinate box (mm), inclusive of its boundary.
 	Within MeasureRegion `json:"within,omitempty"`
 }

@@ -4,7 +4,7 @@ package library
 
 // EntryFavorite is the input for "library.entry.favorite". Star a library entry, or take its star away. A material entry's star is kept in the user's library favourites; an appearance entry's in the Render library's favourites, by its look, as `appearance.favorite` keeps one. The app keeps both; nothing in the design changes.
 type EntryFavorite struct {
-	// The entry's id, `<library id>/<entry id>`. Only an entry the session's libraries can use is starred; any star can be taken away.
+	// The entry's id, `<library id>/<entry id>`. Only an entry the session's libraries can use is starred. Any material's star can be taken away; an appearance's only while its entry can be read, since it is kept by the look.
 	Entry string `json:"entry"`
 	// true to star it, false to take the star away.
 	Favorite bool `json:"favorite"`

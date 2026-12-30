@@ -16,7 +16,7 @@ type CircleCenter struct {
 	Diameter expr.Expr `json:"diameter,omitempty"`
 	// An id for the circle. Default: one of the sketch's own.
 	ID string `json:"id,omitempty"`
-	// The radius, in mm: a number, or an expression over the design's parameters, which makes the radius a dimension driven by them. Wins over `diameter`. Give one of the two.
+	// The radius, in mm: a number, or an expression over the design's parameters, which makes the radius a dimension driven by them. Give one of the two. Given both, they must name the same size (the diameter twice the radius, to 1e-4 of it) or the call is refused; a number beside an expression is not compared and `radius` is used.
 	Radius expr.Expr `json:"radius,omitempty"`
 	// The sketch to draw in: its feature id or name. Default: the one being edited.
 	Sketch expr.Ref `json:"sketch,omitempty"`

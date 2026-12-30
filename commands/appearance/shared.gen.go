@@ -8,10 +8,18 @@ type ChainTarget any
 // Color. A colour: "#rrggbb" or [r, g, b] with values 0–255.
 type Color any
 
+// Emissive is a command input object. The glow a surface gives off by itself: its colour, and its strength, where 0 is off and 1 gives off exactly that colour.
+type Emissive struct {
+	// A colour: "#rrggbb" or [r, g, b] with values 0–255.
+	Color Color `json:"color"`
+	// At least 0. At most 10000.
+	Strength any `json:"strength"`
+}
+
 // FaceSpots. One entry per face: a point on it in mm, [x, y, z] or {"point": [x, y, z], "body": name} to say which body, or its name from model.faces.
 type FaceSpots []any
 
-// PbrParameters is a command input object. An opaque PBR response.
+// PbrParameters is a command input object. An opaque PBR response. All three values are required.
 type PbrParameters struct {
 	// At least 1. At most 3.
 	DielectricIor any `json:"dielectric_ior"`

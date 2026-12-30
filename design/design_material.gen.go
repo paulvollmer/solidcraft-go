@@ -9,6 +9,11 @@ func (d *Design) MaterialAssign(p material.Assign) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// MaterialContact queues "material.contact". Set how a material, built-in or this design's, touches others in a simulation: its friction and restitution, or clear them. The OpenUSD physics export writes them as a physics material on the colliders of the bodies made of it. One undo step.
+func (d *Design) MaterialContact(p material.Contact) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // MaterialCreate queues "material.create". Define a physical material in this design: a name, a density and an optional default look and physical card. Assign it with `material.assign`. One undo step.
 func (d *Design) MaterialCreate(p material.Create) *Design {
 	return d.addStruct(p.GetID(), p)
@@ -24,7 +29,7 @@ func (d *Design) MaterialEdit(p material.Edit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
-// MaterialInspect queues "material.inspect". Read a material, built-in or this design's: its density, default look and physical card, with the card's check and how its density compares. The design doesn't change.
+// MaterialInspect queues "material.inspect". Read a material, built-in or this design's: its density, default look, contact properties and physical card, with the card's check and how its density compares. The design doesn't change.
 func (d *Design) MaterialInspect(p material.Inspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }

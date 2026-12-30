@@ -20,7 +20,7 @@ type Interference struct {
 	ExcludePairs []any `json:"exclude_pairs,omitempty"`
 	// The parts checked against each other (two or more, or one with `against`). A body whose shape follows the joints (a cable's, `route.body`) is rebuilt at every sample. Default: every occurrence.
 	Occurrences PartList `json:"occurrences,omitempty"`
-	// How many samples, from 2 to 1000 (rounded). Default: the study's steps + 1.
+	// How many samples, from 2 to 1000 (rounded). Default: the study's steps + 1, at most 1000. With fewer than the study's steps + 1, however long it is, not every step is checked (the reply's `note`).
 	Samples any `json:"samples,omitempty"`
 	// The motion study, by id (a number) or name. A number is looked up as an id first, text as a name first.
 	Study any `json:"study"`

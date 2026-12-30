@@ -12,13 +12,15 @@ const (
 	DragScopeScopeSubassembly DragScopeScope = "subassembly"
 	// Only the part's own joint moves.
 	DragScopeScopeJoint DragScopeScope = "joint"
+	// In Assemble mode, what sits directly in the active component moves, each subassembly as one group; what is outside the active component stays.
+	DragScopeScopeActive DragScopeScope = "active"
 	// No part moves: the drag selects with a rectangle.
 	DragScopeScopeNone DragScopeScope = "none"
 )
 
 // DragScope is the input for "assembly.drag_scope". `assembly.drag_scope`: what a left drag on a part does, in any workspace. A setting the window keeps for the session; the design doesn't change.
 type DragScope struct {
-	// `assembly` (every joint on the part's chain moves), `subassembly` (only the joints inside the subassembly it sits in), `joint` (only its own joint) or `none` (no part moves: the drag selects with a rectangle).
+	// `assembly` (every joint on the part's chain moves), `subassembly` (only the joints inside the subassembly it sits in), `joint` (only its own joint), `active` (in Assemble mode, what sits directly in the active component, each subassembly as one group) or `none` (no part moves: the drag selects with a rectangle).
 	Scope DragScopeScope `json:"scope"`
 }
 

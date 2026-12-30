@@ -33,6 +33,8 @@ type Move struct {
 	Carry []ConstructionRef `json:"carry,omitempty"`
 	// Keep the source bodies and transform new copies; default false.
 	Copy bool `json:"copy,omitempty"`
+	// With `origin` and `angle`: `origin` belongs to the bodies, so the turn keeps its place relative to the centre of their bounding box when an earlier step moves them. Default false: `origin` stays where it is.
+	FollowBodies bool `json:"follow_bodies,omitempty"`
 	// Construction features (names or feature ids) built on the bodies but left where they are.
 	Leave []ConstructionRef `json:"leave,omitempty"`
 	// Rigid matrix instead of translate, origin, axis and angle. Scales, shears and mirrors are refused.

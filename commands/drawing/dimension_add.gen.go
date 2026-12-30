@@ -9,6 +9,8 @@ type KindParam any
 
 // DimensionAdd is the input for "drawing.dimension.add". What `drawing.dimension.add` takes.
 type DimensionAdd struct {
+	// Its second unit (#22084): `drawing` (the default), `none`, or `{unit, decimals, place}`.
+	AlternateUnit SecondUnitChoice `json:"alternate_unit,omitempty"`
 	// 0 to 6. At most 255.
 	Decimals *uint64 `json:"decimals,omitempty"`
 	// True to answer what it would add, adding nothing: no id is taken and no undo step made. Default: false.

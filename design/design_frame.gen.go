@@ -27,13 +27,13 @@ func (d *Design) FrameEndPlate(p frame.EndPlate) *Design {
 // then holes; from the first end that resolves), beside: the faces facing that end's plates of the
 // nearest body in front of them (up to the plates' larger side away, at most 2000 mm, or the
 // plates' thickness into them; each face only where no nearer one hides it), in plate mm (each
-// region's outline, then its holes), ends: [{number, body}] (body: the end plate's, null while the
-// end is skipped), checks: [{level: ok|info|warn|err, text, mating?, kind?}], fitting: [{body,
-// index, point}] (member end faces, as the design is now, that would fit and no Endplate Connector
-// has yet; at most 256), mating: [{label, ends, thickness, tube, taper, gap, outline, lines:
-// [{from, to, runs: [{at, verdict}]}], holes: [{state, clearance}], plate: [verdict], conflicts}]
-// (the kinds of mating face, most ends first, in plate mm; verdicts
-// flat|root_radius|corner_radius|behind|off|open|proud; hole states
+// region's outline, then its holes), ends: [{number, body, face_body, turn}] (body: the end
+// plate's, null while the end is skipped; turn: degrees its plates are turned), checks: [{level:
+// ok|info|warn|err, text, mating?, kind?}], fitting: [{body, index, point}] (member end faces, as
+// the design is now, that would fit and no Endplate Connector has yet; at most 256), mating:
+// [{label, ends, thickness, tube, taper, gap, outline, lines: [{from, to, runs: [{at, verdict}]}],
+// holes: [{state, clearance}], plate: [verdict], conflicts}] (the kinds of mating face, most ends
+// first, in plate mm; verdicts flat|root_radius|corner_radius|behind|off|open|proud; hole states
 // clear|shared|on_root|on_corner|behind|off|no_partner|overlap); a check line of the Mating
 // Surface's has mating: true, and kind when it is about one kind
 func (d *Design) FrameEndPlateInspect(p frame.EndPlateInspect) *Design {
@@ -44,7 +44,8 @@ func (d *Design) FrameEndPlateInspect(p frame.EndPlateInspect) *Design {
 // feature: id|name of an Endplate Connector, ends: [number] (1–256; some of its ends, not all)
 // → feature, mark, would_fail: [feature names] (those the moved plates' old names broke): a new
 // Endplate Connector with the next free mark, a copy of the type and those ends, which leave the
-// original; their plates take the new mark
+// original; their plates take the new mark, and what is set on them (material, colour, mass, named
+// selections) goes with them
 func (d *Design) FrameEndPlateSplit(p frame.EndPlateSplit) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -98,6 +99,11 @@ func (d *Design) FrameProfileList(p frame.ProfileList) *Design {
 
 // FrameProfileProperties queues "frame.profile.properties". Work out a built-in profile's section: its area, centroid and second moments, about axes through the centroid, parallel to the profile's x and y.
 func (d *Design) FrameProfileProperties(p frame.ProfileProperties) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
+// FrameProfileFileInspect queues "frame.profile_file.inspect". Parameters for `frame.profile_file.inspect`.
+func (d *Design) FrameProfileFileInspect(p frame.ProfileFileInspect) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 

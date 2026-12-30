@@ -15,11 +15,12 @@ func (d *Design) RenderBackends() *Design {
 }
 
 // RenderBatch queues "render.batch".
-// request?: render.start parameters, shared across all saved shots except camera. Default: first
-// saved setup in name order. Captures up to 32 shot cameras and queues sequentially through
-// render.start; returns {queued:n}. Refuses active renders, no shots or stale geometry.
-// render.status (also with {}) and the UI tick advance the queue; Cancel on the active job drops
-// waiting shots. No design/history/revision change.
+// request?: render.start parameters, shared across all saved shots except camera. Alternatively
+// saved_settings:true requires a saved GPU path job for each shot on Penumbra without a shared
+// request. Default: first saved setup in name order. Captures up to 32 shot cameras and queues
+// sequentially through render.start; returns {queued:n}. Refuses active renders, no shots or stale
+// geometry. render.status (also with {}) and the UI tick advance the queue; Cancel on the active
+// job drops waiting shots. No design/history/revision change.
 func (d *Design) RenderBatch(p render.Batch) *Design {
 	return d.addStruct(p.GetID(), p)
 }

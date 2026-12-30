@@ -4,7 +4,7 @@ package render
 
 // StageClear is the input for "render.stage.clear". Remove the stage from a render setup in one undo step. The design's geometry and the setup's lighting stay as they are.
 type StageClear struct {
-	// The render setup, saved or new.
+	// The saved render setup. A name that no setup has is refused.
 	Name string `json:"name"`
 	// Changes to the setup made with the removal, as `render.settings.set` takes them: an object of at most 13 setup fields. Default: none.
 	Set map[string]any `json:"set,omitempty"`

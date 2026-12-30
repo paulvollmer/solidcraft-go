@@ -8,7 +8,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type PointCenter struct {
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
-	// A circular edge, a sketch circle or arc, or a spherical or toroidal face.
+	// A circular edge, a sketch circle or arc, a spherical or toroidal face, or a flat face whose outer edge is one circle (the end of a cylinder).
 	Of GeoRef `json:"of"`
 	// The bodies taking part, which every feature records; each an existing body or `*`. A construction feature changes no body, whatever this lists.
 	Participants expr.StringList `json:"participants,omitempty"`

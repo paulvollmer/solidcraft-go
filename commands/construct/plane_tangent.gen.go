@@ -10,6 +10,8 @@ type PlaneTangent struct {
 	Angle expr.Expr `json:"angle,omitempty"`
 	// Where the plane touches the face, in mm: the point of the face nearest it. Not on the axis of a round face. Default, for a face picked by a point: that point; required otherwise. With `point`, it only keeps where the face was picked.
 	At expr.Point3 `json:"at,omitempty"`
+	// Optional local origin, axis alignment, offsets and rotations on the support.
+	Attachment AttachmentParams `json:"attachment,omitempty"`
 	// The face: a plane or any face of a body. On a cylindrical, conical, spherical or toroidal face the plane touches the whole surface the face lies on; on any other curved face (a loft's, a sweep's, a patch's, an extruded spline's) it touches the face itself, with the face's exact normal there.
 	Face GeoRef `json:"face"`
 	// The plane's name in the timeline: not XY, XZ, YZ, Top, Front or Right (any case, with or without spaces around it), which name the origin planes.

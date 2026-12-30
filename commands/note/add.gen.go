@@ -8,6 +8,8 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type Add struct {
 	// The point the note is anchored to: `[x, y, z]` (mm). Without it the note lands where the selection points (the picked point, a body, a construction point or a sketch point), or at the origin when nothing is selected.
 	Anchor expr.Point3 `json:"anchor,omitempty"`
+	// The colour its callout is filled with (default: none of its own).
+	Color NoteColorParam `json:"color,omitempty"`
 	// The component it belongs to (default: the plane's, else 0, the root).
 	Component *uint64 `json:"component,omitempty"`
 	// Save the note hidden: kept with the design but not drawn. Default: false.

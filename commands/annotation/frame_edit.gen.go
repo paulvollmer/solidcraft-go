@@ -2,6 +2,39 @@
 
 package annotation
 
+// FrameSetFiltersParameters is a command input object.
+type FrameSetFiltersParameters struct {
+	// At least 1.
+	Count *int `json:"count,omitempty"`
+	// Greater than 0.
+	Mm any `json:"mm,omitempty"`
+	// Greater than 0.
+	Um any `json:"um,omitempty"`
+}
+
+// FrameSetFiltersKind is the value of "kind" for "annotation.frame.edit".
+type FrameSetFiltersKind string
+
+const (
+	FrameSetFiltersKindGaussian FrameSetFiltersKind = "gaussian"
+)
+
+// FrameSetFiltersOwner is the value of "owner" for "annotation.frame.edit".
+type FrameSetFiltersOwner string
+
+const (
+	FrameSetFiltersOwnerFeature   FrameSetFiltersOwner = "feature"
+	FrameSetFiltersOwnerTolerance FrameSetFiltersOwner = "tolerance"
+)
+
+// FrameSetFilters is a command input object.
+type FrameSetFilters struct {
+	Kind  FrameSetFiltersKind  `json:"kind"`
+	Owner FrameSetFiltersOwner `json:"owner"`
+	// Cut-off length first. Keep subsequent length and count parameters in order.
+	Parameters []FrameSetFiltersParameters `json:"parameters"`
+}
+
 // FrameSet is a command input object. A frame's changes: each given field replaces the frame's.
 type FrameSet struct {
 	At []any `json:"at,omitempty"`
@@ -12,6 +45,8 @@ type FrameSet struct {
 	// One datum compartment: its letters and an optional modifier on the datum.
 	Datums   []DatumRefParam `json:"datums,omitempty"`
 	Diameter bool            `json:"diameter,omitempty"`
+	// Replace the filter declarations. An empty list clears them.
+	Filters []FrameSetFilters `json:"filters,omitempty"`
 	// A material modifier, or none.
 	Material MaterialParam `json:"material,omitempty"`
 	// A height, or 0 to take the projected zone away.

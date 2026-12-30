@@ -40,6 +40,8 @@ type SimulateParams struct {
 	OutputInterval any `json:"output_interval,omitempty"`
 	// Also write the whole result, samples included, to this JSON file.
 	OutputPath string `json:"output_path,omitempty"`
+	// Reject joint separation at any accepted step, including between output samples. Defaults to true for drives starting at the assembly pose. Set true for load plots, even when the first key repositions a joint.
+	RequireClosure bool `json:"require_closure,omitempty"`
 	// Integration step, s (default 0.001).
 	Step any `json:"step,omitempty"`
 	// A motion study followed as drives over the simulated duration (as `drives: [{study}]`).

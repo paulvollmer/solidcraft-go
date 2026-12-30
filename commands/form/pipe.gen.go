@@ -4,10 +4,12 @@ package form
 
 // Pipe is the input for "form.pipe".
 type Pipe struct {
-	Body      string         `json:"body,omitempty"`
-	Curves    []any          `json:"curves,omitempty"`
-	Diameter  any            `json:"diameter,omitempty"`
-	Edges     []any          `json:"edges,omitempty"`
+	Body     string `json:"body,omitempty"`
+	Curves   []any  `json:"curves,omitempty"`
+	Diameter any    `json:"diameter,omitempty"`
+	Edges    []any  `json:"edges,omitempty"`
+	// How the free ends where a path segment ends are finished (soft).
+	End       PipeEnd        `json:"end,omitempty"`
 	Overrides []PipeOverride `json:"overrides,omitempty"`
 	// At least 0.
 	PathSamples *uint64 `json:"path_samples,omitempty"`
@@ -17,6 +19,8 @@ type Pipe struct {
 	SectionDensity *uint64 `json:"section_density,omitempty"`
 	// At least 0.
 	Sketch *uint64 `json:"sketch,omitempty"`
+	// How the free ends where a path segment starts are finished (soft). Closed loops have no ends, and an end at a junction joins the other segments.
+	Start PipeEnd `json:"start,omitempty"`
 }
 
 // GetID returns the command id "form.pipe".

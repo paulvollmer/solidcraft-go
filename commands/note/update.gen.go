@@ -4,10 +4,12 @@ package note
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
-// Update is the input for "note.update". Change a note's text, anchor, or hidden flag.
+// Update is the input for "note.update". Change a note's text, anchor, color, or hidden flag.
 type Update struct {
 	// The new anchor point: `[x, y, z]` (mm).
 	Anchor expr.Point3 `json:"anchor,omitempty"`
+	// The colour its callout is filled with; `default` takes it away.
+	Color NoteColorParam `json:"color,omitempty"`
 	// Show or hide the note.
 	Hidden *bool `json:"hidden,omitempty"`
 	// The note's id. At least 0.

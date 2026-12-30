@@ -37,6 +37,8 @@ type ViewSet struct {
 	Configuration ViewConfiguration `json:"configuration,omitempty"`
 	// The state of the assembly it draws.
 	Exploded ViewExploded `json:"exploded,omitempty"`
+	// Hatch thin faces in this section view instead of painting them solid. Not available for offset sections.
+	HatchThinFaces *bool `json:"hatch_thin_faces,omitempty"`
 	// Occurrence paths it leaves out, with everything under them.
 	Hide []any `json:"hide,omitempty"`
 	// Bodies of its parts it leaves out, each on its own.

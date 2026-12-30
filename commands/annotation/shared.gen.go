@@ -29,7 +29,7 @@ const (
 	GdtCharacteristicTotalRunout      GdtCharacteristic = "total_runout"
 )
 
-// MaterialParam is the value of "material" for "annotation.frame.add". A material modifier, or none.
+// MaterialParam is the value of "material" for "annotation.choices". A material modifier, or none.
 type MaterialParam string
 
 const (
@@ -43,3 +43,6 @@ const (
 
 // ModelControlsParam. What a frame controls, or what a datum feature is, on the model: `{face}` a face (the leader ends where it is picked), `{edge, along?}` an edge (the leader ends `along` it, 0 to 1 from its start; default its middle), or `{dimension}` a size dimension on the same plane (its constraint id).
 type ModelControlsParam any
+
+// OccurrencePath. An exact placement path: 1 to 64 occurrence ids from the root down.
+type OccurrencePath []any

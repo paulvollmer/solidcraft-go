@@ -6,7 +6,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 
 // Refold is the input for "sheet.refold". Unfold every bend of a sheet (`sheet.unfold`), or fold an unfolded sheet back (`sheet.refold`). `participants` changes nothing.
 type Refold struct {
-	// The sheet metal body. Default: the last folded sheet (unfold) or the last unfolded one (refold).
+	// The sheet metal body. Default: the one sheet with a flat panel at `fixed`, else the only one that isn't flat yet (unfold), or that is (refold). Needed where more than one fits.
 	Body string `json:"body,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`

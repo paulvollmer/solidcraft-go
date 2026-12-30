@@ -8,7 +8,7 @@ import "github.com/paulvollmer/solidcraft-go/expr"
 type Fold struct {
 	// The bend angle: more than 0 and at most 180 deg. Default: 90 deg.
 	Angle expr.Expr `json:"angle,omitempty"`
-	// The sheet metal body. Default: the sheet with an edge nearest the line's middle.
+	// The sheet metal body. Default: the sheet with a flat face the line lies on; of several, the one `fixed` is on, else the one that alone holds more than half of the line. Needed where that leaves two.
 	Body string `json:"body,omitempty"`
 	// The new body's name.
 	BodyName string `json:"body_name,omitempty"`

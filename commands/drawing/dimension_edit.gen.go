@@ -4,16 +4,21 @@ package drawing
 
 import "github.com/paulvollmer/solidcraft-go/expr"
 
+// DrawingDimensionSetPoint. A chain's point or a set's origin or target: a corner as a linear dimension takes one, or a centre annotation of the view by its id: {mark} for a centre mark's centre, {line_end: {line, end: `a` or `b`}} for a centre line's own end, or {circle} for a pitch circle's centre.
+type DrawingDimensionSetPoint any
+
 // TargetsSet is a command input object. The targets a set's edit takes out and adds.
 type TargetsSet struct {
-	// Corners added after the targets that stay.
-	Add []DrawingDimensionCorner `json:"add,omitempty"`
+	// Corners or centre annotations added after the targets that stay.
+	Add []DrawingDimensionSetPoint `json:"add,omitempty"`
 	// Targets taken out, by their numbers from 0 in the set as it is; each once.
 	Remove []any `json:"remove,omitempty"`
 }
 
 // DimensionSet is a command input object. What `drawing.dimension.edit` changes, each only when given. What a dimension measures isn't one of them, a set's targets aside: to measure something else, add a new one.
 type DimensionSet struct {
+	// Its second unit (#22084): `drawing` to show the drawing's again, `none`, or `{unit, decimals, place}`.
+	AlternateUnit SecondUnitChoice `json:"alternate_unit,omitempty"`
 	// At least 0. At most 255.
 	Decimals *uint64 `json:"decimals,omitempty"`
 	// A radial dimension's: its diameter, or its radius.
@@ -34,7 +39,7 @@ type DimensionSet struct {
 	// Text shown instead of the number, or `null` to show the number again.
 	OverrideText *string `json:"override_text,omitempty"`
 	Reading      string  `json:"reading,omitempty"`
-	// `normal`, `auxiliary` (a reference dimension, in parentheses) or `exact` (a basic dimension, boxed); an auxiliary or exact one takes no tolerance.
+	// `normal`, `auxiliary` (a reference dimension, in parentheses) or `exact` (a basic dimension, boxed); an auxiliary or exact one takes no tolerance. Refused as `tolerance` is.
 	Role RoleParam `json:"role,omitempty"`
 	// How its dimension lines end at the other end, or `null` to end them there as its sheet's do.
 	SecondEnd *EndStyle `json:"second_end,omitempty"`
@@ -45,7 +50,7 @@ type DimensionSet struct {
 	TextHeight *any `json:"text_height,omitempty"`
 	// A drag: where the text's centre goes, in paper mm from the sheet's lower-left corner. It sets `offset_mm` and `text`. For `cylinder`, `faces` and `silhouettes` dimensions, a drag can refuse a line between the measured ends.
 	TextToMm expr.Point2 `json:"text_to_mm,omitempty"`
-	// Tolerance or ISO 286 fit code (`{plus, minus}`, `{upper, lower}`, or `{fit: "H7"}`), or `null` to remove it.
+	// Tolerance or ISO 286 fit code (`{plus, minus}`, `{upper, lower}`, or `{fit: "H7"}`), or `null` to remove it. Refused while it shows that of the sketch dimension it was brought in from: `sketch.dimension_tolerance` changes it there.
 	Tolerance *ToleranceParam `json:"tolerance,omitempty"`
 }
 

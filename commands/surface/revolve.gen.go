@@ -37,6 +37,8 @@ type Revolve struct {
 	Faced *bool `json:"faced,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
+	// Default true: a construction curve is not turned into a wall. False turns one, as surface revolves saved before it keep.
+	OmitConstruction *bool `json:"omit_construction,omitempty"`
 	// The bodies taking part, each an existing body or `*`; what that changes depends on the feature.
 	Participants expr.StringList `json:"participants,omitempty"`
 	// The profiles whose boundaries to revolve, as `solid.extrude` picks them. Default: every profile when no `curves` are given; none when they are.

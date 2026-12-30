@@ -13,13 +13,13 @@ type OffsetCurve struct {
 	Body string `json:"body,omitempty"`
 	// How far along the face, in mm (more than 0).
 	Distance any `json:"distance"`
-	// A point [x, y, z] in mm on the face: it picks the face (the body's face nearest it). From a sketch curve it also picks the side: the offset goes toward the side of the curve that the point is on, and a point on the curve itself is refused. From an edge the point does not pick the side: the offset always goes into the face.
+	// A point [x, y, z] in mm on the face: it picks the face (the body's face nearest it). From a sketch curve it also picks the side: the offset goes toward the side of the curve that the point is on, and a point on the curve itself is refused. The offset stays on that side when the curve moves past the point later. From an edge the point does not pick the side: the offset always goes into the face.
 	Face expr.Point3 `json:"face"`
 	// From a curve lying on the face: offset to the other side of it than the face point. Default: false. Refused from an edge, whose offset always goes into the face.
 	Flip *bool `json:"flip,omitempty"`
 	// What to offset.
 	From OffsetCurveFrom `json:"from"`
-	// The id of an offset curve's link in the active sketch: change that offset curve to these values (one undo step; the link and its 3D curves keep their ids) instead of adding one.
+	// The id of an offset curve's link in the active sketch: change that offset curve to these values (one undo step; the link and its 3D curves keep their ids) instead of adding one. With the same `face` point and the same sketch curve it also stays on the side it is on.
 	Link string `json:"link,omitempty"`
 	// How far (mm, more than 0) the fitted cubic B-spline may be from the true offset, measured between the points it is made through. Default: 0.01. A straight offset comes out exactly straight; a circular one is a spline within the tolerance.
 	Tolerance any `json:"tolerance,omitempty"`

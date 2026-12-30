@@ -12,7 +12,7 @@ type PrototypeMakeCircular struct {
 	Line AxisLine `json:"line,omitempty"`
 	// A Form point (control id) off the axis whose sector is kept; required with keep `sector`. At least 0.
 	SectorPoint *uint64 `json:"sector_point,omitempty"`
-	// Number of equal sectors around the axis, 2..64. At least 0.
+	// Number of equal sectors around the axis, 2..64.
 	Sectors uint64 `json:"sectors"`
 	// In mm (0.01): the report counts differences larger than this. It changes nothing else.
 	Tolerance any `json:"tolerance,omitempty"`

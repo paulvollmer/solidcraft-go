@@ -124,33 +124,39 @@ func (d *Design) SolidFingerJoint(p solid.FingerJoint) *Design {
 // standards give it: the drilled hole is the internal thread's minor diameter, so within the minor
 // diameter limits of `thread_class` where the class gives them (M8 in 6H: 6.647 to 6.912 mm, ISO
 // 965-1), else from the thread's basic minor diameter to the service's drill (M8: 6.647 to 6.8 mm),
-// a taper thread's from its drill to its minor diameter at the gauge plane) | clearance: "M6" with
-// fit?: close|normal|loose (ISO 273); head?: "ISO 4762" (socket head) | "ISO 7380-1" (button head)
-// | "ISO 10642" (countersunk head) (with clearance: the recess the screw's head sits in. A cap
-// screw's: a counterbore, so type defaults to counterbore; its diameter is the head's dk plus
-// head_gap each side, its depth the head's k plus head_gap; a cb_diameter or cb_depth given keeps
-// its value. A countersunk head's: a countersink, so type defaults to countersink; 90° unless
-// cs_angle is given, its diameter the head's dk plus head_gap each side, so the head sits head_gap
-// below the face; a cs_diameter given keeps its value); head_gap?: length (default 0.5 mm; an
-// expression with parameters is kept, so the recess follows them); depth? (default through all;
-// measured from the snapped entry face by default, not from `position`: the face it enters, or for
-// a sketch point inside a body the sketch plane; with measure_from: "position", from `position`
-// itself along the hole's axis) | to?: [x,y,z] (To Object: drill to that face or point), or a plane
-// or point the hole follows when it moves: {plane: XY|name} or a plane's name (drills to where the
-// hole's axis meets it; a plane the hole runs along is refused), {construct_point: name} or a
-// sketch point {sketch, point} (drills level with it, along the axis); measure_from?: "entry_face"
-// (default) | "position" (where `depth`, `cb_depth` start: the face the hole enters, or the
-// explicit `position` along the axis, which may then lie above the face (the depths reach that much
-// less far into the material) or inside the body (that much further), with `direction` given for a
-// position off every face; a depth that would end at or above the entry face is refused;
-// `thread_depth` still counts from the wall's entry; with `to` the hole ends at the To Object and
-// cb_depth is still measured from position; among several bodies the entry is the nearest face the
-// axis meets from the position; not with `references`); references?: [{edge: [x,y,z] on a straight
-// edge of the face, distance: expr}] (at most two; the centre goes that far from each edge's line,
-// in the face's plane, and follows the edges; with a numeric position only), or [{circle: [x,y,z]
-// on a circle or arc edge, offset?: [x,y] lengths}] (the only reference: the centre goes on the
-// circle's centre, put on the hole's face (the circle may lie at another height), moved X and Y
-// square to its axis (X along world X projected, else world Y), and follows the edge); type?:
+// a taper thread's from its drill to its minor diameter at the gauge plane) | clearance: "M6", or a
+// text parameter or words expression that comes to one, which the hole follows while its diameter
+// is the table's, with fit?: close|normal|loose (ISO 273); allowance?: length expr (default none;
+// may be negative: added to the diameter the hole has without it, the given one, the clearance's or
+// the thread's drill, so one parameter can make every hole a printer's allowance larger while it
+// stays an M3 clearance or tapped hole; a recess `head` sizes grows by it too, one given keeps its
+// size; not with modeled); head?: "ISO 4762" (socket head) | "ISO 7380-1" (button head) | "ISO
+// 10642" (countersunk head) (with clearance: the recess the screw's head sits in. A cap screw's: a
+// counterbore, so type defaults to counterbore; its diameter is the head's dk plus head_gap each
+// side, its depth the head's k plus head_gap; a cb_diameter or cb_depth given keeps its value. A
+// countersunk head's: a countersink, so type defaults to countersink; 90° unless cs_angle is
+// given, its diameter the head's dk plus head_gap each side, so the head sits head_gap below the
+// face; a cs_diameter given keeps its value; not with a clearance given as a text parameter, which
+// the recess would not follow); head_gap?: length (default 0.5 mm; an expression with parameters is
+// kept, so the recess follows them); depth? (default through all; measured from the snapped entry
+// face by default, not from `position`: the face it enters, or for a sketch point inside a body the
+// sketch plane; with measure_from: "position", from `position` itself along the hole's axis) | to?:
+// [x,y,z] (To Object: drill to that face or point), or a plane or point the hole follows when it
+// moves: {plane: XY|name} or a plane's name (drills to where the hole's axis meets it; a plane the
+// hole runs along is refused), {construct_point: name} or a sketch point {sketch, point} (drills
+// level with it, along the axis); measure_from?: "entry_face" (default) | "position" (where
+// `depth`, `cb_depth` start: the face the hole enters, or the explicit `position` along the axis,
+// which may then lie above the face (the depths reach that much less far into the material) or
+// inside the body (that much further), with `direction` given for a position off every face; a
+// depth that would end at or above the entry face is refused; `thread_depth` still counts from the
+// wall's entry; with `to` the hole ends at the To Object and cb_depth is still measured from
+// position; among several bodies the entry is the nearest face the axis meets from the position;
+// not with `references`); references?: [{edge: [x,y,z] on a straight edge of the face, distance:
+// expr}] (at most two; the centre goes that far from each edge's line, in the face's plane, and
+// follows the edges; with a numeric position only), or [{circle: [x,y,z] on a circle or arc edge,
+// offset?: [x,y] lengths}] (the only reference: the centre goes on the circle's centre, put on the
+// hole's face (the circle may lie at another height), moved X and Y square to its axis (X along
+// world X projected, else world Y), and follows the edge); type?:
 // simple|drilled|counterbore|countersink; tip_angle?; cb_diameter?, cb_depth? (measured from the
 // same place as depth: the snapped entry face by default, `position` with measure_from), bridge?:
 // length (counterbore: two 3D-printing bridge layers this thick below its floor, a slot along X
@@ -190,22 +196,22 @@ func (d *Design) SolidFingerJoint(p solid.FingerJoint) *Design {
 // at thread_depth, or clear of a blind hole's bottom); targets?: [body] (the bodies to drill; holes
 // at the points of a sketch on a body's face default to that body, found along the holes' direction
 // on it alone; explicit targets or participants override, ["*"] every body); body?: body name (the
-// body `position` was picked on, read in that body's frame; with no `targets` or `participants` it
-// is the only body drilled; a list of them that leaves it out is refused); old_surface_start?: bool
-// (sketch points: a point inside a body starts the hole at the body's surface whatever plane the
-// sketch lies on, as designs saved before #11538 drilled; set on those holes, keeps them as they
-// were when edited); mirror_outward?: bool (a direction that leaves the face the hole starts on is
-// mirrored into it, as designs saved before an explicit direction was kept drilled; set on those
-// holes, keeps them as they were when edited); name?: string (the feature's name in the timeline;
-// default: a numbered name such as Fillet1); body_name?: string (the new body's name: the first of
-// body_names); body_names?: [string] or one string (the new bodies' names, in the order the feature
-// makes them, after body_name when that is given too; an empty entry keeps the default name; a name
-// another body already has stays with that body, and the new body takes a default name; with the
-// history rolled back, a name a later feature's body has is numbered: `B (2)`; bodies past the last
-// name take numbered names, for most features after the first name: `Rib`, `Rib (2)`, `Rib (3)`…;
-// with keep_removed, the names go to the bodies of the removed material; a feature that makes no
-// new body ignores them). A body name has at most 128 characters and no control character (a line
-// break, a tab)
+// body `position` was picked on, read in that body's frame; with no `targets`, `target_features` or
+// `participants` it is the only body drilled; when those given leave it out it is refused);
+// old_surface_start?: bool (sketch points: a point inside a body starts the hole at the body's
+// surface whatever plane the sketch lies on, as designs saved before #11538 drilled; set on those
+// holes, keeps them as they were when edited); mirror_outward?: bool (a direction that leaves the
+// face the hole starts on is mirrored into it, as designs saved before an explicit direction was
+// kept drilled; set on those holes, keeps them as they were when edited); name?: string (the
+// feature's name in the timeline; default: a numbered name such as Fillet1); body_name?: string
+// (the new body's name: the first of body_names); body_names?: [string] or one string (the new
+// bodies' names, in the order the feature makes them, after body_name when that is given too; an
+// empty entry keeps the default name; a name another body already has stays with that body, and the
+// new body takes a default name; with the history rolled back, a name a later feature's body has is
+// numbered: `B (2)`; bodies past the last name take numbered names, for most features after the
+// first name: `Rib`, `Rib (2)`, `Rib (3)`…; with keep_removed, the names go to the bodies of the
+// removed material; a feature that makes no new body ignores them). A body name has at most 128
+// characters and no control character (a line break, a tab)
 func (d *Design) SolidHole(p solid.Hole) *Design {
 	return d.addStruct(p.GetID(), p)
 }
@@ -255,27 +261,30 @@ func (d *Design) SolidLivingHinge(p solid.LivingHinge) *Design {
 // an apex or a centerline); leave?: [null | {angle?: degrees within 85 either way (default 0,
 // positive turns outwards), strength?: above 0 and below 3 (default 1)}, same for the last section]
 // (how the loft leaves its first section and arrives at its last against the loft without it; not
-// with rails, an apex or a centerline); continuity?: [g0|g1|g2|g3, g0|g1|g2|g3] (each end, default
-// g0: how smoothly the loft meets the straight extrusion of its first and last section, square to
-// the section's plane, such as the walls of a body extruded from it — g0 only passes through the
-// section, g1 tangent, g2 curvature, g3 the change of curvature; with one or two rails the end
-// leaves square and the loft follows the rails from there; not with three or more rails, an apex, a
-// centerline, connectors or an end angle or strength); operation?:
-// new|join|cut|intersect|new_component (new_component: the new body in a new component under the
-// active one, which stays active; the feature belongs to that component), component_name?: string
-// (with new_component: the component's name; default Component1, Component2…), new_component?:
-// bool (true: as operation new_component; false, in timeline.redefine: take the feature out of the
-// component it started), touching?, keep_removed?: bool (as solid.extrude's), targets? (Join
-// excludes hidden bodies from automatic targets; explicit targets or participants may include
-// them); name?: string (the feature's name in the timeline; default: a numbered name such as
-// Fillet1); body_name?: string (the new body's name: the first of body_names); body_names?:
-// [string] or one string (the new bodies' names, in the order the feature makes them, after
-// body_name when that is given too; an empty entry keeps the default name; a name another body
-// already has stays with that body, and the new body takes a default name; with the history rolled
-// back, a name a later feature's body has is numbered: `B (2)`; bodies past the last name take
-// numbered names, for most features after the first name: `Rib`, `Rib (2)`, `Rib (3)`…; with
-// keep_removed, the names go to the bodies of the removed material; a feature that makes no new
-// body ignores them). A body name has at most 128 characters and no control character (a line
+// with rails, an apex or a centerline); keep_circle_starts?: bool (default false: a section that is
+// one full circle, after a full circle on a parallel section, starts at the angle the circle before
+// starts at, so where a circle was drawn from does not twist the walls; true keeps each circle's
+// start where it was drawn from, so a ruled loft between circles drawn a quarter turn apart is a
+// hyperboloid); continuity?: [g0|g1|g2|g3, g0|g1|g2|g3] (each end, default g0: how smoothly the
+// loft meets the straight extrusion of its first and last section, square to the section's plane,
+// such as the walls of a body extruded from it — g0 only passes through the section, g1 tangent,
+// g2 curvature, g3 the change of curvature; with rails the end leaves square and the loft follows
+// the rails from there; not with an apex, a centerline, connectors or an end angle or strength);
+// operation?: new|join|cut|intersect|new_component (new_component: the new body in a new component
+// under the active one, which stays active; the feature belongs to that component),
+// component_name?: string (with new_component: the component's name; default Component1,
+// Component2…), new_component?: bool (true: as operation new_component; false, in
+// timeline.redefine: take the feature out of the component it started), touching?, keep_removed?:
+// bool (as solid.extrude's), targets? (Join excludes hidden bodies from automatic targets; explicit
+// targets or participants may include them); name?: string (the feature's name in the timeline;
+// default: a numbered name such as Fillet1); body_name?: string (the new body's name: the first of
+// body_names); body_names?: [string] or one string (the new bodies' names, in the order the feature
+// makes them, after body_name when that is given too; an empty entry keeps the default name; a name
+// another body already has stays with that body, and the new body takes a default name; with the
+// history rolled back, a name a later feature's body has is numbered: `B (2)`; bodies past the last
+// name take numbered names, for most features after the first name: `Rib`, `Rib (2)`, `Rib (3)`…;
+// with keep_removed, the names go to the bodies of the removed material; a feature that makes no
+// new body ignores them). A body name has at most 128 characters and no control character (a line
 // break, a tab); all_bodies_touched?: bool (the window's All. True with no targets: a Join, Cut or
 // Intersect takes no default of the command's own, such as the body a profile's face is on or only
 // the shown bodies, and changes every body it touches at each rebuild, hidden or not; a command

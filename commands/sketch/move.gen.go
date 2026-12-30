@@ -35,7 +35,7 @@ type Move struct {
 	Spatial SpatialMoveParams `json:"spatial,omitempty"`
 	// The move, `[dx, dy]` in mm. Default: none.
 	Translate Move2 `json:"translate,omitempty"`
-	// How far along the sketch's normal, in mm, within 1 km: in a 3D sketch the moved lines and fit-point splines (or their copies) become drawn 3D curves that far off the plane. Default: 0.
+	// How far along the sketch's normal, in mm, within 1 km: in a 3D sketch the moved lines, arcs, circles and fit-point splines (or their copies) become drawn 3D curves that far off the plane, a circle staying one exact circle. Default: 0.
 	Z any `json:"z,omitempty"`
 }
 

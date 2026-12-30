@@ -9,6 +9,11 @@ func (d *Design) CanvasCalibrate(p canvas.Calibrate) *Design {
 	return d.addStruct(p.GetID(), p)
 }
 
+// CanvasCheckDimensions queues "canvas.check_dimensions". Compare consecutive readings with the overall reading on the same image.
+func (d *Design) CanvasCheckDimensions(p canvas.CheckDimensions) *Design {
+	return d.addStruct(p.GetID(), p)
+}
+
 // CanvasDecal queues "canvas.decal". Put an image on a planar face of the model, like a sticker, kept in the design and written to a URDF export as a textured visual of its component's link. Give the image file as `path`; PNG, JPEG and SVG are taken, up to 16 MiB, an SVG drawn into a PNG. The image goes into the active component. One undo step.
 func (d *Design) CanvasDecal(p canvas.Decal) *Design {
 	return d.addStruct(p.GetID(), p)

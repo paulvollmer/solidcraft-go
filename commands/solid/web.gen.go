@@ -16,14 +16,22 @@ type Web struct {
 	Curves any `json:"curves"`
 	// How far the wall grows. Default: until it meets the part.
 	Depth expr.Expr `json:"depth,omitempty"`
-	// Which way the wall grows from the curves: in_plane (the default; plane is an alias), across the sketch plane, or normal, along the sketch plane's normal. Matching ignores case.
+	// Which way the wall grows: in_plane (the default; plane is an alias), normal to the sketch, or custom along the given growth vector or reference. Matching ignores case.
 	Direction RibDirectionParam `json:"direction,omitempty"`
 	// Angle on each wall face. Positive narrows the wall along the pull. Default: zero.
 	Draft expr.Expr `json:"draft,omitempty"`
+	// End of the chain (each Web curve). Default: auto.
+	EndMode RibEndParam `json:"end_mode,omitempty"`
+	// Distance mode trims inward (negative extends). Support mode takes a nonnegative gap, default zero.
+	EndOffset any `json:"end_offset,omitempty"`
 	// True: the curves' open ends run on in their own direction until they meet the part, so the wall reaches the face beyond them. Default: false.
 	Extend *bool `json:"extend,omitempty"`
+	// Root fillet radius where the sides meet the part. Leave blank or set to zero for sharp roots.
+	Fillet any `json:"fillet,omitempty"`
 	// True: the wall grows to the other side of the curves. Default: false.
 	Flip *bool `json:"flip,omitempty"`
+	// Required for custom growth. A nonzero [x,y,z] vector, {axis: name}, {edge: [x,y,z]} on a straight edge, or {sketch, curve} naming a line. A rib takes one straight line and a web takes one or more.
+	Growth RibGrowthParam `json:"growth,omitempty"`
 	// The feature's name in the timeline.
 	Name string `json:"name,omitempty"`
 	// Join the walls to the part (join, the default) or keep the fitted walls separate (new).
@@ -34,9 +42,13 @@ type Web struct {
 	Pull AxisDir `json:"pull,omitempty"`
 	// The sketch, by id or name. Default: the active sketch, else the last one.
 	Sketch expr.Ref `json:"sketch,omitempty"`
+	// Start of the chain (each Web curve). Default: auto.
+	StartMode RibEndParam `json:"start_mode,omitempty"`
+	// Distance mode trims inward (negative extends). Support mode takes a nonnegative gap, default zero.
+	StartOffset any `json:"start_offset,omitempty"`
 	// True: the wall grows to both sides of the curves (with `direction: normal`, to both sides of the sketch plane), each to the next face or `depth`. Default: false, one side.
 	Symmetric *bool `json:"symmetric,omitempty"`
-	// The wall's thickness: across the sketch plane, or across the curves with `direction: normal`.
+	// The wall's thickness: across the sketch plane, or across the curves with `direction: normal`, or perpendicular to the wall with `direction: custom`.
 	Thickness expr.Expr `json:"thickness"`
 	// What the join makes of pieces that share no face. Default: separate.
 	Touching Touching `json:"touching,omitempty"`

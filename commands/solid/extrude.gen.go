@@ -121,6 +121,8 @@ type Extrude struct {
 	Operation ExtrudeOperation `json:"operation,omitempty"`
 	// The bodies taking part; overrides the default scope.
 	Participants expr.StringList `json:"participants,omitempty"`
+	// Profile offset: every side of the profile moved by this in the sketch plane before it is extruded, per side (positive: outward, so a cut of a 10 mm circle with 0.2 mm makes a 10.4 mm hole; negative: into the material). The sketch stays as drawn. Default: 0. Not for a thin wall.
+	ProfileOffset expr.Expr `json:"profile_offset,omitempty"`
 	// Which of the sketch's profiles to extrude. Default: every drawn profile, a loop inside another its hole, worked out again from the sketch on every rebuild. Must be omitted when `face` is given. With `thin`, the wall follows their outline (not with `curves`).
 	Profiles Profiles `json:"profiles,omitempty"`
 	// With `thin`: which side of the curves the wall lies on. Default: center.
