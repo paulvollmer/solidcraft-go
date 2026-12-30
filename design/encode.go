@@ -185,10 +185,12 @@ func asExpr(v reflect.Value) (expr.Expr, bool) {
 	return e, ok && e != nil
 }
 
-// isEmptyValue matches encoding/json's omitempty rules on the Go value.
+// isEmptyValue matches encoding/json's omitempty rules on the Go value,
+// and also treats a struct as empty when every field it would send is empty.
 // A nil interface is empty. A non-nil Expr is not, even when Wire is 0.
-// An empty struct is not empty. A point whose coordinates are all nil is empty,
-// so an unset Point3 is left out while Pt3MM(0, 0, 0) is sent.
+// A point whose coordinates are all nil is empty, so an unset Point3 is left
+// out while Pt3MM(0, 0, 0) is sent. An unset AttachmentParams is left out,
+// so sketch.create is not given an empty attachment object.
 func isEmptyValue(v reflect.Value) bool {
 	if v.IsValid() && v.CanInterface() {
 		switch p := v.Interface().(type) {
@@ -215,7 +217,27 @@ func isEmptyValue(v reflect.Value) bool {
 		return v.Float() == 0
 	case reflect.Interface, reflect.Pointer:
 		return v.IsNil()
+	case reflect.Struct:
+		return structIsEmpty(v)
 	default:
 		return false
 	}
+}
+
+// structIsEmpty reports whether encodeStruct would emit no fields.
+// A field without omitempty is present even at its zero value.
+func structIsEmpty(v reflect.Value) bool {
+	t := v.Type()
+	for i := 0; i < t.NumField(); i++ {
+		_, omitempty, skip := jsonField(t.Field(i))
+		if skip {
+			continue
+		}
+		fv := v.Field(i)
+		if omitempty && isEmptyValue(fv) {
+			continue
+		}
+		return false
+	}
+	return true
 }

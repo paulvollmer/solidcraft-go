@@ -159,6 +159,30 @@ func TestPointAndNamesEncoding(t *testing.T) {
 	}
 }
 
+func TestSketchCreateOmitsEmptyAttachment(t *testing.T) {
+	part := NewDesign().SketchCreate(sketch.Create{
+		Name:  "profile",
+		Plane: expr.PlaneXY,
+	})
+	raw, err := part.JSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var script Script
+	if err := json.Unmarshal(raw, &script); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := script.Commands[0].Params["attachment"]; ok {
+		t.Fatalf("empty attachment was sent: %s", raw)
+	}
+	if script.Commands[0].Params["plane"] != "XY" {
+		t.Fatalf("plane: %#v", script.Commands[0].Params["plane"])
+	}
+	if script.Commands[0].Params["name"] != "profile" {
+		t.Fatalf("name: %#v", script.Commands[0].Params["name"])
+	}
+}
+
 func jsonEqual(t *testing.T, a, b []byte) bool {
 	t.Helper()
 	var left, right any
