@@ -32,6 +32,14 @@ build-examples:
 	@ cd ./examples/nema17-gt2 && go build
 	@ cd ./examples/simple && go build
 
+run: run-examples
+run-examples:
+	@ cd ./examples/DIN-125 && ./DIN-125
+	@ cd ./examples/gt2-20t && ./gt2-20t
+	@ cd ./examples/nema17 && ./nema17
+	@ cd ./examples/nema17-gt2 && ./nema17-gt2
+	@ cd ./examples/simple && ./simple
+
 clear: clear-gen clear-examples
 clear-gen:
 	@ rm -f commands.json
