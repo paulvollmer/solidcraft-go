@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
+Generated from `solidcraft-cli` 0.78.0.
+
+### Added
+
+- Generated bindings for `solidcraft-cli` 0.78.0. `SolidCraftVersion` is `0.78.0`.
+- Commands new in that generation: `annotation.check.audit`, `annotation.graphics.read`, `annotation.zone`, `annotation.zone.check`, and `annotation.zone.save_check`; `appearance.identification_color`; `assembly.clash_review.list`, `assembly.clash_review.save_check`, and `assembly.clash_review.set`; `body.visual_style`; `browser.toggle_bodies`; `canvas.check_dimensions`; `design_notes.add`, `design_notes.delete`, and `design_notes.update`; `drawing.auto_center_mark.defaults`, `drawing.auto_center_mark.hide`, `drawing.center_line.between`, `drawing.center_mark.align`, `drawing.center_style.set`, `drawing.manual_weld.add`, `drawing.manual_weld.edit`, `drawing.manual_weld.inspect`, `drawing.manual_weld.remove`, and `drawing.sketch.line_weight`; `file.export_parts`; `form.prototype.cage_check`, `form.prototype.edit_curve`, `form.prototype.interpolate`, and `form.revolve`; `frame.profile_file.inspect`; `inspect.check_body`, `inspect.section.measure`, `inspect.undercuts`, and `inspect.value_at`; `material.contact`; `measurement.add`, `measurement.delete`, `measurement.edit`, and `measurement.list`; `occurrence.rename`; `sketch.line.segment_kind`, `sketch.snap.next`, and `sketch.snap.previous`; `surface.convert_to_nurbs` and `surface.inset`; `tab.view.preview_selection`.
+
+### Changed
+
+- `Design.ComponentLinks` takes `component.Links`. The zero value still lists every linked component. Set `Component` to look up the design file of one component.
+- `annotation.Choices.Pick` is `ModelPickKind`. The constants are `ModelPickKindSurface` and `ModelPickKindSize`.
+- `body.Mass.Include` is `*bool`, so `false` is sent. Omit it when only `Mass` is set.
+- `drawing` dimension edit `TargetsSet.Add` is `[]DrawingDimensionSetPoint`.
+- `sketch.ConstraintSymmetry.Line` is `ParallelOperand`.
+- `solid.Mirror.Features`, `solid.PatternCircular.Features`, `solid.PatternPath.Features`, and `solid.PatternRectangular.Features` are `NameOrIdList`.
+- `component.Properties.About` and `occurrence.Properties.About` are `InertiaAboutParam`.
+- `surface.Thicken.Thickness` is `any`.
+
 ## [0.1.0] - 2026-12-30
 
 Generated from `solidcraft-cli` 0.72.0.
@@ -39,5 +59,6 @@ Generated from `solidcraft-cli` 0.72.0.
 - `material.Edit.Opacity` is `*Opacity`. `solid.Revolve.Direction` and `surface.Revolve.Direction` are `*RevolveDirection`. `weld.Delete.ID` is `*uint64`.
 - `file.ExportStep.Structure` is `StepStructureParam`.
 
-[Unreleased]: https://github.com/paulvollmer/solidcraft-go/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/paulvollmer/solidcraft-go/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/paulvollmer/solidcraft-go/releases/tag/v0.2.0
 [0.1.0]: https://github.com/paulvollmer/solidcraft-go/releases/tag/v0.1.0
