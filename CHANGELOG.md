@@ -5,9 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-`SolidCraftVersion` in `version.go` is the `solidcraft-cli` release the bindings were generated from. It is not a version of this module. This module has no release tag yet.
+`SolidCraftVersion` in `version.go` is the `solidcraft-cli` release the bindings were generated from. It is not a version of this module. The module version is the git tag.
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-30
+
+Generated from `solidcraft-cli` 0.72.0.
 
 ### Added
 
@@ -35,4 +39,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `material.Edit.Opacity` is `*Opacity`. `solid.Revolve.Direction` and `surface.Revolve.Direction` are `*RevolveDirection`. `weld.Delete.ID` is `*uint64`.
 - `file.ExportStep.Structure` is `StepStructureParam`.
 
-[Unreleased]: https://github.com/paulvollmer/solidcraft-go/commits/main
+[Unreleased]: https://github.com/paulvollmer/solidcraft-go/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/paulvollmer/solidcraft-go/releases/tag/v0.1.0
