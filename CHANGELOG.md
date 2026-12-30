@@ -16,6 +16,7 @@ Generated from `solidcraft-cli` 0.78.0.
 ### Fixed
 
 - Command encoding treats a struct as empty when every field it would send is empty. An unset `attachment` is left out of `sketch.create` instead of being sent as `{}`. A point at `Pt3MM(0, 0, 0)` is still sent.
+- `examples/simple` picks fillet edges with millimetre coordinates. `solid.fillet` rejects an expression in an edge point. `Design.Fillet` documents that.
 
 ## [0.2.0] - 2026-12-30
 
