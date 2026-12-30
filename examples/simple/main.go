@@ -13,7 +13,6 @@ func main() {
 	plateWidth := sc.NewParameter("plate_w", "80 mm", "test", false)
 	plateHeight := sc.NewParameter("plate_h", "50 mm", "test", false)
 	thickness := sc.NewParameter("thickness", "6 mm", "test", false)
-	mid := sc.Formula("thickness / 2")
 
 	part := design.NewDesign().
 		DocumentMetadataSet(document.MetadataSet{
@@ -34,11 +33,12 @@ func main() {
 		CircleCenter(sc.MM(10), sc.Formula("plate_h - 10 mm"), sc.MM(6.6)).
 		FinishSketch().
 		Extrude(thickness, solid.ExtrudeOperationNew, "").
+		// Edge picks are millimetre numbers. solid.fillet rejects an expression here.
 		Fillet(sc.MM(3),
-			sc.Pt3(sc.MM(0), sc.MM(0), mid),
-			sc.Pt3(plateWidth, sc.MM(0), mid),
-			sc.Pt3(plateWidth, plateHeight, mid),
-			sc.Pt3(sc.MM(0), plateHeight, mid),
+			sc.Pt3MM(0, 0, 3),
+			sc.Pt3MM(80, 0, 3),
+			sc.Pt3MM(80, 50, 3),
+			sc.Pt3MM(0, 50, 3),
 		)
 
 	if err := design.Build(part, "mounting_plate.step"); err != nil {

@@ -127,6 +127,7 @@ func (d *Design) Extrude(distance expr.Expr, operation solid.ExtrudeOperation, b
 }
 
 // Fillet rounds edges identified by a point on each edge.
+// Each coordinate is a number of millimetres. The engine rejects an expression in an edge point.
 func (d *Design) Fillet(radius expr.Expr, edgePoints ...expr.Point3) *Design {
 	edges := make([]expr.Edge, len(edgePoints))
 	for i, point := range edgePoints {
